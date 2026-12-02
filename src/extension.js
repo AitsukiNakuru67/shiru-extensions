@@ -86,13 +86,15 @@ export default new class ReleaseMatcherExtension extends AbstractSource {
     return this.#trackers
   }
 
-  async #resolveActiveConfig ({ fresh = false } = {}) {
-    const directBase = this.#indexBase()
-    if (directBase) return { indexUrl: directBase, sources: [], trackers: [] }
+  async #resolveActiveConfig ({ fresh = false, bypassIndex = false } = {}) {
+    if (!bypassIndex) {
+      const directBase = this.#indexBase()
+      if (directBase) return { indexUrl: directBase, sources: [], trackers: [] }
+    }
 
     const sUrl = this.#sourcesUrl()
     const manifest = sUrl ? await fetchSourcesManifest(sUrl, { fresh }) : null
-    if (manifest?.indexUrl) {
+    if (!bypassIndex && manifest?.indexUrl) {
       return { indexUrl: manifest.indexUrl, sources: [], trackers: manifest.trackers || [] }
     }
 
@@ -253,8 +255,26 @@ export default new class ReleaseMatcherExtension extends AbstractSource {
   async list (query, opts = {}) {
     this.#bindAnitomy()
     const fresh = opts?.fresh === true
-    const cfg = await this.#resolveActiveConfig({ fresh })
-    if (cfg.indexUrl) return this.#remoteList(cfg.indexUrl, query, opts)
+    const bypassIndex = opts?.bypassIndex === true
+    const cfg = await this.#resolveActiveConfig({ fresh, bypassIndex })
+    if (cfg.indexUrl) {
+      const remote = await this.#remoteList(cfg.indexUrl, query, opts)
+      if (remote) return remote
+      const fallback = await this.#resolveActiveConfig({ fresh, bypassIndex: true })
+      if (!fallback.sources.length) return null
+      const useAnizip = this.settings?.useAnizip !== false
+      const enableUsenet = this.settings?.enableUsenet !== false
+      const amenzbKey = String(this.settings?.amenzbApiKey || '').trim()
+      return searchAndMatchLocally(query, fallback.sources, {
+        useAnizip,
+        fresh,
+        trackers: fallback.trackers,
+        enableUsenet,
+        amenzbKey,
+        onProgress: opts?.onProgress,
+        onPartial: opts?.onPartial
+      })
+    }
 
     if (!cfg.sources.length) {
       throw new Error('Configure a Sources Manifest URL, Release Index URL, or Feed URLs in Extension Settings to search.')
