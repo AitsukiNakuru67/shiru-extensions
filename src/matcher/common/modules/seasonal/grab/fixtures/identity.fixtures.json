@@ -1,0 +1,1836 @@
+{
+ "source": "full-d4dac591 probe-1068.json (targetSnapshot, productionSelection.selected) and library-all.json entry 1068",
+ "media": {
+  "id": 1068,
+  "idMal": 1068,
+  "title": {
+   "romaji": "Chou Denji Robo Combattler V",
+   "english": "Combattler V",
+   "native": "超電磁ロボ コン・バトラーV",
+   "userPreferred": "Chou Denji Robo Combattler V"
+  },
+  "synonyms": [
+   "Cho Denji Robo Combattler V",
+   "Choudenji Robo Combattler V",
+   "Chou Denji Robo Com Battler V",
+   "Super Electromagnetic Robo Combattler V",
+   "超電磁ロボ コンバトラーＶ"
+  ],
+  "format": "TV",
+  "episodes": 54,
+  "duration": 25,
+  "startDate": {
+   "year": 1976,
+   "month": 4,
+   "day": 17
+  },
+  "seasonYear": 1976,
+  "mediaStatus": "FINISHED",
+  "relations": {
+   "edges": [
+    {
+     "relationType": "CHARACTER",
+     "node": {
+      "id": 138644,
+      "type": "MANGA",
+      "format": "MANGA",
+      "episodes": null,
+      "seasonYear": null,
+      "startDate": {
+       "year": 2010,
+       "month": 5,
+       "day": 26
+      },
+      "title": {
+       "romaji": "God Bird",
+       "english": null,
+       "native": "ゴッドバード",
+       "userPreferred": "God Bird"
+      },
+      "synonyms": []
+     }
+    },
+    {
+     "relationType": "CHARACTER",
+     "node": {
+      "id": 138742,
+      "type": "MANGA",
+      "format": "MANGA",
+      "episodes": null,
+      "seasonYear": null,
+      "startDate": {
+       "year": 2001,
+       "month": 7,
+       "day": 19
+      },
+      "title": {
+       "romaji": "Chou Denji Taisen Victory Five",
+       "english": null,
+       "native": "超電磁大戦ビクトリーファイブ",
+       "userPreferred": "Chou Denji Taisen Victory Five"
+      },
+      "synonyms": [
+       "Super Electromagnetic Wars Victory Five"
+      ]
+     }
+    }
+   ]
+  },
+  "isAdult": false,
+  "genres": [
+   "Adventure",
+   "Mecha",
+   "Sci-Fi"
+  ]
+ },
+ "target": {
+  "builderVersion": "audit-target-v57",
+  "anilistId": 1068,
+  "idMal": 1068,
+  "aliasOwners": [],
+  "displayTitle": "Chou Denji Robo Combattler V",
+  "title": "Chou Denji Robo Combattler V",
+  "english": "Combattler V",
+  "enabled": true,
+  "behind": 0,
+  "listStatus": "PLANNING",
+  "rawSearchTitles": [
+   "Chou Denji Robo Combattler V",
+   "Combattler V",
+   "Cho Denji Robo Combattler V",
+   "Choudenji Robo Combattler V",
+   "Chou Denji Robo Com Battler V",
+   "Super Electromagnetic Robo Combattler V",
+   "超電磁ロボ コンバトラーＶ",
+   "combattler",
+   "Robot Romance Trilogy (Part 1)"
+  ],
+  "titles": [
+   "Robot Romance Trilogy (Part 1)",
+   "Robot Romance Trilogy ( )",
+   "robot romance trilogy part 1",
+   "robot romance trilogy",
+   "Chou Denji Robo Com Battler V",
+   "Chou Denji Robo Com Battler",
+   "chou denji robo com battler v",
+   "chou denji robo com battler",
+   "Cho Denji Robo Combattler V",
+   "Cho Denji Robo Combattler",
+   "cho denji robo combattler v",
+   "cho denji robo combattler",
+   "Super Electromagnetic Robo Combattler V",
+   "Super Electromagnetic Robo Combattler",
+   "super electromagnetic robo combattler v",
+   "super electromagnetic robo combattler",
+   "Chou Denji Robo Combattler V",
+   "Chou Denji Robo Combattler",
+   "chou denji robo combattler v",
+   "chou denji robo combattler",
+   "Choudenji Robo Combattler V",
+   "Choudenji Robo Combattler",
+   "choudenji robo combattler v",
+   "choudenji robo combattler"
+  ],
+  "mappingTitles": [
+   "Robot Romance Trilogy (Part 1)",
+   "combattler"
+  ],
+  "searchPriority": [
+   "Robot Romance Trilogy (Part 1)",
+   "combattler",
+   "Chou Denji Robo Com Battler V",
+   "Combattler V",
+   "Cho Denji Robo Combattler V",
+   "Super Electromagnetic Robo Combattler V"
+  ],
+  "searchQueries": [
+   "robot romance trilogy",
+   "combattler",
+   "chou denji robo com battler",
+   "cho denji robo combattler",
+   "super electromagnetic robo combattler",
+   "Robo romance trilogy"
+  ],
+  "format": "TV",
+  "episodes": 54,
+  "nextEpisode": 1,
+  "latestAired": 54,
+  "progress": 0,
+  "mappedEpisode": 1,
+  "absoluteEpisode": 1,
+  "absoluteEpisodePrior": null,
+  "chainEpisodes": null,
+  "tvSlotEpisode": null,
+  "episodeNumbering": null,
+  "episodeOffset": null,
+  "partHint": null,
+  "allowedEpisodes": [
+   1
+  ],
+  "seasonHint": 1,
+  "extrasParentSeasonHint": null,
+  "anidbAid": 1814,
+  "anidbEid": 29095,
+  "episodeAirDate": "1976-04-16T15:00:00.000Z",
+  "followingAirDate": "1976-04-23T15:00:00.000Z",
+  "startAirDate": "1976-04-16T15:00:00.000Z",
+  "mappedSeason": 1,
+  "sceneNumbering": null,
+  "episodeTitles": {
+   "own": [
+    "sortiedefeattheslavebeast",
+    "shutsugekidoreijuuotaose"
+   ],
+   "parts": [
+    "sortie",
+    "defeattheslavebeast",
+    "shutsugeki",
+    "doreijuuotaose"
+   ],
+   "other": [
+    "theimmortalslavebeastzombi",
+    "fushinodoreijuuzombie",
+    "slavebeastzendastrap",
+    "doreijuuzendanowana",
+    "trainingthesuperelectromagneticyoyo",
+    "tokkunchoudenjiyoyo",
+    "combinejustintime",
+    "combinekikiippatsu",
+    "generalgarudaschallenge",
+    "daishougungarudanochousen",
+    "cryofdespairgivebackmyarms",
+    "zekkyouorenoudeokaese",
+    "turnaroundthesurekilldoubleshot",
+    "daigyakutenhissatsunidanuchi",
+    "ragingslavebeastkeel",
+    "fundonodoreijuukeel",
+    "ropetinlove",
+    "ropetgakoioshita",
+    "hyomajumpoverthefiresofpain",
+    "hyoumayoitaminohonoootobe",
+    "duelhyomavsgaruda",
+    "kettouhyoumataigaruda",
+    "friendshiptogivealifefor",
+    "shiokaketayuujou",
+    "theconnectionexplodes",
+    "connectiondaibakuhatsu",
+    "thetearsofthebeautifulfighter",
+    "utsukushikisentouinnowana",
+    "emergencyunit1crashes",
+    "hijoujitaiichigoukitsuiraku",
+    "shockingvisanagentofhell",
+    "igaivwajigokunoshisha",
+    "sortiegargantua",
+    "hasshingargantua",
+    "shiverthereddemonflower",
+    "senritsumakkanayouka",
+    "dastardlyplanthedoctoriskidnapped",
+    "hiretsuhakaseyuukaisaru",
+    "marineisthetarget",
+    "hyoutekiwamarineda",
+    "frozenbeastreturntoyourplanet",
+    "reitoujuuyokiminohoshinikaere",
+    "friendshipbetrayed",
+    "uragiraretayuujou",
+    "desperateeffortchizururiseup",
+    "shiryokudachizuruyotate",
+    "thetragedyofgeneralgaruda",
+    "daishougungarudanohigeki",
+    "thefallofoleanacastle",
+    "oleanajoudaihoukai",
+    "themagmabeastsastoundingcounterattack",
+    "magmajuukyouinodaihangeki",
+    "springfestival77"
+   ],
+   "extras": [
+    1
+   ],
+   "through": 54,
+   "unplaced": 1
+  },
+  "weeklyRelease": {
+   "numbers": [
+    1
+   ],
+   "until": "1976-04-22T15:00:00.000Z"
+  },
+  "year": 1976,
+  "duration": 25,
+  "airing": false,
+  "airingEvaluatedAt": 1792913103473,
+  "airingTimeZone": "Europe/Berlin",
+  "airingLocalDate": "2026-10-25",
+  "rankingNow": 1792913103473,
+  "evaluationYear": 2026,
+  "mediaIsAdult": false,
+  "mediaGenres": [
+   "Adventure",
+   "Mecha",
+   "Sci-Fi"
+  ],
+  "airedAt": null,
+  "groupScope": "autograb",
+  "preferredGroup": null,
+  "resolution": "1080",
+  "nativeTitles": [
+   "超電磁ロボ コン・バトラーV",
+   "超電磁ロボ コンバトラーＶ"
+  ],
+  "relatedTitles": [],
+  "sequelChain": [],
+  "mappingSha256": "0a76f9fa1cda65a8ebf36fbacec0acff405a7d4b547b300c442593e6bb04f6d2",
+  "parentMappingSha256": null,
+  "relationSnapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "targetEvidence": {
+   "version": "benchmark-target-evidence-v17",
+   "requestedEpisode": 1,
+   "aliasOwners": [],
+   "media": {
+    "id": 1068,
+    "idMal": 1068,
+    "format": "TV",
+    "mediaStatus": "FINISHED",
+    "listStatus": "PLANNING",
+    "progress": 0,
+    "episodes": 54,
+    "duration": 25,
+    "trailer": null,
+    "externalLinks": [],
+    "title": {
+     "romaji": "Chou Denji Robo Combattler V",
+     "english": "Combattler V",
+     "native": "超電磁ロボ コン・バトラーV",
+     "userPreferred": "Chou Denji Robo Combattler V"
+    },
+    "synonyms": [
+     "Cho Denji Robo Combattler V",
+     "Choudenji Robo Combattler V",
+     "Chou Denji Robo Com Battler V",
+     "Super Electromagnetic Robo Combattler V",
+     "超電磁ロボ コンバトラーＶ"
+    ],
+    "isAdult": false,
+    "genres": [
+     "Adventure",
+     "Mecha",
+     "Sci-Fi"
+    ],
+    "coverImage": {
+     "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1068-IeTNZRIbZ3Na.jpg",
+     "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1068-IeTNZRIbZ3Na.jpg",
+     "medium": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx1068-IeTNZRIbZ3Na.jpg"
+    },
+    "nextAiringEpisode": null,
+    "seasonYear": 1976,
+    "startDate": {
+     "year": 1976,
+     "month": 4,
+     "day": 17
+    },
+    "endDate": {
+     "year": 1977,
+     "month": 5,
+     "day": 28
+    },
+    "relations": {
+     "edges": [
+      {
+       "relationType": "CHARACTER",
+       "node": {
+        "id": 138644,
+        "type": "MANGA",
+        "format": "MANGA",
+        "episodes": null,
+        "seasonYear": null,
+        "startDate": {
+         "year": 2010,
+         "month": 5,
+         "day": 26
+        },
+        "title": {
+         "romaji": "God Bird",
+         "english": null,
+         "native": "ゴッドバード",
+         "userPreferred": "God Bird"
+        },
+        "synonyms": []
+       }
+      },
+      {
+       "relationType": "CHARACTER",
+       "node": {
+        "id": 138742,
+        "type": "MANGA",
+        "format": "MANGA",
+        "episodes": null,
+        "seasonYear": null,
+        "startDate": {
+         "year": 2001,
+         "month": 7,
+         "day": 19
+        },
+        "title": {
+         "romaji": "Chou Denji Taisen Victory Five",
+         "english": null,
+         "native": "超電磁大戦ビクトリーファイブ",
+         "userPreferred": "Chou Denji Taisen Victory Five"
+        },
+        "synonyms": [
+         "Super Electromagnetic Wars Victory Five"
+        ]
+       }
+      }
+     ]
+    },
+    "malMapping": {
+     "version": "mal-mapping-v1",
+     "status": "mapped",
+     "route": "anilist_idMal_unique",
+     "malId": 1068,
+     "anilistId": 1068,
+     "evidence": {
+      "version": "anilist-idmal-unique-v1",
+      "source": "anilist_idMal_in_exhaustive",
+      "candidate": {
+       "id": 1068,
+       "idMal": 1068
+      },
+      "candidateSha256": "57c6e413c87b4eb21411e9a239380f7000b65eda76890656e5228246e4dab062"
+     }
+    },
+    "malRank": 9780,
+    "malRawRank": 9783,
+    "malMembers": 4855,
+    "malTitle": "Chou Denji Robo Combattler V",
+    "malType": "TV",
+    "malEpisodes": 54,
+    "malStartDate": {
+     "year": 1976,
+     "month": 4
+    }
+   },
+   "aniZipMapping": {
+    "titles": {
+     "x-jat": "combattler",
+     "en": "Robot Romance Trilogy (Part 1)",
+     "ja": "超電磁ロボ コン・バトラーV",
+     "it": "Combattler V",
+     "ar": "البطل خماسي"
+    },
+    "episodes": {
+     "1": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828821,
+      "seasonNumber": 1,
+      "episodeNumber": 1,
+      "absoluteEpisodeNumber": 1,
+      "title": {
+       "ja": "出撃! どれい獣を倒せ",
+       "en": "Sortie! Defeat the Slave Beast!",
+       "x-jat": "Shutsugeki! Doreijuu o Taose!"
+      },
+      "airDate": "1976-04-17",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828821/screencap/67b851b414fbd.jpg",
+      "episode": "1",
+      "anidbEid": 29095,
+      "length": 25,
+      "airdate": "1976-04-17",
+      "rating": "6.80"
+     },
+     "2": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828831,
+      "seasonNumber": 1,
+      "episodeNumber": 2,
+      "absoluteEpisodeNumber": 2,
+      "title": {
+       "ja": "不死のどれい獣ゾンビ",
+       "en": "The Immortal Slave Beast, Zombi",
+       "x-jat": "Fushi no Doreijuu Zombie"
+      },
+      "airDate": "1976-04-24",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828831/screencap/67b851eeda039.jpg",
+      "episode": "2",
+      "anidbEid": 29086,
+      "length": 25,
+      "airdate": "1976-04-24",
+      "rating": "6.94"
+     },
+     "3": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828841,
+      "seasonNumber": 1,
+      "episodeNumber": 3,
+      "absoluteEpisodeNumber": 3,
+      "title": {
+       "ja": "どれい獣ゼンダの罠",
+       "en": "Slave Beast Zenda`s Trap",
+       "x-jat": "Doreijuu Zenda no Wana"
+      },
+      "airDate": "1976-05-01",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828841/screencap/67b852058d230.jpg",
+      "episode": "3",
+      "anidbEid": 29084,
+      "length": 25,
+      "airdate": "1976-05-01",
+      "rating": "3.04"
+     },
+     "4": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828851,
+      "seasonNumber": 1,
+      "episodeNumber": 4,
+      "absoluteEpisodeNumber": 4,
+      "title": {
+       "ja": "特訓! 超電磁ヨーヨー",
+       "en": "Training! The Super Electromagnetic Yo-Yo!",
+       "x-jat": "Tokkun! Choudenji Yoyo!"
+      },
+      "airDate": "1976-05-08",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828851/screencap/67b852211d679.jpg",
+      "episode": "4",
+      "anidbEid": 29088,
+      "length": 25,
+      "airdate": "1976-05-08",
+      "rating": "6.94"
+     },
+     "5": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828861,
+      "seasonNumber": 1,
+      "episodeNumber": 5,
+      "absoluteEpisodeNumber": 5,
+      "title": {
+       "ja": "コンバイン! 危機一髪",
+       "en": "Combine! Just in Time",
+       "x-jat": "Combine! Kikiippatsu!"
+      },
+      "airDate": "1976-05-15",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828861/screencap/67b852389d19a.jpg",
+      "episode": "5",
+      "anidbEid": 29091,
+      "length": 25,
+      "airdate": "1976-05-15",
+      "rating": "10.00"
+     },
+     "6": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828871,
+      "seasonNumber": 1,
+      "episodeNumber": 6,
+      "absoluteEpisodeNumber": 6,
+      "title": {
+       "ja": "大将軍ガルーダの挑戦",
+       "en": "General Garuda`s Challenge",
+       "x-jat": "Daishougun Garuda no Chousen"
+      },
+      "airDate": "1976-05-22",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828871/screencap/67b8524995026.jpg",
+      "episode": "6",
+      "anidbEid": 29108,
+      "length": 25,
+      "airdate": "1976-05-22",
+      "rating": "6.94"
+     },
+     "7": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828881,
+      "seasonNumber": 1,
+      "episodeNumber": 7,
+      "absoluteEpisodeNumber": 7,
+      "title": {
+       "ja": "絶叫! 俺の腕を返せ",
+       "en": "Cry of Despair! Give Back My Arms",
+       "x-jat": "Zekkyou! Ore no Ude o Kaese"
+      },
+      "airDate": "1976-05-29",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828881/screencap/67b8528b0cb13.jpg",
+      "episode": "7",
+      "anidbEid": 29092,
+      "length": 25,
+      "airdate": "1976-05-29",
+      "rating": "10.00"
+     },
+     "8": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828891,
+      "seasonNumber": 1,
+      "episodeNumber": 8,
+      "absoluteEpisodeNumber": 8,
+      "title": {
+       "ja": "大逆転! 必殺二段射ち",
+       "en": "Turnaround! The Sure-Kill Double-Shot!",
+       "x-jat": "Daigyakuten! Hissatsu Ni Dan Uchi!"
+      },
+      "airDate": "1976-06-05",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828891/screencap/67b852a2b857e.jpg",
+      "episode": "8",
+      "anidbEid": 29085,
+      "length": 25,
+      "airdate": "1976-06-05",
+      "rating": "6.94"
+     },
+     "9": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828901,
+      "seasonNumber": 1,
+      "episodeNumber": 9,
+      "absoluteEpisodeNumber": 9,
+      "title": {
+       "ja": "憤怒のどれい獣キール",
+       "en": "Raging Slave Beast Keel",
+       "x-jat": "Fundo no Doreijuu Keel"
+      },
+      "airDate": "1976-06-12",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828901/screencap/67b852b78baae.jpg",
+      "episode": "9",
+      "anidbEid": 29099,
+      "length": 25,
+      "airdate": "1976-06-12",
+      "rating": "6.94"
+     },
+     "10": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828911,
+      "seasonNumber": 1,
+      "episodeNumber": 10,
+      "absoluteEpisodeNumber": 10,
+      "title": {
+       "ja": "ロペットが恋をした",
+       "en": "Ropet in Love",
+       "x-jat": "Ropet ga Koi o Shita"
+      },
+      "airDate": "1976-06-19",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828911/screencap/67b852cd1fd7b.jpg",
+      "episode": "10",
+      "anidbEid": 29107,
+      "length": 25,
+      "airdate": "1976-06-19",
+      "rating": "3.04"
+     },
+     "11": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828921,
+      "seasonNumber": 1,
+      "episodeNumber": 11,
+      "absoluteEpisodeNumber": 11,
+      "title": {
+       "ja": "豹馬よ痛みの炎を跳べ",
+       "en": "Hyoma! Jump over the Fires of Pain!",
+       "x-jat": "Hyouma yo! Itami no Honoo o Tobe"
+      },
+      "airDate": "1976-06-26",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828921/screencap/67b852e15072a.jpg",
+      "episode": "11",
+      "anidbEid": 29106,
+      "length": 25,
+      "airdate": "1976-06-26",
+      "rating": "3.04"
+     },
+     "12": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828931,
+      "seasonNumber": 1,
+      "episodeNumber": 12,
+      "absoluteEpisodeNumber": 12,
+      "title": {
+       "ja": "決闘! 豹馬対ガルーダ",
+       "en": "Duel! Hyoma vs. Garuda",
+       "x-jat": "Kettou! Hyouma tai Garuda"
+      },
+      "airDate": "1976-07-03",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828931/screencap/67b852f3c34a4.jpg",
+      "episode": "12",
+      "anidbEid": 29105,
+      "length": 25,
+      "airdate": "1976-07-03",
+      "rating": "6.94"
+     },
+     "13": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828941,
+      "seasonNumber": 1,
+      "episodeNumber": 13,
+      "absoluteEpisodeNumber": 13,
+      "title": {
+       "ja": "死を賭けた友情",
+       "en": "Friendship to Give a Life For",
+       "x-jat": "Shi o Kaketa Yuujou"
+      },
+      "airDate": "1976-07-10",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828941/screencap/67b8530337bd7.jpg",
+      "episode": "13",
+      "anidbEid": 29097,
+      "length": 25,
+      "airdate": "1976-07-10",
+      "rating": "6.94"
+     },
+     "14": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828951,
+      "seasonNumber": 1,
+      "episodeNumber": 14,
+      "absoluteEpisodeNumber": 14,
+      "title": {
+       "ja": "コネクション大爆発!",
+       "en": "The Connection Explodes!",
+       "x-jat": "Connection Daibakuhatsu!"
+      },
+      "airDate": "1976-07-24",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828951/screencap/67b85312bfdb8.jpg",
+      "episode": "14",
+      "anidbEid": 29103,
+      "length": 25,
+      "airdate": "1976-07-24",
+      "rating": "6.94"
+     },
+     "15": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828961,
+      "seasonNumber": 1,
+      "episodeNumber": 15,
+      "absoluteEpisodeNumber": 15,
+      "title": {
+       "ja": "美しき戦闘員の罠",
+       "en": "The Tears of the Beautiful Fighter",
+       "x-jat": "Utsukushiki Sentouin no Wana"
+      },
+      "airDate": "1976-07-31",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828961/screencap/67b853643cf74.jpg",
+      "episode": "15",
+      "anidbEid": 29104,
+      "length": 25,
+      "airdate": "1976-07-31",
+      "rating": "10.00"
+     },
+     "16": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828971,
+      "seasonNumber": 1,
+      "episodeNumber": 16,
+      "absoluteEpisodeNumber": 16,
+      "title": {
+       "ja": "非常事態! 一号機墜落",
+       "en": "Emergency! Unit 1 Crashes",
+       "x-jat": "Hijoujitai! Ichigouki Tsuiraku"
+      },
+      "airDate": "1976-08-07",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828971/screencap/67b8537997c1c.jpg",
+      "episode": "16",
+      "anidbEid": 29101,
+      "length": 25,
+      "airdate": "1976-08-07",
+      "rating": "3.04"
+     },
+     "17": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828981,
+      "seasonNumber": 1,
+      "episodeNumber": 17,
+      "absoluteEpisodeNumber": 17,
+      "title": {
+       "ja": "意外! Vは地獄の使者",
+       "en": "Shocking! V Is an Agent of Hell",
+       "x-jat": "Igai! V wa Jigoku no Shisha"
+      },
+      "airDate": "1976-08-14",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828981/screencap/67b8538a41a41.jpg",
+      "episode": "17",
+      "anidbEid": 29109,
+      "length": 25,
+      "airdate": "1976-08-14",
+      "rating": "6.94"
+     },
+     "18": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1828991,
+      "seasonNumber": 1,
+      "episodeNumber": 18,
+      "absoluteEpisodeNumber": 18,
+      "title": {
+       "ja": "発進! ガルガンチュワ",
+       "en": "Sortie! Gargantua",
+       "x-jat": "Hasshin! Gargantua"
+      },
+      "airDate": "1976-08-21",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1828991/screencap/67b8545aa52a2.jpg",
+      "episode": "18",
+      "anidbEid": 29093,
+      "length": 25,
+      "airdate": "1976-08-21",
+      "rating": "6.94"
+     },
+     "19": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829001,
+      "seasonNumber": 1,
+      "episodeNumber": 19,
+      "absoluteEpisodeNumber": 19,
+      "title": {
+       "ja": "戦慄! 真っ赤な妖花",
+       "en": "Shiver! The Red Demon Flower",
+       "x-jat": "Senritsu! Makka na Youka"
+      },
+      "airDate": "1976-08-28",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829001/screencap/67b8546abc765.jpg",
+      "episode": "19",
+      "anidbEid": 29094,
+      "length": 25,
+      "airdate": "1976-08-28",
+      "rating": "6.94"
+     },
+     "20": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829011,
+      "seasonNumber": 1,
+      "episodeNumber": 20,
+      "absoluteEpisodeNumber": 20,
+      "title": {
+       "ja": "卑劣! 博士誘拐さる",
+       "en": "Dastardly Plan! The Doctor Is Kidnapped",
+       "x-jat": "Hiretsu! Hakase Yuukaisaru"
+      },
+      "airDate": "1976-09-04",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829011/screencap/67b85480b1a28.jpg",
+      "episode": "20",
+      "anidbEid": 29090,
+      "length": 25,
+      "airdate": "1976-09-04",
+      "rating": "6.94"
+     },
+     "21": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829021,
+      "seasonNumber": 1,
+      "episodeNumber": 21,
+      "absoluteEpisodeNumber": 21,
+      "title": {
+       "ja": "標的はマリンだ!",
+       "en": "Marine Is the Target!",
+       "x-jat": "Hyouteki wa Marine Da!"
+      },
+      "airDate": "1976-09-11",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829021/screencap/67b8548f0df0e.jpg",
+      "episode": "21",
+      "anidbEid": 29098,
+      "length": 25,
+      "airdate": "1976-09-11",
+      "rating": "6.94"
+     },
+     "22": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829031,
+      "seasonNumber": 1,
+      "episodeNumber": 22,
+      "absoluteEpisodeNumber": 22,
+      "title": {
+       "ja": "冷凍獣よ君の星に帰れ",
+       "en": "Frozen Beast, Return to Your Planet",
+       "x-jat": "Reitoujuu yo Kimi no Hoshi ni Kaere"
+      },
+      "airDate": "1976-09-18",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829031/screencap/67b854fd63052.jpg",
+      "episode": "22",
+      "anidbEid": 29087,
+      "length": 25,
+      "airdate": "1976-09-18",
+      "rating": "10.00"
+     },
+     "23": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829041,
+      "seasonNumber": 1,
+      "episodeNumber": 23,
+      "absoluteEpisodeNumber": 23,
+      "title": {
+       "ja": "裏切られた友情",
+       "en": "Friendship Betrayed",
+       "x-jat": "Uragirareta Yuujou"
+      },
+      "airDate": "1976-09-25",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829041/screencap/67b85511eed37.jpg",
+      "episode": "23",
+      "anidbEid": 29096,
+      "length": 25,
+      "airdate": "1976-09-25",
+      "rating": "6.94"
+     },
+     "24": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829051,
+      "seasonNumber": 1,
+      "episodeNumber": 24,
+      "absoluteEpisodeNumber": 24,
+      "title": {
+       "ja": "死力だ! ちずるよ起て",
+       "en": "Desperate Effort! Chizuru, Rise Up",
+       "x-jat": "Shiryoku Da! Chizuru yo Tate"
+      },
+      "airDate": "1976-10-02",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829051/screencap/67b855255a473.jpg",
+      "episode": "24",
+      "anidbEid": 29100,
+      "length": 25,
+      "airdate": "1976-10-02",
+      "rating": "6.94"
+     },
+     "25": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829061,
+      "seasonNumber": 1,
+      "episodeNumber": 25,
+      "absoluteEpisodeNumber": 25,
+      "title": {
+       "ja": "大将軍ガルーダの悲劇",
+       "en": "The Tragedy of General Garuda",
+       "x-jat": "Daishougun Garuda no Higeki"
+      },
+      "airDate": "1976-10-09",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829061/screencap/67b85536ebe0a.jpg",
+      "episode": "25",
+      "anidbEid": 29089,
+      "length": 25,
+      "airdate": "1976-10-09",
+      "rating": "10.00"
+     },
+     "26": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829071,
+      "seasonNumber": 1,
+      "episodeNumber": 26,
+      "absoluteEpisodeNumber": 26,
+      "title": {
+       "ja": "オレアナ城大崩壊!",
+       "en": "The Fall of Oleana Castle!",
+       "x-jat": "Oleana Jou Daihoukai!"
+      },
+      "airDate": "1976-10-16",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829071/screencap/67b85549e9265.jpg",
+      "episode": "26",
+      "anidbEid": 29102,
+      "length": 25,
+      "airdate": "1976-10-16",
+      "rating": "6.94"
+     },
+     "27": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829081,
+      "seasonNumber": 1,
+      "episodeNumber": 27,
+      "absoluteEpisodeNumber": 27,
+      "title": {
+       "ja": "マグマ獣驚異の大反撃",
+       "en": "The Magma Beasts` Astounding Counterattack",
+       "x-jat": "Magma Juu Kyoui no Daihangeki"
+      },
+      "airDate": "1976-10-23",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829081/screencap/67b8555fa19a2.jpg",
+      "episode": "27",
+      "anidbEid": 29083,
+      "length": 25,
+      "airdate": "1976-10-23",
+      "rating": "3.04"
+     },
+     "28": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829091,
+      "seasonNumber": 1,
+      "episodeNumber": 28,
+      "absoluteEpisodeNumber": 28,
+      "title": {
+       "ja": "やった! ニューV作戦",
+       "en": "We Did It! Operation: New V",
+       "x-jat": "Yatta! New V Sakusen"
+      },
+      "airDate": "1976-10-30",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829091/screencap/67b8557900c0a.jpg",
+      "episode": "28",
+      "anidbEid": 40187,
+      "length": 25,
+      "airdate": "1976-10-30",
+      "rating": "6.94"
+     },
+     "29": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829101,
+      "seasonNumber": 1,
+      "episodeNumber": 29,
+      "absoluteEpisodeNumber": 29,
+      "title": {
+       "ja": "ああ! 堂々の珍勇士",
+       "en": "Ah! The Odd, Bold Little Heroes",
+       "x-jat": "Aa! Doudou no Chin Yuushi"
+      },
+      "airDate": "1976-11-06",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829101/screencap/67b8558dbe355.jpg",
+      "episode": "29",
+      "anidbEid": 40184,
+      "length": 25,
+      "airdate": "1976-11-06",
+      "rating": "6.94"
+     },
+     "30": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829111,
+      "seasonNumber": 1,
+      "episodeNumber": 30,
+      "absoluteEpisodeNumber": 30,
+      "title": {
+       "ja": "珍メカロケット大殊勲",
+       "en": "The Meritorious Service of Odd Machine Kerot",
+       "x-jat": "Chin Mecha Rocket Daishukun"
+      },
+      "airDate": "1976-11-13",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829111/screencap/67b8559e63916.jpg",
+      "episode": "30",
+      "anidbEid": 40179,
+      "length": 25,
+      "airdate": "1976-11-13",
+      "rating": "6.94"
+     },
+     "31": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829121,
+      "seasonNumber": 1,
+      "episodeNumber": 31,
+      "absoluteEpisodeNumber": 31,
+      "title": {
+       "ja": "電磁を奪う強敵モグマ",
+       "en": "The Powerful Mogma Steals Electromagnetrism",
+       "x-jat": "Denji o Ubau Kyouteki Mogma"
+      },
+      "airDate": "1976-11-20",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829121/screencap/67b855b451bfb.jpg",
+      "episode": "31",
+      "anidbEid": 40182,
+      "length": 25,
+      "airdate": "1976-11-20",
+      "rating": "6.94"
+     },
+     "32": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829131,
+      "seasonNumber": 1,
+      "episodeNumber": 32,
+      "absoluteEpisodeNumber": 32,
+      "title": {
+       "ja": "猛威! 恐怖のツララ弾",
+       "en": "Fury! The Terrifying Icicle Shots!",
+       "x-jat": "Moui! Kyoufu no Tsurara Juu"
+      },
+      "airDate": "1976-11-27",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829131/screencap/67b855c550684.jpg",
+      "episode": "32",
+      "anidbEid": 40175,
+      "length": 25,
+      "airdate": "1976-11-27",
+      "rating": "6.94"
+     },
+     "33": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829141,
+      "seasonNumber": 1,
+      "episodeNumber": 33,
+      "absoluteEpisodeNumber": 33,
+      "title": {
+       "ja": "死闘! 六十秒が勝負だ",
+       "en": "Showdown! Sixty Seconds to Finish It",
+       "x-jat": "Shitou! Roku Juu Byou ga Shoubu Da"
+      },
+      "airDate": "1976-12-04",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829141/screencap/67b855dd34ba4.jpg",
+      "episode": "33",
+      "anidbEid": 40188,
+      "length": 25,
+      "airdate": "1976-12-04",
+      "rating": "6.94"
+     },
+     "34": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829151,
+      "seasonNumber": 1,
+      "episodeNumber": 34,
+      "absoluteEpisodeNumber": 34,
+      "title": {
+       "ja": "Vをのみ込むマグマ獣",
+       "en": "The Magma Beast That Ate V",
+       "x-jat": "V o Nomikomu Magma Juu"
+      },
+      "airDate": "1976-12-11",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829151/screencap/67b855edda612.jpg",
+      "episode": "34",
+      "anidbEid": 40193,
+      "length": 25,
+      "airdate": "1976-12-11",
+      "rating": "6.94"
+     },
+     "35": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829161,
+      "seasonNumber": 1,
+      "episodeNumber": 35,
+      "absoluteEpisodeNumber": 35,
+      "title": {
+       "ja": "コネクション応答なし",
+       "en": "No Response from the Connection",
+       "x-jat": "Connection Outou Nashi"
+      },
+      "airDate": "1976-12-18",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829161/screencap/67b85608ef902.jpg",
+      "episode": "35",
+      "anidbEid": 40170,
+      "length": 25,
+      "airdate": "1976-12-18",
+      "rating": "6.94"
+     },
+     "36": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829171,
+      "seasonNumber": 1,
+      "episodeNumber": 36,
+      "absoluteEpisodeNumber": 36,
+      "title": {
+       "ja": "消える敵ドローンの謎",
+       "en": "The Mystery of Drone, the Disappearing Enemy",
+       "x-jat": "Kieru Teki Drone no Nazo"
+      },
+      "airDate": "1976-12-25",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829171/screencap/67b8561a2a4ad.jpg",
+      "episode": "36",
+      "anidbEid": 40172,
+      "length": 25,
+      "airdate": "1976-12-25",
+      "rating": "6.94"
+     },
+     "37": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829181,
+      "seasonNumber": 1,
+      "episodeNumber": 37,
+      "absoluteEpisodeNumber": 37,
+      "title": {
+       "ja": "女王の罠! 豹馬危うし",
+       "en": "The Queen`s Trap! Hyoma in Peril",
+       "x-jat": "Joou no Wana! Hyouba Ayaushi"
+      },
+      "airDate": "1977-01-01",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829181/screencap/67b85633a6af0.jpg",
+      "episode": "37",
+      "anidbEid": 40191,
+      "length": 25,
+      "airdate": "1977-01-01",
+      "rating": "6.94"
+     },
+     "38": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829191,
+      "seasonNumber": 1,
+      "episodeNumber": 38,
+      "absoluteEpisodeNumber": 38,
+      "title": {
+       "ja": "ロペットは蛙が苦手!",
+       "en": "Ropet Hates Frogs!",
+       "x-jat": "Ropet wa Kaeru ga Nigate!"
+      },
+      "airDate": "1977-01-08",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829191/screencap/67b8564798f10.jpg",
+      "episode": "38",
+      "anidbEid": 40177,
+      "length": 25,
+      "airdate": "1977-01-08",
+      "rating": "6.94"
+     },
+     "39": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829201,
+      "seasonNumber": 1,
+      "episodeNumber": 39,
+      "absoluteEpisodeNumber": 39,
+      "title": {
+       "ja": "男だ大作! ど根性戦法",
+       "en": "The Manly Daisaku! A Gutsy Plan",
+       "x-jat": "Otoko Da Taisaku! Dokonjou Senpou"
+      },
+      "airDate": "1977-01-15",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829201/screencap/67b8565782589.jpg",
+      "episode": "39",
+      "anidbEid": 40173,
+      "length": 25,
+      "airdate": "1977-01-15",
+      "rating": "10.00"
+     },
+     "40": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829211,
+      "seasonNumber": 1,
+      "episodeNumber": 40,
+      "absoluteEpisodeNumber": 40,
+      "title": {
+       "ja": "衝撃! ちずるは偽物だ",
+       "en": "Shock! Chizuru Is an Impostor",
+       "x-jat": "Shougeki! Chizuru wa Nisemono Da"
+      },
+      "airDate": "1977-01-29",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829211/screencap/67b8566d9bd15.jpg",
+      "episode": "40",
+      "anidbEid": 40189,
+      "length": 25,
+      "airdate": "1977-01-29",
+      "rating": "6.94"
+     },
+     "41": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829221,
+      "seasonNumber": 1,
+      "episodeNumber": 41,
+      "absoluteEpisodeNumber": 41,
+      "title": {
+       "ja": "卑怯! 悪魔の人質作戦",
+       "en": "The Despicable Hostage Plan",
+       "x-jat": "Hikyou! Akuma no Hitojichi Sakusen"
+      },
+      "airDate": "1977-02-05",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829221/screencap/67b856816abb9.jpg",
+      "episode": "41",
+      "anidbEid": 40181,
+      "length": 25,
+      "airdate": "1977-02-05",
+      "rating": "6.94"
+     },
+     "42": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829231,
+      "seasonNumber": 1,
+      "episodeNumber": 42,
+      "absoluteEpisodeNumber": 42,
+      "title": {
+       "ja": "清き瞳の暗殺者",
+       "en": "The Innocent Assassin",
+       "x-jat": "Kiyoki Hitomi no Ansatsusha"
+      },
+      "airDate": "1977-02-12",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829231/screencap/67b8569a38ddd.jpg",
+      "episode": "42",
+      "anidbEid": 40174,
+      "length": 25,
+      "airdate": "1977-02-12",
+      "rating": "3.04"
+     },
+     "43": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829241,
+      "seasonNumber": 1,
+      "episodeNumber": 43,
+      "absoluteEpisodeNumber": 43,
+      "title": {
+       "ja": "女帝の趣味は豹馬狩り",
+       "en": "The Empress` Hobby Is Hunting Hyoma",
+       "x-jat": "Nyotei no Shumi wa Hyoubakari"
+      },
+      "airDate": "1977-02-19",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829241/screencap/67b856af7389e.jpg",
+      "episode": "43",
+      "anidbEid": 40180,
+      "length": 25,
+      "airdate": "1977-02-19",
+      "rating": "6.94"
+     },
+     "44": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829251,
+      "seasonNumber": 1,
+      "episodeNumber": 44,
+      "absoluteEpisodeNumber": 44,
+      "title": {
+       "ja": "見事! ケロット撹乱戦術",
+       "en": "Brilliant! Kerot`s Diversion Tactics",
+       "x-jat": "Migoto! Kerotto Kakuran Senjutsu"
+      },
+      "airDate": "1977-03-05",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829251/screencap/67b856c52d0fc.jpg",
+      "episode": "44",
+      "anidbEid": 40195,
+      "length": 25,
+      "airdate": "1977-03-05",
+      "rating": "3.04"
+     },
+     "45": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829261,
+      "seasonNumber": 1,
+      "episodeNumber": 45,
+      "absoluteEpisodeNumber": 45,
+      "title": {
+       "ja": "敵の秘策! スピン封じ",
+       "en": "The Secret Enemy Plan! Sealing the Spin",
+       "x-jat": "Teki no Hisaku! Spin Fuuji"
+      },
+      "airDate": "1977-03-19",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829261/screencap/67b856dd86324.jpg",
+      "episode": "45",
+      "anidbEid": 40190,
+      "length": 25,
+      "airdate": "1977-03-19",
+      "rating": "3.04"
+     },
+     "46": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829271,
+      "seasonNumber": 1,
+      "episodeNumber": 46,
+      "absoluteEpisodeNumber": 46,
+      "title": {
+       "ja": "仮装舞踏会は死の香り",
+       "en": "A Scent of Death at a Masquerade Ball",
+       "x-jat": "Kasou Butoukai wa Shi no Kaori"
+      },
+      "airDate": "1977-03-26",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829271/screencap/67b856f45dd69.jpg",
+      "episode": "46",
+      "anidbEid": 40186,
+      "length": 25,
+      "airdate": "1977-03-26",
+      "rating": "10.00"
+     },
+     "47": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829281,
+      "seasonNumber": 1,
+      "episodeNumber": 47,
+      "absoluteEpisodeNumber": 47,
+      "title": {
+       "ja": "ダンゲル捕虜となる!",
+       "en": "Dangel Is a Prisoner of War!",
+       "x-jat": "Dangel Horyo to Naru!"
+      },
+      "airDate": "1977-04-02",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829281/screencap/67b85731657b2.jpg",
+      "episode": "47",
+      "anidbEid": 40196,
+      "length": 25,
+      "airdate": "1977-04-02",
+      "rating": "3.04"
+     },
+     "48": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829291,
+      "seasonNumber": 1,
+      "episodeNumber": 48,
+      "absoluteEpisodeNumber": 48,
+      "title": {
+       "ja": "敵に超強力ロボ出現!",
+       "en": "A Powerful Enemy Robot Appears!",
+       "x-jat": "Teki ni Chou Kyouryoku Robo Shutsugen!"
+      },
+      "airDate": "1977-04-09",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829291/screencap/67b8575cd3bd8.jpg",
+      "episode": "48",
+      "anidbEid": 40171,
+      "length": 25,
+      "airdate": "1977-04-09",
+      "rating": "3.04"
+     },
+     "49": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829301,
+      "seasonNumber": 1,
+      "episodeNumber": 49,
+      "absoluteEpisodeNumber": 49,
+      "title": {
+       "ja": "体当たり! ジェット2号",
+       "en": "Slam It! Jet No. 2",
+       "x-jat": "Karada Atari! Jet 2 Gou"
+      },
+      "airDate": "1977-04-23",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829301/screencap/67b8576f23c63.jpg",
+      "episode": "49",
+      "anidbEid": 40183,
+      "length": 25,
+      "airdate": "1977-04-23",
+      "rating": "6.94"
+     },
+     "50": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829311,
+      "seasonNumber": 1,
+      "episodeNumber": 50,
+      "absoluteEpisodeNumber": 50,
+      "title": {
+       "ja": "三段変身獣スネーグル",
+       "en": "Triple Transformer Snagel",
+       "x-jat": "Sandan Henshin Juu Snagel"
+      },
+      "airDate": "1977-04-30",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829311/screencap/67b85785c7279.jpg",
+      "episode": "50",
+      "anidbEid": 40185,
+      "length": 25,
+      "airdate": "1977-04-30",
+      "rating": "3.04"
+     },
+     "51": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829321,
+      "seasonNumber": 1,
+      "episodeNumber": 51,
+      "absoluteEpisodeNumber": 51,
+      "title": {
+       "ja": "奇策! 十三ロボ群襲来",
+       "en": "Scheme! The Juzo Robot Army Attacks",
+       "x-jat": "Kisaku! Juusan Robogun Shuurai"
+      },
+      "airDate": "1977-05-07",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829321/screencap/67b857972f4d9.jpg",
+      "episode": "51",
+      "anidbEid": 40194,
+      "length": 25,
+      "airdate": "1977-05-07",
+      "rating": "3.04"
+     },
+     "52": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829331,
+      "seasonNumber": 1,
+      "episodeNumber": 52,
+      "absoluteEpisodeNumber": 52,
+      "title": {
+       "ja": "ダンゲル落日に死す!",
+       "en": "Dangel Dies in the Setting Sun!",
+       "x-jat": "Dangel Rakujitsu ni Shisu!"
+      },
+      "airDate": "1977-05-14",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829331/screencap/67b857cb386b8.jpg",
+      "episode": "52",
+      "anidbEid": 40178,
+      "length": 25,
+      "airdate": "1977-05-14",
+      "rating": "6.94"
+     },
+     "53": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829341,
+      "seasonNumber": 1,
+      "episodeNumber": 53,
+      "absoluteEpisodeNumber": 53,
+      "title": {
+       "ja": "コネクションの最後!",
+       "en": "The End of the Connection!",
+       "x-jat": "Connection no Saigo!"
+      },
+      "airDate": "1977-05-21",
+      "runtime": 25,
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829341/screencap/67b857e076130.jpg",
+      "episode": "53",
+      "anidbEid": 40176,
+      "length": 25,
+      "airdate": "1977-05-21",
+      "rating": "6.94"
+     },
+     "54": {
+      "tvdbShowId": 146511,
+      "tvdbId": 1829351,
+      "seasonNumber": 1,
+      "episodeNumber": 54,
+      "absoluteEpisodeNumber": 54,
+      "title": {
+       "ja": "平和の使者Vは不滅だ",
+       "en": "V, the Invincible Messenger of Peace",
+       "x-jat": "Heiwa no Shisha V wa Fumetsu Da"
+      },
+      "airDate": "1977-05-28",
+      "runtime": 25,
+      "finaleType": "series",
+      "image": "https://artworks.thetvdb.com/banners/v4/episode/1829351/screencap/67b857f092ff0.jpg",
+      "episode": "54",
+      "anidbEid": 40192,
+      "length": 25,
+      "airdate": "1977-05-28",
+      "rating": "3.04"
+     },
+     "S1": {
+      "tvdbShowId": 146511,
+      "tvdbId": 5010050,
+      "seasonNumber": 0,
+      "episodeNumber": 1,
+      "title": {
+       "en": "Spring Festival `77"
+      },
+      "runtime": 25,
+      "episode": "S1",
+      "anidbEid": 127668,
+      "length": 25,
+      "airdate": ""
+     }
+    },
+    "episodeCount": 54,
+    "specialCount": 1,
+    "images": [
+     {
+      "coverType": "Banner",
+      "url": "https://artworks.thetvdb.com/banners/graphical/146511-g.jpg"
+     },
+     {
+      "coverType": "Poster",
+      "url": "https://artworks.thetvdb.com/banners/posters/146511-3.jpg"
+     },
+     {
+      "coverType": "Fanart",
+      "url": "https://artworks.thetvdb.com/banners/fanart/original/146511-1.jpg"
+     }
+    ],
+    "mappings": {
+     "animeplanet_id": "chou-denji-robo-combattler-v",
+     "kitsu_id": 955,
+     "mal_id": 1068,
+     "type": "TV",
+     "anilist_id": 1068,
+     "anisearch_id": 151,
+     "anidb_id": 1814,
+     "notifymoe_id": null,
+     "livechart_id": 6543,
+     "thetvdb_id": 146511,
+     "imdb_id": "tt0159856",
+     "themoviedb_id": "44741"
+    }
+   },
+   "aniZipMappingFetch": {
+    "version": "ani-zip-target-mapping-fetch-v1",
+    "endpoint": "https://api.ani.zip/mappings?anilist_id=1068",
+    "anilistId": 1068,
+    "outcome": "response",
+    "httpStatus": 200,
+    "attempts": 1,
+    "responseSha256": "0a76f9fa1cda65a8ebf36fbacec0acff405a7d4b547b300c442593e6bb04f6d2",
+    "responseBytes": 24781,
+    "parsedMappingSha256": "0a76f9fa1cda65a8ebf36fbacec0acff405a7d4b547b300c442593e6bb04f6d2"
+   },
+   "extrasParentMedia": null,
+   "parentAniZipMapping": null,
+   "parentAniZipMappingFetch": null,
+   "prequelGraph": {
+    "resolverAvailable": true,
+    "truncated": false,
+    "media": [],
+    "unresolvedIds": []
+   },
+   "sequelGraph": {
+    "resolverAvailable": true,
+    "media": [],
+    "unresolvedIds": []
+   },
+   "year": {
+    "source": "media_start_date_year",
+    "value": 1976
+   },
+   "runtimeTarget": {
+    "idMal": 1068,
+    "displayTitle": "Chou Denji Robo Combattler V",
+    "title": "Chou Denji Robo Combattler V",
+    "english": "Combattler V",
+    "enabled": true,
+    "behind": 0,
+    "listStatus": "PLANNING",
+    "duration": 25,
+    "groupScope": "autograb",
+    "airing": false,
+    "airingEvaluatedAt": 1792913103473,
+    "airingTimeZone": "Europe/Berlin",
+    "airingLocalDate": "2026-10-25",
+    "rankingNow": 1792913103473,
+    "evaluationYear": 2026,
+    "mediaIsAdult": false,
+    "mediaGenres": [
+     "Adventure",
+     "Mecha",
+     "Sci-Fi"
+    ],
+    "airedAt": null
+   }
+  },
+  "targetEvidenceSha256": "177c6e8a778168b9516290e5692ca98ab912ab6c5f875723e53693b8704c76b7"
+ },
+ "selected": {
+  "title": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]",
+  "infoHash": "7f4c6e0d87f13ba740e7f2e3e384a190c68a6a02",
+  "pubDate": null,
+  "host": "nyaa"
+ },
+ "selectedFiles": [
+  "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 01 (480p BD)[scs][F2F387E4].mkv"
+ ],
+ "fileCount": 54,
+ "manifest": {
+  "infoHash": "7f4c6e0d87f13ba740e7f2e3e384a190c68a6a02",
+  "name": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]",
+  "files": [
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 01 (480p BD)[scs][F2F387E4].mkv",
+    "length": 404492859
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 02 (480p BD)[scs][84AF5145].mkv",
+    "length": 403253611
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 03 (480p BD)[scs][3D9CBE68].mkv",
+    "length": 393143587
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 04 (480p BD)[scs][4407CB90].mkv",
+    "length": 387775039
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 05 (480p BD)[scs][6424EBFD].mkv",
+    "length": 377944689
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 06 (480p BD)[scs][F1FD70A2].mkv",
+    "length": 386964781
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 07 (480p BD)[scs][BE295FFB].mkv",
+    "length": 387526195
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 08 (480p BD)[scs][7E19F7C6].mkv",
+    "length": 410415742
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 09 (480p BD)[scs][87B381CE].mkv",
+    "length": 394349718
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 10 (480p BD)[scs][1616BA37].mkv",
+    "length": 371535282
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 11 (480p BD)[scs][CE6E3C71].mkv",
+    "length": 386298285
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 12 (480p BD)[scs][CED85853].mkv",
+    "length": 363018457
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 13 (480p BD)[scs][0065D391].mkv",
+    "length": 409270292
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 14 (480p BD)[scs][D506F623].mkv",
+    "length": 346261592
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 15 (480p BD)[scs][0EFF18EC].mkv",
+    "length": 361844063
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 16 (480p BD)[scs][8CAEC83D].mkv",
+    "length": 446889816
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 17 (480p BD)[scs][E423EB6B].mkv",
+    "length": 432117045
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 18 (480p BD)[scs][AD5AEFB5].mkv",
+    "length": 448141530
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 19 (480p BD)[scs][200ABEEC].mkv",
+    "length": 419060379
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 20 (480p BD)[scs][404B24BF].mkv",
+    "length": 417823365
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 21 (480p BD)[scs][3428375E].mkv",
+    "length": 407744860
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 22 (480p BD)[scs][E7B3680C].mkv",
+    "length": 449136749
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 23 (480p BD)[scs][0CCA1823].mkv",
+    "length": 425427164
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 24 (480p BD)[scs][B6064439].mkv",
+    "length": 434105652
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 25 (480p BD)[scs][2021857B].mkv",
+    "length": 429750814
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 26 (480p BD)[scs][D9030941].mkv",
+    "length": 388703421
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 27 (480p BD)[scs][F2592187].mkv",
+    "length": 410252542
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 28 (480p BD)[scs][0922E733].mkv",
+    "length": 417293203
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 29 (480p BD)[scs][C7069793].mkv",
+    "length": 402287218
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 30 (480p BD)[scs][06C8A25F].mkv",
+    "length": 392331718
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 31 (480p BD)[scs][1B69E92E].mkv",
+    "length": 443190567
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 32 (480p BD)[scs][04D60CB7].mkv",
+    "length": 438098905
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 33 (480p BD)[scs][BA33BAFA].mkv",
+    "length": 396555857
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 34 (480p BD)[scs][E4EE5209].mkv",
+    "length": 406936839
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 35 (480p BD)[scs][39172B76].mkv",
+    "length": 405644641
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 36 (480p BD)[scs][B037CFE8].mkv",
+    "length": 409884946
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 37 (480p BD)[scs][328E174E].mkv",
+    "length": 368880825
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 38 (480p BD)[scs][C001527D].mkv",
+    "length": 410959289
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 39 (480p BD)[scs][F749B693].mkv",
+    "length": 422568340
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 40 (480p BD)[scs][81A892DA].mkv",
+    "length": 413413427
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 41 (480p BD)[scs][09D0DA54].mkv",
+    "length": 423878232
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 42 (480p BD)[scs][3CC6B40D].mkv",
+    "length": 406301657
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 43 (480p BD)[scs][3DE623D5].mkv",
+    "length": 468511502
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 44 (480p BD)[scs][EDF5A053].mkv",
+    "length": 411299502
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 45 (480p BD)[scs][802B3E32].mkv",
+    "length": 420336729
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 46 (480p BD)[scs][E435F1A4].mkv",
+    "length": 411157400
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 47 (480p BD)[scs][7C872C87].mkv",
+    "length": 398856153
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 48 (480p BD)[scs][67D25247].mkv",
+    "length": 393802024
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 49 (480p BD)[scs][B97108A7].mkv",
+    "length": 415805682
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 50 (480p BD)[scs][4FA17CFF].mkv",
+    "length": 436522448
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 51 (480p BD)[scs][28C5F288].mkv",
+    "length": 395134946
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 52 (480p BD)[scs][F28A8EFF].mkv",
+    "length": 429498387
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 53 (480p BD)[scs][444E7DCE].mkv",
+    "length": 418475737
+   },
+   {
+    "path": "Chou Denji Robo Combattler V (1976)(480p BD)[scs]/Chodenji Robo Combattler V - 54 (480p BD)[scs][7BF5B6F4].mkv",
+    "length": 396913533
+   }
+  ]
+ }
+}

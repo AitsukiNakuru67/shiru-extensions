@@ -1,0 +1,4624 @@
+{
+"karaNoKyoukai8": {
+"show": 6954,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 6954,
+"idMal": 6954,
+"aliasOwners": [],
+"displayTitle": "Kara no Kyoukai: Shuushou",
+"title": "Kara no Kyoukai: Shuushou",
+"english": "the Garden of sinners Chapter 8: The Final Chapter",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Kara no Kyoukai: Shuushou",
+"the Garden of sinners Chapter 8: The Final Chapter",
+"The Garden of Sinners: Epilogue"
+],
+"titles": [
+"the Garden of sinners Chapter 8 The Final Chapter",
+"the garden of sinners chapter 8 the final chapter",
+"the Garden of sinners Chapter 8: The Final Chapter",
+"Kara no Kyoukai Shuushou",
+"kara no kyoukai shuushou",
+"Kara no Kyoukai: Shuushou",
+"The Garden of Sinners Epilogue",
+"the garden of sinners epilogue",
+"The Garden of Sinners: Epilogue"
+],
+"mappingTitles": [],
+"format": "OVA",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": 8,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1,
+8
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2011-02-01T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2011,
+"duration": 33,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Mystery",
+"Psychological",
+"Supernatural"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"空の境界 終章"
+],
+"relatedTitles": [
+{
+"id": 5205,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2009,
+"premiered": 20090808,
+"titles": [
+"Kara no Kyoukai: Satsujin Kousatsu (Kou)",
+"the Garden of sinners Chapter 7: ……not nothing heart. (Murder Speculation Part B)",
+"The Garden of Sinners: Murder Speculation Part B (...not nothing heart.)"
+]
+},
+{
+"id": 14807,
+"nodeType": "ANIME",
+"relationType": "SEQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2013,
+"premiered": 20130916,
+"titles": [
+"Kara no Kyoukai: Mirai Fukuin",
+"the Garden of sinners -recalled out summer-",
+"The Garden of Sinners: Future Gospel"
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "d601221ec6f7de4dc504c226d62aacb2aee65bef8f14f1ec167834e456319769",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "fb2555dc892395c407a1f2e02f15d6a9bac09fe2e2fb64b0fdffab14452b43cb"
+},
+"candidate": {
+"title": "[JacobSwaggedUp] Kara no Kyoukai 8: Shuushou | the Garden of sinners Chapter 8: The Final Chapter | Kara no Kyoukai: Epilogue | The Garden of Sinners Epilogue (BD 1280x720) [MP4 Movie]",
+"infoHash": "6ddb23a0980580caba3795e9cee02d5abe93a9f4",
+"size": 745222963,
+"seeders": 1,
+"host": "nyaa",
+"pubDate": "Sat, 06 Mar 2021 23:16:17 -0000",
+"date": "Sat, 06 Mar 2021 23:16:17 -0000",
+"guid": "https://nyaa.si/view/1353403",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "6ddb23a0980580caba3795e9cee02d5abe93a9f4",
+"name": "[JacobSwaggedUp] Kara no Kyoukai 8 - Shuushou (BD 1280x720)",
+"files": [
+{
+"path": "[JacobSwaggedUp] Kara no Kyoukai 8 - Shuushou (BD 1280x720)/[JacobSwaggedUp] Kara no Kyoukai 8 - Shuushou (BD 1280x720).mp4",
+"length": 745250635
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"lupinFujiko": {
+"show": 20914,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 20914,
+"idMal": 1431,
+"aliasOwners": [
+{
+"key": "lupiniii|1|1",
+"id": 1412,
+"episodes": 23,
+"year": 1971,
+"premiered": 19711024,
+"ended": 19720326,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 301,
+"chain": [
+1425,
+1426,
+20906,
+100957,
+134623
+],
+"main": true
+},
+{
+"key": "lupiniii|1|1",
+"id": 13203,
+"episodes": 13,
+"year": 2012,
+"premiered": 20120405,
+"ended": 20120628,
+"format": "TV",
+"native": "3ioo2",
+"spellings": [
+"0"
+],
+"reach": 13,
+"chain": []
+},
+{
+"key": "lupiniii|1|1",
+"id": 107313,
+"episodes": 1,
+"year": 2019,
+"premiered": 20190531,
+"ended": 20190531,
+"format": "MOVIE",
+"native": "5a1ka",
+"spellings": [
+"0"
+],
+"later": true
+},
+{
+"key": "lupiniii|1|1",
+"id": 104257,
+"episodes": 1,
+"year": 2018,
+"premiered": 20180725,
+"ended": 20180725,
+"format": "OVA",
+"native": "2z8ac",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "lupiniii|1|1",
+"id": 9035,
+"episodes": 1,
+"year": 2009,
+"premiered": 20090826,
+"format": "MUSIC",
+"native": null,
+"spellings": [
+"0"
+]
+},
+{
+"key": "lupiniii|1|4",
+"id": 20906,
+"episodes": 24,
+"year": 2015,
+"premiered": 20150829,
+"ended": 20151130,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 73,
+"chain": [
+100957,
+134623
+]
+},
+{
+"key": "lupiniii|1|4",
+"id": 21822,
+"episodes": 2,
+"year": 2015,
+"premiered": 20150906,
+"ended": 20151122,
+"format": "SPECIAL",
+"native": "2bobo",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "lupiniii|1|5",
+"id": 100957,
+"episodes": 24,
+"year": 2018,
+"premiered": 20180404,
+"ended": 20180919,
+"format": "TV",
+"native": "5z6cb",
+"spellings": [
+"0"
+],
+"reach": 49,
+"chain": [
+134623
+]
+},
+{
+"key": "lupiniii|1|5",
+"id": 104257,
+"episodes": 1,
+"year": 2018,
+"premiered": 20180725,
+"ended": 20180725,
+"format": "OVA",
+"native": "2z8ac",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "lupinthe3rd|1|1",
+"id": 1412,
+"episodes": 23,
+"year": 1971,
+"premiered": 19711024,
+"ended": 19720326,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 301,
+"chain": [
+1425,
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "lupin|3|1",
+"id": 1412,
+"episodes": 23,
+"year": 1971,
+"premiered": 19711024,
+"ended": 19720326,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 301,
+"chain": [
+1425,
+1426,
+20906,
+100957,
+134623
+],
+"main": true
+},
+{
+"key": "lupin|3|1",
+"id": 13203,
+"episodes": 13,
+"year": 2012,
+"premiered": 20120405,
+"ended": 20120628,
+"format": "TV",
+"native": "3ioo2",
+"spellings": [
+"0"
+],
+"reach": 13,
+"chain": []
+},
+{
+"key": "lupin|3|1",
+"id": 107313,
+"episodes": 1,
+"year": 2019,
+"premiered": 20190531,
+"ended": 20190531,
+"format": "MOVIE",
+"native": "5a1ka",
+"spellings": [
+"0"
+],
+"later": true
+},
+{
+"key": "lupin|3|1",
+"id": 104257,
+"episodes": 1,
+"year": 2018,
+"premiered": 20180725,
+"ended": 20180725,
+"format": "OVA",
+"native": "2z8ac",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "lupin|3|1",
+"id": 9035,
+"episodes": 1,
+"year": 2009,
+"premiered": 20090826,
+"format": "MUSIC",
+"native": null,
+"spellings": [
+"0"
+]
+},
+{
+"key": "lupin|3|4",
+"id": 20906,
+"episodes": 24,
+"year": 2015,
+"premiered": 20150829,
+"ended": 20151130,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 73,
+"chain": [
+100957,
+134623
+]
+},
+{
+"key": "lupin|3|4",
+"id": 21822,
+"episodes": 2,
+"year": 2015,
+"premiered": 20150906,
+"ended": 20151122,
+"format": "SPECIAL",
+"native": "2bobo",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "lupin|3|5",
+"id": 100957,
+"episodes": 24,
+"year": 2018,
+"premiered": 20180404,
+"ended": 20180919,
+"format": "TV",
+"native": "5z6cb",
+"spellings": [
+"0"
+],
+"reach": 49,
+"chain": [
+134623
+]
+},
+{
+"key": "lupin|3|5",
+"id": 104257,
+"episodes": 1,
+"year": 2018,
+"premiered": 20180725,
+"ended": 20180725,
+"format": "OVA",
+"native": "2z8ac",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 1430,
+"episodes": 1,
+"year": 1979,
+"premiered": 19791215,
+"ended": 19791215,
+"format": "MOVIE",
+"native": "5hy13",
+"spellings": [
+"0"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 1412,
+"episodes": 23,
+"year": 1971,
+"premiered": 19711024,
+"ended": 19720326,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 301,
+"chain": [
+1425,
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 1435,
+"episodes": 1,
+"year": 1978,
+"premiered": 19781216,
+"ended": 19781216,
+"format": "MOVIE",
+"native": "pjod",
+"spellings": [
+"0"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 1419,
+"episodes": 1,
+"year": 1995,
+"premiered": 19950422,
+"ended": 19950422,
+"format": "MOVIE",
+"native": "1nw88",
+"spellings": [
+"0"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 1437,
+"episodes": 1,
+"year": 1998,
+"premiered": 19980724,
+"ended": 19980724,
+"format": "SPECIAL",
+"native": "7ky2x",
+"spellings": [
+"0"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 11777,
+"episodes": 1,
+"year": 2011,
+"premiered": 20111202,
+"ended": 20111202,
+"format": "SPECIAL",
+"native": "77if0",
+"spellings": [
+"0"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 1422,
+"episodes": 1,
+"year": 2000,
+"premiered": 20000728,
+"ended": 20000728,
+"format": "SPECIAL",
+"native": "1p5fc",
+"spellings": [
+"0"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 1424,
+"episodes": 1,
+"year": 2003,
+"premiered": 20030801,
+"ended": 20030801,
+"format": "SPECIAL",
+"native": "8i4pm",
+"spellings": [
+"0"
+]
+},
+{
+"key": "rupansansei|1|1",
+"id": 4851,
+"episodes": 1,
+"year": 2006,
+"premiered": 20060908,
+"ended": 20060908,
+"format": "SPECIAL",
+"native": "2bnpn",
+"spellings": [
+"0"
+]
+},
+{
+"key": "lupinthe3rd|3|1",
+"id": 1412,
+"episodes": 23,
+"year": 1971,
+"premiered": 19711024,
+"ended": 19720326,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 301,
+"chain": [
+1425,
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "rupansansei|3|1",
+"id": 1412,
+"episodes": 23,
+"year": 1971,
+"premiered": 19711024,
+"ended": 19720326,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 301,
+"chain": [
+1425,
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "lupinthe3rd|1|4",
+"id": 20906,
+"episodes": 24,
+"year": 2015,
+"premiered": 20150829,
+"ended": 20151130,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 73,
+"chain": [
+100957,
+134623
+]
+},
+{
+"key": "lupinthe3rd|1|5",
+"id": 100957,
+"episodes": 24,
+"year": 2018,
+"premiered": 20180404,
+"ended": 20180919,
+"format": "TV",
+"native": "5z6cb",
+"spellings": [
+"0"
+],
+"reach": 49,
+"chain": [
+134623
+]
+},
+{
+"key": "lupin|3|2",
+"id": 1425,
+"episodes": 155,
+"year": 1977,
+"premiered": 19771003,
+"ended": 19801006,
+"format": "TV",
+"native": "7mn5e",
+"spellings": [
+"0"
+],
+"reach": 278,
+"chain": [
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "lupiniii|1|2",
+"id": 1425,
+"episodes": 155,
+"year": 1977,
+"premiered": 19771003,
+"ended": 19801006,
+"format": "TV",
+"native": "7mn5e",
+"spellings": [
+"0"
+],
+"reach": 278,
+"chain": [
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "lupinthe3rd|1|2",
+"id": 1425,
+"episodes": 155,
+"year": 1977,
+"premiered": 19771003,
+"ended": 19801006,
+"format": "TV",
+"native": "7mn5e",
+"spellings": [
+"0"
+],
+"reach": 278,
+"chain": [
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "rupansansei|1|2",
+"id": 1425,
+"episodes": 155,
+"year": 1977,
+"premiered": 19771003,
+"ended": 19801006,
+"format": "TV",
+"native": "7mn5e",
+"spellings": [
+"0"
+],
+"reach": 278,
+"chain": [
+1426,
+20906,
+100957,
+134623
+]
+},
+{
+"key": "lupin|3|6",
+"id": 134623,
+"episodes": 25,
+"year": 2021,
+"premiered": 20211010,
+"ended": 20220327,
+"format": "TV",
+"native": "5uymu",
+"spellings": [
+"0"
+],
+"reach": 25,
+"chain": []
+},
+{
+"key": "lupiniii|1|6",
+"id": 134623,
+"episodes": 25,
+"year": 2021,
+"premiered": 20211010,
+"ended": 20220327,
+"format": "TV",
+"native": "5uymu",
+"spellings": [
+"0"
+],
+"reach": 25,
+"chain": []
+},
+{
+"key": "lupinthe3rd|1|6",
+"id": 134623,
+"episodes": 25,
+"year": 2021,
+"premiered": 20211010,
+"ended": 20220327,
+"format": "TV",
+"native": "5uymu",
+"spellings": [
+"0"
+],
+"reach": 25,
+"chain": []
+},
+{
+"key": "lupin|3|3",
+"id": 1426,
+"episodes": 50,
+"year": 1984,
+"premiered": 19840303,
+"ended": 19850928,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 123,
+"chain": [
+20906,
+100957,
+134623
+]
+},
+{
+"key": "lupiniii|1|3",
+"id": 1426,
+"episodes": 50,
+"year": 1984,
+"premiered": 19840303,
+"ended": 19850928,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 123,
+"chain": [
+20906,
+100957,
+134623
+]
+},
+{
+"key": "rupansansei|1|3",
+"id": 1426,
+"episodes": 50,
+"year": 1984,
+"premiered": 19840303,
+"ended": 19850928,
+"format": "TV",
+"native": "2bobo",
+"spellings": [
+"0"
+],
+"reach": 123,
+"chain": [
+20906,
+100957,
+134623
+]
+},
+{
+"key": "lupin|8|1",
+"id": 13249,
+"episodes": 1,
+"year": 2012,
+"premiered": 20120328,
+"ended": 20120328,
+"format": "SPECIAL",
+"native": "4tglk",
+"spellings": [
+"0"
+]
+}
+],
+"displayTitle": "Lupin III: Ai no Da Capo - Fujiko's Unlucky Days",
+"title": "Lupin III: Ai no Da Capo - Fujiko's Unlucky Days",
+"english": "Lupin the 3rd: The Columbus Files",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Lupin III: Ai no Da Capo - Fujiko's Unlucky Days",
+"Lupin the 3rd: The Columbus Files",
+"Lupin III: The Columbus Files",
+"Lupin III - L'amore da capo: Fujiko's Unlucky Days",
+"Rupan Sansei: Ai no da capo - Fujiko`s Unlucky Days"
+],
+"titles": [
+"Rupan Sansei: Ai no da capo - Fujiko`s Unlucky Days",
+"rupan sansei ai no da capo fujiko s unlucky days",
+"Lupin the 3rd The Columbus Files",
+"lupin the 3rd the columbus files",
+"Lupin the 3rd: The Columbus Files",
+"Lupin III: Ai no Da Capo - Fujiko's Unlucky Days",
+"lupin iii ai no da capo fujiko s unlucky days",
+"Lupin III The Columbus Files",
+"lupin iii the columbus files",
+"Lupin III: The Columbus Files",
+"Lupin III",
+"Lupin",
+"lupin iii",
+"lupin",
+"Lupin III - L'amore da capo: Fujiko's Unlucky Days",
+"Lupin - L'amore da capo: Fujiko's Unlucky Days",
+"lupin iii l amore da capo fujiko s unlucky days",
+"lupin l amore da capo fujiko s unlucky days",
+"lupin l amore da capo fujiko s unlucky days 3rd Season",
+"lupin l amore da capo fujiko s unlucky days Season 3",
+"lupin l amore da capo fujiko s unlucky days S3",
+"lupin l amore da capo fujiko s unlucky days III",
+"Lupin III Fujiko's Unlucky Days",
+"lupin iii fujiko s unlucky days"
+],
+"mappingTitles": [
+"Lupin the 3rd: The Columbus Files",
+"Rupan Sansei: Ai no da capo - Fujiko`s Unlucky Days"
+],
+"format": "SPECIAL",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": 20,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1,
+20
+],
+"seasonHint": null,
+"extrasParentSeasonHint": 1,
+"anidbAid": 1421,
+"anidbEid": 15229,
+"episodeAirDate": "1999-07-29T15:00:00.000Z",
+"followingAirDate": "1999-07-29T15:00:00.000Z",
+"startAirDate": "1999-07-29T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": {
+"own": [
+"tvspecial"
+],
+"other": [],
+"through": 3
+},
+"weeklyRelease": {
+"numbers": [
+1
+],
+"until": "1999-07-28T15:00:00.000Z"
+},
+"year": 1999,
+"duration": 92,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Action",
+"Adventure",
+"Comedy"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"ルパン三世『愛のダ・カーポ ～Fujiko's Unlucky Days』",
+"ルパン三世『愛のダ・カーポ ~Fujiko`s Unlucky Days』",
+"鲁邦三世 爱的记号~ 不二子不幸的一天~"
+],
+"relatedTitles": [
+{
+"id": 1412,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": 23,
+"year": 1971,
+"premiered": 19711024,
+"titles": [
+"Lupin III",
+"Lupin the 3rd",
+"Rupan Sansei",
+"לופין השלישי",
+"Cliffhanger",
+"Cliff Hanger",
+"Lupin III: Parte I",
+"Cliffhanger, o Aventureiro",
+"Люпен III"
+],
+"extras": [
+{
+"id": 1413,
+"year": 2001,
+"premiered": 20010803
+},
+{
+"id": 1414,
+"year": 2005,
+"premiered": 20050722
+},
+{
+"id": 1415,
+"year": 1989,
+"premiered": 19890401
+},
+{
+"id": 1417,
+"year": 1994,
+"premiered": 19940729
+},
+{
+"id": 1418,
+"year": 2002,
+"premiered": 20020726
+},
+{
+"id": 1420,
+"year": 1992,
+"premiered": 19920724
+},
+{
+"id": 1421,
+"year": 1990,
+"premiered": 19900720
+},
+{
+"id": 1422,
+"year": 2000,
+"premiered": 20000728
+},
+{
+"id": 1423,
+"year": 1991,
+"premiered": 19910809
+},
+{
+"id": 1424,
+"year": 2003,
+"premiered": 20030801
+},
+{
+"id": 1427,
+"year": 2002,
+"premiered": 20020403
+},
+{
+"id": 1429,
+"year": 2004,
+"premiered": 20040730
+},
+{
+"id": 1434,
+"year": 1995,
+"premiered": 19950804
+},
+{
+"id": 1436,
+"year": 1996,
+"premiered": 19960802
+},
+{
+"id": 1437,
+"year": 1998,
+"premiered": 19980724
+},
+{
+"id": 1438,
+"year": 1993,
+"premiered": 19930723
+},
+{
+"id": 1439,
+"year": 1997,
+"premiered": 19970801
+},
+{
+"id": 3019,
+"year": 2007,
+"premiered": 20070727
+},
+{
+"id": 4320,
+"year": 2008,
+"premiered": 20080402
+},
+{
+"id": 4851,
+"year": 2006,
+"premiered": 20060908
+},
+{
+"id": 5019,
+"year": 2008,
+"premiered": 20080725
+},
+{
+"id": 6115,
+"year": 2009,
+"premiered": 20090327
+},
+{
+"id": 8097,
+"year": 2010,
+"premiered": 20100212
+},
+{
+"id": 11777,
+"year": 2011,
+"premiered": 20111202
+},
+{
+"id": 13247,
+"year": 2012,
+"premiered": 20120328
+},
+{
+"id": 13249,
+"year": 2012,
+"premiered": 20120328
+},
+{
+"id": 15783,
+"year": 2012,
+"premiered": 20121102
+},
+{
+"id": 16183,
+"year": 2012,
+"premiered": 20121219
+},
+{
+"id": 20141,
+"year": 2013,
+"premiered": 20131116
+},
+{
+"id": 101497,
+"year": 2012,
+"premiered": 20120328
+},
+{
+"id": 105655,
+"year": 2019,
+"premiered": 20190125
+},
+{
+"id": 112658,
+"year": 2019,
+"premiered": 20191129
+},
+{
+"id": 154924,
+"year": 2023,
+"premiered": 20230127
+},
+{
+"id": 155925,
+"year": 2022,
+"premiered": 20221216
+},
+{
+"id": 165682,
+"year": 2009,
+"premiered": 20090422
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "13be54c67043c125ea79ea4301eb7b3e95d1ca34d6bf90b0786c4eaeacebf35e",
+"parentMappingSha256": "c303ba1cbc855f9b7db0f4a3c61374a35271a8783a7fb902f96af12de1f44c98",
+"relationSnapshotSha256": "246015b34c0a01a3f3d25284bfe38e62b661e5bc476eed52882d09b4e768a9fb"
+},
+"candidate": {
+"title": "Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales]",
+"infoHash": "27a915f747b2768e7d78715a23b6d1dde3a428bb",
+"size": 2469606195,
+"seeders": 3,
+"host": "nyaa",
+"pubDate": "Thu, 23 Jul 2020 04:46:47 -0000",
+"date": "Thu, 23 Jul 2020 04:46:47 -0000",
+"guid": "https://nyaa.si/view/1265078",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "27a915f747b2768e7d78715a23b6d1dde3a428bb",
+"name": "Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales]",
+"files": [
+{
+"path": "Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales]/Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales].mkv",
+"length": 2497062481
+},
+{
+"path": "Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales]/Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales].md5",
+"length": 143
+}
+]
+},
+"catalogReference": {
+"version": "animetosho-hash-anidb-v1",
+"url": "https://feed.animetosho.net/json?show=torrent&hash=27a915f747b2768e7d78715a23b6d1dde3a428bb",
+"status": "fetched",
+"json": "{\"is_seadex\":false,\"anidb_aid\":1421,\"anidb_eid\":null,\"anidb_fid\":null,\"anidb_gid\":0,\"anidex_id\":null,\"article_title\":\"Nyaa\",\"article_url\":\"https://nyaa.si/view/1265078\",\"comment\":null,\"deleted\":false,\"files\":[{\"bt2\":null,\"crc32\":\"d555ce1a\",\"ed2k\":\"a9f222bf2734b029317151834d315919\",\"filename\":\"Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales].md5\",\"id\":681434,\"is_archive\":false,\"md5\":\"95c11936f24ae3a2d3de8a69693a008e\",\"name\":\"Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales].md5\",\"processed\":true,\"sha1\":\"3e98e47ae8a302c2eba08f9987bf7c8f5ef10b98\",\"sha256\":\"0ba82f4a2b0026a8db586f645c7a426084f714ecec488945f813aedbbed62999\",\"size\":143,\"torrent_id\":249347,\"vidframe_timestamps\":null},{\"attachments\":[{\"id\":1113151,\"info\":{\"default\":true,\"forced\":false,\"format\":\"ASS\",\"language_code\":\"eng\",\"tracknum\":3},\"size\":null,\"type\":\"subtitle\",\"url\":\"https://storage.animetosho.net/attachments/000f4/26c.xz?filename=Lupin+III+Fujiko%27s+Unlucky+Days+%281999%29+%28BDRip+1440x1080p+x265+HEVC+FLAC%2C+AAC+2.0x2%29%28Dual+Audio%29%5Bsxales%5D_track3.eng.ass.xz\"}],\"bt2\":null,\"crc32\":\"7da24519\",\"ed2k\":\"c0dbfba55c9fc059c3921de60f2a95df\",\"filename\":\"Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales].mkv\",\"id\":736426,\"info\":{\"mediainfo\":\"General\\nUnique ID                                : 139879323587755045706550795742166819649 (0x693BC71D3BF66439574BC9197A8EA341)\\nComplete name                            : Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales].mkv\\nFormat                                   : Matroska\\nFormat version                           : Version 4\\nFile size                                : 2.33 GiB\\nDuration                                 : 1 h 31 min\\nOverall bit rate mode                    : Variable\\nOverall bit rate                         : 3 634 kb/s\\nEncoded date                             : UTC 2020-07-22 02:59:52\\nWriting application                      : mkvmerge v45.0.0 ('Heaven in Pennies') 64-bit\\nWriting library                          : libebml v1.3.10 + libmatroska v1.5.2\\nAttachments                              : A-OTF-ShinGoPr5-Ultra.otf / BOOKOSB.TTF / CronosPro-Semibold.ttf / CronosPro-SemiboldIt.ttf / quaysansmditctt.ttf\\n\\nVideo\\nID                                       : 1\\nFormat                                   : HEVC\\nFormat/Info                              : High Efficiency Video Coding\\nFormat profile                           : Main@L4@Main\\nCodec ID                                 : V_MPEGH/ISO/HEVC\\nDuration                                 : 1 h 31 min\\nBit rate                                 : 2 558 kb/s\\nWidth                                    : 1 440 pixels\\nHeight                                   : 1 080 pixels\\nDisplay aspect ratio                     : 4:3\\nFrame rate mode                          : Constant\\nFrame rate                               : 23.976 (24000/1001) FPS\\nColor space                              : YUV\\nChroma subsampling                       : 4:2:0\\nBit depth                                : 8 bits\\nBits/(Pixel*Frame)                       : 0.069\\nStream size                              : 1.64 GiB (70%)\\nWriting library                          : x265 3.2.1+1-b5c86a64bbbe:[Windows][GCC 9.2.0][64 bit] 8bit+10bit+12bit\\nEncoding settings                        : cpuid=1111039 / frame-threads=2 / numa-pools=4 / wpp / no-pmode / no-pme / no-psnr / no-ssim / log-level=2 / input-csp=1 / input-res=1440x1080 / interlace=0 / total-frames=0 / level-idc=0 / high-tier=1 / uhd-bd=0 / ref=5 / no-allow-non-conformance / no-repeat-headers / annexb / no-aud / no-hrd / info / hash=0 / no-temporal-layers / open-gop / min-keyint=24 / keyint=240 / gop-lookahead=0 / bframes=8 / b-adapt=2 / b-pyramid / bframe-bias=0 / rc-lookahead=80 / lookahead-slices=6 / scenecut=40 / radl=0 / no-splice / no-intra-refresh / ctu=64 / min-cu-size=8 / no-rect / no-amp / max-tu-size=32 / tu-inter-depth=4 / tu-intra-depth=4 / limit-tu=1 / rdoq-level=0 / dynamic-rd=0.00 / no-ssim-rd / signhide / tskip / nr-intra=0 / nr-inter=0 / no-constrained-intra / strong-intra-smoothing / max-merge=5 / limit-refs=1 / no-limit-modes / me=1 / subme=2 / merange=92 / temporal-mvp / no-hme / weightp / no-weightb / no-analyze-src-pics / deblock=1:1 / sao / no-sao-non-deblock / rd=3 / selective-sao=4 / early-skip / rskip / no-fast-intra / tskip-fast / no-cu-lossless / b-intra / no-splitrd-skip / rdpenalty=0 / psy-rd=2.00 / psy-rdoq=0.00 / no-rd-refine / no-lossless / cbqpoffs=0 / crqpoffs=0 / rc=crf / crf=18.0 / qcomp=0.60 / qpstep=4 / stats-write=0 / stats-read=0 / ipratio=1.40 / pbratio=1.30 / aq-mode=1 / aq-strength=0.70 / cutree / zone-count=0 / no-strict-cbr / qg-size=32 / no-rc-grain / qpmax=69 / qpmin=0 / no-const-vbv / sar=1 / overscan=0 / videoformat=5 / range=0 / colorprim=1 / transfer=1 / colormatrix=1 / chromaloc=0 / display-window=0 / cll=0,0 / min-luma=0 / max-luma=255 / log2-max-poc-lsb=8 / vui-timing-info / vui-hrd-info / slices=1 / no-opt-qp-pps / no-opt-ref-list-length-pps / no-multi-pass-opt-rps / scenecut-bias=0.05 / no-opt-cu-delta-qp / no-aq-motion / no-hdr / no-hdr-opt / no-dhdr10-opt / no-idr-recovery-sei / analysis-reuse-level=5 / scale-factor=0 / refine-intra=0 / refine-inter=0 / refine-mv=1 / refine-ctu-distortion=0 / no-limit-sao / ctu-info=0 / no-lowpass-dct / refine-analysis-type=0 / copy-pic=1 / max-ausize-factor=1.0 / no-dynamic-refine / no-single-sei / no-hevc-aq / no-svt / no-field / qp-adaptation-range=1.00\\nDefault                                  : Yes\\nForced                                   : No\\nColor range                              : Limited\\nColor primaries                          : BT.709\\nTransfer characteristics                 : BT.709\\nMatrix coefficients                      : BT.709\\n\\nAudio #1\\nID                                       : 2\\nFormat                                   : FLAC\\nFormat/Info                              : Free Lossless Audio Codec\\nCodec ID                                 : A_FLAC\\nDuration                                 : 1 h 31 min\\nBit rate mode                            : Variable\\nBit rate                                 : 651 kb/s\\nChannel(s)                               : 2 channels\\nChannel layout                           : L R\\nSampling rate                            : 48.0 kHz\\nFrame rate                               : 10.417 FPS (4608 SPF)\\nBit depth                                : 16 bits\\nCompression mode                         : Lossless\\nStream size                              : 427 MiB (18%)\\nLanguage                                 : Japanese\\nDefault                                  : Yes\\nForced                                   : No\\n\\nAudio #2\\nID                                       : 4\\nFormat                                   : AAC LC\\nFormat/Info                              : Advanced Audio Codec Low Complexity\\nCodec ID                                 : A_AAC-2\\nDuration                                 : 1 h 31 min\\nBit rate                                 : 415 kb/s\\nChannel(s)                               : 2 channels\\nChannel layout                           : L R\\nSampling rate                            : 48.0 kHz\\nFrame rate                               : 46.875 FPS (1024 SPF)\\nCompression mode                         : Lossy\\nDelay relative to video                  : 9 ms\\nStream size                              : 272 MiB (11%)\\nLanguage                                 : English\\nDefault                                  : No\\nForced                                   : No\\n\\nText\\nID                                       : 3\\nFormat                                   : ASS\\nCodec ID                                 : S_TEXT/ASS\\nCodec ID/Info                            : Advanced Sub Station Alpha\\nDuration                                 : 1 h 31 min\\nBit rate                                 : 88 b/s\\nCount of elements                        : 1138\\nCompression mode                         : Lossless\\nStream size                              : 59.1 KiB (0%)\\nLanguage                                 : English\\nDefault                                  : Yes\\nForced                                   : No\"},\"is_archive\":false,\"md5\":\"df17d27926999c1e989e9cc3fa5716b4\",\"name\":\"Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales].mkv\",\"processed\":true,\"sha1\":\"6e8e83777b8ee06f1c09e6299e00b0fdfe069d5d\",\"sha256\":\"e4267981127300f240f1709d5e13b2cb5913afbb8dc9b53e5477460d5ac2c4d2\",\"size\":2497062481,\"torrent_id\":249347,\"vidframe_timestamps\":null}],\"id\":249347,\"imdbid\":\"tt0461571\",\"info_hash\":\"27A915F747B2768E7D78715A23B6D1DDE3A428BB\",\"info_hash_v2\":null,\"is_batch\":true,\"is_dupe\":false,\"leechers\":0,\"magnet_uri\":\"magnet:?xt=urn:btih:E6URL52HWJ3I47LYOFNCHNWR3XR2IKF3&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce\",\"nekobt_id\":null,\"num_files\":2,\"nyaa_id\":1265078,\"nyaa_subdom\":null,\"nzb_url\":\"https://feed.animetosho.net/nzb/249347\",\"primary_file_id\":681434,\"seeders\":6,\"source\":\"nyaa\",\"source_id\":\"1265078\",\"status\":\"complete\",\"timestamp\":1595479923,\"title\":\"Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales]\",\"tmdbid\":\"31594\",\"torrent_downloaded_count\":832,\"torrent_name\":\"Lupin III Fujiko's Unlucky Days (1999) (BDRip 1440x1080p x265 HEVC FLAC, AAC 2.0x2)(Dual Audio)[sxales]\",\"torrent_url\":\"https://storage.animetosho.net/legacy_tosho/storage/torrents/27a/915f747b2768e7d78715a23b6d1dde3a428bb.torrent?filename=Lupin+III+Fujiko%27s+Unlucky+Days+%281999%29+%28BDRip+1440x1080p+x265+HEVC+FLAC%2C+AAC+2.0x2%29%28Dual+Audio%29%5Bsxales%5D.torrent\",\"tosho_id\":null,\"total_size\":2497062624,\"tvdb_season\":0,\"tvdbid\":71863,\"website_url\":\"https://nyaa.si/?f=0&c=0_0&q=sxales\"}\n",
+"sha256": "a88a39c57da2a73ad5b9ffa38a310d4bca682681c02961dfd6cfe4098d12c775"
+},
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"doraemon32": {
+"show": 11053,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 11053,
+"idMal": 11053,
+"aliasOwners": [
+{
+"key": "doraemon|1|1",
+"id": 2471,
+"episodes": 1787,
+"year": 1979,
+"premiered": 19790402,
+"ended": 20050318,
+"format": "TV_SHORT",
+"native": "89sme",
+"spellings": [
+"0"
+],
+"reach": null,
+"chain": [
+8687
+],
+"later": true
+},
+{
+"key": "doraemon|1|1",
+"id": 8687,
+"episodes": null,
+"year": 2005,
+"premiered": 20050415,
+"unended": true,
+"format": "TV",
+"native": "89sme",
+"spellings": [
+"0"
+],
+"reach": null,
+"chain": [],
+"later": true
+},
+{
+"key": "doraemon|1|1",
+"id": 501,
+"episodes": 26,
+"year": 1973,
+"premiered": 19730401,
+"ended": 19730930,
+"format": "TV",
+"native": "89sme",
+"spellings": [
+"0"
+],
+"reach": null,
+"chain": [
+2471,
+8687
+]
+},
+{
+"key": "doraemon|1|1",
+"id": 2392,
+"episodes": 1,
+"year": 2006,
+"premiered": 20060304,
+"ended": 20060304,
+"format": "MOVIE",
+"native": "22m52",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "doraemon|1|1",
+"id": 5096,
+"episodes": 1,
+"year": 2008,
+"premiered": 20080308,
+"ended": 20080308,
+"format": "MOVIE",
+"native": "3j7q9",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "doraemon|1|1",
+"id": 2673,
+"episodes": 1,
+"year": 2007,
+"premiered": 20070310,
+"ended": 20070310,
+"format": "MOVIE",
+"native": "1lqc9",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "doraemon|1|1",
+"id": 200644,
+"episodes": 30,
+"year": 1979,
+"premiered": 19791003,
+"format": "SPECIAL",
+"native": "89sme",
+"spellings": [
+"0f"
+]
+}
+],
+"displayTitle": "Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+"title": "Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+"english": null,
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+"Doraemon: En Busca del Escarabajo Dorado",
+"Doraemon: Nobita and the Miracle Island - Animal Adventure",
+"Eiga Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+"Doraemon Movie 32"
+],
+"titles": [
+"Doraemon Movie 32",
+"doraemon movie 32",
+"Doraemon Movie Vol.32",
+"Doraemon Movie Vol. 32",
+"Doraemon Movie Volume 32",
+"doraemon movie Vol.32",
+"doraemon movie Vol. 32",
+"doraemon movie Volume 32",
+"Eiga Doraemon Nobita to Kiseki no",
+"eiga doraemon nobita to kiseki no",
+"Eiga Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+"eiga doraemon nobita to kiseki no shima animal adventure",
+"Doraemon Nobita to Kiseki no",
+"doraemon nobita to kiseki no",
+"Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+"doraemon nobita to kiseki no shima animal adventure",
+"Doraemon En Busca del",
+"doraemon en busca del",
+"Doraemon: En Busca del Escarabajo Dorado",
+"doraemon en busca del escarabajo dorado",
+"Doraemon Nobita and the Miracle",
+"doraemon nobita and the miracle",
+"Doraemon: Nobita and the Miracle Island - Animal Adventure",
+"doraemon nobita and the miracle island animal adventure"
+],
+"mappingTitles": [
+"Doraemon Movie 32",
+"Eiga Doraemon: Nobita to Kiseki no Shima - Animal Adventure"
+],
+"format": "MOVIE",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": 8542,
+"anidbEid": 134194,
+"episodeAirDate": "2012-03-02T15:00:00.000Z",
+"followingAirDate": null,
+"startAirDate": "2012-03-02T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": {
+"own": [
+"completemovie"
+],
+"other": [],
+"through": 1
+},
+"weeklyRelease": {
+"numbers": [
+1
+],
+"until": "2012-03-09T15:00:00.000Z"
+},
+"year": 2012,
+"duration": 100,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Adventure",
+"Comedy",
+"Fantasy"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"ドラえもん のび太と奇跡の島 ～アニマル アドベンチャー～",
+"映画ドラえもん のび太と奇跡の島 ~アニマル アドベンチャー~"
+],
+"relatedTitles": [
+{
+"id": 8687,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": null,
+"year": 2005,
+"premiered": 20050415,
+"titles": [
+"Doraemon (2005)"
+],
+"films": [
+{
+"id": 2392,
+"year": 2006,
+"premiered": 20060304
+},
+{
+"id": 2673,
+"year": 2007,
+"premiered": 20070310
+},
+{
+"id": 5096,
+"year": 2008,
+"premiered": 20080308
+},
+{
+"id": 6930,
+"year": 2009,
+"premiered": 20090307
+},
+{
+"id": 6988,
+"year": 2010,
+"premiered": 20100306
+},
+{
+"id": 10534,
+"year": 2011,
+"premiered": 20110305
+},
+{
+"id": 11053,
+"year": 2012,
+"premiered": 20120303
+},
+{
+"id": 15925,
+"year": 2013,
+"premiered": 20130316
+},
+{
+"id": 19645,
+"year": 2014,
+"premiered": 20140308
+},
+{
+"id": 20515,
+"year": 2014,
+"premiered": 20140808
+},
+{
+"id": 87438,
+"year": 2016,
+"premiered": 20160305
+},
+{
+"id": 99084,
+"year": 2018,
+"premiered": 20180303
+},
+{
+"id": 99085,
+"year": 2017,
+"premiered": 20170304
+},
+{
+"id": 100291,
+"year": 2015,
+"premiered": 20150303
+},
+{
+"id": 106493,
+"year": 2019,
+"premiered": 20190301
+},
+{
+"id": 113669,
+"year": 2020,
+"premiered": 20200807
+},
+{
+"id": 122575,
+"year": 2020,
+"premiered": 20201120
+},
+{
+"id": 126783,
+"year": 2022,
+"premiered": 20220304
+},
+{
+"id": 151896,
+"year": 2023,
+"premiered": 20230303
+},
+{
+"id": 166976,
+"year": 2024,
+"premiered": 20240301
+},
+{
+"id": 182333,
+"year": 2025,
+"premiered": 20250307
+},
+{
+"id": 198368,
+"year": 2026,
+"premiered": 20260227
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "f991f61378646018e84df4fd9c36e445afc0535cf6bf3050ccd3c6052dbb05c3",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "1632e3dc151ba97d916418da9b01aefa89ab716d3af09655b7ef12ca49b84464"
+},
+"candidate": {
+"title": "[ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012) (BDRip 1080p x264 10-bit DD-AC3 2.0)",
+"infoHash": "e364a28318ed4f924aaf0361695077929b288c85",
+"size": 3431018831,
+"seeders": null,
+"host": "animetosho",
+"pubDate": "2026-03-26T18:36:02Z",
+"date": "2026-03-26T18:36:02Z",
+"guid": "600175",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "e364a28318ed4f924aaf0361695077929b288c85",
+"name": "[ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012).mkv",
+"files": [
+{
+"path": "[ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012).mkv",
+"length": 3431018831
+}
+]
+},
+"catalogReference": {
+"version": "animetosho-hash-anidb-v1",
+"url": "https://feed.animetosho.net/json?show=torrent&hash=e364a28318ed4f924aaf0361695077929b288c85",
+"status": "fetched",
+"json": "{\"is_seadex\":false,\"anidb_aid\":8542,\"anidb_eid\":134194,\"anidb_fid\":null,\"anidb_gid\":18333,\"anidex_id\":null,\"article_title\":\"Nyaa\",\"article_url\":\"https://nyaa.si/view/2090493\",\"comment\":null,\"deleted\":false,\"files\":[{\"attachments\":[{\"id\":3372922,\"info\":{\"default\":true,\"forced\":false,\"format\":\"ASS\",\"language_code\":\"eng\",\"tracknum\":4},\"size\":null,\"type\":\"subtitle\",\"url\":\"https://storage.animetosho.net/attachments/002b1/df6.xz?filename=%5BZG%5D+Doraemon+Movie+32+-+Nobita+and+the+Island+of+Miracles+-+Animal+Adventure+%282012%29_track4.eng.ass.xz\"},{\"id\":3491247,\"info\":{\"default\":false,\"forced\":false,\"format\":\"PGS\",\"language_code\":\"eng\",\"tracknum\":3},\"size\":null,\"type\":\"subtitle\",\"url\":\"https://storage.animetosho.net/attachments/002b1/df5.xz?filename=%5BZG%5D+Doraemon+Movie+32+-+Nobita+and+the+Island+of+Miracles+-+Animal+Adventure+%282012%29_track3.eng.sup.xz\"}],\"bt2\":null,\"crc32\":\"fde03c8d\",\"ed2k\":\"7271089a20b6fa6419eddea1dbe630ad\",\"filename\":\"[ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012).mkv\",\"id\":1372221,\"info\":{\"mediainfo\":\"General\\nUnique ID                                : 95699887256394253230677719446307305327 (0x47FF20BB0CCFE2ABE68C34B7D87D776F)\\nComplete name                            : [ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012).mkv\\nFormat                                   : Matroska\\nFormat version                           : Version 4\\nFile size                                : 3.20 GiB\\nDuration                                 : 1 h 40 min\\nOverall bit rate                         : 4 568 kb/s\\nFrame rate                               : 23.976 FPS\\nEncoded date                             : 2026-03-26 18:06:24 UTC\\nWriting application                      : mkvmerge v64.0.0 ('Willows') 64-bit\\nWriting library                          : libebml v1.4.2 + libmatroska v1.6.4\\nAttachments                              : FrancophilSans-Bold.ttf / GOTHICB.TTF / Montara-Gothic.otf / Pooh.ttf / Prototype.ttf / ANNA.ttf / APJapanesefont.ttf / Cabold Comic demo.otf / DK Sugary Pancake.otf / duprrg.ttf / FOT-SeuratProN-B.otf\\n\\nVideo\\nID                                       : 1\\nFormat                                   : AVC\\nFormat/Info                              : Advanced Video Codec\\nFormat profile                           : High 10@L4.1\\nFormat settings                          : CABAC / 4 Ref Frames\\nFormat settings, CABAC                   : Yes\\nFormat settings, Reference frames        : 4 frames\\nCodec ID                                 : V_MPEG4/ISO/AVC\\nDuration                                 : 1 h 40 min\\nBit rate                                 : 4 111 kb/s\\nWidth                                    : 1 920 pixels\\nHeight                                   : 1 080 pixels\\nDisplay aspect ratio                     : 16:9\\nFrame rate mode                          : Constant\\nFrame rate                               : 23.976 (24000/1001) FPS\\nColor space                              : YUV\\nChroma subsampling                       : 4:2:0\\nBit depth                                : 10 bits\\nScan type                                : Progressive\\nBits/(Pixel*Frame)                       : 0.083\\nStream size                              : 2.88 GiB (90%)\\nWriting library                          : x264 core 157 r2935 545de2f\\nEncoding settings                        : cabac=1 / ref=4 / deblock=1:1:1 / analyse=0x3:0x133 / me=umh / subme=10 / psy=1 / psy_rd=0.40:0.00 / mixed_ref=1 / me_range=24 / chroma_me=1 / trellis=2 / 8x8dct=1 / cqm=0 / deadzone=21,11 / fast_pskip=1 / chroma_qp_offset=-2 / threads=12 / lookahead_threads=3 / sliced_threads=0 / nr=0 / decimate=1 / interlaced=0 / bluray_compat=0 / constrained_intra=0 / bframes=10 / b_pyramid=2 / b_adapt=2 / b_bias=0 / direct=3 / weightb=1 / open_gop=0 / weightp=2 / keyint=240 / keyint_min=24 / scenecut=40 / intra_refresh=0 / rc_lookahead=60 / rc=crf / mbtree=1 / crf=16.0 / qcomp=0.60 / qpmin=0 / qpmax=81 / qpstep=4 / vbv_maxrate=150000 / vbv_bufsize=187500 / crf_max=0.0 / nal_hrd=none / filler=0 / ip_ratio=1.40 / aq=1:0.60\\nDefault                                  : Yes\\nForced                                   : No\\nColor range                              : Limited\\nColor primaries                          : BT.709\\nTransfer characteristics                 : BT.709\\nMatrix coefficients                      : BT.709\\n\\nAudio\\nID                                       : 2\\nFormat                                   : AC-3\\nFormat/Info                              : Audio Coding 3\\nCommercial name                          : Dolby Digital\\nCodec ID                                 : A_AC3\\nDuration                                 : 1 h 40 min\\nBit rate mode                            : Constant\\nBit rate                                 : 320 kb/s\\nChannel(s)                               : 2 channels\\nChannel layout                           : L R\\nSampling rate                            : 48.0 kHz\\nFrame rate                               : 31.250 FPS (1536 SPF)\\nCompression mode                         : Lossy\\nDelay relative to video                  : -5 ms\\nStream size                              : 229 MiB (7%)\\nTitle                                    : Stereo\\nService kind                             : Complete Main\\nDefault                                  : Yes\\nForced                                   : No\\n\\nText #1\\nID                                       : 3\\nFormat                                   : PGS\\nMuxing mode                              : zlib\\nCodec ID                                 : S_HDMV/PGS\\nCodec ID/Info                            : Picture based subtitle format used on BDs/HD-DVDs\\nDuration                                 : 1 h 39 min\\nBit rate                                 : 253 kb/s\\nFrame rate                               : 1.458 FPS\\nCount of elements                        : 8733\\nStream size                              : 181 MiB (6%)\\nLanguage                                 : English\\nDefault                                  : No\\nForced                                   : No\\n\\nText #2\\nID                                       : 4\\nFormat                                   : ASS\\nCodec ID                                 : S_TEXT/ASS\\nCodec ID/Info                            : Advanced Sub Station Alpha\\nDuration                                 : 1 h 40 min\\nBit rate                                 : 109 b/s\\nFrame rate                               : 0.251 FPS\\nCount of elements                        : 1505\\nCompression mode                         : Lossless\\nStream size                              : 80.0 KiB (0%)\\nLanguage                                 : English\\nDefault                                  : Yes\\nForced                                   : No\\n\\nMenu\"},\"is_archive\":false,\"md5\":\"4b973e32628a227b893f1522a39346ce\",\"name\":\"[ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012).mkv\",\"processed\":true,\"sha1\":\"c5792075670878008d5f29189321d9e8ec86f5b0\",\"sha256\":\"aed15d1faeafb6740a80d9884e2beb2411328c06198b35cf421ea03f5db3e1fb\",\"size\":3431018831,\"torrent_id\":600175,\"vidframe_timestamps\":null}],\"id\":600175,\"imdbid\":\"tt2271315\",\"info_hash\":\"E364A28318ED4F924AAF0361695077929B288C85\",\"info_hash_v2\":null,\"is_batch\":false,\"is_dupe\":false,\"leechers\":9,\"magnet_uri\":\"magnet:?xt=urn:btih:4NSKFAYY5VHZESVPANQWSUDXSKNSRDEF&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce\",\"nekobt_id\":null,\"num_files\":1,\"nyaa_id\":2090493,\"nyaa_subdom\":null,\"nzb_url\":\"https://feed.animetosho.net/nzb/600175\",\"primary_file_id\":1372221,\"seeders\":5,\"source\":\"nyaa\",\"source_id\":\"2090493\",\"status\":\"complete\",\"timestamp\":1774550162,\"title\":\"[ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012) (BDRip 1080p x264 10-bit DD-AC3 2.0)\",\"tmdbid\":\"160642\",\"torrent_downloaded_count\":152,\"torrent_name\":\"[ZG] Doraemon Movie 32 - Nobita and the Island of Miracles - Animal Adventure (2012) (BDRip 1080p x264 10-bit DD-AC3 2.0)\",\"torrent_url\":\"https://storage.animetosho.net/legacy_tosho/storage/torrents/e36/4a28318ed4f924aaf0361695077929b288c85.torrent?filename=%5BZG%5D+Doraemon+Movie+32+-+Nobita+and+the+Island+of+Miracles+-+Animal+Adventure+%282012%29+%28BDRip+1080p+x264+10-bit+DD-AC3+2.0%29.torrent\",\"tosho_id\":null,\"total_size\":3431018831,\"tvdb_season\":0,\"tvdbid\":252696,\"website_url\":null}\n",
+"sha256": "7d2f258bda50e5f6bb39408eb4feb284cb54d6c83e537c22171955fb97bf792e"
+},
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"maidDragonValentine": {
+"show": 98580,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 98580,
+"idMal": 35363,
+"aliasOwners": [
+{
+"key": "kobayashisanchinomaidragon|1|1",
+"id": 21776,
+"episodes": 13,
+"year": 2017,
+"premiered": 20170112,
+"ended": 20170406,
+"format": "TV",
+"native": "8ntbk",
+"spellings": [
+"0"
+],
+"reach": 13,
+"chain": []
+},
+{
+"key": "kobayashisanchinomaidragon|1|1",
+"id": 181839,
+"episodes": 1,
+"year": 2025,
+"premiered": 20250627,
+"ended": 20250627,
+"format": "MOVIE",
+"native": "51nb9",
+"spellings": [
+"0f"
+],
+"later": true
+},
+{
+"key": "misskobayashisdragonmaid|1|1",
+"id": 21776,
+"episodes": 13,
+"year": 2017,
+"premiered": 20170112,
+"ended": 20170406,
+"format": "TV",
+"native": "8ntbk",
+"spellings": [
+"0"
+],
+"reach": 13,
+"chain": []
+},
+{
+"key": "misskobayashisdragonmaid|1|1",
+"id": 181839,
+"episodes": 1,
+"year": 2025,
+"premiered": 20250627,
+"ended": 20250627,
+"format": "MOVIE",
+"native": "51nb9",
+"spellings": [
+"0f"
+],
+"later": true
+}
+],
+"displayTitle": "Kobayashi-san Chi no Maidragon: Valentine, Soshite Onsen! (Amari Kitai Shinaide Kudasai)",
+"title": "Kobayashi-san Chi no Maidragon: Valentine, Soshite Onsen! (Amari Kitai Shinaide Kudasai)",
+"english": "Miss Kobayashi's Dragon Maid: Valentines and Hot Springs! (Please Don't Get Your Hopes Up)",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Kobayashi-san Chi no Maidragon: Valentine, Soshite Onsen! (Amari Kitai Shinaide Kudasai)",
+"Miss Kobayashi's Dragon Maid: Valentines and Hot Springs! (Please Don't Get Your Hopes Up)",
+"Miss Kobayashi's Dragon Maid Episode 14",
+"Kobayashi-san Chi no Maid Dragon Episode 14"
+],
+"titles": [
+"Miss Kobayashi's Dragon Maid Valentines and Hot",
+"miss kobayashi s dragon maid valentines and hot",
+"Miss Kobayashi's Dragon Maid: Valentines and Hot Springs! (Please Don't Get Your Hopes Up)",
+"miss kobayashi s dragon maid valentines and hot springs please don t get your hopes up",
+"Kobayashi-san Chi no Maidragon Valentine Soshite Onsen!",
+"kobayashi san chi no maidragon valentine soshite onsen",
+"Kobayashi-san Chi no Maidragon Valentine",
+"kobayashi san chi no maidragon valentine",
+"Kobayashi-san Chi no Maidragon: Valentine, Soshite Onsen! (Amari Kitai Shinaide Kudasai)",
+"kobayashi san chi no maidragon valentine soshite onsen amari kitai shinaide kudasai",
+"Miss Kobayashi's Dragon Maid Episode 14",
+"miss kobayashi s dragon maid episode 14",
+"Dragon Episode",
+"dragon episode",
+"Kobayashi-san Chi no Maid Dragon Episode 14",
+"kobayashi san chi no maid dragon episode 14",
+"Shinaide Kudasai",
+"shinaide kudasai",
+"Kobayashi-san Chi no Maidragon Soshite Onsen! (Amari Kitai Shinaide Kudasai)",
+"kobayashi san chi no maidragon soshite onsen amari kitai shinaide kudasai"
+],
+"mappingTitles": [],
+"format": "OVA",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": 14,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+14
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2017-09-19T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2017,
+"duration": 24,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Comedy",
+"Fantasy",
+"Romance",
+"Slice of Life"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"小林さんちのメイドラゴン バレンタイン, そして温泉! (あまり期待しないでください)"
+],
+"relatedTitles": [
+{
+"id": 21776,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "TV",
+"episodes": 13,
+"year": 2017,
+"premiered": 20170112,
+"titles": [
+"Kobayashi-san Chi no Maidragon",
+"Miss Kobayashi's Dragon Maid",
+"Kobayashi-san Chi no Maid Dragon",
+"小林家的龙女仆",
+"น้องเมดมังกรของคุณโคบายาชิ",
+"Дракониха-горничная госпожи Кобаяси",
+"โคบายาชิซังกับเมดมังกร"
+],
+"extras": [
+{
+"id": 98502,
+"year": 2017,
+"premiered": 20170315
+}
+]
+},
+{
+"id": 107717,
+"nodeType": "ANIME",
+"relationType": "SEQUEL",
+"format": "TV",
+"episodes": 12,
+"year": 2021,
+"premiered": 20210708,
+"ended": 20210923,
+"titles": [
+"Kobayashi-san Chi no Maidragon S",
+"Miss Kobayashi's Dragon Maid S",
+"小林家的龙女仆 S",
+"小林家的龍女僕S",
+"น้องเมดมังกรของคุณโคบายาชิ ภาค 2",
+"Kobayashi-san Chi no Maid Dragon 2nd Season",
+"Дракониха-горничная госпожи Кобаяси S"
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "7d6ef1d07c35dcb9c344e37c14029d513ad1ddda703f9b15737385d9f918be98",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "caf69bb7a86d00578a4066bcdef5e86ad941ca89ac90ea29314be6d3d2775334"
+},
+"candidate": {
+"title": "[BakedFish] Kobayashi-san Chi no Maid Dragon: Valentine, Soshite Onsen! - Amari Kitai Shinaide Kudasai - Special [720p][AAC].mp4",
+"infoHash": "8e5e80cb0f9e82c08f18db547b7c1847bc3acbd6",
+"size": 407640943,
+"seeders": null,
+"host": "animetosho",
+"pubDate": "2018-01-26T02:43:09.000Z",
+"date": "2018-01-26T02:43:09.000Z",
+"guid": "661175",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "8e5e80cb0f9e82c08f18db547b7c1847bc3acbd6",
+"name": "[BakedFish] Kobayashi-san Chi no Maid Dragon: Valentine, Soshite Onsen! - Amari Kitai Shinaide Kudasai - Special [720p][AAC].mp4",
+"files": [
+{
+"path": "[BakedFish] Kobayashi-san Chi no Maid Dragon: Valentine, Soshite Onsen! - Amari Kitai Shinaide Kudasai - Special [720p][AAC].mp4",
+"length": 407640943
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"digimonTri1": {
+"show": 20802,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 20802,
+"idMal": 25687,
+"aliasOwners": [],
+"displayTitle": "Digimon Adventure tri. 1: Saikai",
+"title": "Digimon Adventure tri. 1: Saikai",
+"english": "Digimon Adventure tri. Chapter 1: Reunion",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Digimon Adventure tri. 1: Saikai",
+"Digimon Adventure tri. Chapter 1: Reunion",
+"Digimon tri. 1"
+],
+"titles": [
+"Digimon Adventure tri. 1 Saikai",
+"digimon adventure tri 1 saikai",
+"Digimon Adventure tri. 1: Saikai",
+"Digimon Adventure tri. Chapter 1 Reunion",
+"digimon adventure tri chapter 1 reunion",
+"Digimon Adventure tri. Chapter 1: Reunion",
+"Digimon tri. 1",
+"digimon tri 1",
+"Digimon tri. Vol.1",
+"Digimon tri. Vol. 1",
+"Digimon tri. Volume 1",
+"digimon tri Vol.1",
+"digimon tri Vol. 1",
+"digimon tri Volume 1"
+],
+"mappingTitles": [],
+"format": "MOVIE",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": 1,
+"absoluteEpisodePrior": null,
+"chainEpisodes": 1,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2015-11-20T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2015,
+"duration": 96,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Action",
+"Adventure",
+"Drama",
+"Fantasy",
+"Sci-Fi"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"デジモンアドベンチャー tri. 第1章「再会」"
+],
+"relatedTitles": [
+{
+"id": 2398,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2001,
+"premiered": 20010303,
+"titles": [
+"Digimon Adventure 02: Diablomon no Gyakushuu",
+"Digimon Adventure 02: Revenge of Diaboromon",
+"Digimon Adventure 02: Return of Diablomon",
+"Digimon Adventure 02: Diablomon Strikes Back"
+]
+},
+{
+"id": 21500,
+"nodeType": "ANIME",
+"relationType": "SEQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2016,
+"premiered": 20160312,
+"titles": [
+"Digimon Adventure tri. 2: Ketsui",
+"Digimon Adventure tri. Chapter 2: Determination",
+"Digimon tri. 2"
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "4fa807e7d0caab799b05f24a670f380e336414e08222c82a6a3e29d54a7a2da5",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "b5af405a0d02bcdb9c2595a2b67722d6b622749f87d0adc87e38a790c70b543d"
+},
+"candidate": {
+"title": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]",
+"infoHash": "87974fe35528d5f4fe0eb2697aeddf5b899ab009",
+"size": 6830156859,
+"seeders": null,
+"host": "animetosho",
+"pubDate": "2019-12-01T04:16:01Z",
+"date": "2019-12-01T04:16:01Z",
+"guid": "249803",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "87974fe35528d5f4fe0eb2697aeddf5b899ab009",
+"name": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]",
+"files": [
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 01 - Reunion.mkv",
+"length": 1183326599
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 02 - Determination.mkv",
+"length": 936247217
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 03 - Confession.mkv",
+"length": 1061908575
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 04 - Loss.mkv",
+"length": 1172952852
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 05 - Coexistence.mkv",
+"length": 993117871
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 06 - Future.mkv",
+"length": 1482603745
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"digimonTri2": {
+"show": 21500,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 21500,
+"idMal": 32108,
+"aliasOwners": [
+{
+"key": "digimontri|3|1",
+"id": 21596,
+"episodes": 1,
+"year": 2016,
+"premiered": 20160924,
+"ended": 20160924,
+"format": "MOVIE",
+"native": "5ori3",
+"spellings": [
+"0"
+]
+},
+{
+"key": "digimontri|4|1",
+"id": 97734,
+"episodes": 1,
+"year": 2017,
+"premiered": 20170225,
+"ended": 20170225,
+"format": "MOVIE",
+"native": "3ji57",
+"spellings": [
+"0"
+]
+},
+{
+"key": "digimontri|5|1",
+"id": 98402,
+"episodes": 1,
+"year": 2017,
+"premiered": 20170930,
+"ended": 20170930,
+"format": "MOVIE",
+"native": "6u18b",
+"spellings": [
+"0"
+]
+},
+{
+"key": "digimontri|6|1",
+"id": 100181,
+"episodes": 1,
+"year": 2018,
+"premiered": 20180505,
+"ended": 20180505,
+"format": "MOVIE",
+"native": "986ye",
+"spellings": [
+"0"
+]
+}
+],
+"displayTitle": "Digimon Adventure tri. 2: Ketsui",
+"title": "Digimon Adventure tri. 2: Ketsui",
+"english": "Digimon Adventure tri. Chapter 2: Determination",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Digimon Adventure tri. 2: Ketsui",
+"Digimon Adventure tri. Chapter 2: Determination",
+"Digimon tri. 2"
+],
+"titles": [
+"Digimon Adventure tri. 2 Ketsui",
+"digimon adventure tri 2 ketsui",
+"Digimon Adventure tri. 2: Ketsui",
+"Digimon Adventure tri. Chapter 2 Determination",
+"digimon adventure tri chapter 2 determination",
+"Digimon Adventure tri. Chapter 2: Determination",
+"Digimon tri. 2",
+"digimon tri 2",
+"Digimon tri. Vol.2",
+"Digimon tri. Vol. 2",
+"Digimon tri. Volume 2",
+"digimon tri Vol.2",
+"digimon tri Vol. 2",
+"digimon tri Volume 2"
+],
+"mappingTitles": [],
+"format": "MOVIE",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": 2,
+"absoluteEpisodePrior": null,
+"chainEpisodes": 2,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1,
+2
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2016-03-11T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2016,
+"duration": 85,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Action",
+"Adventure",
+"Drama",
+"Fantasy",
+"Sci-Fi"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"デジモンアドベンチャー tri. 第2章「決意」"
+],
+"relatedTitles": [
+{
+"id": 20802,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2015,
+"premiered": 20151121,
+"titles": [
+"Digimon Adventure tri. 1: Saikai",
+"Digimon Adventure tri. Chapter 1: Reunion",
+"Digimon tri. 1"
+]
+},
+{
+"id": 21596,
+"nodeType": "ANIME",
+"relationType": "SEQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2016,
+"premiered": 20160924,
+"titles": [
+"Digimon Adventure tri. 3: Kokuhaku",
+"Digimon Adventure tri. Chapter 3: Confession",
+"Digimon tri. 3"
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "8d66fed93db0bcd763ba01f0fb78745b1d0cbdd9640999394222139c0f15a2c5",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "fdc985af1c0cbb584ea9c3786b48e555b2547f819ba7783a5a8ad05d70ddd1fc"
+},
+"candidate": {
+"title": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]",
+"infoHash": "87974fe35528d5f4fe0eb2697aeddf5b899ab009",
+"size": 6830156859,
+"seeders": null,
+"host": "animetosho",
+"pubDate": "2019-12-01T04:16:01Z",
+"date": "2019-12-01T04:16:01Z",
+"guid": "249803",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "87974fe35528d5f4fe0eb2697aeddf5b899ab009",
+"name": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]",
+"files": [
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 01 - Reunion.mkv",
+"length": 1183326599
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 02 - Determination.mkv",
+"length": 936247217
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 03 - Confession.mkv",
+"length": 1061908575
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 04 - Loss.mkv",
+"length": 1172952852
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 05 - Coexistence.mkv",
+"length": 993117871
+},
+{
+"path": "[Judas] Digimon Tri - Movies 1-6 [BD 1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]/[Judas] Digimon Adventure Tri - 06 - Future.mkv",
+"length": 1482603745
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"chuunibyouRikka": {
+"show": 20889,
+"attempt": 2,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 20889,
+"idMal": 27601,
+"aliasOwners": [
+{
+"key": "chunibyodemokoigashitairen|1|1",
+"id": 18671,
+"episodes": 12,
+"year": 2014,
+"premiered": 20140109,
+"ended": 20140327,
+"format": "TV",
+"native": "1ng15",
+"spellings": [
+"0"
+],
+"reach": 12,
+"chain": []
+},
+{
+"key": "chunibyodemokoigashitairen|1|1",
+"id": 20777,
+"episodes": 7,
+"year": 2014,
+"premiered": 20140319,
+"ended": 20140917,
+"format": "SPECIAL",
+"native": "31evj",
+"spellings": [
+"0f"
+]
+},
+{
+"key": "lovechunibyoandotherdelusionsheartthrob|1|1",
+"id": 18671,
+"episodes": 12,
+"year": 2014,
+"premiered": 20140109,
+"ended": 20140327,
+"format": "TV",
+"native": "1ng15",
+"spellings": [
+"0"
+],
+"reach": 12,
+"chain": []
+},
+{
+"key": "lovechunibyoandotherdelusionsheartthrob|1|1",
+"id": 20777,
+"episodes": 7,
+"year": 2014,
+"premiered": 20140319,
+"ended": 20140917,
+"format": "SPECIAL",
+"native": "31evj",
+"spellings": [
+"0f"
+]
+}
+],
+"displayTitle": "Chuunibyou demo Koi ga Shitai! Ren: Saisei no... Jaou Shingan Mokushiroku",
+"title": "Chuunibyou demo Koi ga Shitai! Ren: Saisei no... Jaou Shingan Mokushiroku",
+"english": "Love, Chunibyo & Other Delusions - Heart Throb -: The Rikka Wars/ Apocalypse of the Wicked Lord Shingan Reborn",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Chuunibyou demo Koi ga Shitai! Ren: Saisei no... Jaou Shingan Mokushiroku",
+"Love, Chunibyo & Other Delusions - Heart Throb -: The Rikka Wars/ Apocalypse of the Wicked Lord Shingan Reborn"
+],
+"titles": [
+"Love, Chunibyo & Other Delusions - Heart Throb -: The Rikka Wars/ Apocalypse of the Wicked Lord Shingan Reborn",
+"love chunibyo and other delusions heart throb the rikka wars apocalypse of the wicked lord shingan reborn",
+"Chuunibyou demo Koi ga Shitai! Ren Saisei no... Jaou",
+"chuunibyou demo koi ga shitai ren saisei no jaou",
+"Chuunibyou demo Koi ga Shitai! Ren: Saisei no... Jaou Shingan Mokushiroku",
+"chuunibyou demo koi ga shitai ren saisei no jaou shingan mokushiroku"
+],
+"mappingTitles": [],
+"format": "OVA",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2014-09-15T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2014,
+"duration": 24,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Comedy",
+"Romance",
+"Slice of Life"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"中二病でも恋がしたい！戀 再生の･･･邪王真眼黙示録"
+],
+"relatedTitles": [
+{
+"id": 18671,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "TV",
+"episodes": 12,
+"year": 2014,
+"premiered": 20140109,
+"titles": [
+"Chuunibyou demo Koi ga Shitai! Ren",
+"Love, Chunibyo & Other Delusions - Heart Throb -",
+"Chuunibyou demo Koi ga Shitai! 2",
+"Miłość, gimbaza i kosmiczna faza: Porywy serca"
+],
+"extras": [
+{
+"id": 16934,
+"year": 2013,
+"premiered": 20130619
+},
+{
+"id": 20582,
+"year": 2013,
+"premiered": 20131225
+},
+{
+"id": 20777,
+"year": 2014,
+"premiered": 20140319
+}
+]
+},
+{
+"id": 98762,
+"nodeType": "ANIME",
+"relationType": "SEQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2018,
+"premiered": 20180106,
+"titles": [
+"Chuunibyou demo Koi ga Shitai!: Take On Me",
+"Love, Chunibyo & Other Delusions: Take on Me",
+"Miłość, gimbaza i kosmiczna faza! Za mną leć"
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "9dc03361eef76a95dfe2674930e731867dcd466b8524fd1dd9c79808a57384e2",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "38e96e76d18cdeab8a2633ce5febd3e2ea9f8d1734be6a1b27643efd94c74f46"
+},
+"candidate": {
+"title": "[Kantai] Chuunibyou demo Koi ga Shitai! Ren - The Rikka Wars (BD 1920x1080 FLAC) [F3075E98].mkv",
+"infoHash": "4a71f3c0d3a0adb5fdff65ee2b2cce8b45981c10",
+"size": 1048995430,
+"seeders": 10,
+"host": "nyaa",
+"pubDate": "Sun, 25 Jan 2015 22:20:00 -0000",
+"date": "Sun, 25 Jan 2015 22:20:00 -0000",
+"guid": "https://nyaa.si/view/649132",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "4a71f3c0d3a0adb5fdff65ee2b2cce8b45981c10",
+"name": "[Kantai] Chuunibyou demo Koi ga Shitai! Ren - The Rikka Wars (BD 1920x1080 FLAC) [F3075E98].mkv",
+"files": [
+{
+"path": "[Kantai] Chuunibyou demo Koi ga Shitai! Ren - The Rikka Wars (BD 1920x1080 FLAC) [F3075E98].mkv",
+"length": 1049023875
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"yesPrecure5Movie": {
+"show": 3051,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 3051,
+"idMal": 3051,
+"aliasOwners": [
+{
+"key": "yesprecure5|1|1",
+"id": 1932,
+"episodes": 49,
+"year": 2007,
+"premiered": 20070204,
+"ended": 20080127,
+"format": "TV",
+"native": "3fj5",
+"spellings": [
+"0"
+],
+"reach": 109,
+"chain": [
+3692,
+162720
+]
+},
+{
+"key": "yesprecure|5|1",
+"id": 1932,
+"episodes": 49,
+"year": 2007,
+"premiered": 20070204,
+"ended": 20080127,
+"format": "TV",
+"native": "3fj5",
+"spellings": [
+"0"
+],
+"reach": 109,
+"chain": [
+3692,
+162720
+]
+}
+],
+"displayTitle": "Yes! Precure 5: Kagami no Kuni no Miracle Daibouken!",
+"title": "Yes! Precure 5: Kagami no Kuni no Miracle Daibouken!",
+"english": null,
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Yes! Precure 5: Kagami no Kuni no Miracle Daibouken!",
+"Eiga Yes! Pretty Cure 5: Kagami no Kuni no Miracle Daibouken!",
+"Yes! Pretty Cure 5 Movie: Great Miraculous Adventure of the Mirror Country!",
+"Yes! Pretty Cure 5 the Movie: The Mirror Kingdom's Miraculous Adventure!",
+"Yes! Pretty Cure 5 - Le Pretty Cure nel Regno degli Specchi",
+"Eiga Yes! Precure 5: Kagami no Kuni no Miracle Daibouken!",
+"Yes! Precure 5: The Great Miracle Adventure in the Country of Mirrors"
+],
+"titles": [
+"Eiga Yes! Precure 5 Kagami no Kuni no",
+"eiga yes precure 5 kagami no kuni no",
+"Eiga Yes! Precure 5: Kagami no Kuni no Miracle Daibouken!",
+"eiga yes precure 5 kagami no kuni no miracle daibouken",
+"Yes! Precure 5 Kagami no Kuni no",
+"yes precure 5 kagami no kuni no",
+"Yes! Precure 5: Kagami no Kuni no Miracle Daibouken!",
+"yes precure 5 kagami no kuni no miracle daibouken",
+"Yes! Precure 5 The Great Miracle",
+"yes precure 5 the great miracle",
+"Yes! Precure 5: The Great Miracle Adventure in the Country of Mirrors",
+"yes precure 5 the great miracle adventure in the country of mirrors",
+"Eiga Yes! Pretty Cure 5 Kagami no Kuni no",
+"eiga yes pretty cure 5 kagami no kuni no",
+"Eiga Yes! Pretty Cure 5: Kagami no Kuni no Miracle Daibouken!",
+"eiga yes pretty cure 5 kagami no kuni no miracle daibouken",
+"Yes! Pretty Cure 5 Movie Great Miraculous Adventure",
+"yes pretty cure 5 movie great miraculous adventure",
+"Yes! Pretty Cure 5 Movie: Great Miraculous Adventure of the Mirror Country!",
+"yes pretty cure 5 movie great miraculous adventure of the mirror country",
+"Yes! Pretty Cure 5 the Movie The Mirror Kingdom's",
+"yes pretty cure 5 the movie the mirror kingdom s",
+"Yes! Pretty Cure 5 the Movie: The Mirror Kingdom's Miraculous Adventure!",
+"yes pretty cure 5 the movie the mirror kingdom s miraculous adventure",
+"Yes! Pretty Cure 5 Le Pretty Cure",
+"yes pretty cure 5 le pretty cure",
+"Yes! Pretty Cure 5",
+"yes pretty cure 5",
+"Yes! Pretty Cure 5 - Le Pretty Cure nel Regno degli Specchi",
+"yes pretty cure 5 le pretty cure nel regno degli specchi",
+"Yes! Pretty Cure Vol.5",
+"Yes! Pretty Cure Vol. 5",
+"Yes! Pretty Cure Volume 5",
+"yes pretty cure Vol.5",
+"yes pretty cure Vol. 5",
+"yes pretty cure Volume 5"
+],
+"mappingTitles": [
+"Eiga Yes! Precure 5: Kagami no Kuni no Miracle Daibouken!",
+"Yes! Precure 5: The Great Miracle Adventure in the Country of Mirrors"
+],
+"format": "MOVIE",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": 1,
+"absoluteEpisode": 5,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1,
+5
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": 5572,
+"anidbEid": 88934,
+"episodeAirDate": "2007-11-09T15:00:00.000Z",
+"followingAirDate": null,
+"startAirDate": "2007-11-09T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": {
+"own": [
+"completemovie"
+],
+"other": [],
+"through": 1
+},
+"weeklyRelease": {
+"numbers": [
+1
+],
+"until": "2007-11-16T15:00:00.000Z"
+},
+"year": 2007,
+"duration": 70,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Action",
+"Fantasy",
+"Mahou Shoujo"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"Yes! プリキュア５ 鏡の国のミラクル大冒険！",
+"映画 Yes! プリキュア5 鏡の国のミラクル大冒険!"
+],
+"relatedTitles": [
+{
+"id": 1932,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": 49,
+"year": 2007,
+"premiered": 20070204,
+"titles": [
+"Yes! Precure 5"
+],
+"films": [
+{
+"id": 3051,
+"year": 2007,
+"premiered": 20071110
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "680685cdf598b452a4b68c6b6d47a17fe1f649fe5e2e0dadf6f509a4980b4098",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "08079d00426a55d87cdaf30a322f22d28201a48f212b1fd5159cb213032d7192"
+},
+"candidate": {
+"title": "[W-M] Yes! Pretty Cure 5: The Movie -v3- [BD 720p] (precure)",
+"infoHash": "ea87f8627fb9882c1b6266a7cf4180b7c8c1a979",
+"size": 1717986918,
+"seeders": 3,
+"host": "nyaa",
+"pubDate": "Mon, 01 Jan 2024 14:28:37 GMT",
+"date": "Mon, 01 Jan 2024 14:28:37 GMT",
+"guid": "1761868",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "ea87f8627fb9882c1b6266a7cf4180b7c8c1a979",
+"name": "[W-M] Yes! Precure 5 - The Movie (BD 720p)",
+"files": [
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/01. Shadow no Takurami.flac",
+"length": 8667273
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/02. Princess Land e Go!.flac",
+"length": 9972130
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/03. Precure 5, Smile go go! (Eiga version).flac",
+"length": 11139386
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/04. Princess Land.flac",
+"length": 7054432
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/05. Awase Kagami wa Kiken.flac",
+"length": 5475345
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/06. Torawareru Futari.flac",
+"length": 6896989
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/07. Coco Janai!.flac",
+"length": 5981856
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/08. Kowaina no Kamen.flac",
+"length": 7383218
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/09. Precure Metamorphose!.flac",
+"length": 12443907
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/10. Sentou Kaishi.flac",
+"length": 16119596
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/11. Yami no Precure Tsudoe.flac",
+"length": 10718122
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/12. Otome no Chikara, Uketeminasai!.flac",
+"length": 12299902
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/13. Hikari wo Ubawareta Kuni.flac",
+"length": 4185625
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/14. Shadow Toujou.flac",
+"length": 7813290
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/15. Dark Precure Arawaru.flac",
+"length": 7489961
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/16. Precure vs. Precure.flac",
+"length": 11188355
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/17. Pinch no Precure.flac",
+"length": 5186892
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/18. Kinou no Watashi wo Koeteiku.flac",
+"length": 21387749
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/19. Kage to no Tatakai.flac",
+"length": 35448673
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/20. Shadow no Kyoui.flac",
+"length": 16141998
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/21. Daisuki....flac",
+"length": 8735312
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/22. Kyodai Shadow Shutsugen.flac",
+"length": 7746548
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/23. Miracle Light yo! Yuuki wo Chikara ni.flac",
+"length": 16125467
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/24. Super Precure Five Explosion!.flac",
+"length": 16669694
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/25. Omoide.flac",
+"length": 5725400
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/26. Ganbalance de Dance ~Yumemiru Kiseki-tachi~ (Eiga version).flac",
+"length": 11514739
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/cover.jpg",
+"length": 202733
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/OST/tracklist.txt",
+"length": 784
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/Wallpapers/Precure5_extra.jpg",
+"length": 484904
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/Wallpapers/ypc5_1024_768_dxmovie.jpg",
+"length": 348892
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/Wallpapers/ypc5_1024_768_movie.jpg",
+"length": 840199
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/Wallpapers/ypc5_1280_1024_dxmovie.jpg",
+"length": 533443
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/Wallpapers/ypc5_1280_1024_movie.jpg",
+"length": 1274295
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/Wallpapers/ypc5_1280_800_dxmovie.jpg",
+"length": 414493
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/Wallpapers/ypc5_800_600_movie.jpg",
+"length": 561341
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/movie-bd.jpg",
+"length": 381631
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/movie-dvd.png",
+"length": 2355340
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/Extras/movie-promo.jpg",
+"length": 529151
+},
+{
+"path": "[W-M] Yes! Precure 5 - The Movie (BD 720p)/[W-M] Yes! Pretty Cure 5 - Miraculous Adventure in the Mirror Kingdom! [BD 720p] [3465AB4A].mkv",
+"length": 1415344542
+}
+]
+},
+"catalogReference": {
+"version": "animetosho-hash-anidb-v1",
+"url": "https://feed.animetosho.net/json?show=torrent&hash=ea87f8627fb9882c1b6266a7cf4180b7c8c1a979",
+"status": "fetched",
+"json": "{\"is_seadex\":false,\"anidb_aid\":5572,\"anidb_eid\":88934,\"anidb_fid\":null,\"anidb_gid\":16190,\"anidex_id\":null,\"article_title\":\"Nyaa\",\"article_url\":\"https://nyaa.si/view/1761868\",\"comment\":null,\"deleted\":false,\"files\":[{\"attachments\":[{\"id\":2109084,\"info\":{\"default\":false,\"forced\":false,\"format\":\"ASS\",\"language_code\":\"eng\",\"name\":\"W-M (plain)\",\"tracknum\":5},\"size\":null,\"type\":\"subtitle\",\"url\":\"https://storage.animetosho.net/attachments/001cf/06a.xz?filename=%5BW-M%5D+Yes%21+Pretty+Cure+5+-+Miraculous+Adventure+in+the+Mirror+Kingdom%21+%5BBD+720p%5D+%5B3465AB4A%5D_track5.eng.ass.xz\"},{\"id\":2192728,\"info\":{\"default\":true,\"forced\":false,\"format\":\"ASS\",\"language_code\":\"eng\",\"name\":\"W-M\",\"tracknum\":3},\"size\":null,\"type\":\"subtitle\",\"url\":\"https://storage.animetosho.net/attachments/001cf/068.xz?filename=%5BW-M%5D+Yes%21+Pretty+Cure+5+-+Miraculous+Adventure+in+the+Mirror+Kingdom%21+%5BBD+720p%5D+%5B3465AB4A%5D_track3.eng.ass.xz\"},{\"id\":2360090,\"info\":{\"default\":false,\"forced\":false,\"format\":\"ASS\",\"language_code\":\"eng\",\"name\":\"W-M (color)\",\"tracknum\":4},\"size\":null,\"type\":\"subtitle\",\"url\":\"https://storage.animetosho.net/attachments/001cf/069.xz?filename=%5BW-M%5D+Yes%21+Pretty+Cure+5+-+Miraculous+Adventure+in+the+Mirror+Kingdom%21+%5BBD+720p%5D+%5B3465AB4A%5D_track4.eng.ass.xz\"}],\"bt2\":null,\"crc32\":\"3465ab4a\",\"ed2k\":\"b64796cf9d86b5681d422b44b881e437\",\"filename\":\"[W-M] Yes! Pretty Cure 5 - Miraculous Adventure in the Mirror Kingdom! [BD 720p] [3465AB4A].mkv\",\"id\":1146743,\"info\":{\"mediainfo\":\"General\\nUnique ID                                : 279863902803156318705520638981056025334 (0xD28BD3BB4383D7BA47D8574CEB34D2F6)\\nComplete name                            : [W-M] Yes! Pretty Cure 5 - Miraculous Adventure in the Mirror Kingdom! [BD 720p] [3465AB4A].mkv\\nFormat                                   : Matroska\\nFormat version                           : Version 4\\nFile size                                : 1.32 GiB\\nDuration                                 : 1 h 10 min\\nOverall bit rate                         : 2 683 kb/s\\nFrame rate                               : 23.976 FPS\\nMovie name                               : Yes! Pretty Cure 5 The movie - Miraculous Adventure in the Mirror Kingdom!\\nEncoded date                             : 2024-01-01 13:48:51 UTC\\nWriting application                      : mkvmerge v37.0.0 ('Leave It') 64-bit\\nWriting library                          : libebml v1.3.9 + libmatroska v1.5.2\\nAttachments                              : Aller.ttf / Aller_BdIt.ttf / VerdanaIKEA-Regular.ttf / ABAC.TTF / BurstMyBubble-kk.ttf / CascadeScriptLTStd.otf / Kabel Bd Normal.ttf / verdana.ttf\\n\\nVideo\\nID                                       : 2\\nFormat                                   : AVC\\nFormat/Info                              : Advanced Video Codec\\nFormat profile                           : High@L4\\nFormat settings                          : CABAC / 6 Ref Frames\\nFormat settings, CABAC                   : Yes\\nFormat settings, Reference frames        : 6 frames\\nCodec ID                                 : V_MPEG4/ISO/AVC\\nDuration                                 : 1 h 10 min\\nBit rate                                 : 2 550 kb/s\\nWidth                                    : 1 280 pixels\\nHeight                                   : 720 pixels\\nDisplay aspect ratio                     : 16:9\\nFrame rate mode                          : Variable\\nFrame rate                               : 23.976 (24000/1001) FPS\\nColor space                              : YUV\\nChroma subsampling                       : 4:2:0\\nBit depth                                : 8 bits\\nScan type                                : Progressive\\nBits/(Pixel*Frame)                       : 0.115\\nStream size                              : 1.25 GiB (95%)\\nDefault                                  : Yes\\nForced                                   : No\\n\\nAudio\\nID                                       : 1\\nFormat                                   : AAC LC\\nFormat/Info                              : Advanced Audio Codec Low Complexity\\nCodec ID                                 : A_AAC-2\\nDuration                                 : 1 h 10 min\\nBit rate                                 : 128 kb/s\\nChannel(s)                               : 2 channels\\nChannel layout                           : L R\\nSampling rate                            : 48.0 kHz\\nFrame rate                               : 46.875 FPS (1024 SPF)\\nCompression mode                         : Lossy\\nStream size                              : 64.4 MiB (5%)\\nLanguage                                 : Japanese\\nDefault                                  : Yes\\nForced                                   : No\\n\\nText #1\\nID                                       : 3\\nFormat                                   : ASS\\nCodec ID                                 : S_TEXT/ASS\\nCodec ID/Info                            : Advanced Sub Station Alpha\\nDuration                                 : 1 h 9 min\\nBit rate                                 : 94 b/s\\nFrame rate                               : 0.218 FPS\\nCount of elements                        : 913\\nCompression mode                         : Lossless\\nStream size                              : 48.4 KiB (0%)\\nTitle                                    : W-M\\nLanguage                                 : English\\nDefault                                  : Yes\\nForced                                   : No\\n\\nText #2\\nID                                       : 4\\nFormat                                   : ASS\\nCodec ID                                 : S_TEXT/ASS\\nCodec ID/Info                            : Advanced Sub Station Alpha\\nDuration                                 : 1 h 9 min\\nBit rate                                 : 91 b/s\\nFrame rate                               : 0.218 FPS\\nCount of elements                        : 913\\nCompression mode                         : Lossless\\nStream size                              : 46.7 KiB (0%)\\nTitle                                    : W-M (color)\\nLanguage                                 : English\\nDefault                                  : No\\nForced                                   : No\\n\\nText #3\\nID                                       : 5\\nFormat                                   : ASS\\nCodec ID                                 : S_TEXT/ASS\\nCodec ID/Info                            : Advanced Sub Station Alpha\\nDuration                                 : 1 h 9 min\\nBit rate                                 : 93 b/s\\nFrame rate                               : 0.218 FPS\\nCount of elements                        : 913\\nCompression mode                         : Lossless\\nStream size                              : 47.7 KiB (0%)\\nTitle                                    : W-M (plain)\\nLanguage                                 : English\\nDefault                                  : No\\nForced                                   : No\\n\\nMenu\\n00:00:00.000                             : en:Miracle Lights Theather\\n00:03:37.717                             : en:Prologue\\n00:06:46.196                             : en:Opening\\n00:08:21.166                             : en:Chapter 01\\n00:11:09.209                             : en:Chapter 02\\n00:13:43.822                             : en:Chapter 03\\n00:16:03.211                             : en:Chapter 04\\n00:19:28.792                             : en:Chapter 05\\n00:22:09.953                             : en:Chapter 06\\n00:24:55.535                             : en:Chapter 07\\n00:26:56.031                             : en:Chapter 08\\n00:29:30.726                             : en:Chapter 09\\n00:33:25.002                             : en:Chapter 10\\n00:37:50.100                             : en:Chapter 11\\n00:40:38.643                             : en:Chapter 12\\n00:44:57.485                             : en:Chapter 13\\n00:47:31.764                             : en:Chapter 14\\n00:53:51.227                             : en:Chapter 15\\n00:56:26.814                             : en:Chapter 16\\n01:00:26.413                             : en:Chapter 17\\n01:03:16.333                             : en:Chapter 18\\n01:07:18.492                             : en:Chapter 19\\n01:08:45.188                             : en:Credits\"},\"is_archive\":false,\"md5\":\"e8f0f4ac96872468739856c768a53e08\",\"name\":\"[W-M] Yes! Pretty Cure 5 - Miraculous Adventure in the Mirror Kingdom! [BD 720p] [3465AB4A].mkv\",\"processed\":true,\"sha1\":\"ddd228d93cdf048afe0f495bc2c5eebf700b470d\",\"sha256\":\"3cc65a6a0bbf08a6aba9e232a1c8858e5ac28f5a596b2ea6fa482276ca66c4c9\",\"size\":1415344542,\"torrent_id\":457986,\"vidframe_timestamps\":null},{\"bt2\":null,\"crc32\":\"8987cdad\",\"ed2k\":\"0b7f5eae21bc4a2a8cd80515923166a9\",\"filename\":\"[W-M] Yes! Pretty Cure 5: The Movie -v3- [BD 720p] (precure).7z\",\"id\":1146744,\"is_archive\":false,\"md5\":\"b303540ba238efee845535543511c025\",\"name\":\"[W-M] Yes! Pretty Cure 5: The Movie -v3- [BD 720p] (precure).7z\",\"processed\":true,\"sha1\":\"3b6a4ae8b090286c00b94a95bceb3fe54fd572c1\",\"sha256\":\"7642ef7e2442fc300de239ace58dd86c0517195d0d4a6749ace38987958fc17c\",\"size\":297440237,\"torrent_id\":457986,\"vidframe_timestamps\":null}],\"id\":457986,\"imdbid\":\"tt6448352\",\"info_hash\":\"EA87F8627FB9882C1B6266A7CF4180B7C8C1A979\",\"info_hash_v2\":null,\"is_batch\":true,\"is_dupe\":false,\"leechers\":2,\"magnet_uri\":\"magnet:?xt=urn:btih:5KD7QYT7XGECYG3CM2T46QMAW7EMDKLZ&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce\",\"nekobt_id\":null,\"num_files\":39,\"nyaa_id\":1761868,\"nyaa_subdom\":null,\"nzb_url\":\"https://feed.animetosho.net/nzb/457986\",\"primary_file_id\":1146743,\"seeders\":4,\"source\":\"nyaa\",\"source_id\":\"1761868\",\"status\":\"complete\",\"timestamp\":1704119521,\"title\":\"[W-M] Yes! Pretty Cure 5: The Movie -v3- [BD 720p] (precure)\",\"tmdbid\":\"153577\",\"torrent_downloaded_count\":52,\"torrent_name\":\"[W-M] Yes! Pretty Cure 5: The Movie -v3- [BD 720p] (precure)\",\"torrent_url\":\"https://storage.animetosho.net/legacy_tosho/storage/torrents/ea8/7f8627fb9882c1b6266a7cf4180b7c8c1a979.torrent?filename=%5BW-M%5D+Yes%21+Pretty+Cure+5_+The+Movie+-v3-+%5BBD+720p%5D+%28precure%29.torrent\",\"tosho_id\":null,\"total_size\":1712783607,\"tvdb_season\":0,\"tvdbid\":250317,\"website_url\":\"https://anidb.net/anime/5572\"}\n",
+"sha256": "00f38642f326e10d7093a1fd9448356d68f656ff9dad69f59a72493d977dab07"
+},
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"guardMacrossDelta": {
+"show": 12579,
+"attempt": 10,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 12579,
+"idMal": 12579,
+"aliasOwners": [],
+"displayTitle": "Itsuka Tenma no Kuro Usagi Picture Drama",
+"title": "Itsuka Tenma no Kuro Usagi Picture Drama",
+"english": "A Dark Rabbit has Seven Lives Picture Drama",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Itsuka Tenma no Kuro Usagi Picture Drama",
+"A Dark Rabbit has Seven Lives Picture Drama",
+"Itsuka Tenma no Kuro-Usagi  Picture Drama",
+"Itsuten Picture Drama",
+"Itsu-ten Picture Drama"
+],
+"titles": [
+"Picture Drama",
+"picture drama",
+"Itsuka Tenma no Kuro Usagi Picture Drama",
+"itsuka tenma no kuro usagi picture drama",
+"A Dark Rabbit has Seven Lives Picture Drama",
+"a dark rabbit has seven lives picture drama",
+"Itsuten Picture Drama",
+"itsuten picture drama",
+"Itsuka Tenma no Kuro-Usagi Picture Drama",
+"Itsu-ten Picture Drama",
+"itsu ten picture drama"
+],
+"mappingTitles": [],
+"format": "SPECIAL",
+"episodes": 6,
+"nextEpisode": 1,
+"latestAired": 6,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": 1,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2011-09-29T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2011,
+"duration": 10,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Comedy",
+"Ecchi",
+"Romance",
+"Supernatural"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"いつか天魔の黒ウサギ ピクチャードラマ"
+],
+"relatedTitles": [
+{
+"id": 9750,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": 12,
+"year": 2011,
+"premiered": 20110709,
+"titles": [
+"Itsuka Tenma no Kuro Usagi",
+"A Dark Rabbit has Seven Lives",
+"Itsuka Tenma no Kuro-Usagi",
+"Itsuten",
+"Itsu-ten"
+],
+"extras": [
+{
+"id": 10934,
+"year": 2011,
+"premiered": 20111205
+},
+{
+"id": 13137,
+"year": 2012,
+"premiered": 20120224
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "20412bce9fa698acd643421c89483de194177ab885ca11e0df84d56bf4a632d9",
+"parentMappingSha256": "9fa70a040031c5a87c92e84ba031f279f9e9881763beffa3348ea8135c29dcfd",
+"relationSnapshotSha256": "5e4efd99ef94ae226aec249e44cb8a7f6f3fdcb673bc086061476c835a4fc76c"
+},
+"candidate": {
+"title": "[UtaMacross-Fans] Macross Delta Special - Passionate Walkure Picture Drama",
+"infoHash": "5ed811536447650d938fb5c26881dd00e032d30f",
+"size": 95734989,
+"seeders": 6,
+"host": "nyaa",
+"pubDate": "Sat, 23 Oct 2021 05:34:40 -0000",
+"date": "Sat, 23 Oct 2021 05:34:40 -0000",
+"guid": "https://nyaa.si/view/1447002",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "5ed811536447650d938fb5c26881dd00e032d30f",
+"name": "[UtaMacross-Fans] Macross Delta - Passionate Walkure Picture Drama [2718F58A].mkv",
+"files": [
+{
+"path": "[UtaMacross-Fans] Macross Delta - Passionate Walkure Picture Drama [2718F58A].mkv",
+"length": 95766768
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"guardYanineko": {
+"show": 138106,
+"attempt": 4,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 138106,
+"idMal": 49507,
+"aliasOwners": [
+{
+"key": "shumatsunovalkyrie|1|1",
+"id": 127399,
+"episodes": 12,
+"year": 2021,
+"premiered": 20210617,
+"ended": 20210617,
+"format": "ONA",
+"native": "5un13",
+"spellings": [
+"0"
+],
+"reach": 42,
+"chain": [
+138056,
+165356,
+187921
+]
+},
+{
+"key": "shumatsunovalkyrie|2|1",
+"id": 138056,
+"episodes": 10,
+"year": 2023,
+"premiered": 20230126,
+"ended": 20230126,
+"format": "ONA",
+"native": "9in9d",
+"spellings": [
+"0"
+],
+"reach": 30,
+"chain": [
+165356,
+187921
+]
+},
+{
+"key": "shumatsunovalkyrie|2|2",
+"id": 165356,
+"episodes": 5,
+"year": 2023,
+"premiered": 20230712,
+"ended": 20230712,
+"format": "ONA",
+"native": "2ynms",
+"spellings": [
+"0"
+],
+"reach": 20,
+"chain": [
+187921
+]
+},
+{
+"key": "shumatsunovalkyrie|3|1",
+"id": 187921,
+"episodes": 15,
+"year": 2025,
+"premiered": 20251210,
+"ended": 20251210,
+"format": "ONA",
+"native": "5un13",
+"spellings": [
+"0"
+],
+"reach": 15,
+"chain": []
+},
+{
+"key": "shumatsunovalkyrie|4|1",
+"id": 213580,
+"episodes": null,
+"year": null,
+"format": null,
+"native": "9muyu",
+"spellings": [
+"0"
+]
+}
+],
+"displayTitle": "Shuumatsu no Valkyrie Mini Anime",
+"title": "Shuumatsu no Valkyrie Mini Anime",
+"english": null,
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Shuumatsu no Valkyrie Mini Anime",
+"終末のミニアニメ",
+"Shuumatsu no Mini Anime",
+"終末のワルキューレ 神 & 偉人紹介",
+"Shuumatsu no Valkyrie: Kami & Ijin Shoukai",
+"終末のワルキューレ 戦乙女作戦会議",
+"終末のワルキューレ 神々の体力テスト"
+],
+"titles": [
+"Mini Anime",
+"mini anime",
+"Shuumatsu no Valkyrie Mini Anime",
+"shuumatsu no valkyrie mini anime",
+"Shuumatsu no Mini Anime",
+"shuumatsu no mini anime",
+"Shuumatsu no Valkyrie Kami & Ijin",
+"shuumatsu no valkyrie kami and ijin",
+"Shuumatsu no Valkyrie: Kami & Ijin Shoukai",
+"shuumatsu no valkyrie kami and ijin shoukai"
+],
+"mappingTitles": [],
+"format": "ONA",
+"episodes": 14,
+"nextEpisode": 1,
+"latestAired": 14,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2021-07-26T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2021,
+"duration": 2,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Comedy",
+"Fantasy"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"終末のワルキューレ ミニアニメ",
+"終末のミニアニメ",
+"終末のワルキューレ 神 & 偉人紹介",
+"終末のワルキューレ 戦乙女作戦会議",
+"終末のワルキューレ 神々の体力テスト"
+],
+"relatedTitles": [
+{
+"id": 163943,
+"nodeType": "ANIME",
+"relationType": "SEQUEL",
+"format": "ONA",
+"episodes": 18,
+"year": 2023,
+"premiered": 20230413,
+"titles": [
+"Shuumatsu no Valkyrie II Mini Anime",
+"Record of Ragnarok II Mini Anime"
+]
+},
+{
+"id": 127399,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "ONA",
+"episodes": 12,
+"year": 2021,
+"premiered": 20210617,
+"titles": [
+"Shuumatsu no Valkyrie",
+"Record of Ragnarok",
+"Shuumatsu no Walkure",
+"معركة راغناروك",
+"Valkyrie Apocalypse",
+"มหาศึกคนชนเทพ",
+"Повесть о конце света",
+"Τα Χρονικά του Ράγκναροκ",
+"Хроніка Раґнароку"
+],
+"extras": [
+{
+"id": 138056,
+"year": 2023,
+"premiered": 20230126
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "75705bd4bc26f8062bf3e85701f5ec1862a02964a664db819a754c1abe8cb7d3",
+"parentMappingSha256": "1530f8fbb2c19a8a00c877e19f88206165cc59af060193fd1810069466ddfac3",
+"relationSnapshotSha256": "1e1e51aafa26aff13ab76fedc8c1b42619727e1e423f5e86a66d16ac3171d457"
+},
+"candidate": {
+"title": "[CenturyZeta] Yanineko Mini Anime - 01-10 (1080p) (Yani Neko)",
+"infoHash": "973b85cca3a55088a0bd9cbe79be2f52e8c014cf",
+"size": 79272346,
+"seeders": 29,
+"host": "nyaa",
+"pubDate": "Sat, 11 Jul 2026 14:55:13 -0000",
+"date": "Sat, 11 Jul 2026 14:55:13 -0000",
+"guid": "https://nyaa.si/view/2131127",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "973b85cca3a55088a0bd9cbe79be2f52e8c014cf",
+"name": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)",
+"files": [
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 03 (1080p).mkv",
+"length": 16987527
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 02 (1080p).mkv",
+"length": 8660724
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 01 (1080p).mkv",
+"length": 4756728
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 04 (1080p).mkv",
+"length": 5204187
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 05 (1080p).mkv",
+"length": 7031869
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 06 (1080p).mkv",
+"length": 7129453
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 07 (1080p).mkv",
+"length": 5135593
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 08 (1080p).mkv",
+"length": 3786284
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 09 (1080p).mkv",
+"length": 6010955
+},
+{
+"path": "[CenturyZeta] Yanineko Mini Anime 01-10 (1080p)/[CenturyZeta] Yanineko Mini Anime - 10 (1080p).mkv",
+"length": 14536417
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"guardRevueStarlightMovie": {
+"show": 103254,
+"attempt": 2,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 103254,
+"idMal": 38050,
+"aliasOwners": [
+{
+"key": "revuestarlight|1|1",
+"id": 98658,
+"episodes": 12,
+"year": 2018,
+"premiered": 20180713,
+"ended": 20180928,
+"format": "TV",
+"native": "3yg54",
+"spellings": [
+"0"
+],
+"reach": 12,
+"chain": []
+},
+{
+"key": "revuestarlight|1|1",
+"id": 113024,
+"episodes": 1,
+"year": 2021,
+"premiered": 20210604,
+"ended": 20210604,
+"format": "MOVIE",
+"native": "8iaio",
+"spellings": [
+"0f"
+],
+"later": true
+},
+{
+"key": "shojokagekirevuestarlight|1|1",
+"id": 98658,
+"episodes": 12,
+"year": 2018,
+"premiered": 20180713,
+"ended": 20180928,
+"format": "TV",
+"native": "3yg54",
+"spellings": [
+"0"
+],
+"reach": 12,
+"chain": []
+},
+{
+"key": "shojokagekirevuestarlight|1|1",
+"id": 113024,
+"episodes": 1,
+"year": 2021,
+"premiered": 20210604,
+"ended": 20210604,
+"format": "MOVIE",
+"native": "8iaio",
+"spellings": [
+"0f"
+],
+"later": true
+}
+],
+"displayTitle": "Shoujo☆Kageki Revue Starlight Specials",
+"title": "Shoujo☆Kageki Revue Starlight Specials",
+"english": "Revue Starlight Specials",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Shoujo☆Kageki Revue Starlight Specials",
+"Revue Starlight Specials"
+],
+"titles": [
+"Shoujo☆Kageki Revue Starlight Specials",
+"shoujo kageki revue starlight specials",
+"Revue Starlight Specials",
+"revue starlight specials"
+],
+"mappingTitles": [],
+"format": "SPECIAL",
+"episodes": 3,
+"nextEpisode": 1,
+"latestAired": 3,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": 1,
+"anidbAid": 13152,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2018-10-23T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2018,
+"duration": 7,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Music",
+"Slice of Life"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"少女☆歌劇 レヴュー・スタァライト 特別篇"
+],
+"relatedTitles": [
+{
+"id": 98658,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": 12,
+"year": 2018,
+"premiered": 20180713,
+"titles": [
+"Shoujo☆Kageki Revue Starlight",
+"Revue Starlight",
+"Girls' Musical Revue Starlight",
+"少女☆歌剧 Revue Starlight"
+],
+"extras": [
+{
+"id": 109153,
+"year": 2019,
+"premiered": 20190705
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "11c9db17284e855b34cb78913b534f40bf5aca73a712006926c038b8fe35ba1a",
+"parentMappingSha256": "2ed7b8a458f96c870d34b5c7a782a9fe1f1e75a3d544af2b0fdc717328d29e31",
+"relationSnapshotSha256": "6257a607e4f05a379167e777ff989bd50c44d92bf1cff14bf5fe8eed99c7dbaa"
+},
+"candidate": {
+"title": "[Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p] [ENG]",
+"infoHash": "a0afb1d4fc428c444e70acf45c7ed8138414ff08",
+"size": 1334485786,
+"seeders": null,
+"host": "animetosho",
+"pubDate": "2022-08-25T22:16:01Z",
+"date": "2022-08-25T22:16:01Z",
+"guid": "387192",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "a0afb1d4fc428c444e70acf45c7ed8138414ff08",
+"name": "[Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p][E84846E5].mkv",
+"files": [
+{
+"path": "[Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p][E84846E5].mkv",
+"length": 1334485786
+}
+]
+},
+"catalogReference": {
+"version": "animetosho-hash-anidb-v1",
+"url": "https://feed.animetosho.net/json?show=torrent&hash=a0afb1d4fc428c444e70acf45c7ed8138414ff08",
+"status": "fetched",
+"json": "{\"is_seadex\":false,\"anidb_aid\":13152,\"anidb_eid\":226222,\"anidb_fid\":null,\"anidb_gid\":14642,\"anidex_id\":null,\"article_title\":\"Nyaa\",\"article_url\":\"https://nyaa.si/view/1570539\",\"comment\":null,\"deleted\":false,\"files\":[{\"attachments\":[{\"id\":1745499,\"info\":{\"default\":true,\"forced\":false,\"format\":\"ASS\",\"language_code\":\"eng\",\"name\":\"English\",\"tracknum\":3},\"size\":null,\"type\":\"subtitle\",\"url\":\"https://storage.animetosho.net/attachments/00175/e23.xz?filename=%5BErai-raws%5D+Shoujo+Kageki+Revue+Starlight+-+Movie+%5B1080p%5D%5BE84846E5%5D_track3.eng.ass.xz\"}],\"bt2\":null,\"crc32\":\"e84846e5\",\"ed2k\":\"1d34219cf612d9f58a96c9fae61efbaa\",\"filename\":\"[Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p][E84846E5].mkv\",\"id\":1020009,\"info\":{\"mediainfo\":\"General\\nUnique ID                                : 100226359832288534823563560088520756485 (0x4B66E50F1BE0992C786B77128A1A0D05)\\nComplete name                            : [Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p][E84846E5].mkv\\nFormat                                   : Matroska\\nFormat version                           : Version 4\\nFile size                                : 1.24 GiB\\nDuration                                 : 2 h 1 min\\nOverall bit rate                         : 1 460 kb/s\\nEncoded date                             : UTC 2022-08-25 22:12:08\\nWriting application                      : mkvmerge v68.0.0 ('The Curtain') 64-bit\\nWriting library                          : libebml v1.4.2 + libmatroska v1.6.4\\nAttachments                              : ARIALBD_1.TTF / BakerSignetBT.ttf / BakerSignetBTRoman.ttf / BRADHITC.ttf / calibril_0.ttf / FirstGrader.ttf / MeadBold.ttf / Swis721_BT_Bold.ttf / tahomabd_0.ttf / Tonic Regular.ttf\\n\\nVideo\\nID                                       : 1\\nFormat                                   : AVC\\nFormat/Info                              : Advanced Video Codec\\nFormat profile                           : High@L4.1\\nFormat settings                          : CABAC / 4 Ref Frames\\nFormat settings, CABAC                   : Yes\\nFormat settings, Reference frames        : 4 frames\\nCodec ID                                 : V_MPEG4/ISO/AVC\\nDuration                                 : 2 h 1 min\\nBit rate                                 : 1 294 kb/s\\nWidth                                    : 1 920 pixels\\nHeight                                   : 1 080 pixels\\nDisplay aspect ratio                     : 16:9\\nFrame rate mode                          : Constant\\nFrame rate                               : 23.976 (24000/1001) FPS\\nColor space                              : YUV\\nChroma subsampling                       : 4:2:0\\nBit depth                                : 8 bits\\nScan type                                : Progressive\\nBits/(Pixel*Frame)                       : 0.026\\nStream size                              : 1.10 GiB (89%)\\nWriting library                          : x264 core 148\\nEncoding settings                        : cabac=1 / ref=3 / deblock=1:0:0 / analyse=0x3:0x113 / me=hex / subme=7 / psy=1 / psy_rd=1.00:0.00 / mixed_ref=1 / me_range=16 / chroma_me=1 / trellis=1 / 8x8dct=1 / cqm=0 / deadzone=21,11 / fast_pskip=1 / chroma_qp_offset=-2 / threads=34 / lookahead_threads=5 / sliced_threads=0 / nr=0 / decimate=1 / interlaced=0 / bluray_compat=0 / constrained_intra=0 / bframes=3 / b_pyramid=2 / b_adapt=1 / b_bias=0 / direct=1 / weightb=1 / open_gop=0 / weightp=2 / keyint=90 / keyint_min=9 / scenecut=0 / intra_refresh=0 / rc_lookahead=40 / rc=crf / mbtree=1 / crf=22.0 / qcomp=0.60 / qpmin=0 / qpmax=69 / qpstep=4 / vbv_maxrate=13500 / vbv_bufsize=135000 / crf_max=0.0 / nal_hrd=none / filler=0 / ip_ratio=1.40 / aq=1:1.00\\nLanguage                                 : Japanese\\nDefault                                  : Yes\\nForced                                   : No\\n\\nAudio\\nID                                       : 2\\nFormat                                   : AAC LC\\nFormat/Info                              : Advanced Audio Codec Low Complexity\\nCodec ID                                 : A_AAC-2\\nDuration                                 : 2 h 1 min\\nBit rate                                 : 159 kb/s\\nChannel(s)                               : 2 channels\\nChannel layout                           : L R\\nSampling rate                            : 48.0 kHz\\nFrame rate                               : 46.875 FPS (1024 SPF)\\nCompression mode                         : Lossy\\nDelay relative to video                  : -1 s 37 ms\\nStream size                              : 139 MiB (11%)\\nLanguage                                 : Japanese\\nDefault                                  : Yes\\nForced                                   : No\\n\\nText\\nID                                       : 3\\nFormat                                   : ASS\\nCodec ID                                 : S_TEXT/ASS\\nCodec ID/Info                            : Advanced Sub Station Alpha\\nDuration                                 : 1 h 59 min\\nBit rate                                 : 93 b/s\\nCount of elements                        : 1537\\nCompression mode                         : Lossless\\nStream size                              : 81.9 KiB (0%)\\nTitle                                    : English\\nLanguage                                 : English\\nDefault                                  : Yes\\nForced                                   : No\"},\"is_archive\":false,\"md5\":\"ba48797949b745ed2336274f43ad6a4b\",\"name\":\"[Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p][E84846E5].mkv\",\"processed\":true,\"sha1\":\"e807d93e4155ae8f4e6b2eb91a9635bd461fc510\",\"sha256\":\"a122ca0578469d38cb0763f22b3a53d1a82f936392cdf676ec70b752f3154238\",\"size\":1334485786,\"torrent_id\":387192,\"vidframe_timestamps\":null}],\"id\":387192,\"imdbid\":null,\"info_hash\":\"A0AFB1D4FC428C444E70ACF45C7ED8138414FF08\",\"info_hash_v2\":null,\"is_batch\":false,\"is_dupe\":false,\"leechers\":1,\"magnet_uri\":\"magnet:?xt=urn:btih:UCX3DVH4IKGEITTQVT2FY7WYCOCBJ7YI&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=http%3A%2F%2Fanidex.moe%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.anirena.com%3A80%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce\",\"nekobt_id\":null,\"num_files\":1,\"nyaa_id\":1570539,\"nyaa_subdom\":null,\"nzb_url\":\"https://feed.animetosho.net/nzb/387192\",\"primary_file_id\":1020009,\"seeders\":8,\"source\":\"nyaa\",\"source_id\":\"1570539\",\"status\":\"complete\",\"timestamp\":1661465761,\"title\":\"[Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p] [ENG]\",\"tmdbid\":\"80834\",\"torrent_downloaded_count\":499,\"torrent_name\":\"[Erai-raws] Shoujo Kageki Revue Starlight - Movie [1080p] [ENG]\",\"torrent_url\":\"https://storage.animetosho.net/legacy_tosho/storage/torrents/a0a/fb1d4fc428c444e70acf45c7ed8138414ff08.torrent?filename=%5BErai-raws%5D+Shoujo+Kageki+Revue+Starlight+-+Movie+%5B1080p%5D+%5BENG%5D.torrent\",\"tosho_id\":null,\"total_size\":1334485786,\"tvdb_season\":1,\"tvdbid\":346988,\"website_url\":\"https://www.erai-raws.info/anime-list/shoujo-kageki-revue-starlight/\"}\n",
+"sha256": "7f021c088c9cf5b86c390001cbe5cf0034ff1747db66765a34808d9321465251"
+},
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"guardZeroRequiem": {
+"show": 8728,
+"attempt": 12,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 8728,
+"idMal": 8728,
+"aliasOwners": [],
+"displayTitle": "Code Geass: Hangyaku no Lelouch - Kiseki no Birthday Picture Drama",
+"title": "Code Geass: Hangyaku no Lelouch - Kiseki no Birthday Picture Drama",
+"english": null,
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Code Geass: Hangyaku no Lelouch - Kiseki no Birthday Picture Drama"
+],
+"titles": [
+"Code Geass Hangyaku no Lelouch",
+"code geass hangyaku no lelouch",
+"Code Geass: Hangyaku no Lelouch - Kiseki no Birthday Picture Drama",
+"code geass hangyaku no lelouch kiseki no birthday picture drama",
+"Picture Drama",
+"picture drama",
+"Code Geass Kiseki no Birthday Picture Drama",
+"code geass kiseki no birthday picture drama"
+],
+"mappingTitles": [],
+"format": "SPECIAL",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": 2,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2010-04-22T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2010,
+"duration": 27,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Supernatural"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"コードギアス 反逆のルルーシュ キセキの誕生日 ピクチャードラマ"
+],
+"relatedTitles": [
+{
+"id": 18881,
+"nodeType": "ANIME",
+"relationType": "SIDE_STORY",
+"format": "SPECIAL",
+"episodes": 1,
+"year": 2010,
+"premiered": 20100423,
+"titles": [
+"Code Geass: Hangyaku no Lelouch - Kiseki no BABA Gekijou",
+"コードギアス 反逆のルルーシュ キセキの誕生日 ピクチャードラマ おまけFLASH"
+]
+},
+{
+"id": 2904,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": 25,
+"year": 2008,
+"premiered": 20080406,
+"titles": [
+"Code Geass: Hangyaku no Lelouch R2",
+"Code Geass: Lelouch of the Rebellion R2",
+"Code Geass: Hangyaku no Lelouch 2nd Season",
+"Code Geass: Hangyaku no Lelouch Second Season"
+],
+"extras": [
+{
+"id": 5163,
+"year": 2008,
+"premiered": 20080822
+},
+{
+"id": 9591,
+"year": 2008,
+"premiered": 20080822
+},
+{
+"id": 12685,
+"year": 2012,
+"premiered": 20120727
+},
+{
+"id": 112900,
+"year": 2017,
+"premiered": 20170421
+},
+{
+"id": 132317,
+"year": 2014,
+"premiered": 20140326
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "cb5ad2390e042976a6646262308a74f4c3c274f411dbcd14ce5b78eb7e9dd528",
+"parentMappingSha256": "903159aa421df101c52bca891531c6abddca8dd9e6dc5ac278707ec932cdd091",
+"relationSnapshotSha256": "6297b12ea62d2582f41c378c7dc28ca792e33d4c048ab5bf76943f6c760fdc57"
+},
+"candidate": {
+"title": "[Kuro] Code Geass Special Edition Zero Requiem (848x480 h264 AC3) [0DA351B1].mkv",
+"infoHash": "910b712f8be55d72b7dcf544a8cc8f25094abd5d",
+"size": 450468250,
+"seeders": 2,
+"host": "nyaa",
+"pubDate": "Sat, 10 Mar 2012 04:39:00 -0000",
+"date": "Sat, 10 Mar 2012 04:39:00 -0000",
+"guid": "https://nyaa.si/view/294826",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "910b712f8be55d72b7dcf544a8cc8f25094abd5d",
+"name": "[Kuro] Code Geass Special Edition Zero Requiem (848x480 h264 AC3) [0DA351B1].mkv",
+"files": [
+{
+"path": "[Kuro] Code Geass Special Edition Zero Requiem (848x480 h264 AC3) [0DA351B1].mkv",
+"length": 450470216
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"guardFilmGoldPromo": {
+"show": 21880,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 21880,
+"idMal": 33606,
+"aliasOwners": [],
+"displayTitle": "ONE PIECE FILM: GOLD - episode 0 711ver.",
+"title": "ONE PIECE FILM: GOLD - episode 0 711ver.",
+"english": null,
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"ONE PIECE FILM: GOLD - episode 0 711ver."
+],
+"titles": [
+"ONE PIECE FILM GOLD episode 0",
+"one piece film gold episode 0",
+"ONE PIECE FILM GOLD",
+"one piece film gold",
+"ONE PIECE FILM: GOLD - episode 0 711ver.",
+"one piece film gold episode 0 711ver"
+],
+"mappingTitles": [],
+"format": "SPECIAL",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": 1,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": 1,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2016-07-01T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2016,
+"duration": 10,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Action",
+"Adventure",
+"Comedy",
+"Fantasy"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [],
+"relatedTitles": [
+{
+"id": 21831,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "SPECIAL",
+"episodes": 1,
+"year": 2016,
+"premiered": 20160716,
+"titles": [
+"ONE PIECE: Heart of Gold",
+"One Piece: Heart of Gold"
+]
+},
+{
+"id": 21335,
+"nodeType": "ANIME",
+"relationType": "SEQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2016,
+"premiered": 20160723,
+"titles": [
+"ONE PIECE FILM: GOLD",
+"One Piece Film: Gold",
+"One Piece Film 13",
+"航海王之黄金城"
+]
+},
+{
+"id": 21,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": null,
+"year": 1999,
+"premiered": 19991020,
+"titles": [
+"ONE PIECE",
+"ワンピース",
+"海贼王",
+"וואן פיס",
+"ون بيس",
+"วันพีซ",
+"Vua Hải Tặc",
+"All'arrembaggio!",
+"Tutti all'arrembaggio!",
+"Ντρέηκ, το Κυνήγι του Θησαυρού",
+"OP",
+"Ван-Пис"
+],
+"extras": [
+{
+"id": 466,
+"year": 1998,
+"premiered": 19980726
+},
+{
+"id": 1094,
+"year": 2000,
+"premiered": 20001220
+},
+{
+"id": 1237,
+"year": 2003,
+"premiered": 20030406
+},
+{
+"id": 1238,
+"year": 2003,
+"premiered": 20031214
+},
+{
+"id": 2020,
+"year": 2005,
+"premiered": 20051218
+},
+{
+"id": 2385,
+"year": 2001,
+"premiered": 20010303
+},
+{
+"id": 2386,
+"year": 2002,
+"premiered": 20020302
+},
+{
+"id": 2490,
+"year": 2004,
+"premiered": 20040306
+},
+{
+"id": 5252,
+"year": 2008,
+"premiered": 20081124
+},
+{
+"id": 8740,
+"year": 2010,
+"premiered": 20100416
+},
+{
+"id": 15323,
+"year": 2012,
+"premiered": 20120825
+},
+{
+"id": 16239,
+"year": 2012,
+"premiered": 20121215
+},
+{
+"id": 16468,
+"year": 2012,
+"premiered": 20121223
+},
+{
+"id": 19123,
+"year": 2013,
+"premiered": 20130824
+},
+{
+"id": 20835,
+"year": 2014,
+"premiered": 20140830
+},
+{
+"id": 21230,
+"year": 2015,
+"premiered": 20150822
+},
+{
+"id": 21485,
+"year": 2015,
+"premiered": 20151219
+},
+{
+"id": 21831,
+"year": 2016,
+"premiered": 20160716
+},
+{
+"id": 99302,
+"year": 2017,
+"premiered": 20170826
+},
+{
+"id": 101099,
+"year": 2017,
+"premiered": 20170607
+},
+{
+"id": 101918,
+"year": 2018,
+"premiered": 20180825
+},
+{
+"id": 102639,
+"year": 2011,
+"premiered": 20110305
+},
+{
+"id": 106492,
+"year": 2003
+},
+{
+"id": 106572,
+"year": 2011,
+"premiered": 20110820
+},
+{
+"id": 107110,
+"year": 2014,
+"premiered": 20140119
+},
+{
+"id": 107256,
+"year": 2004
+},
+{
+"id": 143293,
+"year": 2021,
+"premiered": 20210616
+},
+{
+"id": 167404,
+"year": 2024,
+"premiered": 20240121
+},
+{
+"id": 177475,
+"year": 2024,
+"premiered": 20240303
+},
+{
+"id": 182469,
+"year": 2024,
+"premiered": 20241020
+},
+{
+"id": 187225,
+"year": 2025,
+"premiered": 20250228
+},
+{
+"id": 187380,
+"year": 2025,
+"premiered": 20250119
+},
+{
+"id": 188668,
+"year": 2025,
+"premiered": 20250401
+},
+{
+"id": 197178,
+"year": 2026,
+"premiered": 20260705
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "688cb428555c0a90f33bbc8e532d3ce4b9edf25998ce4bf72677fd93fd91fafb",
+"parentMappingSha256": "f365a197c9e31b4598cc239c6dcdcc3e305fe6b1d9f24073826ce811b5985dbe",
+"relationSnapshotSha256": "556d5664ab24d6aa585238a17f7e530c63909ae1c9aa1d0b7382e373f633bd19"
+},
+"candidate": {
+"title": "[TardS] TOHO Cinemas x One Piece Film Gold - Tokubetsu Eizou (720p)",
+"infoHash": "df902967161f9b3ad495cbe4856d8dd4d1792f19",
+"size": 5767168,
+"seeders": 1,
+"host": "nyaa",
+"pubDate": "Fri, 06 Oct 2017 18:09:58 -0000",
+"date": "Fri, 06 Oct 2017 18:09:58 -0000",
+"guid": "https://nyaa.si/view/966108",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "df902967161f9b3ad495cbe4856d8dd4d1792f19",
+"name": "[TardS] TOHO Cinemas x One Piece Film Gold - Tokubetsu Eizou [A6F87D4A].mp4",
+"files": [
+{
+"path": "[TardS] TOHO Cinemas x One Piece Film Gold - Tokubetsu Eizou [A6F87D4A].mp4",
+"length": 5733977
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"guardKimetsuTokubetsu": {
+"show": 102309,
+"attempt": 1,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 102309,
+"idMal": 37703,
+"aliasOwners": [
+{
+"key": "megalobox|1|1",
+"id": 100298,
+"episodes": 13,
+"year": 2018,
+"premiered": 20180406,
+"ended": 20180629,
+"format": "TV",
+"native": "3rb7u",
+"spellings": [
+"0"
+],
+"reach": 26,
+"chain": [
+113359
+]
+}
+],
+"displayTitle": "Megalo Box Tokubetsu-hen",
+"title": "Megalo Box Tokubetsu-hen",
+"english": "MEGALOBOX Specials",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Megalo Box Tokubetsu-hen",
+"MEGALOBOX Specials",
+"Megalo Box Specials"
+],
+"titles": [
+"Tokubetsu-hen",
+"tokubetsu hen",
+"tokubetsuhen",
+"Megalo Box Tokubetsu-hen",
+"megalo box tokubetsu hen",
+"MEGALOBOX Specials",
+"megalobox specials",
+"Megalo Box Specials",
+"megalo box specials"
+],
+"mappingTitles": [],
+"format": "SPECIAL",
+"episodes": 3,
+"nextEpisode": 1,
+"latestAired": 3,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": 1,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2018-07-26T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2018,
+"duration": 8,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Action",
+"Drama",
+"Slice of Life",
+"Sports"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"メガロボクス特別編"
+],
+"relatedTitles": [
+{
+"id": 100298,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": 13,
+"year": 2018,
+"premiered": 20180406,
+"titles": [
+"Megalo Box",
+"Megalobox"
+],
+"extras": []
+}
+],
+"sequelChain": [],
+"mappingSha256": "e11577ed073e34c0d62eedd6ff85697e53f32d55f714e00aa0b64f7b6fec3a5a",
+"parentMappingSha256": "8b2a1826e6dc9778ed51097e56b095db88bb57514b23d305d8b0dd6384af0c01",
+"relationSnapshotSha256": "8a0e6f8ffdffec657161fa099fa1a4dbbcecd1b5fd31c3a75ed95669308b451f"
+},
+"candidate": {
+"title": "[Yameii] Chuukou Ikkan!! Kimetsu Gakuen Monogatari - Kimetsu no Utage Tokubetsu-hen | Kimetsu Academy - Special Edition [English Dub] [CR WEB-DL 1080p]",
+"infoHash": "3f68fb4c0cec2accb695d1415192026c2d0a6afa",
+"size": 292867277,
+"seeders": 6,
+"host": "nyaa",
+"pubDate": "Tue, 14 Feb 2023 21:21:45 -0000",
+"date": "Tue, 14 Feb 2023 21:21:45 -0000",
+"guid": "https://nyaa.si/view/1637625",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "3f68fb4c0cec2accb695d1415192026c2d0a6afa",
+"name": "[Yameii] Kimetsu Academy - Special Edition [English Dub] [WEB-DL 1080p]",
+"files": [
+{
+"path": "[Yameii] Kimetsu Academy - Special Edition [English Dub] [WEB-DL 1080p]/[Yameii] Kimetsu Academy - Special Edition - 01 [English Dub] [WEB-DL 1080p] [14D02BFF].mkv",
+"length": 65938080
+},
+{
+"path": "[Yameii] Kimetsu Academy - Special Edition [English Dub] [WEB-DL 1080p]/[Yameii] Kimetsu Academy - Special Edition - 02 [English Dub] [WEB-DL 1080p] [8CBCBAC6].mkv",
+"length": 121081695
+},
+{
+"path": "[Yameii] Kimetsu Academy - Special Edition [English Dub] [WEB-DL 1080p]/[Yameii] Kimetsu Academy - Special Edition - 03 [English Dub] [WEB-DL 1080p] [C65E3030].mkv",
+"length": 105868004
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"guardBibleBlackRecap": {
+"show": 13223,
+"attempt": 4,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 13223,
+"idMal": 13223,
+"aliasOwners": [
+{
+"key": "bibleblack|1|1",
+"id": 368,
+"episodes": 6,
+"year": 2001,
+"premiered": 20010721,
+"ended": 20030625,
+"format": "OVA",
+"native": "158j9",
+"spellings": [
+"0"
+],
+"main": true
+},
+{
+"key": "shinbibleblack|1|1",
+"id": 1401,
+"episodes": 6,
+"year": 2004,
+"premiered": 20040425,
+"ended": 20071225,
+"format": "OVA",
+"native": "8lhm9",
+"spellings": [
+"0"
+]
+}
+],
+"displayTitle": "Shin Bible Black: Kanzenban - Restored ~ Rinne",
+"title": "Shin Bible Black: Kanzenban - Restored ~ Rinne",
+"english": null,
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Shin Bible Black: Kanzenban - Restored ~ Rinne",
+"Bible Black: New Testament Complete Version - Restored: Samsara",
+"Bible Black: New Testament Recap"
+],
+"titles": [
+"Shin Bible Black Kanzenban Restored ~",
+"shin bible black kanzenban restored",
+"Shin Bible Black Kanzenban",
+"shin bible black kanzenban",
+"Shin Bible Black: Kanzenban - Restored ~ Rinne",
+"shin bible black kanzenban restored rinne",
+"Bible Black New Testament Complete",
+"bible black new testament complete",
+"Bible Black New Testament Complete Samsara",
+"bible black new testament complete samsara",
+"Bible Black: New Testament Complete Version - Restored: Samsara",
+"bible black new testament complete version restored samsara",
+"Bible Black New Testament Recap",
+"bible black new testament recap",
+"Bible Black: New Testament Recap",
+"Shin Bible Black Restored ~ Rinne",
+"shin bible black restored rinne"
+],
+"mappingTitles": [],
+"format": "OVA",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2008-06-24T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2008,
+"duration": 80,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": true,
+"mediaGenres": [
+"Hentai"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"新バイブルブラック 完全版 「Restored ～輪廻～」"
+],
+"relatedTitles": [
+{
+"id": 1401,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "OVA",
+"episodes": 6,
+"year": 2004,
+"premiered": 20040425,
+"titles": [
+"Shin Bible Black",
+"Bible Black: New Testement",
+"Bible Black: Revival",
+"New Bible Black"
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "7612240f664f486cee3ed40a5057fb8d2edfed6d2bfb56826b814578f39becc2",
+"parentMappingSha256": "8e85457ca7783f5d5622e665a4f9e9972a3b0002a47298d6b6309c1ca6885d76",
+"relationSnapshotSha256": "af8fb50cfe124feda10548045b34b77e1e0e0df14374cf10f57b345355050d30"
+},
+"candidate": {
+"title": "[RCUHC] Bible Black Full Anthology / バイブルブラック / Origins / New Testament / Only / Чорна Біблія: Вальпургієва ніч / Чорна Біблія: Єдина версія (ENG JAP UKR)",
+"infoHash": "4e196c8db4e3f5fd484edf62250841b49fca36dc",
+"size": 5153960755,
+"seeders": 13,
+"host": "sukebei",
+"pubDate": "Mon, 16 Apr 2018 03:03:34 -0000",
+"date": "Mon, 16 Apr 2018 03:03:34 -0000",
+"guid": "https://sukebei.nyaa.si/view/2469678",
+"isPack": false,
+"matchedEpisode": 1,
+"trusted": false
+},
+"manifest": {
+"infoHash": "4e196c8db4e3f5fd484edf62250841b49fca36dc",
+"name": "Bible Black",
+"files": [
+{
+"path": "Bible Black/Bible Black - Episode 1 [073E8ABB].mkv",
+"length": 346895202
+},
+{
+"path": "Bible Black/Bible Black - Episode 1 [073E8ABB].ukr.ass",
+"length": 32162
+},
+{
+"path": "Bible Black/Bible Black - Episode 2 [1467F7B7].mkv",
+"length": 347367969
+},
+{
+"path": "Bible Black/Bible Black - Episode 2 [1467F7B7].ukr.ass",
+"length": 31240
+},
+{
+"path": "Bible Black/Bible Black - Episode 3 [09FEAACF].mkv",
+"length": 347407718
+},
+{
+"path": "Bible Black/Bible Black - Episode 3 [09FEAACF].ukr.ass",
+"length": 33977
+},
+{
+"path": "Bible Black/Bible Black - Episode 4 [138189DE].mkv",
+"length": 347277611
+},
+{
+"path": "Bible Black/Bible Black - Episode 4 [138189DE].ukr.ass",
+"length": 27882
+},
+{
+"path": "Bible Black/Bible Black - Episode 5 [E4816D53].mkv",
+"length": 347283498
+},
+{
+"path": "Bible Black/Bible Black - Episode 5 [E4816D53].ukr.ass",
+"length": 25407
+},
+{
+"path": "Bible Black/Bible Black - Episode 6 [4F9D1C87].mkv",
+"length": 347320274
+},
+{
+"path": "Bible Black/Bible Black - Episode 6 [4F9D1C87].ukr.ass",
+"length": 19059
+},
+{
+"path": "Bible Black/Bible Black Origin - Episode 1 [B5D073A4].mkv",
+"length": 346986531
+},
+{
+"path": "Bible Black/Bible Black Origin - Episode 2 [FCF9CB75].mkv",
+"length": 347078071
+},
+{
+"path": "Bible Black/Bible_Black_New_Testament_01_(h264)_[04995C14].mkv",
+"length": 265592231
+},
+{
+"path": "Bible Black/Bible_Black_New_Testament_02_(h264)_[C6C82269].mkv",
+"length": 269563212
+},
+{
+"path": "Bible Black/Bible_Black_New_Testament_03_(h264)_[107EA007].mkv",
+"length": 270606152
+},
+{
+"path": "Bible Black/Bible_Black_New_Testament_04_(h264)_[CAA9DF34].mkv",
+"length": 259734863
+},
+{
+"path": "Bible Black/Bible_Black_New_Testament_05_(h264)_[EAFCDE8A].mkv",
+"length": 297212437
+},
+{
+"path": "Bible Black/Bible_Black_New_Testament_06_(h264)_[66AFD20D].mkv",
+"length": 346846676
+},
+{
+"path": "Bible Black/Bible_Black_Only_01_(h264)_[88D9C2AA].mkv",
+"length": 245576981
+},
+{
+"path": "Bible Black/Bible_Black_Only_01_(h264)_[88D9C2AA].ukr.ass",
+"length": 7353
+},
+{
+"path": "Bible Black/Bible_Black_Only_02_(h264)_[0B1F8A7D].mkv",
+"length": 294235069
+},
+{
+"path": "Bible Black/Bible_Black_Only_02_(h264)_[0B1F8A7D].ukr.ass",
+"length": 12436
+},
+{
+"path": "Bible Black/Bible_Black_Only_-_Imari_Rape_Scene_[x264][2C2EB5AF].mp4",
+"length": 89123439
+}
+]
+},
+"catalogReference": null,
+"recorded": {
+"reason": "delivery_unproven",
+"verdict": "ambiguous"
+}
+},
+"efRecollectionsTarget": {
+"show": 6783,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 6783,
+"idMal": 6783,
+"aliasOwners": [],
+"displayTitle": "ef: a tale of memories. - Recollections",
+"title": "ef: a tale of memories. - Recollections",
+"english": "ef ~ A Tale of Melodies - Recollections",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"ef: a tale of memories. - Recollections",
+"ef ~ A Tale of Melodies - Recollections"
+],
+"titles": [
+"ef: a tale of memories. - Recollections",
+"ef a tale of memories recollections",
+"ef ~ A Tale of Melodies Recollections",
+"ef a tale of melodies recollections",
+"ef ~ A Tale of Melodies",
+"ef a tale of melodies",
+"ef ~ A Tale of Melodies - Recollections"
+],
+"mappingTitles": [],
+"format": "SPECIAL",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": null,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": null,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1
+],
+"seasonHint": null,
+"extrasParentSeasonHint": 1,
+"anidbAid": null,
+"anidbEid": null,
+"episodeAirDate": null,
+"followingAirDate": null,
+"startAirDate": "2008-09-25T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": null,
+"weeklyRelease": null,
+"year": 2008,
+"duration": 58,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Drama",
+"Mystery",
+"Romance"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [],
+"relatedTitles": [
+{
+"id": 2924,
+"nodeType": "ANIME",
+"relationType": "PARENT",
+"format": "TV",
+"episodes": 12,
+"year": 2007,
+"premiered": 20071007,
+"titles": [
+"ef: a tale of memories.",
+"ef ~ A Tale of Memories"
+],
+"extras": [
+{
+"id": 6361,
+"year": 2007,
+"premiered": 20070824
+}
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "f876452036b94c2fb93aa72638a930c323e73ae34b6e5555f27d58ac8d188292",
+"parentMappingSha256": "81bef2124191b369290455af07e5333d20cf29de0ac56fa6607f78bf90636b2b",
+"relationSnapshotSha256": "df9c99242914d071db4a1601d6ab8ee1d256344aa8b251cdc3a47cc1b709f5a9"
+}
+},
+"kabaneriUnatoTarget": {
+"show": 97918,
+"target": {
+"builderVersion": "audit-target-v57",
+"anilistId": 97918,
+"idMal": 34544,
+"aliasOwners": [
+{
+"key": "kabaneridelafortalezadehierro|1|1",
+"id": 21196,
+"episodes": 12,
+"year": 2016,
+"premiered": 20160408,
+"ended": 20160701,
+"format": "TV",
+"native": "2ol18",
+"spellings": [
+"0"
+],
+"reach": 12,
+"chain": []
+},
+{
+"key": "kabanerioftheironfortress|1|1",
+"id": 21196,
+"episodes": 12,
+"year": 2016,
+"premiered": 20160408,
+"ended": 20160701,
+"format": "TV",
+"native": "2ol18",
+"spellings": [
+"0"
+],
+"reach": 12,
+"chain": []
+},
+{
+"key": "kotetsujonokabaneri|1|1",
+"id": 21196,
+"episodes": 12,
+"year": 2016,
+"premiered": 20160408,
+"ended": 20160701,
+"format": "TV",
+"native": "2ol18",
+"spellings": [
+"0"
+],
+"reach": 12,
+"chain": []
+}
+],
+"displayTitle": "Koutetsujou no Kabaneri: Unato Kessen",
+"title": "Koutetsujou no Kabaneri: Unato Kessen",
+"english": "Kabaneri of the Iron Fortress: The Battle of Unato",
+"enabled": true,
+"behind": 0,
+"listStatus": "PLANNING",
+"rawSearchTitles": [
+"Koutetsujou no Kabaneri: Unato Kessen",
+"Kabaneri of the Iron Fortress: The Battle of Unato",
+"Kabaneri de la Fortaleza de Hierro: La Batalla de Unato",
+"Kabaneri da Fortaleza de Ferro: A Batalha de Unato",
+"حماة الحصون المنيعة: معركة الحصن المهجور",
+"Les Kabaneri de la Forteresse de fer : la bataille d'Unato",
+"kabaneri movie"
+],
+"titles": [
+"kabaneri movie",
+"Kabaneri of the Iron Fortress The Battle of Unato",
+"kabaneri of the iron fortress the battle of unato",
+"Kabaneri of the Iron Fortress: The Battle of Unato",
+"Koutetsujou no Kabaneri Unato Kessen",
+"koutetsujou no kabaneri unato kessen",
+"Koutetsujou no Kabaneri: Unato Kessen",
+"Kabaneri de la Fortaleza de Hierro La Batalla de Unato",
+"kabaneri de la fortaleza de hierro la batalla de unato",
+"Kabaneri de la Fortaleza de Hierro: La Batalla de Unato",
+"Kabaneri da Fortaleza de Ferro A Batalha de Unato",
+"kabaneri da fortaleza de ferro a batalha de unato",
+"Kabaneri da Fortaleza de Ferro: A Batalha de Unato",
+"Les Kabaneri de la Forteresse de fer la bataille d'Unato",
+"les kabaneri de la forteresse de fer la bataille d unato",
+"Les Kabaneri de la Forteresse de fer : la bataille d'Unato"
+],
+"mappingTitles": [
+"kabaneri movie",
+"Kabaneri of the Iron Fortress: The Battle of Unato"
+],
+"format": "MOVIE",
+"episodes": 1,
+"nextEpisode": 1,
+"latestAired": 1,
+"progress": 0,
+"mappedEpisode": 6,
+"absoluteEpisode": null,
+"absoluteEpisodePrior": null,
+"chainEpisodes": 2,
+"tvSlotEpisode": null,
+"episodeNumbering": null,
+"episodeOffset": null,
+"partHint": null,
+"allowedEpisodes": [
+1,
+6
+],
+"seasonHint": null,
+"extrasParentSeasonHint": null,
+"anidbAid": 12654,
+"anidbEid": 213595,
+"episodeAirDate": "2019-05-09T15:00:00.000Z",
+"followingAirDate": "2019-05-09T15:00:00.000Z",
+"startAirDate": "2019-05-09T15:00:00.000Z",
+"mappedSeason": null,
+"sceneNumbering": null,
+"episodeTitles": {
+"own": [
+"completemovie"
+],
+"other": [
+"part3ending"
+],
+"extras": [
+1,
+2
+],
+"through": 4
+},
+"weeklyRelease": {
+"numbers": [
+1
+],
+"until": "2019-05-08T15:00:00.000Z"
+},
+"year": 2019,
+"duration": 82,
+"airing": false,
+"airingEvaluatedAt": 1793208063731,
+"airingTimeZone": "Europe/Berlin",
+"airingLocalDate": "2026-10-28",
+"rankingNow": 1793208063731,
+"evaluationYear": 2026,
+"mediaIsAdult": false,
+"mediaGenres": [
+"Action",
+"Drama",
+"Fantasy",
+"Horror",
+"Supernatural"
+],
+"airedAt": null,
+"groupScope": "autograb",
+"preferredGroup": null,
+"resolution": "1080",
+"nativeTitles": [
+"甲鉄城のカバネリ 〜海門決戦〜",
+"甲鉄城のカバネリ~海門決戦~",
+"갑철성의 카바네리: 해문결전",
+"甲鐵城的卡巴內里 海門決戰",
+"甲铁城的卡巴内瑞：海门决战"
+],
+"relatedTitles": [
+{
+"id": 21196,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "TV",
+"episodes": 12,
+"year": 2016,
+"premiered": 20160408,
+"titles": [
+"Koutetsujou no Kabaneri",
+"Kabaneri of the Iron Fortress",
+"Kabaneri de la Fortaleza de Hierro"
+]
+},
+{
+"id": 98663,
+"nodeType": "ANIME",
+"relationType": "PREQUEL",
+"format": "MOVIE",
+"episodes": 1,
+"year": 2017,
+"premiered": 20170107,
+"titles": [
+"Koutetsujou no Kabaneri Soushuuhen Kouhen: Moeru Inochi",
+"Kabaneri of the Iron Fortress: Life That Burns"
+]
+}
+],
+"sequelChain": [],
+"mappingSha256": "6571dff8d2e6d5a824dd491ce638a12e0d5d8c3eb097e147df8e1cc46b6d062b",
+"parentMappingSha256": null,
+"relationSnapshotSha256": "7739740d9c6bffbdd9ddac48550a502402be0858eed79f2df246355884f0377a"
+}
+}
+}

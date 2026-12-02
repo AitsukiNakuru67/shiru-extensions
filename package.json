@@ -1,13 +1,12 @@
 {
   "name": "@aitsukinakuru67/shiru-extensions",
-  "version": "0.4.1",
+  "version": "0.7.0",
   "description": "Standalone structured-list extensions for Shiru (on-device matcher + remote release index via list(query))",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "main": "index.json",
   "types": "index.d.ts",
   "scripts": {
-    "sync": "node scripts/sync-matcher.mjs",
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
     "serve": "node server/local-index.mjs",

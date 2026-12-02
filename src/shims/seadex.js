@@ -4,8 +4,8 @@
  * (upscale detection, per-file listing, best/dual-audio flags) while reading the
  * SeaDex API template from the active `sources.json` manifest (zero hardcoded domains).
  */
-import { isVideoFilePath } from '../../vendor/matcher/common/modules/anime/videoFiles.js'
-import { statedPicture, episodeHdSource } from '../../vendor/matcher/common/modules/seasonal/grab/hdSource.js'
+import { isVideoFilePath } from '../matcher/common/modules/anime/videoFiles.js'
+import { statedPicture, episodeHdSource } from '../matcher/common/modules/seasonal/grab/hdSource.js'
 import { expandFeedUrl, normalizeAllowedUrl } from '../feeds.js'
 import { getCascadeTransportContext } from '../cascade-transport.js'
 

@@ -1,0 +1,3180 @@
+{
+ "higurashiDynaGou": {
+  "target": {
+   "builderVersion": "audit-target-v57",
+   "anilistId": 934,
+   "idMal": 934,
+   "aliasOwners": [
+    {
+     "key": "higurashinonakukoroni|1|1",
+     "id": 114446,
+     "episodes": 24,
+     "year": 2020,
+     "premiered": 20201001,
+     "ended": 20210319,
+     "format": "TV",
+     "native": "81bv8",
+     "spellings": [
+      "0"
+     ],
+     "reach": 39,
+     "chain": [
+      131149
+     ],
+     "later": true
+    },
+    {
+     "key": "whenthecicadascry|1|1",
+     "id": 114446,
+     "episodes": 24,
+     "year": 2020,
+     "premiered": 20201001,
+     "ended": 20210319,
+     "format": "TV",
+     "native": "81bv8",
+     "spellings": [
+      "0"
+     ],
+     "reach": 39,
+     "chain": [
+      131149
+     ],
+     "later": true
+    },
+    {
+     "key": "whentheycry|3|1",
+     "id": 4896,
+     "episodes": 26,
+     "year": 2009,
+     "premiered": 20090702,
+     "ended": 20091224,
+     "format": "TV",
+     "native": "3u6vi",
+     "spellings": [
+      "0"
+     ],
+     "reach": 26,
+     "chain": []
+    },
+    {
+     "key": "whentheycry|3|1",
+     "id": 7568,
+     "episodes": 26,
+     "year": 2009,
+     "premiered": 20091023,
+     "ended": 20101024,
+     "format": "SPECIAL",
+     "native": "3u6vi",
+     "spellings": [
+      "0f"
+     ]
+    }
+   ],
+   "displayTitle": "Higurashi no Naku Koro ni",
+   "title": "Higurashi no Naku Koro ni",
+   "english": "When They Cry",
+   "enabled": true,
+   "behind": 0,
+   "listStatus": "PLANNING",
+   "rawSearchTitles": [
+    "Higurashi no Naku Koro ni",
+    "When They Cry",
+    "When the Cicadas Cry",
+    "Higurashi: When They Cry",
+    "Cuando las Cigarras Lloran",
+    "Quando as Cigarras Choram",
+    "쓰르라미 울 적에",
+    "כשהציקדות בוכות",
+    "Hinamizawa, le village maudit",
+    "Higurashi When They Cry (2006 anime version)",
+    "ยามเมื่อเหล่าจักจั่นกรีดร้อง",
+    "Khi ve sầu ngân",
+    "Higurashi: Όταν Κλαίνε τα Τζιτζίκια",
+    "Gdy zapłaczą cykady",
+    "higu s1",
+    "When They Cry - Higurashi"
+   ],
+   "titles": [
+    "When They Cry Higurashi",
+    "when they cry higurashi",
+    "When They Cry",
+    "when they cry",
+    "When They Cry - Higurashi",
+    "higu s1",
+    "higu",
+    "Higurashi no Naku Koro ni",
+    "higurashi no naku koro ni",
+    "When the Cicadas Cry",
+    "when the cicadas cry",
+    "Higurashi When They Cry",
+    "higurashi when they cry",
+    "Higurashi: When They Cry",
+    "Higurashi When They Cry (2006 anime version)",
+    "higurashi when they cry 2006 anime version",
+    "Cuando las Cigarras Lloran",
+    "cuando las cigarras lloran",
+    "Quando as Cigarras Choram",
+    "quando as cigarras choram",
+    "Hinamizawa le village maudit",
+    "hinamizawa le village maudit",
+    "Hinamizawa, le village maudit",
+    "Gdy zapłaczą cykady",
+    "gdy zapłacza cykady"
+   ],
+   "mappingTitles": [
+    "When They Cry - Higurashi",
+    "higu s1"
+   ],
+   "searchPriority": [
+    "When They Cry - Higurashi",
+    "higu s1",
+    "Higurashi no Naku Koro ni",
+    "When They Cry",
+    "When the Cicadas Cry",
+    "Higurashi: When They Cry",
+    "Higurashi When They Cry (2006 anime version)"
+   ],
+   "searchQueries": [
+    "when they cry higurashi",
+    "higurashi no naku koro ni",
+    "when the cicadas cry",
+    "higurashi when they cry",
+    "when they cry",
+    "higu"
+   ],
+   "format": "TV",
+   "episodes": 26,
+   "nextEpisode": 1,
+   "latestAired": 26,
+   "progress": 0,
+   "mappedEpisode": 1,
+   "absoluteEpisode": 1,
+   "absoluteEpisodePrior": null,
+   "chainEpisodes": null,
+   "tvSlotEpisode": null,
+   "episodeNumbering": null,
+   "episodeOffset": null,
+   "partHint": null,
+   "allowedEpisodes": [
+    1
+   ],
+   "seasonHint": 1,
+   "extrasParentSeasonHint": null,
+   "anidbAid": 3574,
+   "anidbEid": 47656,
+   "episodeAirDate": "2006-04-04T15:00:00.000Z",
+   "followingAirDate": "2006-04-11T15:00:00.000Z",
+   "startAirDate": "2006-04-04T15:00:00.000Z",
+   "mappedSeason": 1,
+   "sceneNumbering": null,
+   "episodeTitles": {
+    "own": [
+     "spiritedawaybythedemonchapterpart1thebeginning",
+     "onikakushihensonoichihajimari"
+    ],
+    "parts": [
+     "spiritedawaybythedemonchapter",
+     "part1",
+     "thebeginning",
+     "onikakushihensonoichi",
+     "hajimari"
+    ],
+    "other": [
+     "spiritedawaybythedemonchapterpart2thesecret",
+     "onikakushihensononikakushigoto",
+     "spiritedawaybythedemonchapterpart3suspicion",
+     "onikakushihensonosangishin",
+     "spiritedawaybythedemonchapterpart4disturbance",
+     "onikakushihensonoyonyugami",
+     "cottondriftingchapterpart1jealousy",
+     "watanagashihensonoichishitto",
+     "cottondriftingchapterpart2takano",
+     "watanagashihensononitakano",
+     "cottondriftingchapterpart3lies",
+     "watanagashihensonosanuso",
+     "cottondriftingchapterpart4wish",
+     "watanagashihensonoyonnegai",
+     "cursekillingchapterpart1olderbrother",
+     "tatarigoroshihensonoichiani",
+     "cursekillingchapterpart2bond",
+     "tatarigoroshihensononikizuna",
+     "cursekillingchapterpart3boundary",
+     "tatarigoroshihensonosansakaime",
+     "cursekillingchapterpart4somethinglost",
+     "tatarigoroshihensonoyonnakushimono",
+     "cursekillingchapterpart5apology",
+     "tatarigoroshihensonogoshazai",
+     "thetimewastingchapterpart1hinamizawa",
+     "himatsubushihensonoichihinamizawa",
+     "thetimewastingchapterpart2omen",
+     "himatsubushihensononikizashi",
+     "thedetectivechapterpart1firstlove",
+     "meakashihensonoichihatsukoi",
+     "thedetectivechapterpart2distinction",
+     "meakashihensononikejime",
+     "thedetectivechapterpart3demonsblood",
+     "meakashihensonosanoninoketsumyaku",
+     "thedetectivechapterpart4retaliation",
+     "meakashihensonoyonshikaeshi",
+     "thedetectivechapterpart5coldhands",
+     "meakashihensonogotsumetaite",
+     "thedetectivechapterpart6conviction",
+     "meakashihensonorokudanzai",
+     "theatonementchapterpart1happiness",
+     "tsumihoroboshihensonoichishiawase",
+     "theatonementchapterpart2aplacetoreturnto",
+     "tsumihoroboshihensononikaerutokoro",
+     "theatonementchapterpart3fileno34",
+     "tsumihoroboshihensonosan34goubunsho",
+     "theatonementchapterpart4earthinvasion",
+     "tsumihoroboshihensonoyonchikyuushinryaku",
+     "theatonementchapterpart5retake",
+     "tsumihoroboshihensonogoretake",
+     "catkillingchapter",
+     "nekogoroshihen",
+     "kokoromusubibeginningpv"
+    ],
+    "extras": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "through": 31,
+    "unplaced": 6
+   },
+   "weeklyRelease": {
+    "numbers": [
+     1
+    ],
+    "until": "2006-04-10T15:00:00.000Z"
+   },
+   "year": 2006,
+   "duration": 24,
+   "airing": false,
+   "airingEvaluatedAt": 1793208063731,
+   "airingTimeZone": "Europe/Berlin",
+   "airingLocalDate": "2026-10-28",
+   "rankingNow": 1793208063731,
+   "evaluationYear": 2026,
+   "mediaIsAdult": false,
+   "mediaGenres": [
+    "Horror",
+    "Mystery",
+    "Psychological",
+    "Supernatural",
+    "Thriller"
+   ],
+   "airedAt": null,
+   "groupScope": "autograb",
+   "preferredGroup": null,
+   "resolution": "1080",
+   "nativeTitles": [
+    "ひぐらしのなく頃に",
+    "쓰르라미 울 적에",
+    "暮蟬悲鳴時",
+    "蝉鸣"
+   ],
+   "relatedTitles": [
+    {
+     "id": 1889,
+     "nodeType": "ANIME",
+     "relationType": "SEQUEL",
+     "format": "TV",
+     "episodes": 24,
+     "year": 2007,
+     "premiered": 20070706,
+     "ended": 20071218,
+     "titles": [
+      "Higurashi no Naku Koro ni Kai",
+      "When They Cry Kai",
+      "쓰르라미 울 적에 해"
+     ]
+    },
+    {
+     "id": 2899,
+     "nodeType": "ANIME",
+     "relationType": "SIDE_STORY",
+     "format": "SPECIAL",
+     "episodes": 1,
+     "year": 2007,
+     "premiered": 20070802,
+     "titles": [
+      "Higurashi no Naku Koro ni: Nekogoroshi-hen",
+      "When They Cry: Cat-Killing Arc"
+     ],
+     "parents": [
+      934
+     ],
+     "duration": 23
+    },
+    {
+     "id": 16700,
+     "nodeType": "ANIME",
+     "relationType": "SIDE_STORY",
+     "format": "OVA",
+     "episodes": 1,
+     "year": 2013,
+     "premiered": 20130815,
+     "titles": [
+      "Higurashi no Naku Koro ni Kaku: Outbreak",
+      "When They Cry Kaku: Outbreak",
+      "쓰르라미 울 적에 확 -아웃브레이크-"
+     ],
+     "parents": [
+      934
+     ],
+     "duration": 52
+    },
+    {
+     "id": 4896,
+     "nodeType": "ANIME",
+     "relationType": "OTHER",
+     "format": "TV",
+     "episodes": 26,
+     "year": 2009,
+     "premiered": 20090702,
+     "titles": [
+      "Umineko no Naku Koro ni",
+      "Umineko: When They Cry",
+      "When They Cry 3",
+      "When the Seagulls Cry",
+      "When They Cry - Seagulls"
+     ]
+    },
+    {
+     "id": 101044,
+     "nodeType": "ANIME",
+     "relationType": "CHARACTER",
+     "format": "TV",
+     "episodes": 12,
+     "year": 2018,
+     "premiered": 20180412,
+     "titles": [
+      "Last Period: Owarinaki Rasen no Monogatari",
+      "Last Period: the journey to the end of the despair",
+      "Last Period: Perjalanan Menuju Akhir Keputusasaan"
+     ]
+    },
+    {
+     "id": 213396,
+     "nodeType": "ANIME",
+     "relationType": "ALTERNATIVE",
+     "format": "TV",
+     "episodes": null,
+     "year": null,
+     "titles": [
+      "Higurashi no Naku Koro ni (Shin Anime)"
+     ]
+    }
+   ],
+   "sequelChain": [],
+   "mappingSha256": "6a9731134d40c28cdbab1acd9a2e4b653b84171139108ddd7ff2e098adc8ddae",
+   "parentMappingSha256": null,
+   "relationSnapshotSha256": "34579b0d95b9275efac31df5cd543002ce03f536df8fec5b72650086995ed6aa",
+   "targetEvidence": {
+    "version": "benchmark-target-evidence-v17",
+    "requestedEpisode": 1,
+    "aliasOwners": [
+     {
+      "key": "higurashinonakukoroni|1|1",
+      "id": 114446,
+      "episodes": 24,
+      "year": 2020,
+      "premiered": 20201001,
+      "ended": 20210319,
+      "format": "TV",
+      "native": "81bv8",
+      "spellings": [
+       "0"
+      ],
+      "reach": 39,
+      "chain": [
+       131149
+      ],
+      "later": true
+     },
+     {
+      "key": "whenthecicadascry|1|1",
+      "id": 114446,
+      "episodes": 24,
+      "year": 2020,
+      "premiered": 20201001,
+      "ended": 20210319,
+      "format": "TV",
+      "native": "81bv8",
+      "spellings": [
+       "0"
+      ],
+      "reach": 39,
+      "chain": [
+       131149
+      ],
+      "later": true
+     },
+     {
+      "key": "whentheycry|3|1",
+      "id": 4896,
+      "episodes": 26,
+      "year": 2009,
+      "premiered": 20090702,
+      "ended": 20091224,
+      "format": "TV",
+      "native": "3u6vi",
+      "spellings": [
+       "0"
+      ],
+      "reach": 26,
+      "chain": []
+     },
+     {
+      "key": "whentheycry|3|1",
+      "id": 7568,
+      "episodes": 26,
+      "year": 2009,
+      "premiered": 20091023,
+      "ended": 20101024,
+      "format": "SPECIAL",
+      "native": "3u6vi",
+      "spellings": [
+       "0f"
+      ]
+     }
+    ],
+    "media": {
+     "id": 934,
+     "idMal": 934,
+     "format": "TV",
+     "mediaStatus": "FINISHED",
+     "listStatus": "PLANNING",
+     "progress": 0,
+     "episodes": 26,
+     "duration": 24,
+     "trailer": {
+      "id": "PmhjwwY3-f8",
+      "site": "youtube"
+     },
+     "externalLinks": [
+      {
+       "site": "Netflix",
+       "type": "STREAMING",
+       "url": "https://www.netflix.com/title/70308793"
+      },
+      {
+       "site": "Bilibili TV",
+       "type": "STREAMING",
+       "url": "https://www.bilibili.tv/media/35591"
+      },
+      {
+       "site": "Official Site",
+       "type": "INFO",
+       "url": "http://www.oyashirosama.com/web/top/index.htm"
+      }
+     ],
+     "title": {
+      "romaji": "Higurashi no Naku Koro ni",
+      "english": "When They Cry",
+      "native": "ひぐらしのなく頃に",
+      "userPreferred": "Higurashi no Naku Koro ni"
+     },
+     "synonyms": [
+      "When the Cicadas Cry",
+      "Higurashi: When They Cry",
+      "Cuando las Cigarras Lloran",
+      "Quando as Cigarras Choram",
+      "쓰르라미 울 적에",
+      "כשהציקדות בוכות",
+      "Hinamizawa, le village maudit",
+      "Higurashi When They Cry (2006 anime version) ",
+      "ยามเมื่อเหล่าจักจั่นกรีดร้อง",
+      "Khi ve sầu ngân",
+      "Higurashi: Όταν Κλαίνε τα Τζιτζίκια",
+      "Gdy zapłaczą cykady"
+     ],
+     "isAdult": false,
+     "genres": [
+      "Horror",
+      "Mystery",
+      "Psychological",
+      "Supernatural",
+      "Thriller"
+     ],
+     "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx934-wjMlVEl4CWwg.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx934-wjMlVEl4CWwg.jpg",
+      "medium": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx934-wjMlVEl4CWwg.jpg"
+     },
+     "nextAiringEpisode": null,
+     "seasonYear": 2006,
+     "startDate": {
+      "year": 2006,
+      "month": 4,
+      "day": 5
+     },
+     "endDate": {
+      "year": 2006,
+      "month": 9,
+      "day": 27
+     },
+     "relations": {
+      "edges": [
+       {
+        "relationType": "SEQUEL",
+        "node": {
+         "id": 1889,
+         "type": "ANIME",
+         "format": "TV",
+         "episodes": 24,
+         "seasonYear": 2007,
+         "startDate": {
+          "year": 2007,
+          "month": 7,
+          "day": 6
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni Kai",
+          "english": "When They Cry Kai",
+          "native": "ひぐらしのなく頃に解",
+          "userPreferred": "Higurashi no Naku Koro ni Kai"
+         },
+         "synonyms": [
+          "쓰르라미 울 적에 해"
+         ]
+        }
+       },
+       {
+        "relationType": "SIDE_STORY",
+        "node": {
+         "id": 2899,
+         "type": "ANIME",
+         "format": "SPECIAL",
+         "episodes": 1,
+         "seasonYear": 2007,
+         "startDate": {
+          "year": 2007,
+          "month": 8,
+          "day": 2
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni: Nekogoroshi-hen",
+          "english": null,
+          "native": "ひぐらしのなく頃に 猫殺し編",
+          "userPreferred": "Higurashi no Naku Koro ni: Nekogoroshi-hen"
+         },
+         "synonyms": [
+          "When They Cry: Cat-Killing Arc"
+         ]
+        }
+       },
+       {
+        "relationType": "SIDE_STORY",
+        "node": {
+         "id": 16700,
+         "type": "ANIME",
+         "format": "OVA",
+         "episodes": 1,
+         "seasonYear": 2013,
+         "startDate": {
+          "year": 2013,
+          "month": 8,
+          "day": 15
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni Kaku: Outbreak",
+          "english": null,
+          "native": "ひぐらしのなく頃に拡〜アウトブレイク〜",
+          "userPreferred": "Higurashi no Naku Koro ni Kaku: Outbreak"
+         },
+         "synonyms": [
+          "When They Cry Kaku: Outbreak",
+          "쓰르라미 울 적에 확 -아웃브레이크-"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 31263,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2006,
+          "month": 6,
+          "day": 22
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni Kai: Tsumihoroboshi-hen",
+          "english": "Higurashi WHEN THEY CRY: Atonement Arc",
+          "native": "ひぐらしのなく頃に解 罪滅し編",
+          "userPreferred": "Higurashi no Naku Koro ni Kai: Tsumihoroboshi-hen"
+         },
+         "synonyms": [
+          "Higurashi no Naku Koro ni Kai Tsumihoroboshihen",
+          "Gdy zapłaczą cykady: Księga Pokuty"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 31262,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2006,
+          "month": 6,
+          "day": 26
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni Kai: Meakashi-hen",
+          "english": "Higurashi WHEN THEY CRY: Eye Opening Arc",
+          "native": "ひぐらしのなく頃に解 目明し編",
+          "userPreferred": "Higurashi no Naku Koro ni Kai: Meakashi-hen"
+         },
+         "synonyms": [
+          "Higurashi no Naku Koro ni Kai Meakashihen",
+          "When They Cry Eye Opening Chapter",
+          "Gdy zapłaczą cykady: Księga uświadomienia "
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 31261,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2006,
+          "month": 9,
+          "day": 22
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni: Himatsubushi-hen",
+          "english": "Higurashi WHEN THEY CRY: Time Killing Arc",
+          "native": "ひぐらしのなく頃に 暇潰し編",
+          "userPreferred": "Higurashi no Naku Koro ni: Himatsubushi-hen"
+         },
+         "synonyms": [
+          "Higurashi no Naku Koro ni Himatsubushihen",
+          "When They Cry Time Wasting Chapter",
+          " Gdy zapłaczą cykady - księga marnowania czasu"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 31260,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2005,
+          "month": 5,
+          "day": 18
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni: Tatarigoroshi-hen",
+          "english": "Higurashi WHEN THEY CRY: Curse Killing Arc",
+          "native": "ひぐらしのなく頃に 祟殺し編",
+          "userPreferred": "Higurashi no Naku Koro ni: Tatarigoroshi-hen"
+         },
+         "synonyms": [
+          "Higurashi no Naku Koro ni Tatarigoroshihen",
+          "Gdy zapłaczą cykady: Księga Morderczej Klątwy "
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 31258,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2005,
+          "month": 4,
+          "day": 26
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni: Watanagashi-hen",
+          "english": "Higurashi WHEN THEY CRY: Cotton Drifting Arc",
+          "native": "ひぐらしのなく頃に 綿流し編",
+          "userPreferred": "Higurashi no Naku Koro ni: Watanagashi-hen"
+         },
+         "synonyms": [
+          "Higurashi no Naku Koro ni Watanagashihen",
+          "When They Cry Cotton Drifting Chapter",
+          "Gdy zapłaczą cykady: Księga dryfującej bawełny "
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 31257,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2005,
+          "month": 3,
+          "day": 24
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni: Onikakushi-hen",
+          "english": "Higurashi WHEN THEY CRY: Abducted by Demons Arc",
+          "native": "ひぐらしのなく頃に 鬼隠し編",
+          "userPreferred": "Higurashi no Naku Koro ni: Onikakushi-hen"
+         },
+         "synonyms": [
+          "Higurashi no Naku Koro ni Onikakushihen",
+          "The Moment the Cicadas Cry Demoning Away Chapter",
+          "Gdy zapłaczą cykady - Księga uprowadzenia przez demony ",
+          "Le sanglot des cigales"
+         ]
+        }
+       },
+       {
+        "relationType": "OTHER",
+        "node": {
+         "id": 4896,
+         "type": "ANIME",
+         "format": "TV",
+         "episodes": 26,
+         "seasonYear": 2009,
+         "startDate": {
+          "year": 2009,
+          "month": 7,
+          "day": 2
+         },
+         "title": {
+          "romaji": "Umineko no Naku Koro ni",
+          "english": "Umineko: When They Cry",
+          "native": "うみねこのなく頃に",
+          "userPreferred": "Umineko no Naku Koro ni"
+         },
+         "synonyms": [
+          "When They Cry 3",
+          "When the Seagulls Cry",
+          "When They Cry - Seagulls"
+         ]
+        }
+       },
+       {
+        "relationType": "CHARACTER",
+        "node": {
+         "id": 101044,
+         "type": "ANIME",
+         "format": "TV",
+         "episodes": 12,
+         "seasonYear": 2018,
+         "startDate": {
+          "year": 2018,
+          "month": 4,
+          "day": 12
+         },
+         "title": {
+          "romaji": "Last Period: Owarinaki Rasen no Monogatari",
+          "english": "Last Period: the journey to the end of the despair",
+          "native": "ラストピリオド －終わりなき螺旋の物語－",
+          "userPreferred": "Last Period: Owarinaki Rasen no Monogatari"
+         },
+         "synonyms": [
+          "Last Period: Perjalanan Menuju Akhir Keputusasaan"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 92453,
+         "type": "MANGA",
+         "format": "NOVEL",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2007,
+          "month": 8,
+          "day": 2
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni - Dai 1-wa: Onikakushi-hen",
+          "english": null,
+          "native": "ひぐらしのなく頃に 第一話~鬼隠し編~",
+          "userPreferred": "Higurashi no Naku Koro ni - Dai 1-wa: Onikakushi-hen"
+         },
+         "synonyms": [
+          "Higurashi WHEN THEY CRY: Abducted by Demons Arc",
+          "When They Cry Episode 1 Demoned Away Arc"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 92537,
+         "type": "MANGA",
+         "format": "NOVEL",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2007,
+          "month": 12,
+          "day": 4
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni - Dai 3-wa: Tatarigoroshi-hen",
+          "english": null,
+          "native": "ひぐらしのなく頃に 第三話～祟殺し編～",
+          "userPreferred": "Higurashi no Naku Koro ni - Dai 3-wa: Tatarigoroshi-hen"
+         },
+         "synonyms": [
+          "Higurashi When They Cry: Curse Killing Arc"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 125623,
+         "type": "MANGA",
+         "format": "NOVEL",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2008,
+          "month": 5,
+          "day": 8
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni Kai - Dai 1-wa: Meakashi-hen",
+          "english": null,
+          "native": "ひぐらしのなく頃に解 第1話～目明し編～",
+          "userPreferred": "Higurashi no Naku Koro ni Kai - Dai 1-wa: Meakashi-hen"
+         },
+         "synonyms": [
+          "Higurashi When They Cry: Eye Opening Arc"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 92536,
+         "type": "MANGA",
+         "format": "NOVEL",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2007,
+          "month": 10,
+          "day": 2
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni - Dai 2-wa: Watanagashi-hen",
+          "english": null,
+          "native": "ひぐらしのなく頃に 第二話～綿流し編～",
+          "userPreferred": "Higurashi no Naku Koro ni - Dai 2-wa: Watanagashi-hen"
+         },
+         "synonyms": [
+          "Higurashi When They Cry: Cotton Drifting Arc"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 102963,
+         "type": "MANGA",
+         "format": "NOVEL",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2008,
+          "month": 2,
+          "day": 5
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni - Dai-4 wa: Himatsubushi-hen",
+          "english": null,
+          "native": "ひぐらしのなく頃に 第四話 ～暇潰し編～",
+          "userPreferred": "Higurashi no Naku Koro ni - Dai-4 wa: Himatsubushi-hen"
+         },
+         "synonyms": [
+          "Higurashi When They Cry: Time Killing Arc"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 92544,
+         "type": "MANGA",
+         "format": "NOVEL",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2008,
+          "month": 7,
+          "day": 2
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni Kai - Dai 2-wa: Tsumihoroboshi-hen",
+          "english": null,
+          "native": "ひぐらしのなく頃に解 第2話～罪滅し編～",
+          "userPreferred": "Higurashi no Naku Koro ni Kai - Dai 2-wa: Tsumihoroboshi-hen"
+         },
+         "synonyms": [
+          "Higurashi When They Cry: Atonement Arc"
+         ]
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 60139,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2011,
+          "month": 10,
+          "day": 25
+         },
+         "title": {
+          "romaji": "Hinamizawa Teiryuujo: Higurashi no Naku Koro ni Genten",
+          "english": null,
+          "native": "雛見沢停留所～ひぐらしのなく頃に原典～",
+          "userPreferred": "Hinamizawa Teiryuujo: Higurashi no Naku Koro ni Genten"
+         },
+         "synonyms": [
+          "Hinamizawa Bus Stop",
+          "La parada de Hinamizawa"
+         ]
+        }
+       },
+       {
+        "relationType": "PREQUEL",
+        "node": {
+         "id": 144226,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2022,
+          "month": 2,
+          "day": 25
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni Oni",
+          "english": null,
+          "native": "ひぐらしのなく頃に 鬼",
+          "userPreferred": "Higurashi no Naku Koro ni Oni"
+         },
+         "synonyms": []
+        }
+       },
+       {
+        "relationType": "ALTERNATIVE",
+        "node": {
+         "id": 213396,
+         "type": "ANIME",
+         "format": "TV",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": null,
+          "month": null,
+          "day": null
+         },
+         "title": {
+          "romaji": "Higurashi no Naku Koro ni (Shin Anime)",
+          "english": null,
+          "native": "ひぐらしのなく頃に (新アニメ)",
+          "userPreferred": "Higurashi no Naku Koro ni (Shin Anime)"
+         },
+         "synonyms": []
+        }
+       }
+      ]
+     },
+     "malMapping": {
+      "version": "mal-mapping-v1",
+      "status": "mapped",
+      "route": "anilist_idMal_unique",
+      "malId": 934,
+      "anilistId": 934,
+      "evidence": {
+       "version": "anilist-idmal-unique-v1",
+       "source": "anilist_idMal_in_exhaustive",
+       "candidate": {
+        "id": 934,
+        "idMal": 934
+       },
+       "candidateSha256": "2c2941f11caf244897ed378a0d8696e1873872f6b7ce2bd948d15c5d0f98fe74"
+      }
+     },
+     "malRank": 255,
+     "malRawRank": 255,
+     "malMembers": 866157,
+     "malTitle": "Higurashi no Naku Koro ni",
+     "malType": "TV",
+     "malEpisodes": 26,
+     "malStartDate": {
+      "year": 2006,
+      "month": 4
+     }
+    },
+    "aniZipMapping": {
+     "titles": {
+      "x-jat": "higu s1",
+      "en": "When They Cry - Higurashi",
+      "it": "Quando piansero le cicale",
+      "ru": "Когда плачут цикады",
+      "pl": "Gdy zapłaczą cykady",
+      "sv": "Då Sångstritaren Gråter",
+      "pt-BR": "Quando as Cigarras Choram",
+      "ro": "Cand plang cicadele",
+      "bg": "Когато плачат цикадите",
+      "uk": "Коли плачуть цикади",
+      "zh-Hant": "暮蟬悲鳴時",
+      "zh-Hans": "蝉鸣",
+      "fr": "Hinamizawa, le village maudit",
+      "ja": "ひぐらしのなく頃に",
+      "es": "Cuando las Cigarras Lloran",
+      "ko": "쓰르라미 울 적에",
+      "he": "כשהציקדות בוכות"
+     },
+     "episodes": {
+      "1": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316363,
+       "seasonNumber": 1,
+       "episodeNumber": 1,
+       "absoluteEpisodeNumber": 1,
+       "title": {
+        "ja": "鬼隠し編 其の壱 ハジマリ",
+        "en": "Spirited Away by the Demon Chapter - Part 1 - The Beginning",
+        "de": "Versteckt vom Dämon Kapitel 1 - Anfang",
+        "fr": "Enlevé par les démons - Le commencement",
+        "x-jat": "Onikakushi Hen Sono Ichi: Hajimari"
+       },
+       "airDate": "2006-04-05",
+       "runtime": 25,
+       "overview": "Keiichi Maebara, a student who recently moved into the village of Hinamizawa, is invited by his new friends at school to join their club. But while searching for treasure at a garbage dump, he discovers the village is not as peaceful as it seems.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316363.jpg",
+       "episode": "1",
+       "anidbEid": 47656,
+       "length": 25,
+       "airdate": "2006-04-05",
+       "rating": "5.24",
+       "summary": "Keiichi moves to a peaceful village: he joins an after school club, meets four nice girls; life is pleasant. That is, until he discovers the village’s dark history.\nSource: HIDIVE"
+      },
+      "2": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316364,
+       "seasonNumber": 1,
+       "episodeNumber": 2,
+       "absoluteEpisodeNumber": 2,
+       "title": {
+        "ja": "鬼隠し編 其の弐 隠しごと",
+        "en": "Spirited Away by the Demon Chapter - Part 2 - The Secret",
+        "de": "Versteckt vom Dämon Kapitel 2 - Geheimnis",
+        "fr": "Enlevé par les démons - Secrets",
+        "x-jat": "Onikakushi Hen Sono Ni: Kakushigoto"
+       },
+       "airDate": "2006-04-12",
+       "runtime": 25,
+       "overview": "The Cotton Drifting Festival is coming up and everyone goes to have a day of fun. During the festival, Keiichi gets separated from everyone and he meets Tomitake the photographer again, who later tells him more about the shocking past of Hinamizawa.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316364.jpg",
+       "episode": "2",
+       "anidbEid": 48727,
+       "length": 25,
+       "airdate": "2006-04-12",
+       "rating": "7.53",
+       "summary": "Keiichi learns about the village’s guardian deity, Oyashiro, and what Tomitake and Takano call “Oyashiro’s Curse”.\nSource: HIDIVE"
+      },
+      "3": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316365,
+       "seasonNumber": 1,
+       "episodeNumber": 3,
+       "absoluteEpisodeNumber": 3,
+       "title": {
+        "ja": "鬼隠し編 其の参 疑心",
+        "en": "Spirited Away by the Demon Chapter - Part 3 - Suspicion",
+        "de": "Versteckt vom Dämon Kapitel 3 - Verdacht",
+        "fr": "Enlevé par les démons - Suspicions",
+        "x-jat": "Onikakushi Hen Sono San: Gishin"
+       },
+       "airDate": "2006-04-19",
+       "runtime": 25,
+       "overview": "Delving further into the mysteries surrounding the village, Keiichi's paranoia grows after he starts to suspect that someone might be after his life.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316365.jpg",
+       "episode": "3",
+       "anidbEid": 48728,
+       "length": 25,
+       "airdate": "2006-04-19",
+       "rating": "8.06",
+       "summary": "Becoming more and more paranoid with each discovery he makes, Keiichi stays home from school to research the village’s mysteries.\nSource: HIDIVE"
+      },
+      "4": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316366,
+       "seasonNumber": 1,
+       "episodeNumber": 4,
+       "absoluteEpisodeNumber": 4,
+       "title": {
+        "ja": "鬼隠し編 其の四 歪",
+        "en": "Spirited Away by the Demon Chapter - Part 4 - Disturbance",
+        "de": "Versteckt vom Dämon Kapitel 4 - Störung",
+        "fr": "Enlevé par les démons - Anormal",
+        "x-jat": "Onikakushi Hen Sono Yon: Yugami"
+       },
+       "airDate": "2006-04-26",
+       "runtime": 25,
+       "overview": "Unnerved by Rena and Mion's menacing behavior, Keiichi begins to distance himself from his former friends — but it might already be too late.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316366.jpg",
+       "episode": "4",
+       "anidbEid": 48729,
+       "length": 25,
+       "airdate": "2006-04-26",
+       "rating": "9.05",
+       "summary": "Keiichi’s paranoia reaches the tipping point as he gets a visit from Rena, and then both Rena and Mion. The police know what happened, but the mystery isn’t solved.\nSource: HIDIVE"
+      },
+      "5": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316367,
+       "seasonNumber": 1,
+       "episodeNumber": 5,
+       "absoluteEpisodeNumber": 5,
+       "title": {
+        "ja": "綿流し編 其の壱 嫉妬",
+        "en": "Cotton Drifting Chapter - Part 1 - Jealousy",
+        "de": "Dahintreibendes Baumwollkapitel 1 - Eifersucht",
+        "fr": "Watanagashi - Jalousie",
+        "x-jat": "Watanagashi Hen Sono Ichi: Shitto"
+       },
+       "airDate": "2006-05-03",
+       "runtime": 25,
+       "overview": "Keiichi meets his friends in town to win prizes at a card game. Afterwards, at a restaurant, he is surprised to see Mion as a waitress, and even more surprised to find out it's not actually Mion.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316367.jpg",
+       "episode": "5",
+       "anidbEid": 49457,
+       "length": 25,
+       "airdate": "2006-05-03",
+       "rating": "5.57",
+       "summary": "Time rewinds and resets. Keiichi finds out that Mion has a twin named Shion and that they have a little secret.\nSource: HIDIVE"
+      },
+      "6": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316368,
+       "seasonNumber": 1,
+       "episodeNumber": 6,
+       "absoluteEpisodeNumber": 6,
+       "title": {
+        "ja": "綿流し編 其の弐 タカノ",
+        "en": "Cotton Drifting Chapter - Part 2 - Takano",
+        "de": "Dahintreibendes Baumwollkapitel 2 - Takano",
+        "fr": "Watanagashi - Takano",
+        "x-jat": "Watanagashi Hen Sono Ni: Takano"
+       },
+       "airDate": "2006-05-10",
+       "runtime": 25,
+       "overview": "The day for the Cotton Drifting Festival has arrived, and during Rika's ritual performance, Keiichi is taken to see the sacred festival storehouse.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316368.jpg",
+       "episode": "6",
+       "anidbEid": 49458,
+       "length": 25,
+       "airdate": "2006-05-10",
+       "rating": "6.77",
+       "summary": "Keiichi learns about Oyashiro’s Curse. On the night of the festival, Shion takes Keiichi to meet Tomitake and Takano at the ritual tool shed of Oyashiro, and Takano theorizes.\nSource: HIDIVE"
+      },
+      "7": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316369,
+       "seasonNumber": 1,
+       "episodeNumber": 7,
+       "absoluteEpisodeNumber": 7,
+       "title": {
+        "ja": "綿流し編 其の参 嘘",
+        "en": "Cotton Drifting Chapter - Part 3 - Lies",
+        "de": "Dahintreibendes Baumwollkapitel 3 - Lügen",
+        "fr": "Watanagashi - Mensonge",
+        "x-jat": "Watanagashi Hen Sono San: Uso"
+       },
+       "airDate": "2006-05-17",
+       "runtime": 25,
+       "overview": "Keiichi indirectly confesses to Rika about sneaking into the forbidden shrine, and he fears his admission may have put Rika and Satako's lives in danger.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316369.jpg",
+       "episode": "7",
+       "anidbEid": 49459,
+       "length": 25,
+       "airdate": "2006-05-17",
+       "rating": "7.40",
+       "summary": "Rika seems to know more than she’s letting on. Shion blames herself for the village leader’s disappearance, and that may not be far off.\nSource: HIDIVE"
+      },
+      "8": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316370,
+       "seasonNumber": 1,
+       "episodeNumber": 8,
+       "absoluteEpisodeNumber": 8,
+       "title": {
+        "ja": "綿流し編 其の四 願い",
+        "en": "Cotton Drifting Chapter - Part 4 - Wish",
+        "de": "Dahintreibendes Baumwollkapitel 4 - Wunsch",
+        "fr": "Watanagashi - Requêtes",
+        "x-jat": "Watanagashi Hen Sono Yon: Negai"
+       },
+       "airDate": "2006-05-24",
+       "runtime": 25,
+       "overview": "The truth behind the recent incidents and the dark origins of Hinamizawa finally start to unravel as Keiichi and Rena decide to confront their suspect.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316370.jpg",
+       "episode": "8",
+       "anidbEid": 49460,
+       "length": 25,
+       "airdate": "2006-05-24",
+       "rating": "8.49",
+       "summary": "Rena and Keiichi suspect that Mion is behind the disappearance of Rika and Satoko. When they question her about it, they get a chilling response.\nSource: HIDIVE"
+      },
+      "9": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316371,
+       "seasonNumber": 1,
+       "episodeNumber": 9,
+       "absoluteEpisodeNumber": 9,
+       "title": {
+        "ja": "祟殺し編 其の壱 兄",
+        "en": "Curse Killing Chapter - Part 1 - Older Brother",
+        "de": "Verfluchtes Mordkapitel 1 - Älterer Bruder",
+        "fr": "Tués par la malédiction - Le frère",
+        "x-jat": "Tatarigoroshi Hen Sono Ichi: Ani"
+       },
+       "airDate": "2006-05-31",
+       "runtime": 25,
+       "overview": "When Keiichi's parents leave for Tokyo for a few days, Satoko and Rika offer to help him around the house and he learns about the mysterious disappearance of Satoko's older brother, Satoshi.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316371.jpg",
+       "episode": "9",
+       "anidbEid": 49524,
+       "length": 25,
+       "airdate": "2006-05-31",
+       "rating": "5.94",
+       "summary": "Time resets once again, and Keiichi is left alone for a few days while his parents go to Tokyo. Keiichi learns about the disappearance of Satoko’s brother, Satoshi.\nSource: HIDIVE"
+      },
+      "10": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316372,
+       "seasonNumber": 1,
+       "episodeNumber": 10,
+       "absoluteEpisodeNumber": 10,
+       "title": {
+        "ja": "祟殺し編 其の弐 キズナ",
+        "en": "Curse Killing Chapter - Part 2 - Bond",
+        "de": "Verfluchtes Mordkapitel 2 - Bindung",
+        "fr": "Tués par la malédiction - Le lien",
+        "x-jat": "Tatarigoroshi Hen Sono Ni: Kizuna"
+       },
+       "airDate": "2006-06-07",
+       "runtime": 25,
+       "overview": "Satoko has been absent from school, and Keiichi starts to worry about her family situation after discovering the cause of her absence.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316372.jpg",
+       "episode": "10",
+       "anidbEid": 49525,
+       "length": 25,
+       "airdate": "2006-06-07",
+       "rating": "6.30",
+       "summary": "Satoko is mysteriously absent from school for a few days, and Keiichi investigates why. The reasons take him into dangerous territory.\nSource: HIDIVE"
+      },
+      "11": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316373,
+       "seasonNumber": 1,
+       "episodeNumber": 11,
+       "absoluteEpisodeNumber": 11,
+       "title": {
+        "ja": "祟殺し編 其の参 境界",
+        "en": "Curse Killing Chapter - Part 3 - Boundary",
+        "de": "Verfluchtes Mordkapitel 3 - Grenze",
+        "fr": "Tués par la malédiction - La frontière",
+        "x-jat": "Tatarigoroshi Hen Sono San: Sakaime"
+       },
+       "airDate": "2006-06-14",
+       "runtime": 25,
+       "overview": "Following Satoko’s disturbing panic attack in the classroom, Keiichi’s concern for her well-being grows to the point where he plans to take matters into his own hands.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316373.jpg",
+       "episode": "11",
+       "anidbEid": 49526,
+       "length": 25,
+       "airdate": "2006-06-14",
+       "rating": "8.02",
+       "summary": "Keiichi makes a decision with how to handle Satoko’s uncle, Teppei, and asks Mion to take Satoko to the festival.\nSource: HIDIVE"
+      },
+      "12": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316374,
+       "seasonNumber": 1,
+       "episodeNumber": 12,
+       "absoluteEpisodeNumber": 12,
+       "title": {
+        "ja": "祟殺し編 其の四 失しモノ",
+        "en": "Curse Killing Chapter - Part 4 - Something Lost",
+        "de": "Verfluchtes Mordkapitel 4 - Etwas Verlorenes",
+        "fr": "Tués par la malédiction - Disparu",
+        "x-jat": "Tatarigoroshi Hen Sono Yon: Nakushi Mono"
+       },
+       "airDate": "2006-06-21",
+       "runtime": 25,
+       "overview": "After strange encounters with Takano, Dr. Irie, and Inspector Oishi, Keiichi starts to question whether the previous night's incident actually occurred.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316374.jpg",
+       "episode": "12",
+       "anidbEid": 49527,
+       "length": 25,
+       "airdate": "2006-06-21",
+       "rating": "8.20",
+       "summary": "Confused when his friends say he was with them the night of the festival, Keiichi is more shaken by the fact that Satoko’s uncle is still hurting her.\nSource: HIDIVE"
+      },
+      "13": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316375,
+       "seasonNumber": 1,
+       "episodeNumber": 13,
+       "absoluteEpisodeNumber": 13,
+       "title": {
+        "ja": "祟殺し編 其の伍 謝罪",
+        "en": "Curse Killing Chapter - Part 5 - Apology",
+        "de": "Verfluchtes Mordkapitel 5 - Abbitte",
+        "fr": "Tués par la malédiction - Excuses",
+        "x-jat": "Tatarigoroshi Hen Sono Go: Shazai"
+       },
+       "airDate": "2006-06-28",
+       "runtime": 25,
+       "overview": "When Keiichi heads to Satoko's house and finds her in need of medical attention, he becomes convinced that Oyashiro-sama's curse may be the cause of all these recent misfortunes.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316375.jpg",
+       "episode": "13",
+       "anidbEid": 50221,
+       "length": 25,
+       "airdate": "2006-06-28",
+       "rating": "8.04",
+       "summary": "Keiichi goes to investigate why Teppei is still harming Satoko, only to find her extremely injured. After taking her to the hospital, they make some alarming discoveries.\nSource: HIDIVE"
+      },
+      "14": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316376,
+       "seasonNumber": 1,
+       "episodeNumber": 14,
+       "absoluteEpisodeNumber": 14,
+       "title": {
+        "ja": "暇潰し編 其の壱 ヒナミザワ",
+        "en": "The Time Wasting Chapter - Part 1 - Hinamizawa",
+        "de": "Zeitvergeudendes Kapitel 1 - Hinamizawa",
+        "fr": "Tués par le temps - Hinamizawa",
+        "x-jat": "Himatsubushi Hen Sono Ichi: Hinamizawa"
+       },
+       "airDate": "2006-07-05",
+       "runtime": 25,
+       "overview": "Four years ago, during the Hinamizawa dam incident, young police investigator Mamoru Akasaka comes to the village to investigate a child kidnapping, where he meets young Rika.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316376.jpg",
+       "episode": "14",
+       "anidbEid": 50222,
+       "length": 25,
+       "airdate": "2006-07-05",
+       "rating": "6.26",
+       "summary": "Four years ago, a police investigator named Mamoru Akasaka was sent to the village to investigate a kidnapping relating to the dam construction.\nSource: HIDIVE"
+      },
+      "15": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316377,
+       "seasonNumber": 1,
+       "episodeNumber": 15,
+       "absoluteEpisodeNumber": 15,
+       "title": {
+        "ja": "暇潰し編 其の弐 兆し",
+        "en": "The Time Wasting Chapter - Part 2 - Omen",
+        "de": "Zeitvergeudendes Kapitel 2 - Omen",
+        "fr": "Tués par le temps - Présages",
+        "x-jat": "Himatsubushi Hen Sono Ni: Kizashi"
+       },
+       "airDate": "2006-07-12",
+       "runtime": 25,
+       "overview": "Mamoru and Oishi discover some important clues, and head to the district of Takatsudo to continue the search for the Cabinet Minister's son. Little do they know, there are much more sinister forces at work.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316377.jpg",
+       "episode": "15",
+       "anidbEid": 50223,
+       "length": 25,
+       "airdate": "2006-07-12",
+       "rating": "6.88",
+       "summary": "Rika has a rather disturbing conversation with Akasaka, which he relates to Oishi a few years later.\nSource: HIDIVE"
+      },
+      "16": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316378,
+       "seasonNumber": 1,
+       "episodeNumber": 16,
+       "absoluteEpisodeNumber": 16,
+       "title": {
+        "ja": "目明し編 其の壱 初恋",
+        "en": "The Detective Chapter - Part 1 - First Love",
+        "de": "Augenöffnendes Kapitel 1 - Erste Liebe",
+        "fr": "Prise de conscience - Premier amour",
+        "x-jat": "Meakashi Hen Sono Ichi: Hatsukoi"
+       },
+       "airDate": "2006-07-19",
+       "runtime": 25,
+       "overview": "The events from The Cotton Drifting Chapter are retold from another point of view. After two years away from the village, Shion comes back to Hinamizawa.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316378.jpg",
+       "episode": "16",
+       "anidbEid": 50224,
+       "length": 25,
+       "airdate": "2006-07-19",
+       "rating": "6.59",
+       "summary": "Time rewinds to episode five but from Shion’s point of view, offering a look into the intricacies of the Sonozaki family.\nSource: HIDIVE"
+      },
+      "17": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316379,
+       "seasonNumber": 1,
+       "episodeNumber": 17,
+       "absoluteEpisodeNumber": 17,
+       "title": {
+        "ja": "目明し編 其の弐 ケジメ",
+        "en": "The Detective Chapter - Part 2 - Distinction",
+        "de": "Augenöffnendes Kapitel 2 - Unterschied",
+        "fr": "Prise de conscience - Rachat",
+        "x-jat": "Meakashi Hen Sono Ni: Kejime"
+       },
+       "airDate": "2006-07-26",
+       "runtime": 25,
+       "overview": "The recent incident at school has left Shion feeling very uneasy. She is able to muster the courage to call Satoshi, only to receive an apology from him. Something doesn't seem right.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316379.jpg",
+       "episode": "17",
+       "anidbEid": 50225,
+       "length": 25,
+       "airdate": "2006-07-26",
+       "rating": "7.79",
+       "summary": "When Shion is discovered to be living as Mion, she is taken to her family estate. After confessing a family insulting secret, Shion is forced to torture herself.\nSource: HIDIVE"
+      },
+      "18": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316380,
+       "seasonNumber": 1,
+       "episodeNumber": 18,
+       "absoluteEpisodeNumber": 18,
+       "title": {
+        "ja": "目明し編 其の参 鬼の血脈",
+        "en": "The Detective Chapter - Part 3 - Demon`s Blood",
+        "de": "Augenöffnendes Kapitel 3 - Dämons Blut",
+        "fr": "Prise de conscience - Sang de démons",
+        "x-jat": "Meakashi Hen Sono San: Oni no Ketsumyaku"
+       },
+       "airDate": "2006-08-02",
+       "runtime": 25,
+       "overview": "When Shion decides to investigate Satoshi's disappearance, she meets Takano at the library, who tells her more about the dark history of Hinamizawa. The very next year, the past begins to repeat itself.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316380.jpg",
+       "episode": "18",
+       "anidbEid": 50226,
+       "length": 25,
+       "airdate": "2006-08-02",
+       "rating": "8.04",
+       "summary": "Shion learns that Satoshi has disappeared and looks deeper into the murders that span the last four years.\nSource: HIDIVE"
+      },
+      "19": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316381,
+       "seasonNumber": 1,
+       "episodeNumber": 19,
+       "absoluteEpisodeNumber": 19,
+       "title": {
+        "ja": "目明し編 其の四 仕返し",
+        "en": "The Detective Chapter - Part 4 - Retaliation",
+        "de": "Augenöffnendes Kapitel 4 - Vergeltung",
+        "fr": "Prise de conscience - Vengeance",
+        "x-jat": "Meakashi Hen Sono Yon: Shikaeshi"
+       },
+       "airDate": "2006-08-09",
+       "runtime": 25,
+       "overview": "Shion overhears a conversation between Mion and her grandmother and begins to suspect her family may be involved in the recent events.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316381.jpg",
+       "episode": "19",
+       "anidbEid": 50227,
+       "length": 25,
+       "airdate": "2006-08-09",
+       "rating": "8.56",
+       "summary": "Shion is convinced that her own family is responsible in some way for the numerous disappearances plaguing the village. With that in mind, she takes action.\nSource: HIDIVE"
+      },
+      "20": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316382,
+       "seasonNumber": 1,
+       "episodeNumber": 20,
+       "absoluteEpisodeNumber": 20,
+       "title": {
+        "ja": "目明し編 其の伍 冷たい手",
+        "en": "The Detective Chapter - Part 5 - Cold Hands",
+        "de": "Augenöffnendes Kapitel 5 - Kalte Hände",
+        "fr": "Prise de conscience - Mains froides",
+        "x-jat": "Meakashi Hen Sono Go: Tsumetai Te"
+       },
+       "airDate": "2006-08-16",
+       "runtime": 25,
+       "overview": "After questioning Headmaster Kimiyoshi for information about the previous murders and Satoshi's disappearance, Shion sets her sights on another one of the Three Great Families.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316382.jpg",
+       "episode": "20",
+       "anidbEid": 50228,
+       "length": 25,
+       "airdate": "2006-08-16",
+       "rating": "9.36",
+       "summary": "Torturing the village leader for information regarding Satoshi only leads Shion to confronting Rika about the murders.\nSource: HIDIVE"
+      },
+      "21": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316383,
+       "seasonNumber": 1,
+       "episodeNumber": 21,
+       "absoluteEpisodeNumber": 21,
+       "title": {
+        "ja": "目明し編 其の六 断罪",
+        "en": "The Detective Chapter - Part 6 - Conviction",
+        "de": "Augenöffnendes Kapitel 6 - Verurteilung",
+        "fr": "Prise de conscience - Condamnation",
+        "x-jat": "Meakashi Hen Sono Roku: Danzai"
+       },
+       "airDate": "2006-08-23",
+       "runtime": 25,
+       "overview": "Shion tricks Keiichi into thinking that he may have put his friends in danger. However, when he figures out the truth, Shion is confronted by Keiichi and Rena.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316383.jpg",
+       "episode": "21",
+       "anidbEid": 51460,
+       "length": 25,
+       "airdate": "2006-08-23",
+       "rating": "9.17",
+       "summary": "Shion’s madness reaches its peak and she falls deeper into its clutches despite Keiichi’s heartfelt wish to save both her and Mion.\nSource: HIDIVE"
+      },
+      "22": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316384,
+       "seasonNumber": 1,
+       "episodeNumber": 22,
+       "absoluteEpisodeNumber": 22,
+       "title": {
+        "ja": "罪滅し編 其の壱 幸せ",
+        "en": "The Atonement Chapter - Part 1 - Happiness",
+        "de": "Sühne Kapitel 1 - Heiterkeit",
+        "x-jat": "Tsumihoroboshi Hen Sono Ichi: Shiawase"
+       },
+       "airDate": "2006-08-30",
+       "runtime": 25,
+       "overview": "After a day of summer fun, Rena goes to the garbage dump, where she begins to remember things from her troubling family background.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316384.jpg",
+       "episode": "22",
+       "anidbEid": 51461,
+       "length": 25,
+       "airdate": "2006-08-30",
+       "rating": "6.24",
+       "summary": "A water gun fight leads to the losers working the day at the Café owned by Mion and Shion’s uncle. However, Rena makes a painful discovery about her father’s girlfriend.\nSource: HIDIVE"
+      },
+      "23": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316385,
+       "seasonNumber": 1,
+       "episodeNumber": 23,
+       "absoluteEpisodeNumber": 23,
+       "title": {
+        "ja": "罪滅し編 其の弐 還る所",
+        "en": "The Atonement Chapter - Part 2 - A Place to Return to",
+        "de": "Sühne Kapitel 2 - Ein Ort zum Zurückkehren",
+        "x-jat": "Tsumihoroboshi Hen Sono Ni: Kaeru Tokoro"
+       },
+       "airDate": "2006-09-06",
+       "runtime": 25,
+       "overview": "Rena learns of Rina's plot, and a confrontation at the deserted garbage dump triggers another disastrous chain of events.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316385.jpg",
+       "episode": "23",
+       "anidbEid": 51462,
+       "length": 25,
+       "airdate": "2006-09-06",
+       "rating": "8.49",
+       "summary": "Rena investigates her father’s expenses and worries about him. Away from others, she has a conversation with Rina that goes downhill.\nSource: HIDIVE"
+      },
+      "24": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316386,
+       "seasonNumber": 1,
+       "episodeNumber": 24,
+       "absoluteEpisodeNumber": 24,
+       "title": {
+        "ja": "罪滅し編 其の参 34号文書",
+        "en": "The Atonement Chapter - Part 3 - File No.34",
+        "de": "Sühne Kapitel 3 - Akte Nr. 34",
+        "x-jat": "Tsumihoroboshi Hen Sono San: 34-gou Bunsho"
+       },
+       "airDate": "2006-09-13",
+       "runtime": 25,
+       "overview": "While studying Takano's scrapbooks, Rena starts to uncover the the truth behind Oyashiro-sama's curse and Hinamizawa's dark past.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316386.jpg",
+       "episode": "24",
+       "anidbEid": 51463,
+       "length": 25,
+       "airdate": "2006-09-13",
+       "rating": "8.00",
+       "summary": "Rena discovers the truth behind the village’s “curse” and subsequently the truth about Oyashiro and what really caused the murders.\nSource: HIDIVE"
+      },
+      "25": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316387,
+       "seasonNumber": 1,
+       "episodeNumber": 25,
+       "absoluteEpisodeNumber": 25,
+       "title": {
+        "ja": "罪滅し編 其の四 地球侵略",
+        "en": "The Atonement Chapter - Part 4 - Earth Invasion",
+        "de": "Sühne Kapitel 4 - Invasion der Erde",
+        "x-jat": "Tsumihoroboshi Hen Sono Yon: Chikyuu Shinryaku"
+       },
+       "airDate": "2006-09-20",
+       "runtime": 25,
+       "overview": "By discovering the truth behind Oyashiro-sama's curse, Rena has become a target of one of the Three Great Families, and she decides to go into hiding.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316387.jpg",
+       "episode": "25",
+       "anidbEid": 51464,
+       "length": 25,
+       "airdate": "2006-09-20",
+       "rating": "7.89",
+       "summary": "When Mion makes a change, Rena loses the trust she had in her friends and she begins to fall victim to madness. Keiichi makes a strangely hopeful confession.\nSource: HIDIVE"
+      },
+      "26": {
+       "tvdbShowId": 79682,
+       "tvdbId": 316388,
+       "seasonNumber": 1,
+       "episodeNumber": 26,
+       "absoluteEpisodeNumber": 26,
+       "title": {
+        "ja": "罪滅し編 其の伍 リテイク",
+        "en": "The Atonement Chapter - Part 5 - Retake",
+        "de": "Sühne Kapitel 5 - Wiederholung",
+        "x-jat": "Tsumihoroboshi Hen Sono Go: Retake"
+       },
+       "airDate": "2006-09-27",
+       "runtime": 25,
+       "finaleType": "season",
+       "overview": "Rena has returned, but not for the right reasons, as she causes a serious crisis at the school, and demands the police investigate the Three Great Families' connection to Oyashiro-sama's curse. What will become of Keiichi and his friends?",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/316388.jpg",
+       "episode": "26",
+       "anidbEid": 52264,
+       "length": 25,
+       "airdate": "2006-09-27",
+       "rating": "7.97",
+       "summary": "Fully giving in to the insanity, Rena is threatening the entire school. As the two friends fight, they may discover a way to someday become free of their entanglement.\nSource: HIDIVE"
+      },
+      "S2": {
+       "episode": "S2",
+       "anidbEid": 67904,
+       "length": 5,
+       "airdate": "",
+       "title": {
+        "en": "HMG"
+       }
+      },
+      "S3": {
+       "episode": "S3",
+       "anidbEid": 67905,
+       "length": 6,
+       "airdate": "",
+       "title": {
+        "en": "HMG2"
+       }
+      },
+      "S4": {
+       "episode": "S4",
+       "anidbEid": 67906,
+       "length": 5,
+       "airdate": "",
+       "title": {
+        "en": "HMG3"
+       }
+      },
+      "S5": {
+       "episode": "S5",
+       "anidbEid": 67907,
+       "length": 5,
+       "airdate": "",
+       "title": {
+        "en": "HMG4"
+       }
+      },
+      "S6": {
+       "episode": "S6",
+       "anidbEid": 67908,
+       "length": 5,
+       "airdate": "",
+       "title": {
+        "en": "HMG5"
+       }
+      },
+      "S1": {
+       "tvdbShowId": 79682,
+       "tvdbId": 332351,
+       "seasonNumber": 2,
+       "episodeNumber": 4,
+       "absoluteEpisodeNumber": 31,
+       "title": {
+        "ja": "猫殺し編",
+        "en": "Cat Killing Chapter",
+        "x-jat": "Nekogoroshi Hen"
+       },
+       "airDate": "2007-07-27",
+       "runtime": 25,
+       "overview": "During the Cotton Drifting Festival, the gang's club activities consist of eating contests and watching Rika's dance. After the festival, Satoko becomes convinced that she and Rika are being watched.",
+       "image": "https://artworks.thetvdb.com/banners/episodes/79682/332351.jpg",
+       "episode": "S1",
+       "anidbEid": 80943,
+       "length": 25,
+       "airdate": "2007-07-27",
+       "rating": "5.38"
+      },
+      "S7": {
+       "episode": "S7",
+       "anidbEid": 84165,
+       "length": 3,
+       "airdate": "",
+       "title": {
+        "en": "Kokoro-musubi -Beginning- PV"
+       }
+      }
+     },
+     "episodeCount": 26,
+     "specialCount": 7,
+     "images": [
+      {
+       "coverType": "Banner",
+       "url": "https://artworks.thetvdb.com/banners/graphical/79682-g2.jpg"
+      },
+      {
+       "coverType": "Poster",
+       "url": "https://artworks.thetvdb.com/banners/posters/79682-11.jpg"
+      },
+      {
+       "coverType": "Fanart",
+       "url": "https://artworks.thetvdb.com/banners/fanart/original/79682-2.jpg"
+      },
+      {
+       "coverType": "Clearlogo",
+       "url": "https://artworks.thetvdb.com/banners/v4/series/79682/clearlogo/611bae080c447.png"
+      }
+     ],
+     "mappings": {
+      "animeplanet_id": "when-they-cry-higurashi",
+      "kitsu_id": 831,
+      "mal_id": 934,
+      "type": "TV",
+      "anilist_id": 934,
+      "anisearch_id": 1931,
+      "anidb_id": 3574,
+      "notifymoe_id": null,
+      "livechart_id": 3604,
+      "thetvdb_id": 79682,
+      "imdb_id": "tt0845738",
+      "themoviedb_id": "25760"
+     }
+    },
+    "aniZipMappingFetch": {
+     "version": "ani-zip-target-mapping-fetch-v1",
+     "endpoint": "https://api.ani.zip/mappings?anilist_id=934",
+     "anilistId": 934,
+     "outcome": "response",
+     "httpStatus": 200,
+     "attempts": 1,
+     "responseSha256": "6a9731134d40c28cdbab1acd9a2e4b653b84171139108ddd7ff2e098adc8ddae",
+     "responseBytes": 25260,
+     "parsedMappingSha256": "6a9731134d40c28cdbab1acd9a2e4b653b84171139108ddd7ff2e098adc8ddae"
+    },
+    "extrasParentMedia": null,
+    "parentAniZipMapping": null,
+    "parentAniZipMappingFetch": null,
+    "prequelGraph": {
+     "resolverAvailable": true,
+     "truncated": false,
+     "media": [],
+     "unresolvedIds": []
+    },
+    "sequelGraph": {
+     "resolverAvailable": true,
+     "media": [
+      {
+       "id": 1889,
+       "idMal": 1889,
+       "format": "TV",
+       "mediaStatus": "FINISHED",
+       "listStatus": "PLANNING",
+       "progress": 0,
+       "episodes": 24,
+       "duration": 24,
+       "trailer": {
+        "id": "BPB15-_-nuA",
+        "site": "youtube"
+       },
+       "externalLinks": [
+        {
+         "site": "Official Site",
+         "type": "INFO",
+         "url": "http://oyashirosama.com/web/kai/"
+        }
+       ],
+       "title": {
+        "romaji": "Higurashi no Naku Koro ni Kai",
+        "english": "When They Cry Kai",
+        "native": "ひぐらしのなく頃に解",
+        "userPreferred": "Higurashi no Naku Koro ni Kai"
+       },
+       "synonyms": [
+        "쓰르라미 울 적에 해"
+       ],
+       "isAdult": false,
+       "genres": [
+        "Horror",
+        "Mystery",
+        "Psychological",
+        "Supernatural",
+        "Thriller"
+       ],
+       "coverImage": {
+        "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1889-NqhWV3QwBXZl.jpg",
+        "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1889-NqhWV3QwBXZl.jpg",
+        "medium": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx1889-NqhWV3QwBXZl.jpg"
+       },
+       "nextAiringEpisode": null,
+       "seasonYear": 2007,
+       "startDate": {
+        "year": 2007,
+        "month": 7,
+        "day": 6
+       },
+       "endDate": {
+        "year": 2007,
+        "month": 12,
+        "day": 18
+       },
+       "relations": {
+        "edges": [
+         {
+          "relationType": "PREQUEL",
+          "node": {
+           "id": 934,
+           "type": "ANIME",
+           "format": "TV",
+           "episodes": 26,
+           "seasonYear": 2006,
+           "startDate": {
+            "year": 2006,
+            "month": 4,
+            "day": 5
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni",
+            "english": "When They Cry",
+            "native": "ひぐらしのなく頃に",
+            "userPreferred": "Higurashi no Naku Koro ni"
+           },
+           "synonyms": [
+            "When the Cicadas Cry",
+            "Higurashi: When They Cry",
+            "Cuando las Cigarras Lloran",
+            "Quando as Cigarras Choram",
+            "쓰르라미 울 적에",
+            "כשהציקדות בוכות",
+            "Hinamizawa, le village maudit",
+            "Higurashi When They Cry (2006 anime version) ",
+            "ยามเมื่อเหล่าจักจั่นกรีดร้อง",
+            "Khi ve sầu ngân",
+            "Higurashi: Όταν Κλαίνε τα Τζιτζίκια",
+            "Gdy zapłaczą cykady"
+           ]
+          }
+         },
+         {
+          "relationType": "SEQUEL",
+          "node": {
+           "id": 3652,
+           "type": "ANIME",
+           "format": "OVA",
+           "episodes": 5,
+           "seasonYear": 2009,
+           "startDate": {
+            "year": 2009,
+            "month": 2,
+            "day": 15
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni Rei",
+            "english": "When They Cry Rei",
+            "native": "ひぐらしのなく頃に礼",
+            "userPreferred": "Higurashi no Naku Koro ni Rei"
+           },
+           "synonyms": [
+            "쓰르라미 울 적에 례"
+           ]
+          }
+         },
+         {
+          "relationType": "ALTERNATIVE",
+          "node": {
+           "id": 39548,
+           "type": "MANGA",
+           "format": "MANGA",
+           "episodes": null,
+           "seasonYear": null,
+           "startDate": {
+            "year": 2008,
+            "month": 6,
+            "day": 18
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni Kai: Minagoroshi-hen",
+            "english": "Higurashi WHEN THEY CRY: Massacre Arc",
+            "native": "ひぐらしのなく頃に解 皆殺し編",
+            "userPreferred": "Higurashi no Naku Koro ni Kai: Minagoroshi-hen"
+           },
+           "synonyms": [
+            "Gdy zapłaczą cykady: Księga wielkiej rzezi"
+           ]
+          }
+         },
+         {
+          "relationType": "ALTERNATIVE",
+          "node": {
+           "id": 39738,
+           "type": "MANGA",
+           "format": "MANGA",
+           "episodes": null,
+           "seasonYear": null,
+           "startDate": {
+            "year": 2008,
+            "month": 6,
+            "day": 22
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni Kai: Matsuribayashi-hen",
+            "english": "Higurashi WHEN THEY CRY: Festival Accompanying Arc",
+            "native": "ひぐらしのなく頃に解 祭囃し編",
+            "userPreferred": "Higurashi no Naku Koro ni Kai: Matsuribayashi-hen"
+           },
+           "synonyms": [
+            "Higurashi no Naku Koro ni - Matsuri Bayashihen",
+            "Higurashi no Naku Koro ni - Matsuribayashihen",
+            "Gdy zapłaczą cykady: Księga Uroczystej Pieśni "
+           ]
+          }
+         },
+         {
+          "relationType": "SIDE_STORY",
+          "node": {
+           "id": 6064,
+           "type": "ANIME",
+           "format": "SPECIAL",
+           "episodes": 24,
+           "seasonYear": 2007,
+           "startDate": {
+            "year": 2007,
+            "month": 9,
+            "day": 21
+           },
+           "title": {
+            "romaji": "Ura☆Higu",
+            "english": null,
+            "native": "うら☆ひぐ",
+            "userPreferred": "Ura☆Higu"
+           },
+           "synonyms": [
+            "Ura Higu",
+            "Higurashi no Naku Koro ni Kai Specials"
+           ]
+          }
+         },
+         {
+          "relationType": "SIDE_STORY",
+          "node": {
+           "id": 10491,
+           "type": "ANIME",
+           "format": "OVA",
+           "episodes": 4,
+           "seasonYear": 2011,
+           "startDate": {
+            "year": 2011,
+            "month": 7,
+            "day": 21
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni Kira",
+            "english": null,
+            "native": "ひぐらしのなく頃に煌",
+            "userPreferred": "Higurashi no Naku Koro ni Kira"
+           },
+           "synonyms": [
+            "When They Cry Kira"
+           ]
+          }
+         },
+         {
+          "relationType": "ALTERNATIVE",
+          "node": {
+           "id": 92546,
+           "type": "MANGA",
+           "format": "NOVEL",
+           "episodes": null,
+           "seasonYear": null,
+           "startDate": {
+            "year": 2008,
+            "month": 11,
+            "day": 5
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni Kai - Dai 4-wa: Matsuribayashi-hen",
+            "english": null,
+            "native": "ひぐらしのなく頃に解 第四話～祭囃し編～",
+            "userPreferred": "Higurashi no Naku Koro ni Kai - Dai 4-wa: Matsuribayashi-hen"
+           },
+           "synonyms": [
+            "Higurashi When They Cry: Festival Accompanying Arc"
+           ]
+          }
+         },
+         {
+          "relationType": "ALTERNATIVE",
+          "node": {
+           "id": 92545,
+           "type": "MANGA",
+           "format": "NOVEL",
+           "episodes": null,
+           "seasonYear": null,
+           "startDate": {
+            "year": 2008,
+            "month": 9,
+            "day": 10
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni Kai - Dai 3-wa: Minagoroshi-hen",
+            "english": null,
+            "native": "ひぐらしのなく頃に解 第三話～皆殺し編～",
+            "userPreferred": "Higurashi no Naku Koro ni Kai - Dai 3-wa: Minagoroshi-hen"
+           },
+           "synonyms": [
+            "Higurashi When They Cry: Massacre Arc"
+           ]
+          }
+         }
+        ]
+       },
+       "malMapping": {
+        "version": "mal-mapping-v1",
+        "status": "mapped",
+        "route": "anilist_idMal_unique",
+        "malId": 1889,
+        "anilistId": 1889,
+        "evidence": {
+         "version": "anilist-idmal-unique-v1",
+         "source": "anilist_idMal_in_exhaustive",
+         "candidate": {
+          "id": 1889,
+          "idMal": 1889
+         },
+         "candidateSha256": "b4c059b70540444c9ee4de37bac5023518aef01bcfca153ceded93d8bffbe8fd"
+        }
+       },
+       "malRank": 500,
+       "malRawRank": 500,
+       "malMembers": 524729,
+       "malTitle": "Higurashi no Naku Koro ni Kai",
+       "malType": "TV",
+       "malEpisodes": 24,
+       "malStartDate": {
+        "year": 2007,
+        "month": 7
+       }
+      },
+      {
+       "id": 2899,
+       "idMal": 2899,
+       "format": "SPECIAL",
+       "mediaStatus": "FINISHED",
+       "listStatus": "PLANNING",
+       "progress": 0,
+       "episodes": 1,
+       "duration": 23,
+       "trailer": null,
+       "externalLinks": [],
+       "title": {
+        "romaji": "Higurashi no Naku Koro ni: Nekogoroshi-hen",
+        "english": null,
+        "native": "ひぐらしのなく頃に 猫殺し編",
+        "userPreferred": "Higurashi no Naku Koro ni: Nekogoroshi-hen"
+       },
+       "synonyms": [
+        "When They Cry: Cat-Killing Arc"
+       ],
+       "isAdult": false,
+       "genres": [
+        "Comedy",
+        "Mystery"
+       ],
+       "coverImage": {
+        "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b2899-6bAiQ0BhSzNW.jpg",
+        "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b2899-6bAiQ0BhSzNW.jpg",
+        "medium": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/b2899-6bAiQ0BhSzNW.jpg"
+       },
+       "nextAiringEpisode": null,
+       "seasonYear": 2007,
+       "startDate": {
+        "year": 2007,
+        "month": 8,
+        "day": 2
+       },
+       "endDate": {
+        "year": 2007,
+        "month": 8,
+        "day": 2
+       },
+       "relations": {
+        "edges": [
+         {
+          "relationType": "PARENT",
+          "node": {
+           "id": 934,
+           "type": "ANIME",
+           "format": "TV",
+           "episodes": 26,
+           "seasonYear": 2006,
+           "startDate": {
+            "year": 2006,
+            "month": 4,
+            "day": 5
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni",
+            "english": "When They Cry",
+            "native": "ひぐらしのなく頃に",
+            "userPreferred": "Higurashi no Naku Koro ni"
+           },
+           "synonyms": [
+            "When the Cicadas Cry",
+            "Higurashi: When They Cry",
+            "Cuando las Cigarras Lloran",
+            "Quando as Cigarras Choram",
+            "쓰르라미 울 적에",
+            "כשהציקדות בוכות",
+            "Hinamizawa, le village maudit",
+            "Higurashi When They Cry (2006 anime version) ",
+            "ยามเมื่อเหล่าจักจั่นกรีดร้อง",
+            "Khi ve sầu ngân",
+            "Higurashi: Όταν Κλαίνε τα Τζιτζίκια",
+            "Gdy zapłaczą cykady"
+           ]
+          }
+         }
+        ]
+       },
+       "malMapping": {
+        "version": "mal-mapping-v1",
+        "status": "mapped",
+        "route": "anilist_idMal_unique",
+        "malId": 2899,
+        "anilistId": 2899,
+        "evidence": {
+         "version": "anilist-idmal-unique-v1",
+         "source": "anilist_idMal_in_exhaustive",
+         "candidate": {
+          "id": 2899,
+          "idMal": 2899
+         },
+         "candidateSha256": "38b319c4acdfb1ffc416f0cd96c14ddc65f2bcc04ac479f87e5b674b1d7dc193"
+        }
+       },
+       "malRank": 2753,
+       "malRawRank": 2753,
+       "malMembers": 83291,
+       "malTitle": "Higurashi no Naku Koro ni Special: Nekogoroshi-hen",
+       "malType": "Special",
+       "malEpisodes": 1,
+       "malStartDate": {
+        "year": 2007,
+        "month": 8
+       }
+      },
+      {
+       "id": 16700,
+       "idMal": 16700,
+       "format": "OVA",
+       "mediaStatus": "FINISHED",
+       "listStatus": "PLANNING",
+       "progress": 0,
+       "episodes": 1,
+       "duration": 52,
+       "trailer": {
+        "id": "eqxtxw7lgEE",
+        "site": "youtube"
+       },
+       "externalLinks": [],
+       "title": {
+        "romaji": "Higurashi no Naku Koro ni Kaku: Outbreak",
+        "english": null,
+        "native": "ひぐらしのなく頃に拡〜アウトブレイク〜",
+        "userPreferred": "Higurashi no Naku Koro ni Kaku: Outbreak"
+       },
+       "synonyms": [
+        "When They Cry Kaku: Outbreak",
+        "쓰르라미 울 적에 확 -아웃브레이크-"
+       ],
+       "isAdult": false,
+       "genres": [
+        "Action",
+        "Mystery",
+        "Psychological",
+        "Thriller"
+       ],
+       "coverImage": {
+        "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/16700.jpg",
+        "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/16700.jpg",
+        "medium": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/16700.jpg"
+       },
+       "nextAiringEpisode": null,
+       "seasonYear": 2013,
+       "startDate": {
+        "year": 2013,
+        "month": 8,
+        "day": 15
+       },
+       "endDate": {
+        "year": 2013,
+        "month": 8,
+        "day": 15
+       },
+       "relations": {
+        "edges": [
+         {
+          "relationType": "PARENT",
+          "node": {
+           "id": 934,
+           "type": "ANIME",
+           "format": "TV",
+           "episodes": 26,
+           "seasonYear": 2006,
+           "startDate": {
+            "year": 2006,
+            "month": 4,
+            "day": 5
+           },
+           "title": {
+            "romaji": "Higurashi no Naku Koro ni",
+            "english": "When They Cry",
+            "native": "ひぐらしのなく頃に",
+            "userPreferred": "Higurashi no Naku Koro ni"
+           },
+           "synonyms": [
+            "When the Cicadas Cry",
+            "Higurashi: When They Cry",
+            "Cuando las Cigarras Lloran",
+            "Quando as Cigarras Choram",
+            "쓰르라미 울 적에",
+            "כשהציקדות בוכות",
+            "Hinamizawa, le village maudit",
+            "Higurashi When They Cry (2006 anime version) ",
+            "ยามเมื่อเหล่าจักจั่นกรีดร้อง",
+            "Khi ve sầu ngân",
+            "Higurashi: Όταν Κλαίνε τα Τζιτζίκια",
+            "Gdy zapłaczą cykady"
+           ]
+          }
+         }
+        ]
+       },
+       "malMapping": {
+        "version": "mal-mapping-v1",
+        "status": "mapped",
+        "route": "anilist_idMal_unique",
+        "malId": 16700,
+        "anilistId": 16700,
+        "evidence": {
+         "version": "anilist-idmal-unique-v1",
+         "source": "anilist_idMal_in_exhaustive",
+         "candidate": {
+          "id": 16700,
+          "idMal": 16700
+         },
+         "candidateSha256": "22bd165f1613020e29e36d03a30cfbc6dc4c5e4118872af11dd4c1e220fb9a15"
+        }
+       },
+       "malRank": 2888,
+       "malRawRank": 2888,
+       "malMembers": 76112,
+       "malTitle": "Higurashi no Naku Koro ni Kaku: Outbreak",
+       "malType": "OVA",
+       "malEpisodes": 1,
+       "malStartDate": {
+        "year": 2013,
+        "month": 8
+       }
+      }
+     ],
+     "unresolvedIds": []
+    },
+    "year": {
+     "source": "media_start_date_year",
+     "value": 2006
+    },
+    "runtimeTarget": {
+     "idMal": 934,
+     "displayTitle": "Higurashi no Naku Koro ni",
+     "title": "Higurashi no Naku Koro ni",
+     "english": "When They Cry",
+     "enabled": true,
+     "behind": 0,
+     "listStatus": "PLANNING",
+     "duration": 24,
+     "groupScope": "autograb",
+     "airing": false,
+     "airingEvaluatedAt": 1793208063731,
+     "airingTimeZone": "Europe/Berlin",
+     "airingLocalDate": "2026-10-28",
+     "rankingNow": 1793208063731,
+     "evaluationYear": 2026,
+     "mediaIsAdult": false,
+     "mediaGenres": [
+      "Horror",
+      "Mystery",
+      "Psychological",
+      "Supernatural",
+      "Thriller"
+     ],
+     "airedAt": null
+    }
+   },
+   "targetEvidenceSha256": "48cea43eefd5e74180bff374202170832caa8f71677075bec03638998693c99b"
+  },
+  "candidate": {
+   "title": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio] | Higurashi Gou",
+   "name": null,
+   "link": "https://nyaa.si/download/2178389.torrent",
+   "guid": "https://nyaa.si/view/2178389",
+   "infoHash": "f0b3a243e7dfa84a71faabc2ed9fd3d9131efe8b",
+   "infoHashV1": "f0b3a243e7dfa84a71faabc2ed9fd3d9131efe8b",
+   "host": "nyaa",
+   "kind": "torrent",
+   "trusted": false,
+   "trustLevel": 0,
+   "remake": false,
+   "seeders": 67,
+   "leechers": null,
+   "size": "48.8 GiB",
+   "sizeIsPerFile": false,
+   "pubDate": "Sun, 25 Oct 2026 04:40:05 -0000",
+   "date": null,
+   "isBatch": false,
+   "videoResolution": null,
+   "fallbackLanguage": false,
+   "languageLabel": null,
+   "seadex": false,
+   "seadexBest": false,
+   "releaseGroup": null,
+   "episodeAddressed": false,
+   "sourceAnilistId": null,
+   "toshoUrl": null,
+   "nyaaUrl": null,
+   "nzbUrl": null,
+   "mirrors": [],
+   "queryRoles": [],
+   "sourceFiles": [],
+   "fileIdx": null,
+   "fileIdxPath": null,
+   "fileIdxSource": null,
+   "fileIdxConflict": []
+  },
+  "manifest": {
+   "infoHash": "f0b3a243e7dfa84a71faabc2ed9fd3d9131efe8b",
+   "name": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]",
+   "files": [
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E15.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 5082062629
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E02.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1958898589
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E03.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2234375860
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E04.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2622635252
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E05.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1665801116
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E06.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2399654996
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E07.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2305891425
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E08.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2305224513
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E09.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1639533831
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E10.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2031453353
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E11.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1891172289
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E12.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2011265642
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E13.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2027125876
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E14.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2247275803
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E01.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1646150135
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E16.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2434922311
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E17.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1943439528
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E18.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1785993422
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E19.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1825891394
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E20.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 1997806601
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E21.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2182281886
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E22.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2027476548
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E23.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2023133721
+    },
+    {
+     "path": "[Dyna] Higurashi When They Cry S01 (BD 1080p AVC Opus 2.0) [Dual Audio]/Higurashi.When.They.Cry.S01E24.Bluray.1080p.AVC.Dual-Audio.Opus2.0-Dyna.mkv",
+     "length": 2057049378
+    }
+   ]
+  },
+  "catalogReference": null
+ },
+ "plasticNeesanOad": {
+  "target": {
+   "builderVersion": "audit-target-v57",
+   "anilistId": 10711,
+   "idMal": 10711,
+   "aliasOwners": [],
+   "displayTitle": "Plastic Nee-san",
+   "title": "Plastic Nee-san",
+   "english": "Plastic Elder Sister",
+   "enabled": true,
+   "behind": 0,
+   "listStatus": "PLANNING",
+   "rawSearchTitles": [
+    "Plastic Nee-san",
+    "Plastic Elder Sister",
+    "+tic Nee-san",
+    "+tic Elder Sister",
+    "Plustic Neesan",
+    "Plastic Nesan",
+    "+ticneesan"
+   ],
+   "titles": [
+    "+tic Elder Sister",
+    "+tic elder sister",
+    "+tic Nee-san",
+    "+tic nee san",
+    "Plastic Nee-san",
+    "plastic nee san",
+    "Plastic Elder Sister",
+    "plastic elder sister",
+    "Plustic Neesan",
+    "plustic neesan",
+    "Plastic Nesan",
+    "plastic nesan",
+    "+ticneesan",
+    "ticneesan"
+   ],
+   "mappingTitles": [
+    "+tic Elder Sister",
+    "+ticneesan"
+   ],
+   "searchPriority": [
+    "+tic Elder Sister",
+    "+tic Nee-san",
+    "Plastic Nee-san",
+    "Plastic Elder Sister",
+    "Plustic Neesan",
+    "Plastic Nesan"
+   ],
+   "searchQueries": [
+    "+tic elder sister",
+    "+tic nee san",
+    "plastic nee san",
+    "plastic elder sister",
+    "plustic neesan",
+    "plastic nesan"
+   ],
+   "format": "ONA",
+   "episodes": 12,
+   "nextEpisode": 1,
+   "latestAired": 12,
+   "progress": 0,
+   "mappedEpisode": null,
+   "absoluteEpisode": null,
+   "absoluteEpisodePrior": null,
+   "chainEpisodes": null,
+   "tvSlotEpisode": null,
+   "episodeNumbering": null,
+   "episodeOffset": null,
+   "partHint": null,
+   "allowedEpisodes": [
+    1
+   ],
+   "seasonHint": null,
+   "extrasParentSeasonHint": null,
+   "anidbAid": 8407,
+   "anidbEid": 130321,
+   "episodeAirDate": "2011-05-15T15:00:00.000Z",
+   "followingAirDate": "2011-05-15T15:00:00.000Z",
+   "startAirDate": "2011-05-15T15:00:00.000Z",
+   "mappedSeason": 1,
+   "sceneNumbering": null,
+   "episodeTitles": {
+    "own": [
+     "intimatefriendtic",
+     "nakayoshitic"
+    ],
+    "other": [
+     "lovestorytic",
+     "makinguptic",
+     "recoverytic",
+     "resolutiontic",
+     "aspirationtic",
+     "tennisprincesstic",
+     "tennisnoohimesamatic",
+     "donotbothermetic",
+     "ookinaosewatic",
+     "fulllengthopsongmusicvideo"
+    ],
+    "extras": [
+     1
+    ],
+    "through": 12,
+    "unplaced": 1
+   },
+   "weeklyRelease": {
+    "numbers": [],
+    "until": "2011-05-14T15:00:00.000Z",
+    "later": [
+     1,
+     2
+    ]
+   },
+   "year": 2011,
+   "duration": 2,
+   "airing": false,
+   "airingEvaluatedAt": 1793208063731,
+   "airingTimeZone": "Europe/Berlin",
+   "airingLocalDate": "2026-10-28",
+   "rankingNow": 1793208063731,
+   "evaluationYear": 2026,
+   "mediaIsAdult": false,
+   "mediaGenres": [
+    "Comedy",
+    "Ecchi"
+   ],
+   "airedAt": null,
+   "groupScope": "autograb",
+   "preferredGroup": null,
+   "resolution": "1080",
+   "nativeTitles": [
+    "＋チック姉さん",
+    "+チック姉さん",
+    "+模型姐妹"
+   ],
+   "relatedTitles": [],
+   "sequelChain": [],
+   "mappingSha256": "b80e1d9bf3ba44525be98749ae6135c63dc354f0cb7bb4a1e5e64c7d2812d41e",
+   "parentMappingSha256": null,
+   "relationSnapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "targetEvidence": {
+    "version": "benchmark-target-evidence-v17",
+    "requestedEpisode": 1,
+    "aliasOwners": [],
+    "media": {
+     "id": 10711,
+     "idMal": 10711,
+     "format": "ONA",
+     "mediaStatus": "FINISHED",
+     "listStatus": "PLANNING",
+     "progress": 0,
+     "episodes": 12,
+     "duration": 2,
+     "trailer": null,
+     "externalLinks": [],
+     "title": {
+      "romaji": "Plastic Nee-san",
+      "english": "Plastic Elder Sister",
+      "native": "＋チック姉さん",
+      "userPreferred": "Plastic Nee-san"
+     },
+     "synonyms": [
+      "+tic Nee-san",
+      "+tic Elder Sister",
+      "Plustic Neesan",
+      "Plastic Nesan"
+     ],
+     "isAdult": false,
+     "genres": [
+      "Comedy",
+      "Ecchi"
+     ],
+     "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx10711-g9lqamyMvEau.png",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10711-g9lqamyMvEau.png",
+      "medium": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx10711-g9lqamyMvEau.png"
+     },
+     "nextAiringEpisode": null,
+     "seasonYear": 2011,
+     "startDate": {
+      "year": 2011,
+      "month": 5,
+      "day": 16
+     },
+     "endDate": {
+      "year": 2012,
+      "month": 7,
+      "day": 26
+     },
+     "relations": {
+      "edges": [
+       {
+        "relationType": "SOURCE",
+        "node": {
+         "id": 55675,
+         "type": "MANGA",
+         "format": "MANGA",
+         "episodes": null,
+         "seasonYear": null,
+         "startDate": {
+          "year": 2009,
+          "month": 9,
+          "day": 4
+         },
+         "title": {
+          "romaji": "Plastic Nee-san",
+          "english": null,
+          "native": "プラスチック姉さん",
+          "userPreferred": "Plastic Nee-san"
+         },
+         "synonyms": [
+          "＋チック姉さん",
+          "+Tic Nee-san",
+          "Plastic Elder Sister",
+          "+Tic Elder Sister"
+         ]
+        }
+       }
+      ]
+     },
+     "malMapping": {
+      "version": "mal-mapping-v1",
+      "status": "mapped",
+      "route": "anilist_idMal_unique",
+      "malId": 10711,
+      "anilistId": 10711,
+      "evidence": {
+       "version": "anilist-idmal-unique-v1",
+       "source": "anilist_idMal_in_exhaustive",
+       "candidate": {
+        "id": 10711,
+        "idMal": 10711
+       },
+       "candidateSha256": "89db8df2d8427885db047b08c700f81e321bd6f827d347dcb98db350f08b0f16"
+      }
+     },
+     "malRank": 1346,
+     "malRawRank": 1346,
+     "malMembers": 212857,
+     "malTitle": "Plastic Neesan",
+     "malType": "ONA",
+     "malEpisodes": 12,
+     "malStartDate": {
+      "year": 2011,
+      "month": 5
+     }
+    },
+    "aniZipMapping": {
+     "titles": {
+      "x-jat": "+ticneesan",
+      "ja": "+チック姉さん",
+      "en": "+tic Elder Sister",
+      "ru": "Пластиковая сестренка",
+      "zh-Hans": "+模型姐妹"
+     },
+     "episodes": {
+      "1": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4386063,
+       "seasonNumber": 1,
+       "episodeNumber": 2,
+       "absoluteEpisodeNumber": 2,
+       "title": {
+        "ja": "仲良しチック",
+        "en": "Intimate Friend-tic",
+        "ru": "Давайте жить дружно",
+        "x-jat": "Nakayoshitic"
+       },
+       "airDate": "2011-05-16",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4386063.jpg",
+       "episode": "1",
+       "anidbEid": 130321,
+       "length": 2,
+       "airdate": "2011-05-16",
+       "rating": "3.88"
+      },
+      "2": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4386062,
+       "seasonNumber": 1,
+       "episodeNumber": 1,
+       "absoluteEpisodeNumber": 1,
+       "title": {
+        "ja": "恋話チック",
+        "en": "Love Story-tic",
+        "ru": "Парень",
+        "x-jat": "Koibanatic"
+       },
+       "airDate": "2011-05-16",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4386062.jpg",
+       "episode": "2",
+       "anidbEid": 130320,
+       "length": 2,
+       "airdate": "2011-05-16",
+       "rating": "2.46"
+      },
+      "3": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4386064,
+       "seasonNumber": 1,
+       "episodeNumber": 3,
+       "absoluteEpisodeNumber": 3,
+       "title": {
+        "ja": "キッスチック",
+        "en": "Kiss-tic",
+        "ru": "Поцелуй",
+        "x-jat": "Kisstic"
+       },
+       "airDate": "2011-09-16",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4386064.jpg",
+       "episode": "3",
+       "anidbEid": 132773,
+       "length": 2,
+       "airdate": "2011-09-16",
+       "rating": "6.17"
+      },
+      "4": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4386065,
+       "seasonNumber": 1,
+       "episodeNumber": 4,
+       "absoluteEpisodeNumber": 4,
+       "title": {
+        "ja": "ビューティーチック",
+        "en": "Beauty-tic",
+        "ru": "Красота",
+        "x-jat": "Beautytic"
+       },
+       "airDate": "2011-09-24",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4386065.jpg",
+       "episode": "4",
+       "anidbEid": 132774,
+       "length": 2,
+       "airdate": "2011-09-24",
+       "rating": "2.70"
+      },
+      "5": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4386066,
+       "seasonNumber": 1,
+       "episodeNumber": 5,
+       "absoluteEpisodeNumber": 5,
+       "title": {
+        "ja": "喧嘩チック",
+        "en": "Fight-tic",
+        "ru": "Ссора",
+        "x-jat": "Kenkatic"
+       },
+       "airDate": "2012-02-23",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4386066.jpg",
+       "episode": "5",
+       "anidbEid": 137337,
+       "length": 3,
+       "airdate": "2012-02-23",
+       "rating": "3.72"
+      },
+      "6": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4386067,
+       "seasonNumber": 1,
+       "episodeNumber": 6,
+       "absoluteEpisodeNumber": 6,
+       "title": {
+        "ja": "仲直りチック",
+        "en": "Making Up-tic",
+        "ru": "Померились",
+        "x-jat": "Nakanaoritic"
+       },
+       "airDate": "2012-06-09",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4386067.jpg",
+       "episode": "6",
+       "anidbEid": 140056,
+       "length": 2,
+       "airdate": "2012-06-09",
+       "rating": "5.68"
+      },
+      "7": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4523040,
+       "seasonNumber": 1,
+       "episodeNumber": 7,
+       "absoluteEpisodeNumber": 7,
+       "title": {
+        "ja": "餅ック",
+        "en": "Mochi-tic",
+        "ru": "Моти",
+        "x-jat": "Mochic"
+       },
+       "airDate": "2012-07-26",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4523040.jpg",
+       "episode": "7",
+       "anidbEid": 143762,
+       "length": 2,
+       "airdate": "2012-07-26",
+       "rating": "4.52"
+      },
+      "8": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4523041,
+       "seasonNumber": 1,
+       "episodeNumber": 8,
+       "absoluteEpisodeNumber": 8,
+       "title": {
+        "ja": "立ち直りチック",
+        "en": "Recovery-tic",
+        "ru": "Не кисни",
+        "x-jat": "Tachinaoritic"
+       },
+       "airDate": "2012-07-26",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4523041.jpg",
+       "episode": "8",
+       "anidbEid": 143761,
+       "length": 2,
+       "airdate": "2012-07-26",
+       "rating": "4.42"
+      },
+      "9": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4523043,
+       "seasonNumber": 1,
+       "episodeNumber": 10,
+       "absoluteEpisodeNumber": 10,
+       "title": {
+        "ja": "解決チック",
+        "en": "Resolution-tic",
+        "ru": "Спасатель",
+        "x-jat": "Kaiketsutic"
+       },
+       "airDate": "2012-07-26",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4523043.jpg",
+       "episode": "9",
+       "anidbEid": 143760,
+       "length": 2,
+       "airdate": "2012-07-26",
+       "rating": "8.65"
+      },
+      "10": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4523042,
+       "seasonNumber": 1,
+       "episodeNumber": 9,
+       "absoluteEpisodeNumber": 9,
+       "title": {
+        "ja": "憧れチック",
+        "en": "Aspiration-tic",
+        "ru": "Зависть",
+        "x-jat": "Akogaretic"
+       },
+       "airDate": "2012-07-26",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4523042.jpg",
+       "episode": "10",
+       "anidbEid": 143759,
+       "length": 2,
+       "airdate": "2012-07-26",
+       "rating": "3.18"
+      },
+      "11": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4523044,
+       "seasonNumber": 1,
+       "episodeNumber": 11,
+       "absoluteEpisodeNumber": 11,
+       "title": {
+        "ja": "テニスのお姫様チック",
+        "en": "Tennis Princess-tic",
+        "ru": "Принцесса корта",
+        "x-jat": "Tennis no Ohimesamatic"
+       },
+       "airDate": "2012-07-26",
+       "runtime": 2,
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4523044.jpg",
+       "episode": "11",
+       "anidbEid": 143758,
+       "length": 2,
+       "airdate": "2012-07-26",
+       "rating": "6.88"
+      },
+      "12": {
+       "tvdbShowId": 261390,
+       "tvdbId": 4523045,
+       "seasonNumber": 1,
+       "episodeNumber": 12,
+       "absoluteEpisodeNumber": 12,
+       "title": {
+        "ja": "大きなお世話チック",
+        "en": "Do Not Bother Me-tic",
+        "ru": "Спасибо, мы сами",
+        "x-jat": "Ooki na Osewatic"
+       },
+       "airDate": "2012-07-26",
+       "runtime": 2,
+       "finaleType": "series",
+       "image": "https://artworks.thetvdb.com/banners/episodes/261390/4523045.jpg",
+       "episode": "12",
+       "anidbEid": 143757,
+       "length": 2,
+       "airdate": "2012-07-26",
+       "rating": "6.85"
+      },
+      "S1": {
+       "episode": "S1",
+       "anidbEid": 147556,
+       "length": 4,
+       "airdate": "",
+       "rating": "4.29",
+       "title": {
+        "en": "Full Length OP Song Music Video"
+       }
+      },
+      "O1": {
+       "episode": "O1",
+       "anidbEid": 242738,
+       "length": 0,
+       "airdate": "",
+       "title": {
+        "en": "Play All"
+       }
+      }
+     },
+     "episodeCount": 12,
+     "specialCount": 1,
+     "images": [
+      {
+       "coverType": "Banner",
+       "url": "https://artworks.thetvdb.com/banners/v4/series/261390/banners/697968eb9766c.jpg"
+      },
+      {
+       "coverType": "Poster",
+       "url": "https://artworks.thetvdb.com/banners/v4/series/261390/posters/6118aba79bbb1.jpg"
+      },
+      {
+       "coverType": "Fanart",
+       "url": "https://artworks.thetvdb.com/banners/fanart/original/261390-1.jpg"
+      },
+      {
+       "coverType": "Clearlogo",
+       "url": "https://artworks.thetvdb.com/banners/v4/series/261390/clearlogo/6120559d01ff3.png"
+      }
+     ],
+     "mappings": {
+      "animeplanet_id": "plastic-nee-san",
+      "kitsu_id": 6309,
+      "mal_id": 10711,
+      "type": "ONA",
+      "anilist_id": 10711,
+      "anisearch_id": 7089,
+      "anidb_id": 8407,
+      "notifymoe_id": null,
+      "livechart_id": 3659,
+      "thetvdb_id": 261390,
+      "imdb_id": "tt3462244",
+      "themoviedb_id": "54310"
+     }
+    },
+    "aniZipMappingFetch": {
+     "version": "ani-zip-target-mapping-fetch-v1",
+     "endpoint": "https://api.ani.zip/mappings?anilist_id=10711",
+     "anilistId": 10711,
+     "outcome": "response",
+     "httpStatus": 200,
+     "attempts": 1,
+     "responseSha256": "b80e1d9bf3ba44525be98749ae6135c63dc354f0cb7bb4a1e5e64c7d2812d41e",
+     "responseBytes": 5996,
+     "parsedMappingSha256": "b80e1d9bf3ba44525be98749ae6135c63dc354f0cb7bb4a1e5e64c7d2812d41e"
+    },
+    "extrasParentMedia": null,
+    "parentAniZipMapping": null,
+    "parentAniZipMappingFetch": null,
+    "prequelGraph": {
+     "resolverAvailable": true,
+     "truncated": false,
+     "media": [],
+     "unresolvedIds": []
+    },
+    "sequelGraph": {
+     "resolverAvailable": true,
+     "media": [],
+     "unresolvedIds": []
+    },
+    "year": {
+     "source": "media_start_date_year",
+     "value": 2011
+    },
+    "runtimeTarget": {
+     "idMal": 10711,
+     "displayTitle": "Plastic Nee-san",
+     "title": "Plastic Nee-san",
+     "english": "Plastic Elder Sister",
+     "enabled": true,
+     "behind": 0,
+     "listStatus": "PLANNING",
+     "duration": 2,
+     "groupScope": "autograb",
+     "airing": false,
+     "airingEvaluatedAt": 1793208063731,
+     "airingTimeZone": "Europe/Berlin",
+     "airingLocalDate": "2026-10-28",
+     "rankingNow": 1793208063731,
+     "evaluationYear": 2026,
+     "mediaIsAdult": false,
+     "mediaGenres": [
+      "Comedy",
+      "Ecchi"
+     ],
+     "airedAt": null
+    }
+   },
+   "targetEvidenceSha256": "155ef871a9d6524d6989ebb10807941c41f8d8e2b3058d51610c3bbe8d64499f"
+  },
+  "candidate": {
+   "title": "[Tsundere] Plastic Nee-san OAD [BDRip h264 1920x1080 10bit FLAC][8DF85A36].mkv",
+   "name": null,
+   "link": "https://nyaa.si/download/752921.torrent",
+   "guid": "https://nyaa.si/view/752921",
+   "infoHash": "45ebd99246bd80e9731c8c80ce8c722cedfe6ba8",
+   "infoHashV1": "45ebd99246bd80e9731c8c80ce8c722cedfe6ba8",
+   "host": "nyaa",
+   "kind": "torrent",
+   "trusted": true,
+   "trustLevel": 1,
+   "remake": false,
+   "seeders": 30,
+   "leechers": null,
+   "size": "854.3 MiB",
+   "sizeIsPerFile": false,
+   "pubDate": "Wed, 04 Nov 2015 18:11:00 -0000",
+   "date": null,
+   "isBatch": false,
+   "videoResolution": null,
+   "fallbackLanguage": false,
+   "languageLabel": null,
+   "seadex": false,
+   "seadexBest": false,
+   "releaseGroup": "Tsundere",
+   "episodeAddressed": true,
+   "sourceAnilistId": null,
+   "toshoUrl": "https://animetosho.net/view/141595",
+   "nyaaUrl": "https://nyaa.si/view/752921",
+   "nzbUrl": null,
+   "mirrors": [],
+   "queryRoles": [],
+   "sourceFiles": [],
+   "fileIdx": null,
+   "fileIdxPath": null,
+   "fileIdxSource": null,
+   "fileIdxConflict": []
+  },
+  "manifest": {
+   "infoHash": "45ebd99246bd80e9731c8c80ce8c722cedfe6ba8",
+   "name": "[Tsundere] Plastic Nee-san OAD [BDRip h264 1920x1080 10bit FLAC][8DF85A36].mkv",
+   "files": [
+    {
+     "path": "[Tsundere] Plastic Nee-san OAD [BDRip h264 1920x1080 10bit FLAC][8DF85A36].mkv",
+     "length": 895801312
+    }
+   ]
+  },
+  "catalogReference": null
+ }
+}

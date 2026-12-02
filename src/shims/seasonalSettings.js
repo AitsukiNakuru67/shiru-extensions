@@ -1,4 +1,4 @@
-import { DEFAULT_SEASONAL } from '../../vendor/matcher/common/modules/seasonal/defaults.js'
+import { DEFAULT_SEASONAL } from '../matcher/common/modules/seasonal/defaults.js'
 
 const state = {
   subtitleLanguage: 'eng',

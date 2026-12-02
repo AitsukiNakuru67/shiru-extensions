@@ -1,0 +1,17 @@
+{
+ "note": "Per-show names the owner approved one show at a time (21 Nov 2026 19:42, on 5.10: \"A separate fix for each of these shows\"). Each name names its work and no other, like catalogAliases.json, and is read the same way (catalogAliases.js, source 'o'). Kept apart from catalogAliases.json because scripts/build-catalog-aliases.mjs writes that file anew on every data refresh. One entry per AniList id: [name, the weekend item that added it]. 'ownSeasons': per AniList id, [the season a show's own names count it as, where the catalogue files it under another season, the item that added it]; file selection also tries that season, and every file it picks is still proven on its own (deliveryPlan.js).",
+ "aliases": {
+  "10210": [
+   [
+    "Adventure Island Bug-tte Honey",
+    "p5-5-10-bugtte-honey"
+   ]
+  ]
+ },
+ "ownSeasons": {
+  "156092": [
+   1,
+   "p5-5-10-to-be-hero-x"
+  ]
+ }
+}

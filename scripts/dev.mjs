@@ -1,6 +1,6 @@
 /**
  * Dev watch mode for shiru-extensions:
- * Watches `src/` and `vendor/matcher/` and rebuilds `sources/release-index.js` in ~150 ms on every save.
+ * Watches `src/` and rebuilds `sources/release-index.js` in ~150 ms on every save.
  * Pair with adding `D:\Projekty\shiru-extensions\index.json` as a local extension path in Shiru
  * (`Settings → Extensions`) to test changes locally without pushing to GitHub or waiting on esm.sh.
  */
@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url'
 import { context } from 'esbuild'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const VENDOR_COMMON = path.join(ROOT, 'vendor/matcher/common')
+const MATCHER_COMMON = path.join(ROOT, 'src/matcher/common')
 const SHIMS = path.join(ROOT, 'src/shims')
 
-if (!fs.existsSync(path.join(VENDOR_COMMON, 'modules/seasonal/grab/modalJudge.js'))) {
-  console.error('vendor/matcher missing — run `node scripts/sync-matcher.mjs` first.')
+if (!fs.existsSync(path.join(MATCHER_COMMON, 'modules/seasonal/grab/modalJudge.js'))) {
+  console.error('src/matcher missing.')
   process.exit(1)
 }
 
@@ -28,19 +28,19 @@ const workerShimsPlugin = {
     b.onResolve({ filter: /^@\/modules\/anime\/seadex\.js$/ }, () => ({ path: path.join(SHIMS, 'seadex.js') }))
     b.onResolve({ filter: /^@\/modules\/util\.js$/ }, () => ({ path: path.join(SHIMS, 'util.js') }))
     b.onResolve({ filter: /^@\/modules\/settings\.js$/ }, () => ({ path: path.join(SHIMS, 'seasonalSettings.js') }))
-    b.onResolve({ filter: /^@\// }, (args) => ({ path: path.join(VENDOR_COMMON, args.path.slice(2)) }))
+    b.onResolve({ filter: /^@\// }, (args) => ({ path: path.join(MATCHER_COMMON, args.path.slice(2)) }))
     b.onResolve({ filter: /^\.\.\/settings\.js$/ }, (args) =>
-      args.importer.replace(/\\/g, '/').includes('/vendor/matcher/common/modules/seasonal/grab/')
+      args.importer.replace(/\\/g, '/').includes('/src/matcher/common/modules/seasonal/grab/')
         ? { path: path.join(SHIMS, 'seasonalSettings.js') }
         : null
     )
     b.onResolve({ filter: /^\.\/releaseIndexClient\.js$/ }, (args) =>
-      args.importer.replace(/\\/g, '/').includes('/vendor/matcher/common/modules/seasonal/grab/')
+      args.importer.replace(/\\/g, '/').includes('/src/matcher/common/modules/seasonal/grab/')
         ? { path: path.join(SHIMS, 'releaseIndexClient.js') }
         : null
     )
     b.onResolve({ filter: /^\.\/groupAffinity\.js$/ }, (args) =>
-      args.importer.replace(/\\/g, '/').includes('/vendor/matcher/common/modules/seasonal/grab/')
+      args.importer.replace(/\\/g, '/').includes('/src/matcher/common/modules/seasonal/grab/')
         ? { path: path.join(SHIMS, 'groupAffinity.js') }
         : null
     )
@@ -70,4 +70,4 @@ const ctx = await context({
 })
 
 await ctx.watch()
-console.log('[dev] watching src/ and vendor/matcher/ -> sources/release-index.js')
+console.log('[dev] watching src/ -> sources/release-index.js')

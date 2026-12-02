@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const VENDOR_COMMON = path.join(ROOT, 'vendor/matcher/common')
+const MATCHER_COMMON = path.join(ROOT, 'src/matcher/common')
 const SHIMS = path.join(ROOT, 'src/shims')
 
-if (!fs.existsSync(path.join(VENDOR_COMMON, 'modules/seasonal/grab/modalJudge.js'))) {
-  console.error('vendor/matcher missing — run `node scripts/sync-matcher.mjs` first.')
+if (!fs.existsSync(path.join(MATCHER_COMMON, 'modules/seasonal/grab/modalJudge.js'))) {
+  console.error('src/matcher missing.')
   process.exit(1)
 }
 
@@ -24,31 +24,31 @@ const workerShimsPlugin = {
     b.onResolve({ filter: /^debug$/ }, () => ({ path: path.join(SHIMS, 'debug.js') }))
     b.onResolve({ filter: /^(parse-torrent|bencode|uint8-util)$/ }, () => ({ path: path.join(SHIMS, 'noop.js') }))
 
-    // `@/` alias -> synced vendor/matcher/common/ (with thin shims for renderer-only files)
+    // `@/` alias -> tracked src/matcher/common/ (with thin shims for renderer-only files)
     b.onResolve({ filter: /^@\/modules\/bridge\.js$/ }, () => ({ path: path.join(SHIMS, 'bridge.js') }))
     b.onResolve({ filter: /^@\/modules\/anime\/seadex\.js$/ }, () => ({ path: path.join(SHIMS, 'seadex.js') }))
     b.onResolve({ filter: /^@\/modules\/util\.js$/ }, () => ({ path: path.join(SHIMS, 'util.js') }))
     b.onResolve({ filter: /^@\/modules\/settings\.js$/ }, () => ({ path: path.join(SHIMS, 'seasonalSettings.js') }))
     b.onResolve({ filter: /^@\// }, (args) => {
       const rel = args.path.slice(2)
-      return { path: path.join(VENDOR_COMMON, rel) }
+      return { path: path.join(MATCHER_COMMON, rel) }
     })
 
-    // Relative shims inside vendor/matcher/common/modules/seasonal/grab/
+    // Relative shims inside src/matcher/common/modules/seasonal/grab/
     b.onResolve({ filter: /^\.\.\/settings\.js$/ }, (args) => {
-      if (args.importer.replace(/\\/g, '/').includes('/vendor/matcher/common/modules/seasonal/grab/')) {
+      if (args.importer.replace(/\\/g, '/').includes('/src/matcher/common/modules/seasonal/grab/')) {
         return { path: path.join(SHIMS, 'seasonalSettings.js') }
       }
       return null
     })
     b.onResolve({ filter: /^\.\/releaseIndexClient\.js$/ }, (args) => {
-      if (args.importer.replace(/\\/g, '/').includes('/vendor/matcher/common/modules/seasonal/grab/')) {
+      if (args.importer.replace(/\\/g, '/').includes('/src/matcher/common/modules/seasonal/grab/')) {
         return { path: path.join(SHIMS, 'releaseIndexClient.js') }
       }
       return null
     })
     b.onResolve({ filter: /^\.\/groupAffinity\.js$/ }, (args) => {
-      if (args.importer.replace(/\\/g, '/').includes('/vendor/matcher/common/modules/seasonal/grab/')) {
+      if (args.importer.replace(/\\/g, '/').includes('/src/matcher/common/modules/seasonal/grab/')) {
         return { path: path.join(SHIMS, 'groupAffinity.js') }
       }
       return null

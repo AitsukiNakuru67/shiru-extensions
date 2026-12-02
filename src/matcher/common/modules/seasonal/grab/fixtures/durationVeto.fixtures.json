@@ -1,0 +1,3781 @@
+[
+{
+"id": 10177,
+"title": "DD Hokuto no Ken",
+"expect": "long",
+"target": {
+"format": "TV_SHORT",
+"episodes": 12,
+"duration": 3
+},
+"infoHash": "d955d9525fd09c54e30dd30c91dae940d02e29ee",
+"manifest": {
+"infoHash": "d955d9525fd09c54e30dd30c91dae940d02e29ee",
+"files": [
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 01 [1080p].mkv",
+"length": 572186932
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 02 [1080p].mkv",
+"length": 571992164
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 03 [1080p].mkv",
+"length": 573221728
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 04 [1080p].mkv",
+"length": 573593787
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 05 [1080p].mkv",
+"length": 573983332
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 06 [1080p].mkv",
+"length": 572655548
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 07 [1080p].mkv",
+"length": 572718307
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 08 [1080p].mkv",
+"length": 573451598
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 09 [1080p].mkv",
+"length": 574024717
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 10 [1080p].mkv",
+"length": 572304314
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 11 [1080p].mkv",
+"length": 572987250
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 12 [1080p].mkv",
+"length": 572830244
+},
+{
+"path": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)/[HorribleSubs] DD Hokuto no Ken - 13 [1080p].mkv",
+"length": 567194863
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "d955d9525fd09c54e30dd30c91dae940d02e29ee",
+"deleted": false,
+"files": [
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 01 [1080p].mkv",
+"size": 572186932,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 02 [1080p].mkv",
+"size": 571992164,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 03 [1080p].mkv",
+"size": 573221728,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 04 [1080p].mkv",
+"size": 573593787,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 05 [1080p].mkv",
+"size": 573983332,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 06 [1080p].mkv",
+"size": 572655548,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 55s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 07 [1080p].mkv",
+"size": 572718307,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 08 [1080p].mkv",
+"size": 573451598,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 09 [1080p].mkv",
+"size": 574024717,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 55s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 10 [1080p].mkv",
+"size": 572304314,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 11 [1080p].mkv",
+"size": 572987250,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 12 [1080p].mkv",
+"size": 572830244,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 54s"
+}
+},
+{
+"filename": "[HorribleSubs] DD Hokuto no Ken - 13 [1080p].mkv",
+"size": 567194863,
+"info": {
+"mediainfo": "General\nDuration                                 : 23mn 39s"
+}
+}
+]
+},
+"release": "[HorribleSubs] DD Hokuto no Ken (01-13) [1080p] (Batch)"
+},
+{
+"id": 159730,
+"title": "COLORs",
+"expect": "long",
+"target": {
+"format": "ONA",
+"episodes": 1,
+"duration": 3
+},
+"infoHash": "e47edf76062c1945f0e12fcb5f0d3cf998fe903d",
+"manifest": {
+"infoHash": "e47edf76062c1945f0e12fcb5f0d3cf998fe903d",
+"files": [
+{
+"path": "[ASW] Opus.COLORs - 01 [1080p HEVC][3D10CDB1].mkv",
+"length": 287040098
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "e47edf76062c1945f0e12fcb5f0d3cf998fe903d",
+"deleted": false,
+"files": [
+{
+"filename": "[ASW] Opus.COLORs - 01 [1080p HEVC][3D10CDB1].mkv",
+"size": 287040098,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 50 s"
+}
+}
+]
+},
+"release": "[ASW] Opus.COLORs - 01 [1080p HEVC x265 10Bit][AAC]"
+},
+{
+"id": 121043,
+"title": "Hensuki▽",
+"expect": "long",
+"target": {
+"format": "TV_SHORT",
+"episodes": 12,
+"duration": 1
+},
+"infoHash": "764ca16238515ff7bb95b390190e5f25302f1d4e",
+"manifest": {
+"infoHash": "764ca16238515ff7bb95b390190e5f25302f1d4e",
+"files": [
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E12.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1265724770
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E07.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1350019295
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E08.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1493955493
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E05.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1495528964
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E10.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1526085162
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1706734521
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E09.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1710703588
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E11.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1746905992
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E06.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1763410474
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E02.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1815435002
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E04.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1853432046
+},
+{
+"path": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD/Hensuki.S01E03.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"length": 1893300631
+}
+]
+},
+"selected": [
+5
+],
+"record": {
+"info_hash": "764ca16238515ff7bb95b390190e5f25302f1d4e",
+"deleted": false,
+"files": [
+{
+"filename": "Hensuki.S01E02.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1815435002,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E04.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1853432046,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E07.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1350019295,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E10.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1526085162,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E11.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1746905992,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1706734521,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E03.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1893300631,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 28 s"
+}
+},
+{
+"filename": "Hensuki.S01E05.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1495528964,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E06.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1763410474,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E08.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1493955493,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E09.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1710703588,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Hensuki.S01E12.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD.mkv",
+"size": 1265724770,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+}
+]
+},
+"release": "Hensuki.S01.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD"
+},
+{
+"id": 11663,
+"title": "Hakuouki OVA",
+"expect": "long",
+"target": {
+"format": "OVA",
+"episodes": 2,
+"duration": 6
+},
+"infoHash": "2f2b94e509ee76b0ad010224dd3dcc780918d379",
+"manifest": {
+"infoHash": "2f2b94e509ee76b0ad010224dd3dcc780918d379",
+"files": [
+{
+"path": "[Erai-raws] Hakuouki OVA - 01 ~ 03 [1080p][Multiple Subtitle]/[Erai-raws] Hakuouki OVA - 01 [1080p][Multiple Subtitle][14C6EA1F].mkv",
+"length": 1686104262
+},
+{
+"path": "[Erai-raws] Hakuouki OVA - 01 ~ 03 [1080p][Multiple Subtitle]/[Erai-raws] Hakuouki OVA - 02 [1080p][Multiple Subtitle][10736139].mkv",
+"length": 1654746995
+},
+{
+"path": "[Erai-raws] Hakuouki OVA - 01 ~ 03 [1080p][Multiple Subtitle]/[Erai-raws] Hakuouki OVA - 03 [1080p][Multiple Subtitle][E375FAF9].mkv",
+"length": 1693073870
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "2f2b94e509ee76b0ad010224dd3dcc780918d379",
+"deleted": false,
+"files": [
+{
+"filename": "[Erai-raws] Hakuouki OVA - 01 [1080p][Multiple Subtitle][14C6EA1F].mkv",
+"size": 1686104262,
+"info": {
+"mediainfo": "General\nDuration                                 : 27 min 33 s"
+}
+},
+{
+"filename": "[Erai-raws] Hakuouki OVA - 02 [1080p][Multiple Subtitle][10736139].mkv",
+"size": 1654746995,
+"info": {
+"mediainfo": "General\nDuration                                 : 27 min 2 s"
+}
+},
+{
+"filename": "[Erai-raws] Hakuouki OVA - 03 [1080p][Multiple Subtitle][E375FAF9].mkv",
+"size": 1693073870,
+"info": {
+"mediainfo": "General\nDuration                                 : 27 min 37 s"
+}
+}
+]
+},
+"release": "[Erai-raws] Hakuouki OVA - 01 ~ 03 [1080p][Multiple Subtitle]"
+},
+{
+"id": 111137,
+"title": "WAVE!! Surfing Yappe!!",
+"expect": "short",
+"target": {
+"format": "MOVIE",
+"episodes": 3,
+"duration": 90
+},
+"infoHash": "43cfef4b12b9d464a64c6049f18fe6f3bc607027",
+"manifest": {
+"infoHash": "43cfef4b12b9d464a64c6049f18fe6f3bc607027",
+"files": [
+{
+"path": "[DKB] Wave!! Surfing Yappe!! - S01E01 [1080p][HEVC-265 10bit][Multi-Subs].mkv",
+"length": 453581589
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "43cfef4b12b9d464a64c6049f18fe6f3bc607027",
+"deleted": false,
+"files": [
+{
+"filename": "[DKB] Wave!! Surfing Yappe!! - S01E01 [1080p][HEVC-265 10bit][Multi-Subs].mkv",
+"size": 453581589,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 54 s"
+}
+}
+]
+},
+"release": "[DKB] Wave!! Surfing Yappe!! - S01E01 [1080p][HEVC-265 10bit][Multi-Subs][weekly]"
+},
+{
+"id": 3603,
+"title": "JoJo no Kimyou na Bouken: Phantom Blood",
+"expect": "consistent",
+"target": {
+"format": "MOVIE",
+"episodes": 1,
+"duration": 120
+},
+"infoHash": "265e9e07739a211c35eca5034748d033ce78e9c3",
+"manifest": {
+"infoHash": "265e9e07739a211c35eca5034748d033ce78e9c3",
+"files": [
+{
+"path": "JoJo's Bizarre Adventure Phantom Blood (2007) (WEB-DL 240p VP9 AAC) [330614FB21FDA24E] [Xx_H47351D3_xX].mkv",
+"length": 31928003
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "265e9e07739a211c35eca5034748d033ce78e9c3",
+"deleted": false,
+"files": [
+{
+"filename": "JoJo's Bizarre Adventure Phantom Blood (2007) (WEB-DL 240p VP9 AAC) [330614FB21FDA24E] [Xx_H47351D3_xX].mkv",
+"size": 31928003,
+"info": {
+"mediainfo": "General\nDuration                                 : 16 min 8 s"
+}
+}
+]
+},
+"release": "[Xx_H47351D3_xX] JoJo's Bizarre Adventure Phantom Blood (2007) (WEB-DL 240p VP9 AAC) [330614FB21FDA24E]"
+},
+{
+"id": 2619,
+"title": "Spider Riders: Oracle no Yuusha-tachi",
+"expect": "unavailable",
+"target": {
+"format": "TV",
+"episodes": 26,
+"duration": 20
+},
+"infoHash": "fa25ed174d2cdd9c189e584e046d8ab06ac7926f",
+"manifest": {
+"infoHash": "fa25ed174d2cdd9c189e584e046d8ab06ac7926f",
+"files": [
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 01v2.avi",
+"length": 337532204
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 02v2.avi",
+"length": 323602824
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 03v2.avi",
+"length": 313668768
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 04v2.avi",
+"length": 358555428
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 05v2.avi",
+"length": 311446768
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 06v2.avi",
+"length": 314020446
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 07v2.avi",
+"length": 276332134
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 08v2.avi",
+"length": 285518002
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 09v2.avi",
+"length": 289987208
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 10v2.avi",
+"length": 334501986
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 11v2.avi",
+"length": 362773654
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 12v2.avi",
+"length": 341177918
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 13v2.avi",
+"length": 321919814
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 14v2.avi",
+"length": 306117684
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 15v2.avi",
+"length": 288928248
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 16v2.avi",
+"length": 312129564
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 17v2.avi",
+"length": 281678954
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 18v2.avi",
+"length": 319827574
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 19v2.avi",
+"length": 290782764
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 20v2.avi",
+"length": 289065936
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 21v2.avi",
+"length": 307285366
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 22v2.avi",
+"length": 311353244
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 23v2.avi",
+"length": 283116140
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 24v2.avi",
+"length": 333995124
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 25v2.avi",
+"length": 349742194
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 26v2.avi",
+"length": 369404904
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 27v2.avi",
+"length": 273140852
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 28v2.avi",
+"length": 139327926
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 29v2.avi",
+"length": 126311680
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 30v2.avi",
+"length": 179657500
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 31v2.avi",
+"length": 175812852
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 32v2.avi",
+"length": 163818374
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 33v2.avi",
+"length": 174222140
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 34v2.avi",
+"length": 119755950
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 35v2.avi",
+"length": 161993290
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 36v2.avi",
+"length": 154623632
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 37v2.avi",
+"length": 129996452
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 38v2.avi",
+"length": 204001242
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 39v2.avi",
+"length": 233378604
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 40v2.avi",
+"length": 171730392
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 41v2.avi",
+"length": 119165304
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 42v2.avi",
+"length": 194855510
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 43v2.avi",
+"length": 152107762
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 44v2.avi",
+"length": 111028380
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 45v2.avi",
+"length": 114230188
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 46v2.avi",
+"length": 133673994
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 47v2.avi",
+"length": 142818650
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 48v2.avi",
+"length": 155194866
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 49v2.avi",
+"length": 274494124
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 50v2.avi",
+"length": 294296260
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 51v2.avi",
+"length": 307056878
+},
+{
+"path": "[SparklingLemonade] Spider Riders/[SparklingLemonade] Spider Riders - 52v2.avi",
+"length": 298826530
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "fa25ed174d2cdd9c189e584e046d8ab06ac7926f",
+"deleted": false,
+"files": [
+{
+"filename": "[SparklingLemonade] Spider Riders - 01v2.avi",
+"size": 337532204,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 02v2.avi",
+"size": 323602824,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 03v2.avi",
+"size": 313668768,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 04v2.avi",
+"size": 358555428,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 05v2.avi",
+"size": 311446768,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 06v2.avi",
+"size": 314020446,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 07v2.avi",
+"size": 276332134,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 08v2.avi",
+"size": 285518002,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 09v2.avi",
+"size": 289987208,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 10v2.avi",
+"size": 334501986,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 11v2.avi",
+"size": 362773654,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 12v2.avi",
+"size": 341177918,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 13v2.avi",
+"size": 321919814,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 14v2.avi",
+"size": 306117684,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 15v2.avi",
+"size": 288928248,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 16v2.avi",
+"size": 312129564,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 17v2.avi",
+"size": 281678954,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 18v2.avi",
+"size": 319827574,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 19v2.avi",
+"size": 290782764,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 20v2.avi",
+"size": 289065936,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 21v2.avi",
+"size": 307285366,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 22v2.avi",
+"size": 311353244,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 23v2.avi",
+"size": 283116140,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 24v2.avi",
+"size": 333995124,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 25v2.avi",
+"size": 349742194,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 26v2.avi",
+"size": 369404904,
+"info": {
+"mediainfo": "General\nDuration                                 : 99 h 20 min"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 27v2.avi",
+"size": 273140852,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 28v2.avi",
+"size": 139327926,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 29v2.avi",
+"size": 126311680,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 30v2.avi",
+"size": 179657500,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 31v2.avi",
+"size": 175812852,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 32v2.avi",
+"size": 163818374,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 33v2.avi",
+"size": 174222140,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 34v2.avi",
+"size": 119755950,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 35v2.avi",
+"size": 161993290,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 36v2.avi",
+"size": 154623632,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 37v2.avi",
+"size": 129996452,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 38v2.avi",
+"size": 204001242,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 39v2.avi",
+"size": 233378604,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 40v2.avi",
+"size": 171730392,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 41v2.avi",
+"size": 119165304,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 42v2.avi",
+"size": 194855510,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 43v2.avi",
+"size": 152107762,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 44v2.avi",
+"size": 111028380,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 45v2.avi",
+"size": 114230188,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 46v2.avi",
+"size": 133673994,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 47v2.avi",
+"size": 142818650,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 48v2.avi",
+"size": 155194866,
+"info": {
+"mediainfo": "General\nDuration                                 : 168 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 49v2.avi",
+"size": 274494124,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 50v2.avi",
+"size": 294296260,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 51v2.avi",
+"size": 307056878,
+"info": {
+"mediainfo": "General\nDuration                                 : 100 h"
+}
+},
+{
+"filename": "[SparklingLemonade] Spider Riders - 52v2.avi",
+"size": 298826530,
+"info": {
+"mediainfo": "General\nDuration                                 : 99 h 32 min"
+}
+}
+]
+},
+"release": "[SparklingLemonade] Spider Riders (Subbed)"
+},
+{
+"id": 21804,
+"title": "Saiki Kusuo no Ψ-nan",
+"expect": "consistent",
+"target": {
+"format": "TV_SHORT",
+"episodes": 120,
+"duration": 5
+},
+"infoHash": "c841658ba14c986e7d56ffd2b1f6ea5248a4af9f",
+"manifest": {
+"infoHash": "c841658ba14c986e7d56ffd2b1f6ea5248a4af9f",
+"files": [
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E17.mkv",
+"length": 318310792
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E02.mkv",
+"length": 284857115
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E03.mkv",
+"length": 268334992
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E04.mkv",
+"length": 274803133
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E05.mkv",
+"length": 280671653
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E06.mkv",
+"length": 268297980
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E07.mkv",
+"length": 254200267
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E08.mkv",
+"length": 248391947
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E09.mkv",
+"length": 220007319
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E10.mkv",
+"length": 250079729
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E11.mkv",
+"length": 256766478
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E12.mkv",
+"length": 244497737
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E13.mkv",
+"length": 242329176
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E14.mkv",
+"length": 280300585
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E15.mkv",
+"length": 250739977
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E16.mkv",
+"length": 279390373
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E01.mkv",
+"length": 250398793
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E18.mkv",
+"length": 286387743
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E19.mkv",
+"length": 268083068
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E20.mkv",
+"length": 277152118
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E21.mkv",
+"length": 274891383
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E22.mkv",
+"length": 298595673
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E23.mkv",
+"length": 247301407
+},
+{
+"path": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]/The Disastrous Life of Saiki K. S1E24.mkv",
+"length": 254480782
+}
+]
+},
+"selected": [
+16
+],
+"record": {
+"info_hash": "c841658ba14c986e7d56ffd2b1f6ea5248a4af9f",
+"deleted": false,
+"files": [
+{
+"filename": "The Disastrous Life of Saiki K. S1E01.mkv",
+"size": 250398793,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E02.mkv",
+"size": 284857115,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E03.mkv",
+"size": 268334992,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E04.mkv",
+"size": 274803133,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E05.mkv",
+"size": 280671653,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E06.mkv",
+"size": 268297980,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E07.mkv",
+"size": 254200267,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E08.mkv",
+"size": 248391947,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E09.mkv",
+"size": 220007319,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E10.mkv",
+"size": 250079729,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E11.mkv",
+"size": 256766478,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E12.mkv",
+"size": 244497737,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E13.mkv",
+"size": 242329176,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E14.mkv",
+"size": 280300585,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E15.mkv",
+"size": 250739977,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E16.mkv",
+"size": 279390373,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E17.mkv",
+"size": 318310792,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E18.mkv",
+"size": 286387743,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E19.mkv",
+"size": 268083068,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E20.mkv",
+"size": 277152118,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E21.mkv",
+"size": 274891383,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E22.mkv",
+"size": 298595673,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E23.mkv",
+"size": 247301407,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+},
+{
+"filename": "The Disastrous Life of Saiki K. S1E24.mkv",
+"size": 254480782,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 51 s"
+}
+}
+]
+},
+"release": "The Disastrous Life of Saiki K. (Season 1) [AVC 1080p Opus AAC]"
+},
+{
+"id": 9911,
+"title": "Houkago no Pleiades (ONA)",
+"expect": "consistent",
+"target": {
+"format": "ONA",
+"episodes": 4,
+"duration": 6
+},
+"infoHash": "81b553403efc7806ef3ecb7e2804878978731c2e",
+"manifest": {
+"infoHash": "81b553403efc7806ef3ecb7e2804878978731c2e",
+"files": [
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/Extras/[SNSbu] Houkago no Pleiades (ONA) - 01-04 (BD 1280x720 x265 FLAC).mkv",
+"length": 1127458935
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/Extras/[SNSbu] Houkago no Pleiades - NCED (BD 1280x720 x265 FLAC).mkv",
+"length": 60208683
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/Extras/[SNSbu] Houkago no Pleiades - NCOP (BD 1280x720 x265 FLAC).mkv",
+"length": 77892009
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 01 (BD 1280x720 x265 FLAC).mkv",
+"length": 883440671
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 02 (BD 1280x720 x265 FLAC).mkv",
+"length": 810118191
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 03 (BD 1280x720 x265 FLAC).mkv",
+"length": 844113931
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 04 (BD 1280x720 x265 FLAC).mkv",
+"length": 783809209
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 05 (BD 1280x720 x265 FLAC).mkv",
+"length": 860817980
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 06 (BD 1280x720 x265 FLAC).mkv",
+"length": 849464672
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 07 (BD 1280x720 x265 FLAC).mkv",
+"length": 828855702
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 08 (BD 1280x720 x265 FLAC).mkv",
+"length": 781701000
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 09 (BD 1280x720 x265 FLAC).mkv",
+"length": 677739824
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 10 (BD 1280x720 x265 FLAC).mkv",
+"length": 784401234
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 11 (BD 1280x720 x265 FLAC).mkv",
+"length": 682988535
+},
+{
+"path": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)/[SNSbu] Houkago no Pleiades - 12 (BD 1280x720 x265 FLAC).mkv",
+"length": 713237168
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "81b553403efc7806ef3ecb7e2804878978731c2e",
+"deleted": false,
+"files": [
+{
+"filename": "Extras/[SNSbu] Houkago no Pleiades (ONA) - 01-04 (BD 1280x720 x265 FLAC).mkv",
+"size": 1127458935,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 53 s"
+}
+},
+{
+"filename": "Extras/[SNSbu] Houkago no Pleiades - NCED (BD 1280x720 x265 FLAC).mkv",
+"size": 60208683,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 30 s"
+}
+},
+{
+"filename": "Extras/[SNSbu] Houkago no Pleiades - NCOP (BD 1280x720 x265 FLAC).mkv",
+"size": 77892009,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 30 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 01 (BD 1280x720 x265 FLAC).mkv",
+"size": 883440671,
+"info": {
+"mediainfo": "General\nDuration                                 : 25 min 5 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 02 (BD 1280x720 x265 FLAC).mkv",
+"size": 810118191,
+"info": {
+"mediainfo": "General\nDuration                                 : 25 min 5 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 03 (BD 1280x720 x265 FLAC).mkv",
+"size": 844113931,
+"info": {
+"mediainfo": "General\nDuration                                 : 25 min 5 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 04 (BD 1280x720 x265 FLAC).mkv",
+"size": 783809209,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 35 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 05 (BD 1280x720 x265 FLAC).mkv",
+"size": 860817980,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 35 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 06 (BD 1280x720 x265 FLAC).mkv",
+"size": 849464672,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 34 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 07 (BD 1280x720 x265 FLAC).mkv",
+"size": 828855702,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 35 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 08 (BD 1280x720 x265 FLAC).mkv",
+"size": 781701000,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 34 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 09 (BD 1280x720 x265 FLAC).mkv",
+"size": 677739824,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 50 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 10 (BD 1280x720 x265 FLAC).mkv",
+"size": 784401234,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 34 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 11 (BD 1280x720 x265 FLAC).mkv",
+"size": 682988535,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 46 s"
+}
+},
+{
+"filename": "[SNSbu] Houkago no Pleiades - 12 (BD 1280x720 x265 FLAC).mkv",
+"size": 713237168,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 40 s"
+}
+}
+]
+},
+"release": "[SNSbu] Houkago no Pleiades (BD 1280x720 x265 FLAC)"
+},
+{
+"id": 9055,
+"title": "Tamayura",
+"expect": "consistent",
+"target": {
+"format": "OVA",
+"episodes": 4,
+"duration": 18
+},
+"infoHash": "45e035feef65d43d9e1fc0a055b007faf6bec51f",
+"manifest": {
+"infoHash": "45e035feef65d43d9e1fc0a055b007faf6bec51f",
+"files": [
+{
+"path": "[neoHEVC] Tamayura [OVA] [BD 1080p x265 HEVC AAC]/Tamayura OVA - E01 + E02.mkv",
+"length": 497383649
+},
+{
+"path": "[neoHEVC] Tamayura [OVA] [BD 1080p x265 HEVC AAC]/Tamayura OVA - E03 + E04.mkv",
+"length": 568339016
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "45e035feef65d43d9e1fc0a055b007faf6bec51f",
+"deleted": false,
+"files": [
+{
+"filename": "Tamayura OVA - E01 + E02.mkv",
+"size": 497383649,
+"info": {
+"mediainfo": "General\nDuration                                 : 32 min 36 s"
+}
+},
+{
+"filename": "Tamayura OVA - E03 + E04.mkv",
+"size": 568339016,
+"info": {
+"mediainfo": "General\nDuration                                 : 31 min 53 s"
+}
+}
+]
+},
+"release": "[neoHEVC] Tamayura [OVA] [BD 1080p x265 HEVC AAC]"
+},
+{
+"id": 2832,
+"title": "Ani*Kuri15",
+"expect": "consistent",
+"target": {
+"format": "SPECIAL",
+"episodes": 15,
+"duration": 1
+},
+"infoHash": "2c51d2d9c7b97c425aca04283ea1c07303071428",
+"manifest": {
+"infoHash": "2c51d2d9c7b97c425aca04283ea1c07303071428",
+"files": [
+{
+"path": "[AnimeKaizoku] AniKuri15 1080p Eng Sub [DashWatson]/[AnimeKaizoku] AniKuri15 (2007) [HDTV 1080p 10bit x265 HEVC Jpn 2CH Eng Sub] [DashWatson].mkv",
+"length": 708963361
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "2c51d2d9c7b97c425aca04283ea1c07303071428",
+"deleted": false,
+"files": [
+{
+"filename": "[AnimeKaizoku] AniKuri15 1080p Eng Sub [DashWatson]/[AnimeKaizoku] AniKuri15 (2007) [HDTV 1080p 10bit x265 HEVC Jpn 2CH Eng Sub] [DashWatson].mkv",
+"size": 708963361,
+"info": {
+"mediainfo": "General\nDuration                                 : 17 min 59 s"
+}
+}
+]
+},
+"release": "[AnimeKaizoku] Ani*Kuri15 ( AniKuri15 ) 1080p x265 HEVC Eng Sub [DashWatson]"
+},
+{
+"id": 1812,
+"title": "HANOKA",
+"expect": "consistent",
+"target": {
+"format": "TV_SHORT",
+"episodes": 12,
+"duration": 5
+},
+"infoHash": "c4de30e66ce9a204253789c241b8bfc8bcf53f7b",
+"manifest": {
+"infoHash": "c4de30e66ce9a204253789c241b8bfc8bcf53f7b",
+"files": [
+{
+"path": "[MPSubs] Hanoka/[MPSubs] Hanoka - DVD 01 (DVDrip 720x368) [1CF4EDF9].mkv",
+"length": 365193415
+},
+{
+"path": "[MPSubs] Hanoka/[MPSubs] Hanoka - DVD 02 (DVDrip 720x368) [E810AFFC].mkv",
+"length": 500385774
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "c4de30e66ce9a204253789c241b8bfc8bcf53f7b",
+"deleted": false,
+"files": [
+{
+"filename": "[MPSubs] Hanoka - DVD 01 (DVDrip 720x368) [1CF4EDF9].mkv",
+"size": 365193415,
+"info": {
+"mediainfo": "General\nDuration                                 : 22 min 50 s"
+}
+},
+{
+"filename": "[MPSubs] Hanoka - DVD 02 (DVDrip 720x368) [E810AFFC].mkv",
+"size": 500385774,
+"info": {
+"mediainfo": "General\nDuration                                 : 28 min 31 s"
+}
+}
+]
+},
+"release": "[MPSubs] HANOKA (HANOKA~葉ノ香~) - DVDrip 720x368 h264 (Dual-Sub)"
+},
+{
+"id": 111852,
+"title": "Date A Bullet: Dead or Bullet",
+"expect": "consistent",
+"target": {
+"format": "MOVIE",
+"episodes": 1,
+"duration": 25
+},
+"infoHash": "bcfffcb79529355e0cd73df30e511744ffb71b62",
+"manifest": {
+"infoHash": "bcfffcb79529355e0cd73df30e511744ffb71b62",
+"files": [
+{
+"path": "[Erai-raws] Date a Bullet - Dead or Bullet and Nightmare or Queen [1080p][HEVC][Multiple Subtitle][F8D29377].mkv",
+"length": 1130062315
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "bcfffcb79529355e0cd73df30e511744ffb71b62",
+"deleted": false,
+"files": [
+{
+"filename": "[Erai-raws] Date a Bullet - Dead or Bullet and Nightmare or Queen [1080p][HEVC][Multiple Subtitle][F8D29377].mkv",
+"size": 1130062315,
+"info": {
+"mediainfo": "General\nDuration                                 : 51 min 23 s"
+}
+}
+]
+},
+"release": "[Erai-raws] Date a Bullet - Dead or Bullet and Nightmare or Queen [1080p][HEVC][Multiple Subtitle] [ENG][POR-BR][SPA-LA][ARA][FRE]"
+},
+{
+"id": 177191,
+"title": "Go-toubun no Hanayome *",
+"expect": "consistent",
+"target": {
+"format": "SPECIAL",
+"episodes": 2,
+"duration": 24
+},
+"infoHash": "9e6d3c2e32b3fa76041576bc478d1f4757d308aa",
+"manifest": {
+"infoHash": "9e6d3c2e32b3fa76041576bc478d1f4757d308aa",
+"files": [
+{
+"path": "[Shimai] Gotoubun no Hanayome＊ (WEB 1080p AAC)/[Shimai] Gotoubun no Hanayome＊ - 01.mkv",
+"length": 366206321
+},
+{
+"path": "[Shimai] Gotoubun no Hanayome＊ (WEB 1080p AAC)/[Shimai] Gotoubun no Hanayome＊ - 02.mkv",
+"length": 330244177
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "9e6d3c2e32b3fa76041576bc478d1f4757d308aa",
+"deleted": false,
+"files": [
+{
+"filename": "[Shimai] Gotoubun no Hanayome＊ - 01.mkv",
+"size": 366206321,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+},
+{
+"filename": "[Shimai] Gotoubun no Hanayome＊ - 02.mkv",
+"size": 330244177,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+}
+]
+},
+"release": "[Shimai] Gotoubun no Hanayome* Specials (1080p WEB x264 AAC) | The Quintessential Quintuplets* | Go-toubun | 5-toubun"
+},
+{
+"id": 1686,
+"title": "BLEACH: MEMORIES OF NOBODY",
+"expect": "consistent",
+"target": {
+"format": "MOVIE",
+"episodes": 1,
+"duration": 87
+},
+"infoHash": "ff8bb74390a00d6c1885aa2182c993b7b1d0123e",
+"manifest": {
+"infoHash": "ff8bb74390a00d6c1885aa2182c993b7b1d0123e",
+"files": [
+{
+"path": "BLEACH.MEMORIES.OF.NOBODY.2006.1080p.AMZN.WEB-DL.JPN.DDP2.0.H.264.MSubs-ToonsHub.mkv",
+"length": 3134885950
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "ff8bb74390a00d6c1885aa2182c993b7b1d0123e",
+"deleted": false,
+"files": [
+{
+"filename": "BLEACH.MEMORIES.OF.NOBODY.2006.1080p.AMZN.WEB-DL.JPN.DDP2.0.H.264.MSubs-ToonsHub.mkv",
+"size": 3134885950,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 h 32 min"
+}
+}
+]
+},
+"release": "[ToonsHub] BLEACH MEMORIES OF NOBODY (2006) 1080p AMZN WEB-DL DDP2.0 H.264 (Bleach the Movie: Memories of Nobody, Multi-Subs)"
+},
+{
+"id": 9117,
+"title": "Amagami SS OVA",
+"expect": "consistent",
+"target": {
+"format": "OVA",
+"episodes": 6,
+"duration": 5
+},
+"infoHash": "f13caefdd2fe9348df822e0a513dcb800e08bc20",
+"manifest": {
+"infoHash": "f13caefdd2fe9348df822e0a513dcb800e08bc20",
+"files": [
+{
+"path": "[UTW]_Amagami_SS_Short_Animations_-_01_[DVD][h264-480p_AC3][DF1AD70D].mkv",
+"length": 184193562
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "f13caefdd2fe9348df822e0a513dcb800e08bc20",
+"deleted": false,
+"files": [
+{
+"filename": "[UTW]_Amagami_SS_Short_Animations_-_01_[DVD][h264-480p_AC3][DF1AD70D].mkv",
+"size": 184193562,
+"info": {
+"mediainfo": "General\nDuration                                 : 15mn 22s"
+}
+}
+]
+},
+"release": "[UTW]_Amagami_SS_Short_Animations_-_01_[DVD][h264-480p_AC3][DF1AD70D].mkv"
+},
+{
+"id": 1709,
+"title": "Pocket Monsters: Mewtwo! Ware wa Koko ni Ari",
+"expect": "consistent",
+"target": {
+"format": "SPECIAL",
+"episodes": 1,
+"duration": 75
+},
+"infoHash": "abb5f314b232112401bf1cac80bbd6e80ef85b7d",
+"manifest": {
+"infoHash": "abb5f314b232112401bf1cac80bbd6e80ef85b7d",
+"files": [
+{
+"path": "[bxyh]_Pokemon_-_Mewtwo_Returns_[DVD_480p_AC3_Dual][E3A523C1].mkv",
+"length": 888195253
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "abb5f314b232112401bf1cac80bbd6e80ef85b7d",
+"deleted": false,
+"files": [
+{
+"filename": "[bxyh]_Pokemon_-_Mewtwo_Returns_[DVD_480p_AC3_Dual][E3A523C1].mkv",
+"size": 888195253,
+"info": {
+"mediainfo": "General\nDuration                                 : 1h 3mn"
+}
+}
+]
+},
+"release": "[bxyh]_Pokemon_-_Mewtwo_Returns_[DVD_480p_AC3_Dual][E3A523C1].mkv"
+},
+{
+"id": 19211,
+"title": "Suisei no Gargantia OVA",
+"expect": "consistent",
+"target": {
+"format": "OVA",
+"episodes": 2,
+"duration": 23
+},
+"infoHash": "dff793decb6de4bb56e4927d7b99d840acb99293",
+"manifest": {
+"infoHash": "dff793decb6de4bb56e4927d7b99d840acb99293",
+"files": [
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia OVA 1.mkv",
+"length": 693037661
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x02.mkv",
+"length": 306378211
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x03.mkv",
+"length": 327268254
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x04.mkv",
+"length": 261776887
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x05.mkv",
+"length": 325518844
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x06.mkv",
+"length": 334449545
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x07.mkv",
+"length": 276159215
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x08.mkv",
+"length": 238099471
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x09.mkv",
+"length": 326848910
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x10.mkv",
+"length": 232472194
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x11.mkv",
+"length": 266924842
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x12.mkv",
+"length": 261297187
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x13.mkv",
+"length": 240634830
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia 1x01.mkv",
+"length": 515179882
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia OVA 2.mkv",
+"length": 596501698
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia Special 1.mkv",
+"length": 257192316
+},
+{
+"path": "[Cerberus] Suisei no Gargantia + Special + OVA [BD 1080p HEVC 10-bit AAC]/Suisei no Gargantia Special 2.mkv",
+"length": 314040642
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "dff793decb6de4bb56e4927d7b99d840acb99293",
+"deleted": false,
+"files": [
+{
+"filename": "Suisei no Gargantia 1x01.mkv",
+"size": 515179882,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 44 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x02.mkv",
+"size": 306378211,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x03.mkv",
+"size": 327268254,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x04.mkv",
+"size": 261776887,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x05.mkv",
+"size": 325518844,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 44 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x06.mkv",
+"size": 334449545,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x07.mkv",
+"size": 276159215,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x08.mkv",
+"size": 238099471,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x09.mkv",
+"size": 326848910,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x10.mkv",
+"size": 232472194,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 44 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x11.mkv",
+"size": 266924842,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x12.mkv",
+"size": 261297187,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "Suisei no Gargantia 1x13.mkv",
+"size": 240634830,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "Suisei no Gargantia OVA 1.mkv",
+"size": 693037661,
+"info": {
+"mediainfo": "General\nDuration                                 : 54 min 16 s"
+}
+},
+{
+"filename": "Suisei no Gargantia OVA 2.mkv",
+"size": 596501698,
+"info": {
+"mediainfo": "General\nDuration                                 : 52 min 29 s"
+}
+},
+{
+"filename": "Suisei no Gargantia Special 1.mkv",
+"size": 257192316,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+},
+{
+"filename": "Suisei no Gargantia Special 2.mkv",
+"size": 314040642,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 43 s"
+}
+}
+]
+},
+"release": "[Cerberus] Suisei no Gargantia (Gargantia on the Verdurous Planet) + Special + OVA [BD 1080p HEVC 10-bit AAC]"
+},
+{
+"id": 1350,
+"title": "Parasite Dolls",
+"expect": "consistent",
+"target": {
+"format": "OVA",
+"episodes": 3,
+"duration": 30
+},
+"infoHash": "c041eba1c2629d159ab718d229833f87f436851c",
+"manifest": {
+"infoHash": "c041eba1c2629d159ab718d229833f87f436851c",
+"files": [
+{
+"path": "[Erai-raws] Parasite Dolls - OVA [1080p][HEVC][EC926547].mkv",
+"length": 1192180566
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "c041eba1c2629d159ab718d229833f87f436851c",
+"deleted": false,
+"files": [
+{
+"filename": "[Erai-raws] Parasite Dolls - OVA [1080p][HEVC][EC926547].mkv",
+"size": 1192180566,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 h 27 min"
+}
+}
+]
+},
+"release": "[Erai-raws] Parasite Dolls - OVA [1080p][HEVC] [ENG]"
+},
+{
+"id": 305,
+"title": "Abashiri Ikka",
+"expect": "consistent",
+"target": {
+"format": "OVA",
+"episodes": 4,
+"duration": 18
+},
+"infoHash": "6b50d67b9c921c482ce0d168b27a46a160d7bd07",
+"manifest": {
+"infoHash": "6b50d67b9c921c482ce0d168b27a46a160d7bd07",
+"files": [
+{
+"path": "[AnimeShinigami] Abashiri Ikka.mkv",
+"length": 2125139062
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "6b50d67b9c921c482ce0d168b27a46a160d7bd07",
+"deleted": false,
+"files": [
+{
+"filename": "[AnimeShinigami] Abashiri Ikka.mkv",
+"size": 2125139062,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 h 12 min"
+}
+}
+]
+},
+"release": "[AnimeShinigami] Abashiri Ikka"
+},
+{
+"id": 19429,
+"title": "Akuma no Riddle",
+"expect": "consistent",
+"target": {
+"format": "TV",
+"episodes": 12,
+"duration": 24
+},
+"infoHash": "2c3b1f1cb9f4bb84f29c6fe1456ea448faa690f6",
+"manifest": {
+"infoHash": "2c3b1f1cb9f4bb84f29c6fe1456ea448faa690f6",
+"files": [
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 01 - The World is Filled With [BD][1080p-AC3-FLAC] [88FF64FD].mkv",
+"length": 1011571047
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 02 - What Dwells in Your Heart [BD][1080p-AC3-FLAC] [85EB9D40].mkv",
+"length": 1069045547
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 03 - What's Red, But isn't Red [BD][1080p-AC3-FLAC] [67C7421A].mkv",
+"length": 986765921
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 04 - What Comes Suddenly and Never Leaves [BD][1080p-AC3-FLAC] [25C8B7CC].mkv",
+"length": 1073904040
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 05 - What Do You Need in Order to Let a Caged Bird Free [BD][1080p-AC3-FLAC] [CE307373].mkv",
+"length": 1094429149
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 06 - Every Pretty Flower Has Its [BD][1080p-AC3-FLAC] [FF54EEE5].mkv",
+"length": 859547398
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 07 - What Can You Never Outrun [BD][1080p-AC3-FLAC] [ACCC3189].mkv",
+"length": 1207335282
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 08 - Which Gatekeeper is the One Who Lies [BD][1080p-AC3-FLAC] [991361B1].mkv",
+"length": 1323074733
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 09 - What Dwells in Your Heart (Make-up Test) [BD][1080p-AC3-FLAC] [4AB74977].mkv",
+"length": 1939406653
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 10 - What is the Queen [BD][1080p-AC3-FLAC] [73784824].mkv",
+"length": 1329121942
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 11 - How to Tell Apart a Felicitation from a Curse [BD][1080p-AC3-FLAC] [E530F0CF].mkv",
+"length": 1228062159
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 12 - Therefore, the World is Full of [BD][1080p-AC3-FLAC] [2D7DD546].mkv",
+"length": 1311678005
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] 13 - Who is the Winner (Pop Quiz) [BD][1080p-AC3-FLAC] [2C076A29].mkv",
+"length": 1395131157
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 1 [BD][1080p-AC3-FLAC] [112AD296].mkv",
+"length": 79207940
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 10 [BD][1080p-AC3-FLAC] [F7B23078].mkv",
+"length": 118919231
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 11 [BD][1080p-AC3-FLAC] [5F73F5A0].mkv",
+"length": 97627303
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 12 [BD][1080p-AC3-FLAC] [74DAD986].mkv",
+"length": 120554268
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 13 [BD][1080p-AC3-FLAC] [0D9AB275].mkv",
+"length": 185261331
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 2 [BD][1080p-AC3-FLAC] [04D56AA6].mkv",
+"length": 132230347
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 3 [BD][1080p-AC3-FLAC] [949C7506].mkv",
+"length": 230771278
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 4 [BD][1080p-AC3-FLAC] [0CD3E773].mkv",
+"length": 92032927
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 5 [BD][1080p-AC3-FLAC] [9E30AE24].mkv",
+"length": 96502241
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 6 [BD][1080p-AC3-FLAC] [6AB36836].mkv",
+"length": 124390950
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 7 [BD][1080p-AC3-FLAC] [D148A355].mkv",
+"length": 110088864
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 8 [BD][1080p-AC3-FLAC] [AD8EAE86].mkv",
+"length": 158055914
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] ED - 9 [BD][1080p-AC3-FLAC] [E6B0DE7A].mkv",
+"length": 145540080
+},
+{
+"path": "[WBDP] Riddle Story of Devil [BD][1080p-AC3-FLAC]/[WBDP] OP [BD][1080p-AC3-FLAC] [EA22A242].mkv",
+"length": 121977318
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "2c3b1f1cb9f4bb84f29c6fe1456ea448faa690f6",
+"deleted": false,
+"files": [
+{
+"filename": "[WBDP] 01 - The World is Filled With [BD][1080p-AC3-FLAC] [88FF64FD].mkv",
+"size": 1011571047,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 40 s"
+}
+},
+{
+"filename": "[WBDP] 02 - What Dwells in Your Heart [BD][1080p-AC3-FLAC] [85EB9D40].mkv",
+"size": 1069045547,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 03 - What's Red, But isn't Red [BD][1080p-AC3-FLAC] [67C7421A].mkv",
+"size": 986765921,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 04 - What Comes Suddenly and Never Leaves [BD][1080p-AC3-FLAC] [25C8B7CC].mkv",
+"size": 1073904040,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 05 - What Do You Need in Order to Let a Caged Bird Free [BD][1080p-AC3-FLAC] [CE307373].mkv",
+"size": 1094429149,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 06 - Every Pretty Flower Has Its [BD][1080p-AC3-FLAC] [FF54EEE5].mkv",
+"size": 859547398,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 40 s"
+}
+},
+{
+"filename": "[WBDP] 07 - What Can You Never Outrun [BD][1080p-AC3-FLAC] [ACCC3189].mkv",
+"size": 1207335282,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 08 - Which Gatekeeper is the One Who Lies [BD][1080p-AC3-FLAC] [991361B1].mkv",
+"size": 1323074733,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 09 - What Dwells in Your Heart (Make-up Test) [BD][1080p-AC3-FLAC] [4AB74977].mkv",
+"size": 1939406653,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 10 - What is the Queen [BD][1080p-AC3-FLAC] [73784824].mkv",
+"size": 1329121942,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 41 s"
+}
+},
+{
+"filename": "[WBDP] 11 - How to Tell Apart a Felicitation from a Curse [BD][1080p-AC3-FLAC] [E530F0CF].mkv",
+"size": 1228062159,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 2 s"
+}
+},
+{
+"filename": "[WBDP] 12 - Therefore, the World is Full of [BD][1080p-AC3-FLAC] [2D7DD546].mkv",
+"size": 1311678005,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 33 s"
+}
+},
+{
+"filename": "[WBDP] 13 - Who is the Winner (Pop Quiz) [BD][1080p-AC3-FLAC] [2C076A29].mkv",
+"size": 1395131157,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 25 s"
+}
+},
+{
+"filename": "[WBDP] ED - 1 [BD][1080p-AC3-FLAC] [112AD296].mkv",
+"size": 79207940,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 10 [BD][1080p-AC3-FLAC] [F7B23078].mkv",
+"size": 118919231,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 11 [BD][1080p-AC3-FLAC] [5F73F5A0].mkv",
+"size": 97627303,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 12 [BD][1080p-AC3-FLAC] [74DAD986].mkv",
+"size": 120554268,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 13 [BD][1080p-AC3-FLAC] [0D9AB275].mkv",
+"size": 185261331,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 2 [BD][1080p-AC3-FLAC] [04D56AA6].mkv",
+"size": 132230347,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 3 [BD][1080p-AC3-FLAC] [949C7506].mkv",
+"size": 230771278,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 4 [BD][1080p-AC3-FLAC] [0CD3E773].mkv",
+"size": 92032927,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 5 [BD][1080p-AC3-FLAC] [9E30AE24].mkv",
+"size": 96502241,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 6 [BD][1080p-AC3-FLAC] [6AB36836].mkv",
+"size": 124390950,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 7 [BD][1080p-AC3-FLAC] [D148A355].mkv",
+"size": 110088864,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 8 [BD][1080p-AC3-FLAC] [AD8EAE86].mkv",
+"size": 158055914,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] ED - 9 [BD][1080p-AC3-FLAC] [E6B0DE7A].mkv",
+"size": 145540080,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+},
+{
+"filename": "[WBDP] OP [BD][1080p-AC3-FLAC] [EA22A242].mkv",
+"size": 121977318,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 31 s"
+}
+}
+]
+},
+"release": "[WBDP] Akuma no Riddle / Riddle Story of Devil + OVA - Dual Audio [BD][1080p-AC3-FLAC]"
+},
+{
+"id": 20835,
+"title": "ONE PIECE \"3D2Y\": Ace no shi wo Koete! Luffy Nakama to no Chikai",
+"expect": "consistent",
+"target": {
+"format": "SPECIAL",
+"episodes": 1,
+"duration": 107
+},
+"infoHash": "0f09dacb68c5b21de16e87a8ec9a2590fc1253c1",
+"manifest": {
+"infoHash": "0f09dacb68c5b21de16e87a8ec9a2590fc1253c1",
+"files": [
+{
+"path": "[Erai-raws] One Piece - 3D2Y - Ace no shi wo Koete! Luffy Nakama Tono Chikai [1080p][Multiple Subtitle][951DCE4A].mkv",
+"length": 1824411188
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "0f09dacb68c5b21de16e87a8ec9a2590fc1253c1",
+"deleted": false,
+"files": [
+{
+"filename": "[Erai-raws] One Piece - 3D2Y - Ace no shi wo Koete! Luffy Nakama Tono Chikai [1080p][Multiple Subtitle][951DCE4A].mkv",
+"size": 1824411188,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 h 47 min"
+}
+}
+]
+},
+"release": "[Erai-raws] One Piece - 3D2Y - Ace no shi wo Koete! Luffy Nakama Tono Chikai [1080p][Multiple Subtitle][951DCE4A].mkv"
+},
+{
+"id": 15699,
+"title": "Haiyore! Nyaruko-san W",
+"expect": "consistent",
+"target": {
+"format": "TV",
+"episodes": 12,
+"duration": 24
+},
+"infoHash": "40d94efa37be6abb59e6cac2faf838aa5cc746b3",
+"manifest": {
+"infoHash": "40d94efa37be6abb59e6cac2faf838aa5cc746b3",
+"files": [
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 11 [1080p].mkv",
+"length": 586104893
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 09 [1080p].mkv",
+"length": 586037656
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 05 [1080p].mkv",
+"length": 585899307
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 10 [1080p].mkv",
+"length": 585864783
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 08 [1080p].mkv",
+"length": 585822602
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 04 [1080p].mkv",
+"length": 585401873
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 06 [1080p].mkv",
+"length": 585040675
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 02 [1080p].mkv",
+"length": 584553793
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 03 [1080p].mkv",
+"length": 584363864
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 01 [1080p].mkv",
+"length": 584320206
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 07 [1080p].mkv",
+"length": 584091577
+},
+{
+"path": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p]/[HorribleSubs] Haiyore! Nyaruko-san W - 12 [1080p].mkv",
+"length": 579109215
+}
+]
+},
+"selected": [
+9
+],
+"record": {
+"info_hash": "40d94efa37be6abb59e6cac2faf838aa5cc746b3",
+"deleted": false,
+"files": [
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 01 [1080p].mkv",
+"size": 584320206,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 26s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 02 [1080p].mkv",
+"size": 584553793,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 25s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 03 [1080p].mkv",
+"size": 584363864,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 25s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 04 [1080p].mkv",
+"size": 585401873,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 24s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 05 [1080p].mkv",
+"size": 585899307,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 25s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 06 [1080p].mkv",
+"size": 585040675,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 24s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 07 [1080p].mkv",
+"size": 584091577,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 24s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 08 [1080p].mkv",
+"size": 585822602,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 25s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 09 [1080p].mkv",
+"size": 586037656,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 25s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 10 [1080p].mkv",
+"size": 585864783,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 24s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 11 [1080p].mkv",
+"size": 586104893,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 24s"
+}
+},
+{
+"filename": "[HorribleSubs] Haiyore! Nyaruko-san W - 12 [1080p].mkv",
+"size": 579109215,
+"info": {
+"mediainfo": "General\nDuration                                 : 24mn 9s"
+}
+}
+]
+},
+"release": "[HorribleSubs] Haiyore! Nyaruko-san W - 01-12 [1080p] (Unofficial Batch)"
+},
+{
+"id": 145560,
+"title": "Arifureta Shokugyou de Sekai Saikyou Prologue",
+"expect": "consistent",
+"target": {
+"format": "ONA",
+"episodes": 1,
+"duration": 7
+},
+"infoHash": "c27697986238e1f74c38010a0c92731e895c23d2",
+"manifest": {
+"infoHash": "c27697986238e1f74c38010a0c92731e895c23d2",
+"files": [
+{
+"path": "[Animorphs] Arifureta - Prologue.mkv",
+"length": 169323738
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "c27697986238e1f74c38010a0c92731e895c23d2",
+"deleted": false,
+"files": [
+{
+"filename": "[Animorphs] Arifureta - Prologue.mkv",
+"size": 169323738,
+"info": {
+"mediainfo": "General\nDuration                                 : 5 min 43 s"
+}
+}
+]
+},
+"release": "[Animorphs] Arifureta: From Commonplace to World's Strongest - Prologue [WEB 1080p x264 AAC] (Arifureta Shokugyou de Sekai Saikyou: Prologue)"
+},
+{
+"id": 21821,
+"title": "Lupin III: Italian Game",
+"expect": "consistent",
+"target": {
+"format": "SPECIAL",
+"episodes": 1,
+"duration": 91
+},
+"infoHash": "e0ec2d80a16ae99e7bbb71b6c4db5c0cb18a6c69",
+"manifest": {
+"infoHash": "e0ec2d80a16ae99e7bbb71b6c4db5c0cb18a6c69",
+"files": [
+{
+"path": "Lupin III - Italian Game [Akai][BD 1080p][D1720CA6].mkv",
+"length": 3184206413
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "e0ec2d80a16ae99e7bbb71b6c4db5c0cb18a6c69",
+"deleted": false,
+"files": [
+{
+"filename": "Lupin III - Italian Game [Akai][BD 1080p][D1720CA6].mkv",
+"size": 3184206413,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 h 31 min"
+}
+}
+]
+},
+"release": "Lupin III - Italian Game [Akai][1080p BD]"
+},
+{
+"id": 2593,
+"title": "Kara no Kyoukai: Fukan Fuukei",
+"expect": "consistent",
+"target": {
+"format": "MOVIE",
+"episodes": 1,
+"duration": 50
+},
+"infoHash": "9b9640063d869f394ebe03b0517d34fdbd328034",
+"manifest": {
+"infoHash": "9b9640063d869f394ebe03b0517d34fdbd328034",
+"files": [
+{
+"path": "[HalfOrange] Kara no Kyoukai 01v2 Overlooking View [855p-Hi444P][5.1-Opus][EAA4A479].mkv",
+"length": 3153630473
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "9b9640063d869f394ebe03b0517d34fdbd328034",
+"deleted": false,
+"files": [
+{
+"filename": "[HalfOrange] Kara no Kyoukai 01v2 Overlooking View [855p-Hi444P][5.1-Opus][EAA4A479].mkv",
+"size": 3153630473,
+"info": {
+"mediainfo": "General\nDuration                                 : 50 min 0 s"
+}
+}
+]
+},
+"release": "[HalfOrange] Kara no Kyoukai 01v2 Overlooking View [855p-Hi444P][5.1-Opus][EAA4A479].mkv"
+},
+{
+"id": 21588,
+"title": "Gintamaº: Aizome Kaori-hen",
+"expect": "consistent",
+"target": {
+"format": "OVA",
+"episodes": 2,
+"duration": 26
+},
+"infoHash": "ba916964766121aa3053e208aa45ddcf3517a297",
+"manifest": {
+"infoHash": "ba916964766121aa3053e208aa45ddcf3517a297",
+"files": [
+{
+"path": "Gintama° OAD Aizome Kaori-hen [AMZN WEB-DL 1080p AVC E-AC3]/Gintama° OAD Aizome Kaori-hen - 01 [AMZN WEB-DL 1080p AVC E-AC3].mkv",
+"length": 1433673245
+},
+{
+"path": "Gintama° OAD Aizome Kaori-hen [AMZN WEB-DL 1080p AVC E-AC3]/Gintama° OAD Aizome Kaori-hen - 02 [AMZN WEB-DL 1080p AVC E-AC3].mkv",
+"length": 1401505600
+}
+]
+},
+"selected": [
+0
+],
+"record": {
+"info_hash": "ba916964766121aa3053e208aa45ddcf3517a297",
+"deleted": false,
+"files": [
+{
+"filename": "Gintama° OAD Aizome Kaori-hen - 01 [AMZN WEB-DL 1080p AVC E-AC3].mkv",
+"size": 1433673245,
+"info": {
+"mediainfo": "General\nDuration                                 : 25 min 56 s"
+}
+},
+{
+"filename": "Gintama° OAD Aizome Kaori-hen - 02 [AMZN WEB-DL 1080p AVC E-AC3].mkv",
+"size": 1401505600,
+"info": {
+"mediainfo": "General\nDuration                                 : 25 min 41 s"
+}
+}
+]
+},
+"release": "Gintama° OAD Aizome Kaori-hen [AMZN WEB-DL 1080p AVC E-AC3]"
+},
+{
+"id": 20694,
+"title": "Non Non Biyori: Repeat",
+"expect": "consistent",
+"target": {
+"format": "TV",
+"episodes": 12,
+"duration": 24
+},
+"infoHash": "7c6c831c59c904f7c9e51bcc62fb25211cecd9a9",
+"manifest": {
+"infoHash": "7c6c831c59c904f7c9e51bcc62fb25211cecd9a9",
+"files": [
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Movie/[Anime Time] Non Non Biyori Vacation.mkv",
+"length": 981725952
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 02.mkv",
+"length": 241078393
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 03.mkv",
+"length": 221811843
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 04.mkv",
+"length": 286856245
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 05.mkv",
+"length": 232487150
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 06.mkv",
+"length": 199309119
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 07.mkv",
+"length": 249070810
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 08.mkv",
+"length": 231326532
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 09.mkv",
+"length": 225997297
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 10.mkv",
+"length": 181472313
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 11.mkv",
+"length": 224832103
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 12.mkv",
+"length": 285659628
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - OVA.mkv",
+"length": 222743256
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 01.mkv",
+"length": 284412286
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori ED - 1.mkv",
+"length": 9841015
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori ED - 2.mkv",
+"length": 9769585
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Nonstop ED - 1.mkv",
+"length": 13298204
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Nonstop ED - 2.mkv",
+"length": 13614499
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Nonstop OP.mkv",
+"length": 26807231
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori OP.mkv",
+"length": 34684832
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Repeat ED - 1.mkv",
+"length": 17866804
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Repeat ED - 2.mkv",
+"length": 17783360
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Repeat OP.mkv",
+"length": 40671231
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 01.mkv",
+"length": 215619564
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 02.mkv",
+"length": 250496152
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 03.mkv",
+"length": 314904719
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 04.mkv",
+"length": 229062746
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 05.mkv",
+"length": 255755431
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 06.mkv",
+"length": 277179818
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 07.mkv",
+"length": 241379669
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 08.mkv",
+"length": 206197340
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 09.mkv",
+"length": 219336774
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 10.mkv",
+"length": 271384502
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 11.mkv",
+"length": 188131789
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 12.mkv",
+"length": 271557790
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - OVA.mkv",
+"length": 224416482
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 01.mkv",
+"length": 313643829
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 02.mkv",
+"length": 250496210
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 03.mkv",
+"length": 247260339
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 04.mkv",
+"length": 252124332
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 05.mkv",
+"length": 338603239
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 06.mkv",
+"length": 247333045
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 07.mkv",
+"length": 351676863
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 08.mkv",
+"length": 267766623
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 09.mkv",
+"length": 289595744
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 10.mkv",
+"length": 259672315
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 11.mkv",
+"length": 266347052
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 12.mkv",
+"length": 259436775
+},
+{
+"path": "[Anime Time] Non Non Biyori (Season 01+02+03+OVA+Movie) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]/[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - OVA.mkv",
+"length": 232020809
+}
+]
+},
+"selected": [
+36
+],
+"record": {
+"info_hash": "7c6c831c59c904f7c9e51bcc62fb25211cecd9a9",
+"deleted": false,
+"files": [
+{
+"filename": "[Anime Time] Non Non Biyori Movie/[Anime Time] Non Non Biyori Vacation.mkv",
+"size": 981725952,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 h 11 min"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori ED - 1.mkv",
+"size": 9841015,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 32 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori ED - 2.mkv",
+"size": 9769585,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 32 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Nonstop ED - 1.mkv",
+"size": 13298204,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 32 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Nonstop ED - 2.mkv",
+"size": 13614499,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 32 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Nonstop OP.mkv",
+"size": 26807231,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 32 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori OP.mkv",
+"size": 34684832,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 32 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Repeat ED - 1.mkv",
+"size": 17866804,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 37 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Repeat ED - 2.mkv",
+"size": 17783360,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 37 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori NC/[Anime Time] Non Non Biyori Repeat OP.mkv",
+"size": 40671231,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 32 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 01.mkv",
+"size": 215619564,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 02.mkv",
+"size": 250496152,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 03.mkv",
+"size": 314904719,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 54 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 04.mkv",
+"size": 229062746,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 05.mkv",
+"size": 255755431,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 54 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 06.mkv",
+"size": 277179818,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 07.mkv",
+"size": 241379669,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 08.mkv",
+"size": 206197340,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 09.mkv",
+"size": 219336774,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 54 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 10.mkv",
+"size": 271384502,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 11.mkv",
+"size": 188131789,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - 12.mkv",
+"size": 271557790,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Nonstop (Season 3)/[Anime Time] Non Non Biyori Nonstop - OVA.mkv",
+"size": 224416482,
+"info": {
+"mediainfo": "General\nDuration                                 : 22 min 2 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 01.mkv",
+"size": 313643829,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 57 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 02.mkv",
+"size": 250496210,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 03.mkv",
+"size": 247260339,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 59 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 04.mkv",
+"size": 252124332,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 58 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 05.mkv",
+"size": 338603239,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 06.mkv",
+"size": 247333045,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 57 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 07.mkv",
+"size": 351676863,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 57 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 08.mkv",
+"size": 267766623,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 09.mkv",
+"size": 289595744,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 10.mkv",
+"size": 259672315,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 58 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 11.mkv",
+"size": 266347052,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - 12.mkv",
+"size": 259436775,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori Repeat (Season 2)/[Anime Time] Non Non Biyori Repeat - OVA.mkv",
+"size": 232020809,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 45 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 01.mkv",
+"size": 284412286,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 02.mkv",
+"size": 241078393,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 03.mkv",
+"size": 221811843,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 04.mkv",
+"size": 286856245,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 57 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 05.mkv",
+"size": 232487150,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 06.mkv",
+"size": 199309119,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 07.mkv",
+"size": 249070810,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 08.mkv",
+"size": 231326532,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 57 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 09.mkv",
+"size": 225997297,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 56 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 10.mkv",
+"size": 181472313,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 57 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 11.mkv",
+"size": 224832103,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 6 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - 12.mkv",
+"size": 285659628,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 42 s"
+}
+},
+{
+"filename": "[Anime Time] Non Non Biyori/[Anime Time] Non Non Biyori - OVA.mkv",
+"size": 222743256,
+"info": {
+"mediainfo": "General\nDuration                                 : 20 min 47 s"
+}
+}
+]
+},
+"release": "[Anime Time] Non Non Biyori [Complete Series] (Season 01 + Season 02 + Season 03 + Movie + OVA) [BD][1080p][HEVC 10bit x265][AAC][Eng Sub]"
+},
+{
+"id": 4744,
+"title": "Akane-iro ni Somaru Saka",
+"expect": "consistent",
+"target": {
+"format": "TV",
+"episodes": 12,
+"duration": 25
+},
+"infoHash": "eedc7d879eb9f4f53c8ccaa8293b844ffded5521",
+"manifest": {
+"infoHash": "eedc7d879eb9f4f53c8ccaa8293b844ffded5521",
+"files": [
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E13[OVA]-Big Brother.mkv",
+"length": 581326315
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E02-A Madder Red Approach.mkv",
+"length": 439360769
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E03-A Mysterious Scream.mkv",
+"length": 357649593
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E04-An Indigo Mad Party.mkv",
+"length": 498648307
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E05-A Madder Red First Date.mkv",
+"length": 404257163
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E06-A Golden Yellow Montage.mkv",
+"length": 482884464
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E07-A Steel Festival.mkv",
+"length": 496723201
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E08-A Twilight Desire.mkv",
+"length": 514312810
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E09-A Madder Red Birthday.mkv",
+"length": 418114412
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E10-A Madder Red Confusion.mkv",
+"length": 356423995
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E11-A Madder Red Puzzlement.mkv",
+"length": 468822221
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E12-A Madder Red Hill.mkv",
+"length": 457653607
+},
+{
+"path": "Akasaka S01+OVA 1080p BDRip 10 bits AAC x265-EMBER/S01E01-A Madder Red First Kiss.mkv",
+"length": 426441713
+}
+]
+},
+"selected": [
+12
+],
+"record": {
+"info_hash": "eedc7d879eb9f4f53c8ccaa8293b844ffded5521",
+"deleted": false,
+"files": [
+{
+"filename": "S01E01-A Madder Red First Kiss.mkv",
+"size": 426441713,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 54 s"
+}
+},
+{
+"filename": "S01E02-A Madder Red Approach.mkv",
+"size": 439360769,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 54 s"
+}
+},
+{
+"filename": "S01E03-A Mysterious Scream.mkv",
+"size": 357649593,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 54 s"
+}
+},
+{
+"filename": "S01E04-An Indigo Mad Party.mkv",
+"size": 498648307,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 54 s"
+}
+},
+{
+"filename": "S01E05-A Madder Red First Date.mkv",
+"size": 404257163,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 56 s"
+}
+},
+{
+"filename": "S01E06-A Golden Yellow Montage.mkv",
+"size": 482884464,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 54 s"
+}
+},
+{
+"filename": "S01E07-A Steel Festival.mkv",
+"size": 496723201,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 56 s"
+}
+},
+{
+"filename": "S01E08-A Twilight Desire.mkv",
+"size": 514312810,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 56 s"
+}
+},
+{
+"filename": "S01E09-A Madder Red Birthday.mkv",
+"size": 418114412,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 56 s"
+}
+},
+{
+"filename": "S01E10-A Madder Red Confusion.mkv",
+"size": 356423995,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 55 s"
+}
+},
+{
+"filename": "S01E11-A Madder Red Puzzlement.mkv",
+"size": 468822221,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 57 s"
+}
+},
+{
+"filename": "S01E12-A Madder Red Hill.mkv",
+"size": 457653607,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 54 s"
+}
+},
+{
+"filename": "S01E13[OVA]-Big Brother.mkv",
+"size": 581326315,
+"info": {
+"mediainfo": "General\nDuration                                 : 26 min 4 s"
+}
+}
+]
+},
+"release": "[EMBER] Akaneiro ni Somaru Saka (The Hill Dyed Rose Madder) (Season 1+OVA) [BDRip] [1080p HEVC 10 bits] (Akane-iro ni Somaru Saka) [Batch]"
+},
+{
+"id": 169,
+"title": "Shingetsutan Tsukihime",
+"expect": "consistent",
+"target": {
+"format": "TV",
+"episodes": 12,
+"duration": 24
+},
+"infoHash": "0241bc73cc537f8f5dc76041c6236cb037ababf5",
+"manifest": {
+"infoHash": "0241bc73cc537f8f5dc76041c6236cb037ababf5",
+"files": [
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/BDRip 1080p (2021)/[Anime-HEVC] Shingetsutan Tsukihime -A piece of blue glass moon- OP (BDrip 1080p FLAC) [F34580A3].mkv",
+"length": 249758870
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 04 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 393066629
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 07 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 414863260
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 03 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 415828548
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 05 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 419958384
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 01 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 421030686
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 02 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 423174695
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 11 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 424573554
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 08 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 443191475
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 12 END (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 445275255
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 10 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 467520822
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 06 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 468519801
+},
+{
+"path": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)/DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 09 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"length": 477312725
+}
+]
+},
+"selected": [
+5
+],
+"record": {
+"info_hash": "0241bc73cc537f8f5dc76041c6236cb037ababf5",
+"deleted": false,
+"files": [
+{
+"filename": "Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip).7z",
+"size": 5368442,
+"info": {
+"mediainfo": "General"
+}
+},
+{
+"filename": "BDRip 1080p (2021)/[Anime-HEVC] Shingetsutan Tsukihime -A piece of blue glass moon- OP (BDrip 1080p FLAC) [F34580A3].mkv",
+"size": 249758870,
+"info": {
+"mediainfo": "General\nDuration                                 : 1 min 47 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 01 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 421030686,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 02 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 423174695,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 22 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 03 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 415828548,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 04 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 393066629,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 25 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 05 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 419958384,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 06 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 468519801,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 25 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 07 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 414863260,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 08 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 443191475,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 25 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 09 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 477312725,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 10 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 467520822,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 25 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 11 (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 424573554,
+"info": {
+"mediainfo": "General\nDuration                                 : 24 min 12 s"
+}
+},
+{
+"filename": "DVD 576p (2003)/[Anime-HEVC] Shingetsutan Tsukihime - 12 END (DVD x264 10-bit 1024x576 FLAC 2.0).mkv",
+"size": 445275255,
+"info": {
+"mediainfo": "General\nDuration                                 : 23 min 55 s"
+}
+}
+]
+},
+"release": "[Anime-HEVC] Shingetsutan Tsukihime (DVD + BDRip)"
+}
+]

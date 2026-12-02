@@ -1,4 +1,4 @@
-export { foldGroup, foldGroupFamily, groupsMatch } from '../../vendor/matcher/common/modules/seasonal/grab/groupFold.js'
+export { foldGroup, foldGroupFamily, groupsMatch } from '../matcher/common/modules/seasonal/grab/groupFold.js'
 export function lastGroupFor () { return null }
 export function lastLineFor () { return null }
 export function effectivePreferredGroup () { return null }
