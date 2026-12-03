@@ -123,6 +123,7 @@ export default new class ReleaseMatcherExtension extends AbstractSource {
   async #streamRemoteRank (base, anilistId, episode, query, opts) {
     const onProgress = typeof opts?.onProgress === 'function' ? opts.onProgress : null
     const onPartial = typeof opts?.onPartial === 'function' ? opts.onPartial : null
+    const skipInitialPartial = opts?.skipInitialPartial === true
     try {
       const res = await fetch(`${base}/rank/stream`, {
         method: 'POST',
@@ -131,6 +132,9 @@ export default new class ReleaseMatcherExtension extends AbstractSource {
           anilistId,
           episode,
           fresh: opts?.fresh === true,
+          swr: opts?.swr === true,
+          mediaStatus: query?.media?.status || '',
+          query: query?.media ? { media: query.media } : undefined,
           prefs: { resolution: query?.resolution ?? '1080' }
         })
       })
@@ -159,7 +163,7 @@ export default new class ReleaseMatcherExtension extends AbstractSource {
             if (msg?.type === 'progress') {
               onProgress?.({ progress: msg.progress, stage: msg.stage, found: msg.found })
             } else if (msg?.type === 'partial' && msg.list?.sections) {
-              onPartial?.(msg.list)
+              if (!(skipInitialPartial && msg.stale)) onPartial?.(msg.list)
             } else if (msg?.type === 'done' && msg.list?.sections) {
               finalBody = msg.list
             }
@@ -186,6 +190,7 @@ export default new class ReleaseMatcherExtension extends AbstractSource {
     const fresh = opts?.fresh === true
     const fetchOpts = fresh ? { cache: 'no-store' } : undefined
     const wantsStream = typeof opts?.onProgress === 'function' || typeof opts?.onPartial === 'function'
+    const mediaStatus = String(query?.media?.status || '')
 
     try {
       const res = await fetch(`${base}/anime/anilist/${anilistId}/${episode}.list.json`, fetchOpts)
@@ -195,14 +200,39 @@ export default new class ReleaseMatcherExtension extends AbstractSource {
       }
     } catch {}
 
-    // On a non-fresh request, check pre-built / seeded cache first for <5 ms instant responses.
+    // On a non-fresh request, check pre-built / seeded cache first for <20 ms instant responses.
     if (!fresh) {
       try {
-        const qs = wantsStream ? '?cachedOnly=1' : ''
+        const params = new URLSearchParams()
+        if (wantsStream) params.set('cachedOnly', '1')
+        if (mediaStatus) params.set('status', mediaStatus)
+        const qs = params.toString() ? `?${params.toString()}` : ''
         const res = await fetch(`${base}/anime/anilist/${anilistId}/${episode}.rank.json${qs}`, fetchOpts)
         if (res.ok) {
           const body = await res.json()
-          if (body && body.sections && typeof body.sections === 'object') return body
+          if (body && body.sections && typeof body.sections === 'object') {
+            const isStale = res.headers?.get?.('x-local-stale') === '1'
+            if (isStale) {
+              if (wantsStream && typeof opts?.onPartial === 'function') {
+                // Deliver cached results immediately, then wait for the single live refresh
+                // so seeders and releases swap in atomically if the user stays on the page.
+                try { opts.onPartial({ ...body, _swrStale: true }) } catch {}
+                const refreshed = await this.#streamRemoteRank(base, anilistId, episode, query, {
+                  ...opts,
+                  swr: true,
+                  skipInitialPartial: true
+                })
+                return refreshed || body
+              }
+              // Non-streaming callers (e.g. AutoGrab): return cached immediately and queue refresh.
+              fetch(`${base}/requests`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ anilistId, episode, fresh: true })
+              }).catch(() => {})
+            }
+            return body
+          }
         }
       } catch {}
     }
