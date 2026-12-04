@@ -170,6 +170,9 @@ function cjkNumber (raw) {
  * @returns {string}
  */
 const PINYIN_DIGITS = ['yi', 'er', 'san', 'si', 'wu', 'liu', 'qi', 'ba', 'jiu', 'shi']
+const JP_ORDINAL_KI = {
+  ichi: 1, ni: 2, san: 3, yon: 4, shi: 4, go: 5, roku: 6, nana: 7, shichi: 7, hachi: 8, kyuu: 9, kyu: 9, ku: 9, juu: 10, ju: 10
+}
 export function normalizeSeasonScript (title) {
   const text = String(title || '')
   return memoTitle(seasonScriptCache, text, () => text
@@ -192,8 +195,9 @@ export function normalizeSeasonScript (title) {
       const v = cjkNumber(n)
       return Number.isFinite(v) && v > 0 ? ` Season ${v} ` : m
     })
-    // The same in pinyin (`Gintama Di Si Ji`, 第四季).
+    // The same in pinyin (`Gintama Di Si Ji`, 第四季) and Japanese romaji (`Dai Yon-ki`, 第4期).
     .replace(/\bdi\s+(yi|er|san|si|wu|liu|qi|ba|jiu|shi)\s+ji\b/gi, (m, n) => ` Season ${PINYIN_DIGITS.indexOf(n.toLowerCase()) + 1} `)
+    .replace(/\bdai[\s-]+(ichi|ni|san|yon|shi|go|roku|nana|shichi|hachi|kyuu|kyu|ku|juu|ju)[\s-]*ki\b/gi, (m, n) => ` Dai ${JP_ORDINAL_KI[n.toLowerCase()]}-ki `)
     .replace(/\s{2,}/g, ' ')
     .trim())
 }
@@ -6041,7 +6045,7 @@ export function releaseSeasonSpan (title) {
   const t = normalizeSeasonScript(title)
   // Plural only: "Seasons 1-3" is a pack. Singular "Season 2 - 05" is episode adjacency
   // (Season 2, episode 05) — treating it as a span soft-accepted every S2E05 as a pack.
-  const range = t.match(/\bSeasons\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\b/i)
+  const range = t.match(/\b(?:Seasons|Saisons|Stagioni|Temporadas|Staffeln)\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\b/i)
   if (range) return { lo: Math.min(+range[1], +range[2]), hi: Math.max(+range[1], +range[2]) }
   // A singular run joined on to what else the package holds (`Season 1-4+OVAs+Movies`, `S1 - 3 + Movies`, `Season 01-05 + Specials`)
   // is a span too: an episode after a season is no run of a few rising numbers that a word is added to. Not a spaced padded number (`S1 - 03 + 04`).
@@ -6057,9 +6061,10 @@ export function releaseSeasonSpan (title) {
   // R115-3: "S01E001-S04E143" spans multiple seasons when the start and end seasons differ.
   const sxeRange = t.match(/\bS(\d{1,2})E\d{1,4}\s*[-–~]\s*S(\d{1,2})E\d{1,4}\b/i)
   if (sxeRange && +sxeRange[1] !== +sxeRange[2]) return { lo: Math.min(+sxeRange[1], +sxeRange[2]), hi: Math.max(+sxeRange[1], +sxeRange[2]) }
-  // "season 1 & 2" / "Season 1 and 2" / "Season 1+2+3" / "Season 1, 2 & 3" — read the whole chain when not trailed by `{Part N}`.
+  // "season 1 & 2" / "Season 1 and 2" / "Saison 1&2" / "Season 1+2+3" / "Season 1, 2 & 3" — read the whole chain when not trailed by `{Part N}`.
+  const sw = '(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)'
   const andChain = t.match(
-    /\bSeasons?\s*(\d{1,2})((?:\s*(?:&|and|\+|\/)\s*(?:S(?:eason)?\s*)?\d{1,2})+|\s*(?:,\s*(?:S(?:eason)?\s*)?\d{1,2})+\s*(?:&|and|\+)\s*(?:S(?:eason)?\s*)?\d{1,2})\b(?!\s*(?:[+&/,]|and\b|\{))/i
+    new RegExp(`\\b${sw}\\s*(\\d{1,2})((?:\\s*(?:&|and|et|\\+|\\/)\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})+|\\s*(?:,\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})+\\s*(?:&|and|et|\\+)\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})\\b(?!\\s*(?:[+&/,]|and\\b|\\{))`, 'i')
   )
   if (andChain) {
     const nums = [+andChain[1], ...[...andChain[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
@@ -6068,7 +6073,7 @@ export function releaseSeasonSpan (title) {
     }
   }
   const andRange = t.match(
-    /\bSeasons?\s*(\d{1,2})\s*(?:&|and|\+|\/)\s*(?:Seasons?\s*)?(\d{1,2})\b/i
+    new RegExp(`\\b${sw}\\s*(\\d{1,2})\\s*(?:&|and|et|\\+|\\/)\\s*(?:${sw}\\s*)?(\\d{1,2})\\b`, 'i')
   )
   if (andRange) {
     return {
