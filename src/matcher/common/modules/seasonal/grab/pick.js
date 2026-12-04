@@ -33,6 +33,7 @@ import { listedFilesVerdict } from './candidateInspection.js'
 import { isTrusted, trustedGroupsOf } from './listedTrust.js'
 import { knownGroupSignals, namesNormallyTrustedGroup } from './knownGroupEvidence.js'
 import { statedGroup } from './knownGroup.js'
+import { inspectionEra } from './inspectionEra.js'
 import { explicitEpisodeFromTitle } from '../../anime/episodeFromName.js'
 import { isVideoFilePath } from '../../anime/videoFiles.js'
 import { namesTargetByParentOnly, namesTargetLoosely } from './looseName.js'
@@ -956,6 +957,19 @@ export function listingContradiction (item, target) {
             }
           }
         }
+      }
+    }
+    // R300-1: Non-video cross-season continuous episode span pack (`S01E001-S11E145`, `S01E01-S03E36`) whose sole
+    // listing conflict is `wrong_episode` because the verifier read `S01E001` as a single episode: when the span's
+    // season range covers the target's season and `nextEpisode` is within `1..episodes`, leave episode selection to file proof.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length === 1 && listing.conflicts[0] === 'wrong_episode' &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        Number(target?.nextEpisode) >= 1 && (!(Number(target?.episodes) > 0) || Number(target.nextEpisode) <= Number(target.episodes))) {
+      const csM = /(?:^|[^A-Za-z0-9])S0*(\d{1,2})E0*(\d{1,4})\s*[-–—~]\s*S0*(\d{1,2})E0*(\d{1,4})(?=$|[^0-9])/i.exec(String(item?.title || ''))
+      if (csM) {
+        const s1 = Number(csM[1]), s2 = Number(csM[3])
+        const wantS = Number(target?.seasonHint) || Number(target?.mappedSeason) || 1
+        if (s1 >= 1 && s2 > s1 && wantS >= s1 && wantS <= s2) return null
       }
     }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null

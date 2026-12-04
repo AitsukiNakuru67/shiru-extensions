@@ -2823,8 +2823,10 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !titleSpan && (wantSeason > 0 || !(Number(target.latestAired) <= 1)) && explicitEpisodeFromTitle(release)?.episode == null) {
     epField = parseEpisodeField(undefined)
   }
-  // R233-1: Non-video cross-season episode span (`S01E001-S02E093`, `S01E01-S03E24`) covering `wantSeason` and
-  // `seasonEp`: anitomy lifts only one endpoint episode, causing `wrong_episode`. Clear `epField` so soft-pack accepts.
+  // R233-1 + R300-1: Non-video cross-season episode span (`S01E001-S02E093`, `S01E01-S03E24`, `S01E001-S11E145`)
+  // covering `wantSeason` and `seasonEp`: anitomy lifts only one endpoint episode, causing `wrong_episode`.
+  // Clear `epField` AND mark `crossSeasonEpSpanPack` so the bare-episode fallback below does not re-read `S01E001` as ep 1.
+  let crossSeasonEpSpanPack = false
   if (!isVideoFilePath(release) && wantSeason >= 1 && Number.isFinite(seasonEp) && seasonEp >= 1) {
     const csM = /(?:^|[^A-Za-z0-9])S0*(\d{1,2})E0*(\d{1,4})\s*[-~–]\s*S0*(\d{1,2})E0*(\d{1,4})(?=$|[^0-9])/i.exec(String(release || ''))
     if (csM) {
@@ -2832,6 +2834,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       if (s1 >= 1 && s2 > s1 && wantSeason >= s1 && wantSeason <= s2 &&
           (wantSeason > s1 || seasonEp >= e1) && (wantSeason < s2 || seasonEp <= e2)) {
         epField = parseEpisodeField(undefined)
+        crossSeasonEpSpanPack = true
       }
     }
   }
@@ -2928,7 +2931,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     // A decimal label (`- 01.1`) is a special between two episodes. One carrying a version (`Show 34v3`) counts no installment: it is
     // the key's when it is the key's number.
     const bare = statedEpisode(packTitle, target)
-    if (bare != null && statedEpisode(packTitle, target, false) == null) {
+    if (!crossSeasonEpSpanPack && bare != null && statedEpisode(packTitle, target, false) == null) {
       return new RegExp(String.raw`\s0*${bare}v\d+(?![\p{L}\d])`, 'iu').test(spacedLeaf(packTitle)) && (bare === seasonEp || allowed.includes(bare))
         ? accept() : { ok: false, reason: 'wrong_episode' }
     }
