@@ -1,50 +1,41 @@
-# shiru-extensions
+# Release Matcher for Shiru
 
-Standalone structured-list extension repository and optional self-hosted pre-builder server for [Shiru](https://github.com/RockinChaos/Shiru), kept cleanly separate from the core app.
+A torrent & Usenet release-matching extension for [Shiru](https://github.com/RockinChaos/Shiru). It searches across multiple anime sources, filters out wrong episodes, seasons, and spinoffs, and puts the highest-quality, healthiest releases at the top.
 
-## Two Modes in One Extension
-
-| Mode | Speed | Setup | Best For |
-| --- | --- | --- | --- |
-| **1. On-Device Live Mode** (`Sources Manifest URL` / `Feed URLs`) | ~2–6 s cold search | Works out of the box via the permanent Sources Manifest — no server needed | General users who want zero hosting |
-| **2. Self-Hosted Pre-Builder Mode** (`Release Index URL`) | **< 5 ms** (pre-built ahead of time) | Run `node server/local-index.mjs` or `docker compose up -d` | Instant episode loading on your PC, NAS, or VPS |
-
-## Sanitized Seed Snapshot
-
-A stripped, public-only seed archive (`seed.tar.zst`, ~180 MB) with verified episode answers, listings, and tracker counts — with all private/Usenet/proxy/server state removed — is available at a permanent download link. See **[SEED.md](SEED.md)** for the direct link, SHA-256 checksum, and extraction commands.
+---
 
 ## Install in Shiru
 
 1. Open **Settings → Extensions** in Shiru.
-2. Add the repository:
+2. Add this repository:
    ```text
    gh:AitsukiNakuru67/shiru-extensions
    ```
-3. Enable **Release Matcher** and click its settings gear icon:
-   - For **On-Device Mode**: enter your **Feed URLs** (comma-separated RSS 2.0, Torznab 1.3, or JSON templates with `{query}`, `{anilistId}`, `{malId}`, `{anidbId}`, `{episode}`).
-   - For **Self-Hosted Mode**: enter your **Release Index URL** (e.g. `http://127.0.0.1:8787` or your HTTPS server URL).
+3. Enable **Release Matcher**.
 
-## Self-Hosting Your Own Fast Pre-Built Server
+It works out of the box — no extra setup or server required. Shiru will also keep it up to date automatically whenever new improvements are released.
 
-See the complete guide in [docs/self-hosting.md](docs/self-hosting.md) — quick start with Node 22+:
+---
 
-```bash
-git clone https://github.com/AitsukiNakuru67/shiru-extensions.git
-cd shiru-extensions
-FEED_URLS="https://your-feed.example/api?t=tvsearch&q={query}" node server/local-index.mjs
-```
+## What It Does
 
-Or with Docker Compose:
+- **Accurate episode & season matching** — Handles batch packs, multi-season collections, OVAs, specials, movies, alternate/Japanese titles, and older or obscure catalog titles so you get the right episode on the first try.
+- **Quality & health ranking** — Prioritizes curated SeaDex releases, trusted fansub groups, preferred resolution, and active seeders, while neatly separating foreign-language, unseeded, or uncertain matches.
+- **Usenet support for rare episodes** — Optionally surfaces Usenet releases alongside torrents when an older episode has no active seeders.
+- **External player downloads** — When a rare show only exists as a raw Blu-ray/DVD disc image (`BDMV` / `ISO`), archive, or legacy video format, it is clearly marked with an **External player** badge so you know it can be downloaded and played in an external player like MPV or VLC.
+- **Optional instant local search** — Works completely live on your device by default, or you can enable Shiru's optional local index during setup for near-instant episode loading.
 
-```bash
-FEED_URLS="https://your-feed.example/api?t=tvsearch&q={query}" docker compose up -d --build
-```
+---
 
-## Syncing Matcher Rules & Testing
+## Settings
 
-```bash
-pnpm install
-pnpm run sync   # pulls pure-JS matcher core + tables from ../anime-release-index/src/shiru
-pnpm run build  # bundles src/extension.js -> sources/release-index.js (single Worker ESM file)
-pnpm test       # runs extension + local pre-builder server tests
-```
+Click the gear icon next to **Release Matcher** in Shiru to customize optional settings:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Include Usenet results** | On | Also look for Usenet releases — helpful for older or unseeded episodes. |
+| **Use episode ID mappings** | On | Uses AniZip episode mappings to match tricky season numbering and specials more accurately. |
+| **ameNZB API key (Optional)** | Empty | Add your personal ameNZB key to include ameNZB in searches. Stays strictly on your device. |
+| **Sources list URL** | Built-in default | Web address of the default search sources list. Leave as default unless you maintain your own. |
+| **Custom server URL (Optional)** | Empty | Connect to your own pre-built search server (for example `http://127.0.0.1:8787`) for instant cached results. |
+| **Extra feed URLs (Optional)** | Empty | Comma-separated extra RSS/Torznab feed URLs to search alongside the default sources. |
