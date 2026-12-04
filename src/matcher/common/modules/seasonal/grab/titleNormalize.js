@@ -1530,6 +1530,16 @@ export function stripSeasonWords (title) {
       season = Math.max(Number(lo), Number(hi))
       return ' '
     })
+    .replace(/\b(?:seasons?|saisons?|stagion[ei]|temporadas?|staffeln?)\s*(\d{1,2})((?:\s*(?:&|and|et|\+)\s*(?:(?:S|seasons?|saisons?|stagion[ei]|temporadas?|staffeln?)\s*)?\d{1,2})+)\b/gi, (_, first, rest) => {
+      const nums = [Number(first), ...[...rest.matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => Number.isFinite(n) && n > 0)
+      if (nums.length >= 2) season = Math.max(...nums)
+      return ' '
+    })
+    .replace(/第?\s*(\d{1,2})\s*[-–~～]\s*(\d{1,2})\s*[季期]/gu, (_, lo, hi) => {
+      const a = Number(lo); const b = Number(hi)
+      if (a > 0 && b > a) season = b
+      return ' '
+    })
     // "Season 2.5" / "2.5th Season": AniList half-seasons that fansubs ship as S03.
     // Must run before `SEASON_RE`, which would otherwise take "Season 2" and leave ".5".
     .replace(/\bseasons?\s*(\d{1,2})\s*\.\s*5\b/gi, (_, n) => {
@@ -6047,6 +6057,8 @@ export function releaseSeasonSpan (title) {
   // (Season 2, episode 05) — treating it as a span soft-accepted every S2E05 as a pack.
   const range = t.match(/\b(?:Seasons|Saisons|Stagioni|Temporadas|Staffeln)\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\b/i)
   if (range) return { lo: Math.min(+range[1], +range[2]), hi: Math.max(+range[1], +range[2]) }
+  const cjkRange = t.match(/第?\s*(\d{1,2})\s*[-–~～]\s*(\d{1,2})\s*[季期]/u)
+  if (cjkRange && +cjkRange[1] > 0 && +cjkRange[2] > +cjkRange[1]) return { lo: +cjkRange[1], hi: +cjkRange[2] }
   // A singular run joined on to what else the package holds (`Season 1-4+OVAs+Movies`, `S1 - 3 + Movies`, `Season 01-05 + Specials`)
   // is a span too: an episode after a season is no run of a few rising numbers that a word is added to. Not a spaced padded number (`S1 - 03 + 04`).
   const joinedRun = /\bS(?:eason)?\s*(\d{1,2})\s*[-–]\s*([1-9]\d?)\s*[+&]\s*\p{L}/iu.exec(t)
