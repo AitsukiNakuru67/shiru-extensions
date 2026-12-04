@@ -162,6 +162,17 @@ export function explicitEpisodesFromTitle (sourceTitle) {
       return eps
     }
   }
+  // R294-2: Japanese paired-episode counter (`第1話・第2話`, `第03話&第04話`, common on U-NEXT/AT-X TV_SHORT rips).
+  const jpJoined = file.match(/第\s*0*(\d{1,4})\s*[話话集回]\s*[・･&＆+＋~〜～\-–—]\s*第?\s*0*(\d{1,4})\s*[話话集回]/u)
+  if (jpJoined) {
+    const from = Number(jpJoined[1])
+    const to = Number(jpJoined[2])
+    if (from >= 1 && to > from && to - from <= MAX_RUN_GAP) {
+      const eps = []
+      for (let n = from; n <= to; n++) eps.push(n)
+      return eps
+    }
+  }
   const single = explicitEpisodeFromTitle(file)
   return single ? [single.episode] : []
 }

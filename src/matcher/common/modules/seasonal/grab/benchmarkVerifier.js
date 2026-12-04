@@ -19166,6 +19166,23 @@ export function listedCoTitleAliasMatch (paths, target, wanted, candidateTitle =
     const cleanLeaf = dropGroupTags(leaf.replace(/\.[a-z0-9]{2,4}$/i, ''), target).replace(/[_.]/g, ' ').trim()
     const leafFold = foldAlnum(cleanLeaf)
     if (!altSegFolds.some((af) => leafFold.startsWith(af))) continue
+    // Do not allow an unowned non-tech parenthesized work title inside the filename (`(Wu Dong Qian Kun)`)
+    // that was neither declared in the listing's co-titles nor owned by the target.
+    const TECH_PAREN_TOK = /^(?:\d{1,4}p|\d{3,4}x\d{3,4}|[xh]\.?26[45]|hevc|avc|av1|vp9|xvid|divx\d*|bd|bdrip|bluray|blu-?ray|dvd|dvdrip|web|webrip|web-?dl|hdtv|tvrip|raw|remux|10-?bit|8-?bit|flac|aac|ac3|eac3|dts|opus|mp3|ogg|pcm|ddp?[\d.]*|2\.0|5\.1|dual|multi|audio|sub|subs|dub|dubbed|eng|en|jp|jpn|ja|zh|chs|cht|cn|fr|de|es|it|ru|pt|vostfr|engsubs?|multisubs?|softsubs?|hardsubs?|uncensored|censored|repack|proper|v\d+|s\d{1,2}|e\d{1,4}|ep?\d{1,4}|season|part|vol|complete|batch)$/i
+    let badParenTitle = false
+    for (const pm of cleanLeaf.matchAll(/\(([^()]{3,})\)/g)) {
+      const inner = pm[1].trim()
+      if (!inner || /^[\d\s\-~–+.,v]+$/i.test(inner)) continue
+      const innerFold = foldAlnum(inner)
+      if (innerFold.length < 5) continue
+      const toks = inner.split(/[\s,;/+&]+/).filter(Boolean)
+      if (toks.length && toks.every((tk) => /^\d+$/.test(tk) || TECH_PAREN_TOK.test(tk))) continue
+      const innerClean = inner.replace(/[\s\p{P}]/gu, '')
+      const ownedOrListed = altSegFolds.includes(innerFold) || ownLiteralFolds.has(innerFold) ||
+        ownBaseFolds.has(innerFold) || ownNativeClean.has(innerClean)
+      if (!ownedOrListed) { badParenTitle = true; break }
+    }
+    if (badParenTitle) continue
 
     // Parse season & episode from path/leaf
     const seM = /(?:^|[^A-Za-z0-9])S0*(\d{1,2})[ ._-]?E0*(\d{1,4})(?!\d)/i.exec(p.replace(/[_.]/g, ' '))
@@ -28629,6 +28646,13 @@ export function joinedFileSpan (path, target) {
     if (cm && cm[1].length === cm[2].length && Number(cm[1]) >= 1 && Number(cm[2]) === Number(cm[1]) + 1) {
       span = { lo: Number(cm[1]), hi: Number(cm[2]) }
       commaPair = cm
+    } else {
+      // R294-2: Japanese paired-episode counter (`第1話・第2話`, `第03話&第04話`).
+      const jp = /第\s*0*(\d{1,4})\s*[話话集回]\s*[・･&＆+＋~〜～\-–—]\s*第?\s*0*(\d{1,4})\s*[話话集回]/u.exec(leaf)
+      if (jp && Number(jp[1]) >= 1 && Number(jp[2]) > Number(jp[1]) && Number(jp[2]) - Number(jp[1]) <= 12) {
+        span = { lo: Number(jp[1]), hi: Number(jp[2]) }
+        commaPair = jp
+      }
     }
   }
   if (!span) return null
@@ -28692,18 +28716,21 @@ function joinedFileReading (target, verification, path) {
     return { ...reading, conflicts: [], uncertainties, verdict: uncertainties.length ? 'ambiguous' : 'verified', evidence: [...(reading.evidence || []), 'joined_file_span'] }
   }
   const basenameVerification = settle(verification.basenameVerification)
+  const contextualVerification = settle(verification.contextualVerification)
+  const pathVerification = settle(verification.pathVerification)
+  const joinedReadingProven =
+    (basenameVerification?.verdict === 'verified' && (basenameVerification.evidence || []).includes('joined_file_span')) ||
+    (contextualVerification?.verdict === 'verified' && (contextualVerification.evidence || []).includes('joined_file_span'))
   // The path's season doubt (`unproven_path_season_context`) is raised for a container of several seasons only while the file's own
   // name is unproven (verifyManifestFilePath); a name the span now proves settles it as well.
-  const whole = basenameVerification?.verdict === 'verified' &&
-    !(verification.conflicts || []).some((conflict) => !JOINED_SETTLES.has(conflict)) &&
-    (((verification.uncertainties || []).includes('unproven_path_season_context') &&
+  const whole = !(verification.conflicts || []).some((conflict) => !JOINED_SETTLES.has(conflict)) &&
+    ((basenameVerification?.verdict === 'verified' && (verification.uncertainties || []).includes('unproven_path_season_context') &&
       (verification.uncertainties || []).every((doubt) => doubt === 'unproven_path_season_context' || JOINED_DOUBT_SETTLES.has(doubt))) ||
       (inspectionEra().extraFileProof && !(verification.uncertainties || []).length &&
-        verification.verdict === 'ambiguous' && (basenameVerification.evidence || []).includes('joined_file_span')))
+        verification.verdict === 'ambiguous' && joinedReadingProven))
     ? { ...verification, conflicts: [], uncertainties: [], verdict: 'verified', evidence: [...(verification.evidence || []), 'joined_file_span'] }
     : settle(verification)
-  return { ...whole, joined, pathVerification: settle(verification.pathVerification), basenameVerification,
-    contextualVerification: settle(verification.contextualVerification) }
+  return { ...whole, joined, pathVerification, basenameVerification, contextualVerification }
 }
 
 // A video named by its number alone (`01.mp4`, `E01.mkv`, `Ep 01.mkv`, `Episode 01.mkv`), its number captured.
@@ -28828,14 +28855,18 @@ export function nativeNumberedFileProof (target, index, paths, nameReadings, len
     // (`王子碰碰球_01.mp4`, `半面人：第1话`), anchor the file to that native title.
     if (inspectionEra().extraFileProof && filePath && nativeSubsByFull.size) {
       const segs = String(filePath).split('/').filter(Boolean)
-      if (segs.length >= 2) {
-        const dirKey = nativeFold(withoutYear(segs[segs.length - 2].replace(LEADING_TAGS, '').trim()).name)
+      const dirSeg = segs.length >= 2 ? segs[segs.length - 2].replace(LEADING_TAGS, '').trim() : ''
+      const dirKey = dirSeg ? nativeFold(withoutYear(dirSeg).name) : ''
+      if (dirKey) {
         const subs = nativeSubsByFull.get(dirKey)
         if (subs && subs.has(read.key)) return { ...read, key: dirKey }
       }
-      for (const [full, subs] of nativeSubsByFull.entries()) {
-        if (subs.has(read.key) && readingNativeFolds.some((rf) => rf.includes(full))) {
-          return { ...read, key: full }
+      const dirCompatible = !dirSeg || latins.includes(dirKey) || natives.includes(dirKey)
+      if (dirCompatible) {
+        for (const [full, subs] of nativeSubsByFull.entries()) {
+          if (subs.has(read.key) && readingNativeFolds.some((rf) => rf.includes(full))) {
+            return { ...read, key: full }
+          }
         }
       }
     }
@@ -32951,6 +32982,24 @@ export function targetInstallment (target) {
  */
 const ovaRunPrequel = (target, relation) => relation?.relationType === 'PREQUEL' && formatOf(target) === 'OVA' && formatOf(relation) === 'OVA' &&
   Number(target?.episodes) > 1 && Number(relation?.episodes) > 1
+
+/**
+ * R294-3: An OVA-run sequel (`Strike the Blood FINAL`, `episodes > 1`) whose sole direct OVA-run prequel
+ * (`Strike the Blood IV`, `ovaRunPrequel`) declares installment `N >= 2`: its next chain season is `N + 1`
+ * (e.g. `S05`), provided no `mappedSeason` contradicts it and no sibling OVA claims `N + 1`.
+ */
+const ovaRunNextSeason = (target, season) => {
+  if (!inspectionEra().extraFileProof || !Number.isFinite(season) || season < 3) return false
+  if (Number(target?.mappedSeason) > 0 && Number(target.mappedSeason) !== season) return false
+  const prequels = relatedOf(target).filter((r) => ovaRunPrequel(target, r))
+  if (prequels.length !== 1) return false
+  const prevSeason = titlesOf(prequels[0])
+    .map((t) => seasonTokenFromReleaseTitle(t) ?? canonicalTitle(t).season)
+    .find((n) => Number.isFinite(n) && n >= 2)
+  if (prevSeason == null || prevSeason + 1 !== season) return false
+  return !relatedOf(target).some((r) => r !== prequels[0] && formatOf(r) === 'OVA' &&
+    titlesOf(r).some((t) => (seasonTokenFromReleaseTitle(t) ?? canonicalTitle(t).season) === season))
+}
 
 /**
  * Whether a season a line states is one the target's own catalog names declare (`Fairy Tail Season 2` of `FAIRY TAIL (2014)`,
@@ -37563,7 +37612,7 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
       // name says which. Only for an entry after a serial or OVA-run prequel that TVDB maps to no other season.
       !(statedSeason >= 2 && relations.some((relation) => serialPrequel(relation) || ovaRunPrequel(target, relation)) &&
         !(Number(target?.mappedSeason) > 0 && Number(target.mappedSeason) !== statedSeason) &&
-        (opts.ownNamesWhole === true || (!!evidence && !synonymOnly && soleNamedWork(target, evidence.alias) && Number(target?.mappedSeason) === statedSeason))) &&
+        (opts.ownNamesWhole === true || ovaRunNextSeason(target, statedSeason) || (!!evidence && !synonymOnly && soleNamedWork(target, evidence.alias) && Number(target?.mappedSeason) === statedSeason))) &&
       // A double-length 1-episode extra carrying its own unique literal title (`Mushishi Zoku Shou - Odoro no Michi - S02E11-E12`),
       // or a 1-episode extra with a literal `<Parent> Episode <N+1>` alias written as `<Parent> - S01E(N+1)` (`Acchi Kocchi - S01E13`),
       // or a lone 1-episode extra naming its own format kind alongside its sole parent/prequel's season (`Show 2nd Season - Special`).
@@ -37878,9 +37927,9 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
     } else if (!bound && remakeSeasonOpen(target, claim, stating.season, years)) {
       uncertainties.push('unproven_remake_season')
     // (An OVA run's own season under its OVA-run prequel's name, `Gunbuster - S02E01` of `Gunbuster 2`, is no later installment of it.)
-    } else if (!bound && !oneEpSequel && !continuousOnaHead && !dayNumberedAltMovieVerified && !evidence.romanPartOne && extraIdentityUnproven(target, named, { line: title, episode: fileEpisodes || span ? null : episode, alias: evidence.alias, headline: identityHeadline, manifestName: opts.manifestName, published, numberless: ownerLine.numberless,
+    } else if (!bound && !oneEpSequel && !continuousOnaHead && !dayNumberedAltMovieVerified && !evidence.romanPartOne && !ovaRunNextSeason(target, stating.season) && extraIdentityUnproven(target, named, { line: title, episode: fileEpisodes || span ? null : episode, alias: evidence.alias, headline: identityHeadline, manifestName: opts.manifestName, published, numberless: ownerLine.numberless,
       installment: (stating.season > 1 && !(relations.some((relation) => ovaRunPrequel(target, relation)) &&
-        (catalogOwnSeason(target, stating.season, episode) || Number(target?.seasonHint) === stating.season))) || stating.part > 1,
+        (catalogOwnSeason(target, stating.season, episode) || Number(target?.seasonHint) === stating.season || ovaRunNextSeason(target, stating.season)))) || stating.part > 1,
       lone: !pack && !opts.multiVideo, ownRun: !!opts.nameRunWhole, ownPrimaryInAside: opts.ownPrimaryInAside === true })) {
       uncertainties.push('unproven_extra_identity')
     }
@@ -38584,11 +38633,11 @@ function folderStanding (segment, target, withBase = false) {
     const toks = String(segment || '').trim().split(/[\s._-]+/).filter(Boolean)
     if (toks.length < 3) return false
     const hasRes = toks.some((tk) => /^(?:\d{3,4}x\d{3,4}|\d{3,4}[pi])$/i.test(tk))
-    const hasMedia = toks.some((tk) => /^(?:mkv|mp4|avi|ogm|wmv|rmvb|flv|dvdrip|bdrip|webrip|webdl|hdtv|tvrip|raw|raws|x264|x265|h264|h265|hevc|avc|av1|xvid|divx|sourceunknow(?:n)?)$/i.test(tk))
+    const hasMedia = toks.some((tk) => /^(?:mkv|mp4|avi|ogm|wmv|rmvb|flv|dvdrip|bdrip|webrip|webdl|hdtv|tvrip|bdremux|dvdremux|remux|raw|raws|x264|x265|h264|h265|hevc|avc|av1|xvid|divx\d*|sourceunknow(?:n)?)$/i.test(tk))
     if (!hasRes || !hasMedia) return false
     return toks.every((tk) =>
-      /^(?:\d{3,4}x\d{3,4}|\d{3,4}[pi]|mkv|mp4|avi|ogm|wmv|rmvb|flv|dvdrip|bdrip|webrip|webdl|hdtv|tvrip|raw|raws|x264|x265|h264|h265|hevc|avc|av1|xvid|divx|aac|flac|ac3|eac3|opus|mp3|10bit|8bit|hi10p?|sourceunknow(?:n)?)$/i.test(tk) ||
-      /^(?:eng|jpn|jap|chi|chs|cht|ita|fre|fra|ger|deu|spa|esp|por|rus|kor|pol|ara|ind|tha|vie|multi|dual|hard|soft|no|raw)?subs?$/i.test(tk) ||
+      /^(?:\d{3,4}x\d{3,4}|\d{3,4}[pi]|mkv|mp4|avi|ogm|wmv|rmvb|flv|dvdrip|bdrip|webrip|webdl|hdtv|tvrip|bdremux|dvdremux|remux|dvd|bd|ld|vhs|raw|raws|u2|vfr|cfr|x264|x265|h264|h265|hevc|avc|av1|xvid|divx\d*|aac|flac|ac3|eac3|dts|opus|mp3|10bit|8bit|hi10p?|dual|multi|sourceunknow(?:n)?)$/i.test(tk) ||
+      /^(?:eng|en|jpn|jap|jp|chi|chs|cht|cn|zh|ita|it|fre|fra|fr|ger|deu|de|spa|esp|es|por|pt|rus|ru|kor|kr|pol|pl|ara|ar|ind|id|tha|th|vie|vi|multi|dual|hard|soft|no|raw)?(?:subs?|dubs?)$/i.test(tk) ||
       isTechnicalBracketContent(tk, target))
   })()
   const listed = readListing(named, target).listed
@@ -42998,6 +43047,29 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
     const joined = joinedSpan && selectedFileIndexes.length === 1 && verification && verification.verdict !== 'verified' ? joinedFileReading(originalTarget, verification, file.path) : null
     if (joined) verification = joined
     else if (joinedSpan && verification) verification = { ...verification, joined: joinedSpan }
+    // R294-2: Bare Japanese paired-episode file (`[Group] 第1話・第2話 <ep title>.mp4`) directly inside a
+    // clean root pack whose candidate AND manifest both matched an own alias with zero conflicts/uncertainties,
+    // when no other video overlaps `wanted` and no paired video exceeds `target.episodes`.
+    if (inspectionEra().extraFileProof && joinedSpan && selectedFileIndexes.length === 1 && verification &&
+        verification.verdict !== 'verified' && !(verification.conflicts || []).length && !(verification.uncertainties || []).length &&
+        !!candidateVerification?.matchedAlias && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        !!manifestVerification?.matchedAlias && !(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length &&
+        !file.path.slice((torrentRootFolder(paths) ? torrentRootFolder(paths).length + 1 : 0)).includes('/') &&
+        /^(?:\s*\[[^\]]*\]\s*)*第\s*0*\d{1,4}\s*[話话集回]\s*[・･&＆+＋~〜～\-–—]\s*第?\s*0*\d{1,4}\s*[話话集回]/u.test(leafName(file.path))) {
+      const cnt = Number(originalTarget?.episodes)
+      const rootPrefix = torrentRootFolder(paths) ? `${torrentRootFolder(paths)}/` : ''
+      const otherConflict = paths.some((p, pi) => {
+        if (pi === index || !isDeliveryVideoPath(p)) return false
+        if (rootPrefix && (!p.startsWith(rootPrefix) || p.slice(rootPrefix.length).includes('/'))) return false
+        const sp = joinedFileSpan(p, originalTarget)
+        if (sp && sp.lo <= joinedSpan.episode && joinedSpan.episode <= sp.hi) return true
+        const m = /^(?:\s*\[[^\]]*\]\s*)*第\s*0*(\d{1,4})\s*[話话集回]\s*[・･&＆+＋~〜～\-–—]\s*第?\s*0*(\d{1,4})\s*[話话集回]/u.exec(leafName(p))
+        return !!(m && cnt > 0 && Number(m[2]) > cnt)
+      })
+      if (!otherConflict) {
+        verification = { ...verification, verdict: 'verified', joined: joinedSpan, jpPairedBareFile: true }
+      }
+    }
     // Owner rule 44 (listing-joined sole video): a single-video torrent whose listing already verified the entire serial run
     // (`episodeSpan: { lo: 1, hi: count }`, e.g. `Colorful [Complete 1-16]`), while the sole inner file omits the span.
     const listingJoinedSole = !joined && !joinedSpan && JOINED_FILE_POLICY.enabled && !multiVideo && video && selectedFileIndexes.length === 1 &&
