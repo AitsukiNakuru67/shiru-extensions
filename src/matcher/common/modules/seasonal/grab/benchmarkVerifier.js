@@ -34362,9 +34362,10 @@ function franchiseFormatName (target, named, alias = '', line = '', published = 
       return extraEps > 0 && extraEps !== cnt
     }))
   })()
+  const laterExtraExcluded = (work) => inspectionEra().extraFileProof && !film && inOwnEra(target, published) && premieredAfter(work, published)
   if ((filmSynonym || filmOfOwnTitle || ((catalogTitle || (literalTitles(target).includes(alias) && ownedOnlyByParent(target, ownershipKey(named)))) && ((film && catalogTitle) || ((inOwnEra(target, published) || ownRun || ownCountSpan || (onlyExtraOfItsKind(target) && (catalogTitle || !/\s\|\s/.test(String(line))))) && whole)))) &&
-    ![...relatedOf(target).flatMap((relation) => kind(relation.format) ? relation.titles || [] : []),
-      ...(target?.aliasOwners || []).filter((owner) => kind(owner.format)).map((owner) => String(owner.key).split('|')[0])]
+    ![...relatedOf(target).flatMap((relation) => kind(relation.format) && !laterExtraExcluded(relation) ? relation.titles || [] : []),
+      ...(target?.aliasOwners || []).filter((owner) => kind(owner.format) && !laterExtraExcluded(owner)).map((owner) => String(owner.key).split('|')[0])]
       .some((title) => canonicalTitle(title).base === named.base)) return false
   // A work answering to exactly the bare name: `Show Season 2` is no name of the head. A finale's word is none of a name either (`Show
   // the Final Movie`: every last film of `Show` is called so), unless the line states the target's year.
