@@ -44,9 +44,9 @@ export function dmhyQueries (target) {
   const abs = Number(target?.absoluteEpisode)
   const chain = Number(target?.chainEpisodes)
   const totalEps = Number(target?.episodes)
-  // Add episode-targeted & continuous-number queries for multi-episode / long-running series where
-  // the 100-newest-rows store cap can hide older episodes; short standalone shows keep bare queries.
-  const needsEpQuery = totalEps >= 12 || chain > 0 || ep > 12 || abs > 12
+  // Add episode-targeted & continuous-number queries for multi-cour / long-running series (>=24 eps) where
+  // the 100-newest-rows store cap can hide older episodes; 1-cour shows (<=12 eps) keep bare queries.
+  const needsEpQuery = totalEps >= 24 || chain > 0 || ep > 12 || abs > 12
   if (needsEpQuery && Number.isInteger(ep) && ep >= 1 && totalEps !== 1 && out.length) {
     const base = String(titles[0] || '').replace(YEAR_SUFFIX, '').split(SUBTITLE_SPLIT)[0].trim()
     if (base.length >= 2 && CJK.test(base)) {
