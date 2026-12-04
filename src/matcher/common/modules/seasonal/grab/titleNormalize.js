@@ -195,6 +195,8 @@ export function normalizeSeasonScript (title) {
       const v = cjkNumber(n)
       return Number.isFinite(v) && v > 0 ? ` Season ${v} ` : m
     })
+    // Bare CJK sequel season marker (`こぎみゅん2期`, `進撃の巨人2期`, `3季`) without `第` (digits 2-9 only, not ranges or 学期).
+    .replace(/(?<![0-9０-９\-–~～第学])([2-9])[期季](?![0-9０-９\-–~～])/gu, ' Season $1 ')
     // The same in pinyin (`Gintama Di Si Ji`, 第四季) and Japanese romaji (`Dai Yon-ki`, 第4期).
     .replace(/\bdi\s+(yi|er|san|si|wu|liu|qi|ba|jiu|shi)\s+ji\b/gi, (m, n) => ` Season ${PINYIN_DIGITS.indexOf(n.toLowerCase()) + 1} `)
     .replace(/\bdai[\s-]+(ichi|ni|san|yon|shi|go|roku|nana|shichi|hachi|kyuu|kyu|ku|juu|ju)[\s-]*ki\b/gi, (m, n) => ` Dai ${JP_ORDINAL_KI[n.toLowerCase()]}-ki `)
