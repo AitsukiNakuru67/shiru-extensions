@@ -253,10 +253,15 @@ export function isContentExtraTitle (sourceTitle) {
     // words do not fit this complete grammar.
     const seasonFolder = pathParts.slice(1, -1).some((segment) => /(?:^|[\s._-])(?:Season[\s._-]*|S)0*[1-9]\d?$/i.test(segment.trim()))
     if (Number(explicitEpisodeFromTitle(pathParts.at(-1))?.season) > 0 || seasonFolder) {
-      pathParts[0] = pathParts[0].replace(
-        /(?:\s*\+\s*(?:S(?:eason\s*)?0*[1-9]\d?|OVAs?|OADs?|Specials?(?:\s+EPs?)?|Extras?|Movies?))+(?=\s*(?:\[[^\]]*\]\s*)*$)/i,
-        ' '
-      )
+      pathParts[0] = pathParts[0]
+        .replace(
+          /(?:\s*\+\s*(?:S(?:eason\s*)?0*[1-9]\d?|S00E\d{1,3}(?:\s*[-~]\s*E?\d{1,3})?|OVAs?|OADs?|Specials?(?:\s+EPs?)?|Extras?|Movies?))+(?=\s*(?:\[[^\]]*\]\s*)*$)/i,
+          ' '
+        )
+        .replace(
+          /\(\s*\+\s*(?:S00E\d{1,3}(?:\s*[-~]\s*E?\d{1,3})?|OVAs?|OADs?|Specials?(?:\s+EPs?)?|Extras?|Movies?)(?:\s*[,+&]\s*(?:S00E\d{1,3}(?:\s*[-~]\s*E?\d{1,3})?|OVAs?|OADs?|Specials?(?:\s+EPs?)?|Extras?|Movies?))*\s*\)/gi,
+          ' '
+        )
     }
     s = pathParts.join('/')
   }

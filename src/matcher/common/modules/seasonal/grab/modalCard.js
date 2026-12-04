@@ -75,9 +75,9 @@ export function releaseCardLabels (result, facts, { type = 'default', reason = n
   // A BDMV / ISO / BD50 dump, archive, or legacy container: downloadable, but only playable in an external player.
   if (result?.externalPlayerOnly || result?.rawDisc) {
     const reason = result?.externalPlayerReason || (result?.rawDisc ? 'raw_disc' : null)
-    const text = reason === 'archive' ? 'External player (archive)'
-      : reason === 'legacy_container' ? 'External player only'
-        : 'External player (raw disc)'
+    const text = reason === 'archive' ? 'Ext. · Archive'
+      : reason === 'legacy_container' ? 'Ext. player'
+        : 'Ext. · Disc'
     out.push({
       text,
       cls: 'chip-warn',

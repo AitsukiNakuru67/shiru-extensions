@@ -63,7 +63,7 @@ test('shiru-extensions externalPlayerOnly: classifies raw_disc/archive/legacy_co
   assert.ok(found, 'raw_disc row present in formatted rank payload')
   assert.equal(found.externalPlayerOnly, true)
   assert.equal(found.externalPlayerReason, 'raw_disc')
-  assert.ok((found.labels || []).some((l) => /External player \(raw disc\)/i.test(l.text) && l.cls === 'chip-warn'))
+  assert.ok((found.labels || []).some((l) => /^Ext\. · Disc$/i.test(l.text) && l.cls === 'chip-warn'))
 })
 
 test('shiru-extensions built bundle parity: playable releases stay externalPlayerOnly=false and legacy .rmvb auto-tags', async () => {
@@ -109,5 +109,5 @@ test('shiru-extensions built bundle parity: playable releases stay externalPlaye
   assert.equal(mkv.externalPlayerReason, null)
   assert.equal(rmvb.externalPlayerOnly, true)
   assert.equal(rmvb.externalPlayerReason, 'legacy_container')
-  assert.ok((rmvb.labels || []).some((l) => /External player/i.test(l.text) && l.cls === 'chip-warn'))
+  assert.ok((rmvb.labels || []).some((l) => /^Ext\. player$/i.test(l.text) && l.cls === 'chip-warn'))
 })

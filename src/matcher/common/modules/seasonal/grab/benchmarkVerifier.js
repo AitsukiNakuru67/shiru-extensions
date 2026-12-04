@@ -30748,7 +30748,7 @@ export { aliasOwnershipIndex, aliasOwnersFor, listAliasOwnershipIndex } from './
 const targetAliasCache = new WeakMap()
 function targetAliases (target) {
   if (!target || typeof target !== 'object') return targetAliasesOf(target)
-  const era = !!inspectionEra().identityFixes
+  const era = `${!!inspectionEra().identityFixes}|${!!inspectionEra().extraFileProof}`
   const hit = targetAliasCache.get(target)
   if (hit && hit.era === era) return hit.value
   const value = targetAliasesOf(target)
@@ -30765,23 +30765,28 @@ function targetAliasesOf (target) {
   const latinKeys = new Set([...raw, ...titlesOf(target)].filter((value) => latinProjection(value) == null)
     .map(foldAlnum).filter(Boolean))
   for (const value of raw) {
-    const title = String(value || '').trim()
-    const key = foldAlnum(title)
-    if (!key || seen.has(key)) continue
-    const projected = latinProjection(title) != null
-    const proves = (text, folded) => folded.length >= 2 && (!projected || latinKeys.has(folded) || isStrongAlias(text))
-    seen.add(key)
-    let body = stripSeasonWords(title).body || title
-    // A bare sequel digit is season syntax only with a frozen season fact and
-    // another literal catalog alias spelling that season explicitly.
-    const season = Number(target?.seasonHint)
-    if (body === title && season > 1 && raw.some(value => stripSeasonWords(value).season === season)) {
-      body = title.replace(new RegExp(`\\s+${season}$`), '').trim()
+    const baseTitle = String(value || '').trim()
+    const variants = inspectionEra().extraFileProof && /\u266d/.test(baseTitle)
+      ? [baseTitle, baseTitle.replace(/\u266d\s*/g, 'b'), baseTitle.replace(/\u266d/g, 'b')]
+      : [baseTitle]
+    for (const title of variants) {
+      const key = foldAlnum(title)
+      if (!key || seen.has(key)) continue
+      const projected = latinProjection(title) != null
+      const proves = (text, folded) => folded.length >= 2 && (!projected || latinKeys.has(folded) || isStrongAlias(text))
+      seen.add(key)
+      let body = stripSeasonWords(title).body || title
+      // A bare sequel digit is season syntax only with a frozen season fact and
+      // another literal catalog alias spelling that season explicitly.
+      const season = Number(target?.seasonHint)
+      if (body === title && season > 1 && raw.some(value => stripSeasonWords(value).season === season)) {
+        body = title.replace(new RegExp(`\\s+${season}$`), '').trim()
+      }
+      const bodyKey = foldAlnum(body)
+      // Any name of two or more characters proves identity; whether another work answers to
+      // it too is the ownership check's question, not the name's length (but see `proves`).
+      out.push({ title, key, body, bodyKey, strong: proves(title, key), bodyStrong: proves(body, bodyKey) })
     }
-    const bodyKey = foldAlnum(body)
-    // Any name of two or more characters proves identity; whether another work answers to
-    // it too is the ownership check's question, not the name's length (but see `proves`).
-    out.push({ title, key, body, bodyKey, strong: proves(title, key), bodyStrong: proves(body, bodyKey) })
   }
   // The subtitle a head spells out (`Da Capo III` of `D.C.III: Da Capo III`), unless a related work's title runs on past it or is it
   // without a kind word (`Giant Robo` of `GR: Giant Robo` beside `Giant Robo THE ANIMATION: ...`).
@@ -31216,7 +31221,7 @@ function releaseIdentityHeadline (releaseTitle) {
     .replace(inspectionEra().extraFileProof ? /(?:\s*[-–—]\s*)?第\s*0*\d{1,4}\s*[話话集回](?:\s*[-–—]\s*)?/gu : /$^/, ' ')
     .replace(/\b\d{1,2}x\d{1,3}\b/gi, ' ')
     .replace(/\s[-–—]\s*\d{1,3}(?:v\d+)?\b/gi, ' ')
-    .replace(/\b(?:batch|complete(?:\s+(?:series|collection))?|all\s+episodes?)\b/gi, ' ')
+    .replace(/\b(?:batch|series\s+complete|complete(?:\s+(?:series|collection))?|all\s+episodes?)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -31403,14 +31408,19 @@ const TECHNICAL_BRACKET_TOKEN = /^(?:\d{3,4}p|\d{1,2}bit|\d+(?:\.\d+)?|bd|bdrip|
  * The edition words that are present (`Weekly`, `[20th]`) are neutral only on a target with
  * no separately catalogued edition; see `bracketEditionIdentity`.
  */
-const EDITION_BRACKET_TOKEN = /^(?:uncen|uncensor|weekly|acc|qaac|truehd|hdma|vp9|mp4|mkv|dvdr|rerip|encode[ds]?|rev\d|\d\.?\d?ch|chap(?:ters?)?|tri|triple|soft|hard|softsubs?|hardsubs?|hardsubbed|softsubbed|en|jp|ja|pt|es|fr|de|ru|pl|chi|chs|cht|cn|esp|español|espanol|latino|castellano|valenci[aà]|catal[aà]n?|portuguese|brazilian|russian|polish|chinese|arabic|vostfr|vf)$/iu
+const EDITION_BRACKET_TOKEN = /^(?:cen|censored|uncen|uncensor|weekly|acc|qaac|truehd|hdma|vp9|mp4|mkv|dvdr|rerip|encode[ds]?|rev\d|\d\.?\d?ch|chap(?:ters?)?|tri|triple|soft|hard|softsubs?|hardsubs?|hardsubbed|softsubbed|en|jp|ja|pt|es|fr|de|ru|pl|chi|chs|cht|cn|esp|español|espanol|latino|castellano|valenci[aà]|catal[aà]n?|portuguese|brazilian|russian|polish|chinese|arabic|vostfr|vf)$/iu
 /**
  * Is a bracket pure release-copy metadata? With a `target`, a bracket that carries the words
  * distinguishing one of its frozen related titles (`[R2 BD 1080p]` on Code Geass) never is.
  */
 function isTechnicalBracketContent (value, target = null) {
   if (target && bracketClaimsRelatedResidue(value, target)) return false
-  const text = String(value || '').trim()
+  const targetYear = Number(target?.year)
+  const rawText = String(value || '').trim()
+  const yearStripped = inspectionEra().extraFileProof && targetYear > 0
+    ? rawText.replace(new RegExp(`^${targetYear}(?:\\s*[-–—]\\s*(?:19|20)\\d\\d)?\\s*,\\s*(?=\\S)`), '')
+    : rawText
+  const text = yearStripped
     // Scene separators may join technical tokens; retain decimal points such as H.264 and 5.1 while separating H264.AAC or DVDRip.480p.
     .replace(/_/g, ' ')
     .replace(/\.(?=[A-Za-z])/g, ' ')
@@ -31456,7 +31466,7 @@ function isTechnicalBracketContent (value, target = null) {
   // a hidden work title made a manifest's exact `Show S01E01` path needlessly ambiguous.
   if (/^(?:nvenc(?:\s+h\.26[45])?|\d{1,3}(?:\.\d+)?fps|unofficial\s+batch|(?:complete\s+series|episodes?|eps?)\s+\d{1,4}\s*[-~–—]\s*\d{1,4}|[a-f0-9]{8})$/i.test(text)) return true
   const tokens = text.match(/[\p{L}\p{N}.]+/gu) || []
-  const serviceToken = /^(?:DSNP|SHAHID|Netflix|NF|AMZN|CR|Hulu|Funimation|YT)$/i
+  const serviceToken = /^(?:DSNP|SHAHID|Netflix|NF|AMZN|CR|Hulu|Funimation|YTB?)$/i
   // A distributor name alone can be identity-bearing. Require accompanying
   // resolution/source/codec evidence before treating it as technical metadata.
   if (tokens.some(token => serviceToken.test(token)) && !tokens.some(token =>
@@ -39331,6 +39341,7 @@ function folderStanding (segment, target, withBase = false) {
   // What the folder adds to the target's own names, its season, part, disc or volume: nothing but copy tags
   // (`Arbor.S01.1080p.Blu-Ray.10-Bit.Opus2.0.H.265`) adds no work.
   const rest = maskLiteralTargetTitles(name, target).replace(/\b(?:S\d{1,2}|seasons?\s*\d{1,2}|\d{1,2}(?:st|nd|rd|th)\s+season|(?:part|cour|dis[ck]|vol(?:ume)?\.?)\s*\d{1,3})\b/gi, ' ')
+    .replace(inspectionEra().extraFileProof && ['TV', 'TV_SHORT', 'ONA'].includes(format) ? /\bseries(?:\s+complete)?\b/gi : /$^/, ' ')
     .replace(/\b([hx])\.(26[45])\b/gi, '$1$2').replace(/\b(Opus|FLAC|AAC|AC3|EAC3|DDP)(\d)/gi, '$1 $2')
     .replace(/\.(?!\d)|(?<!\d)\./g, ' ').replace(/(?:^|\s)[_-]+|[_-]+(?=\s|$)/g, ' ')
   const copyOnly = !/[\p{L}\p{N}]/u.test(rest) || isTechnicalBracketContent(rest, target)
@@ -44583,6 +44594,32 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
             const stripped = (target.nativeTitles || []).map((t) => String(t || '').trim()).filter((t) => t.length >= 3)
               .sort((a, b) => b.length - a.length).reduce((s, nt) => s.split(nt).join(' '), collapsed)
             return stripped !== collapsed && folderStanding(stripped, target) === 'own'
+          })()) &&
+        // R304-4: Slash-separated multi-title listing (`A / B ...`) whose first title is `own`,
+        // no secondary title matches a related work, the selected file already verified cleanly,
+        // and the pack's non-junk delivery videos form an exact `1..target.episodes` run.
+        !(inspectionEra().extraFileProof && !pkg?.counted && !pkg?.relatedName &&
+          selectedVideo.length === 1 && selectedVideo[0].verification?.verdict === 'verified' &&
+          Number(target?.episodes) >= 2 && (() => {
+            const parts = String(candidate?.title || '').split(/\s+\/\s+/).map((s) => s.trim()).filter(Boolean)
+            if (parts.length < 2 || folderStanding(parts[0], target) !== 'own') return false
+            const relFolds = new Set(relatedTitleList(target).map(foldAlnum).filter((k) => k.length >= 4))
+            const relHit = parts.slice(1).some((p) => {
+              const clean = p.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').trim()
+              const f = foldAlnum(clean)
+              return f.length >= 4 && [...relFolds].some((rf) => f === rf || (rf.length >= 8 && f.includes(rf)))
+            })
+            if (relHit) return false
+            const count = Number(target.episodes)
+            const vids = paths.filter((p) => isDeliveryVideoPath(p) && !PACK_EXTRA_JUNK.test(leafName(p).replace(/[_.[\]()]/g, ' ')) && !extraMarkedPath(p, target))
+            if (vids.length !== count) return false
+            const seen = new Set()
+            for (const vp of vids) {
+              const eps = episodesFromFileName(leafName(vp), { target, allowContentExtras: targetIsExtra(target) })
+              if (eps.length !== 1 || eps[0] < 1 || eps[0] > count || seen.has(eps[0])) return false
+              seen.add(eps[0])
+            }
+            return seen.size === count
           })()) &&
         pkg.base && selectedVideo.some((file) => [file.verification?.pathVerification,
         // A file stating a season before the one the package counts (`Show 2nd Season 3/Show 2nd Season - 01`) settles nothing either.
