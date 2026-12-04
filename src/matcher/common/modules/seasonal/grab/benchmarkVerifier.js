@@ -19303,6 +19303,8 @@ export function franchiseMoviePackYearSubtitleFile (paths, target, candidateTitl
 
   const MOVIE_JUNK_PATH = /(?:^|\/)(?:bonus|extras?|trailers?|pv|cm|menu|preview|sample|promo|specials?)s?(?:\/|$)/i
   const MOVIE_JUNK_LEAF = /\b(?:trailer|preview|promo|teaser|commercial|cm|pv|ncop|nced|menu|creditless)\b/i
+  const featureFiles = []
+  const distinctFeatureYears = new Set()
   const matched = []
   for (let i = 0; i < paths.length; i++) {
     const p = String(paths[i] || '')
@@ -19310,13 +19312,43 @@ export function franchiseMoviePackYearSubtitleFile (paths, target, candidateTitl
     const leaf = leafName(p)
     if (MOVIE_JUNK_PATH.test(p) || MOVIE_JUNK_LEAF.test(leaf.replace(/[_.[\]()]/g, ' ')) || PACK_EXTRA_JUNK.test(leaf.replace(/[_.[\]()]/g, ' '))) continue
     const yrs = explicitTitleYears(leaf)
-    if (!yrs.includes(targetYear) || yrs.some((y) => y !== targetYear)) continue
     const lf = foldAlnum(leaf.replace(/\.[a-z0-9]{2,4}$/i, ''))
+    if (yrs.length === 1 && [...heads].some((h) => lf.includes(h))) {
+      distinctFeatureYears.add(yrs[0])
+      featureFiles.push({ index: i, year: yrs[0], leaf, lf })
+    }
+    if (!yrs.includes(targetYear) || yrs.some((y) => y !== targetYear)) continue
     if (![...heads].some((h) => lf.includes(h))) continue
     if (![...ownSubs].some((sub) => lf.includes(sub))) continue
     matched.push(i)
   }
-  return matched.length === 1 ? matched[0] : -1
+  if (matched.length === 1) return matched[0]
+  if (matched.length > 1) return -1
+
+  // R298-2: Multi-movie franchise pack (>=3 distinct feature years) where exactly one non-bonus feature file
+  // carries the target's exact premiere year `(YYYY)` and franchise head, no related MOVIE shares `targetYear`,
+  // and the file's subtitle shares >=2 distinctive content words (>=4 chars, or >=5-char prefix for compound
+  // romanizations like `mecha` / `mechapolis`) with the target's own subtitle without matching a related MOVIE's subtitle.
+  if (distinctFeatureYears.size >= 3 && !rels.some((r) => formatOf(r) === 'MOVIE' && Number(r?.year) === targetYear)) {
+    const yearHits = featureFiles.filter((f) => f.year === targetYear)
+    if (yearHits.length === 1) {
+      const hit = yearHits[0]
+      const STOP = new Set(['movie', 'film', 'the', 'and', 'with', 'from', 'into', 'over', 'part', 'special', 'edition', 'version', 'chan', 'san', 'kun', 'sama', 'story', 'tale', 'tales'])
+      const contentWords = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/).filter((w) => w.length >= 4 && !STOP.has(w))
+      const leafWords = contentWords(hit.leaf.replace(/\.[a-z0-9]{2,4}$/i, ''))
+      const ownSubWords = new Set()
+      for (const lt of literalTitles(target)) {
+        const segs = String(lt || '').trim().split(/\s+[-–—]\s+|[:：]\s+/).map((x) => x.trim()).filter(Boolean)
+        if (segs.length < 2) continue
+        const tail = segs[segs.length - 1]
+        if (GENERIC_MOVIE_SUB.test(tail)) continue
+        for (const w of contentWords(tail)) ownSubWords.add(w)
+      }
+      const shared = [...ownSubWords].filter((w) => leafWords.some((lw) => lw === w || (w.length >= 5 && (lw.startsWith(w) || w.startsWith(lw)))))
+      if (shared.length >= 2) return hit.index
+    }
+  }
+  return -1
 }
 
 function franchiseMoviePackYearSubtitle (target, verification, index, paths, candidateTitle = null, candidateVerification = null, manifestVerification = null) {
@@ -34200,6 +34232,8 @@ function spellsWholeExtraName (line, alias) {
   const unformatted = (text) => foldAlnum(String(text).replace(new RegExp(FORMAT_WORD.source, 'gi'), ' ').replace(/\b(?:19|20)\d{2}\b/g, ' '))
   const stated = releaseTitlePrefix(line)
     .replace(/\b(?:bd|blu[\s-]*ray|dvd)\s+(?=(?:ova|oad|oav|ona|specials?)\b)/gi, '')
+    // R298-3: Strip trailing unbracketed sub/audio/release tags (`ENG SUBS`, `DUAL AUDIO`, `RAW`) after the episode token.
+    .replace(/(?:\s+(?:eng(?:lish)?\s+subs?|engsubs?|hardsubs?|softsubs?|multi[\s-]?subs?|dual[\s-]?audio|multi[\s-]?audio|subbed|dubbed|raw|uncensored|remastered))+\s*$/i, '')
     .replace(/(\b(?:OVA|OAD|OAV|ONA|Specials?)s?\b)\s*[-–—#]?\s*0*\d{1,2}(?:\s*[-~–]\s*0*\d{1,2})?(?:v\d)?\s*$/i, '$1')
     .replace(/(\b(?:OVA|OAD|OAV|ONA|Specials?)s?\b)\s+v\d{1,2}\s*$/i, '$1')
     .replace(/\s+v\d{1,2}\s*$/i, '')
@@ -37952,12 +37986,14 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
       // the film's). The rule's own A/B (s01hold, 13,823 pairs) held no film entry and its 170 gains are TV and ONA entries.
       !(statedSeason === 1 && !!evidence && !synonymOnly && !(tvdbSeason >= 2) && String(target?.format || '').toUpperCase() !== 'MOVIE' &&
         (subSeriesFirstSeason || soleNamedWork(target, evidence.alias) || soleNamedWorkInYear(target, evidence.alias, releaseYears.length ? releaseYears : contextYears))) &&
-      // R297-3: Standalone multi-episode non-MOVIE work (zero relatedTitles, zero rival aliasOwners, not TVDB >= S02)
-      // whose listing/folder matches an exact literal alias (including English synonym) and whose file stamps `S01E<n>`
-      // within `1..episodes` (`[WEB] Fairy and Swordsman Magic Mirror / S01E1.mkv`).
+      // R297-3 + R298-1: Standalone multi-episode non-MOVIE work (zero relatedTitles, not TVDB >= S02)
+      // whose listing/folder matches an exact literal alias (including English synonym) owned by NO rival in
+      // `aliasOwners`, and whose file stamps `S01E<n>` within `1..episodes` (`[WEB] Fairy and Swordsman Magic Mirror / S01E1.mkv`).
       !(inspectionEra().extraFileProof && statedSeason === 1 && !!evidence && !(tvdbSeason >= 2) &&
         String(target?.format || '').toUpperCase() !== 'MOVIE' && !relations.length &&
-        !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId)) &&
+        !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId) &&
+          (String(o?.key || '').split('|')[0] === canonicalTitle(evidence.alias).base ||
+           (Array.isArray(o?.aliases) && o.aliases.some((a) => foldAlnum(a) === foldAlnum(evidence.alias))))) &&
         literalTitles(target).includes(evidence.alias) && Number(target?.episodes) >= 2 &&
         Number(episode) >= 1 && Number(episode) <= Number(target.episodes)) &&
       // The line stating the target's own part and numbering it as that season (`Fei Ren Zai Part 2 S02E03` of `Fei Ren Zai Part 2`).
