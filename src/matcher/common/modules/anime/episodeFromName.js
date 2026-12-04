@@ -162,6 +162,17 @@ export function explicitEpisodesFromTitle (sourceTitle) {
       return eps
     }
   }
+  // R311-5: English `Ep. 2 to 6` / `Ep._17_to_21` joined-episode range.
+  const epToRange = file.match(/(?:^|[\s._-])(?:eps?|episodes?)\.?[\s._-]*0*(\d{1,4})[\s._-]+to[\s._-]+0*(\d{1,4})(?=$|[\s[()._-])/i)
+  if (epToRange) {
+    const from = Number(epToRange[1])
+    const to = Number(epToRange[2])
+    if (from >= 1 && to > from && to - from <= MAX_RUN_GAP) {
+      const eps = []
+      for (let n = from; n <= to; n++) eps.push(n)
+      return eps
+    }
+  }
   // R294-2: Japanese paired-episode counter (`第1話・第2話`, `第03話&第04話`, common on U-NEXT/AT-X TV_SHORT rips).
   const jpJoined = file.match(/第\s*0*(\d{1,4})\s*[話话集回]\s*[・･&＆+＋~〜～\-–—]\s*第?\s*0*(\d{1,4})\s*[話话集回]/u)
   if (jpJoined) {
