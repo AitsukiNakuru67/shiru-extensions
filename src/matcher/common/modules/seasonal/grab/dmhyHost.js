@@ -12,12 +12,17 @@ import { SEASONAL } from '@/modules/bridge.js'
 
 /** At most this many keywords a target: the native titles' distinct forms plus episode-targeted queries for multi-ep works. */
 export const DMHY_MAX_QUERIES = 8
-const CJK = /[぀-ヿ㐀-鿿豈-﫿]/
+const CJK = /[぀-ヿ㐀-鿿豈-﫿가-힣]/
+const YEAR_SUFFIX = /[\s\u3000]*[(（]\s*(?:19|20)\d\d[^)）]*[)）]\s*$/u
+const SUBTITLE_SPLIT = /[\s\u3000:：・·~〜～\-–—]+/u
 
 /**
- * The keywords dmhy is asked for a target: its native titles that hold CJK characters, whole and their first word (at least two
- * characters), without repeats; for a multi-episode target with `nextEpisode`, also episode-targeted queries (`<base> 第N`,
- * `<base> NN`) so older episodes of long-running donghua are not hidden behind the newest 100 rows. At most DMHY_MAX_QUERIES.
+ * The keywords dmhy is asked for a target: its native titles that hold CJK characters, whole,
+ * year-stripped, and their leading head before whitespace or CJK subtitle punctuation
+ * (`凡人修仙传：魔道争锋` -> `凡人修仙传`, `アニメ親子劇場 (1981)` -> `アニメ親子劇場`),
+ * without repeats; for multi-episode works (`totalEps >= 12` or long-running), also episode-targeted
+ * queries (`<base> 第N`, `<base> NN`) so older episodes are not hidden behind the newest 100 rows.
+ * At most DMHY_MAX_QUERIES.
  * @param {{ nativeTitles?: string[], native?: string | null, nextEpisode?: number | null, episodes?: number | null, absoluteEpisode?: number | null, chainEpisodes?: number | null }} target
  * @returns {string[]}
  */
@@ -29,16 +34,21 @@ export function dmhyQueries (target) {
   }
   const titles = [...(target?.nativeTitles || []), target?.native].filter(Boolean)
   for (const t of titles) push(t)
-  for (const t of titles) push(String(t).split(/\s+/)[0])
+  for (const t of titles) {
+    const stripped = String(t).replace(YEAR_SUFFIX, '').trim()
+    push(stripped)
+    push(stripped.split(/\s+/)[0])
+    push(stripped.split(SUBTITLE_SPLIT)[0])
+  }
   const ep = Number(target?.nextEpisode)
   const abs = Number(target?.absoluteEpisode)
   const chain = Number(target?.chainEpisodes)
   const totalEps = Number(target?.episodes)
-  // Add episode-targeted & continuous-number queries for long-running / multi-season donghua where the 100-newest-rows
-  // store cap can hide older episodes; short standalone shows keep their single bare native-title query.
-  const longRunning = totalEps > 30 || chain > 0 || ep > 24 || abs > 24
-  if (longRunning && Number.isInteger(ep) && ep >= 1 && totalEps !== 1 && out.length) {
-    const base = String(titles[0] || '').split(/\s+/)[0].trim()
+  // Add episode-targeted & continuous-number queries for multi-episode / long-running series where
+  // the 100-newest-rows store cap can hide older episodes; short standalone shows keep bare queries.
+  const needsEpQuery = totalEps >= 12 || chain > 0 || ep > 12 || abs > 12
+  if (needsEpQuery && Number.isInteger(ep) && ep >= 1 && totalEps !== 1 && out.length) {
+    const base = String(titles[0] || '').replace(YEAR_SUFFIX, '').split(SUBTITLE_SPLIT)[0].trim()
     if (base.length >= 2 && CJK.test(base)) {
       const nums = [ep]
       if (Number.isInteger(abs) && abs > ep && !nums.includes(abs)) nums.push(abs)
@@ -51,6 +61,11 @@ export function dmhyQueries (target) {
     }
   }
   return out.slice(0, DMHY_MAX_QUERIES)
+}
+
+/** Whether the target carries at least one CJK native title eligible for DMHY/Mikan search. */
+export function hasCjkNativeTitle (target) {
+  return dmhyQueries(target).length > 0
 }
 
 const HAN = /[\u3400-\u9fff\uf900-\ufaff]/

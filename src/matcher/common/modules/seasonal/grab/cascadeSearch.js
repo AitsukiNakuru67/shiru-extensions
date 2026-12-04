@@ -9,7 +9,7 @@ import { fetchSeadexTorrents } from '@/modules/anime/seadex.js'
 import { explicitEpisodeFromTitle, isReleaseExtraTitle } from '@/modules/anime/anitomyParse.js'
 import { releaseLanguageLabel, detectReleaseLanguage, sourceBucketLanguageLabel, statedReleaseLanguage } from '@/modules/anime/releaseLanguage.js'
 import { classifyNsfwMode, hostsFor, hostsInWave } from './nsfwHosts.js'
-import { dmhyAvailable, fetchDmhy, mikanAvailable, fetchMikan, chineseWork } from './dmhyHost.js'
+import { dmhyAvailable, fetchDmhy, mikanAvailable, fetchMikan, chineseWork, hasCjkNativeTitle } from './dmhyHost.js'
 import { buildSearchQueries } from './searchQueries.js'
 import { pickAcceptableRelease, hasAcceptableRelease } from './pick.js'
 import { searchTargetOf } from './catalogAliases.js'
@@ -840,6 +840,10 @@ export async function cascadeSearch (target, seasonalSettings, opts = {}) {
     }
     await fastSettled
     await Promise.all(slowJobs)
+    if (!extendedOnly && items.length === 0) {
+      const fb = await runCjkTailFallback(items, target, { ...hostCtx, nsfwMode }, queryHitLog, waves)
+      if (fb.added > 0) items = fb.items
+    }
     items = tagForeignReleases(items, { target })
 
     /**
@@ -1024,7 +1028,14 @@ export async function cascadeSearch (target, seasonalSettings, opts = {}) {
   // when that pool is empty, pickAcceptableRelease may approve RAW / any language
   // from the 1_0 fallback rows still sitting in `items`.
   items = tagForeignReleases(items, { target })
-  const pick = await pickAcceptableRelease(items, target, seasonalSettings, ledgerOpts)
+  let pick = await pickAcceptableRelease(items, target, seasonalSettings, ledgerOpts)
+  if (!pick.ok) {
+    const fb = await runCjkTailFallback(items, target, { ...hostCtx, nsfwMode }, queryHitLog, waves)
+    if (fb.added > 0) {
+      items = tagForeignReleases(fb.items, { target })
+      pick = await pickAcceptableRelease(items, target, seasonalSettings, ledgerOpts)
+    }
+  }
 
   if (timedOutHosts.length) {
     console.warn(`[cascade] timed out: ${timedOutHosts.map((h) => `${h}@${hostBudget(h, hostTimeoutMs)}ms`).join(', ')}`)
@@ -3892,6 +3903,42 @@ async function fetchTracker (target, ctx, trackerOpts) {
     ctx.queryHitLog.push(...queryHits)
   }
   return merged
+}
+
+/**
+ * Post-cascade DMHY / Mikan tail fallback for non-Chinese CJK works (e.g. obscure MAL >10,000 Japanese anime
+ * with zero acceptable releases across SeaDex + AnimeTosho + Nyaa + Sukebei).
+ * Runs ONLY on a complete cascade miss so passing shows incur zero extra work and never hit DMHY/Mikan
+ * when SeaDex/AnimeTosho/Nyaa already answered.
+ */
+async function runCjkTailFallback (items, target, hostCtx, queryHitLog, waves) {
+  if (chineseWork(target) || !hasCjkNativeTitle(target) || hostCtx.nsfwMode === 'hentai') return { items, added: 0 }
+  if (!dmhyAvailable() && !mikanAvailable()) return { items, added: 0 }
+  let merged = items
+  let totalAdded = 0
+  for (const [hostName, avail, fetcher, role] of [
+    ['dmhy', dmhyAvailable(), fetchDmhy, 'dmhy_tail_fallback'],
+    ['mikan', mikanAvailable(), fetchMikan, 'mikan_tail_fallback']
+  ]) {
+    if (!avail) continue
+    const started = Date.now()
+    try {
+      const rows = await fetcher(target, hostCtx)
+      const seen = new Set(merged.map((it) => it.infoHash || it.guid || it.title))
+      const fresh = tagSourceBucket((rows || []).filter((it) => !seen.has(it.infoHash || it.guid || it.title)))
+        .map((it) => ({ ...it, host: hostName }))
+      queryHitLog.push({ q: String(target?.nativeTitles?.[0] || target?.native || ''), role, count: fresh.length })
+      waves.push({ wave: 'T', host: hostName, ok: true, ms: Date.now() - started, count: fresh.length, added: fresh.length })
+      if (!fresh.length) continue
+      console.log(`[cascade] ${hostName} tail fallback → ${fresh.length} row(s)`)
+      merged = mergeByHash(merged, fresh)
+      totalAdded += fresh.length
+    } catch (e) {
+      debug(`${hostName} tail fallback failed`, e)
+      waves.push({ wave: 'T', host: hostName, ok: false, ms: Date.now() - started, count: 0, error: String(e?.message || e) })
+    }
+  }
+  return { items: merged, added: totalAdded }
 }
 
 /**

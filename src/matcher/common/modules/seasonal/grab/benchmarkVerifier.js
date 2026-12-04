@@ -31,7 +31,7 @@ import {
 import { AIRDATE_MARGIN_MS, STREAM_LEAD_MAX_MS, allowedSearchEpisodes, countsOn, subSeriesStem, isMultiEpisode, serialFormat, chainReadsOtherKey, prequelContinuousPackMapping, prologueFirstKey, prologueOutsideCount, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { canonicalTitle, claimKeys, ownTitleList, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, closingSymbol, competingOwners, countedKeyNumber, discSourced, sharedNameIndex, explicitTitleYears, latinProjection, mainTitle, nameSeasonOneCountsOn, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, nativeKey, ownershipKey, ownershipReadings, workExtraEpisodes, workNativeKey, premieredAfter, premiereStamp, premiereWindow, runEnd, publishedWhileAiring, releaseTitlePrefix, sameYearOpening, statesOwnSeason, weeklyAiringDoubt, workOwnershipKeys, yearNamesOwnLine, leafName, spacedLeaf } from './aliasOwnership.js'
 import { isVideoFilePath as isPlayableFilePath } from '../../anime/videoFiles.js'
-import { airDateCountEpisode, broadcastOrderEpisode, episodesFromFileName, explicitEpisodeFromTitle, explicitEpisodesFromTitle, isJunkExtraTitle, tvdbSeasonRenamed, tvdbSlotRenamed } from '../../anime/episodeFromName.js'
+import { airDateCountEpisode, broadcastOrderEpisode, episodesFromFileName, explicitEpisodeFromTitle, explicitEpisodesFromTitle, isAspectRatioXNotation, isJunkExtraTitle, tvdbSeasonRenamed, tvdbSlotRenamed } from '../../anime/episodeFromName.js'
 import { maskLiteralTargetTitles } from '../../anime/titleOwnedTokens.js'
 import { hashProvenFileIndex } from './releaseIndexProof.js'
 import { dangerousTorrentFileIndexes, findDangerousTorrentFiles } from '../../torrentSafety.js'
@@ -40,6 +40,14 @@ import { extrasParentTitles } from './baselineOrSearch.js'
 import { sizeBandCeilingBytes, episodeMinutesForSize } from './variety.js'
 import { inspectionEra } from './inspectionEra.js'
 import { isUsenetIndexer } from './usenetIndexers.js'
+import {
+  EXTERNAL_ARCHIVE_MIN_BYTES,
+  classifyExternalPlayerRelease,
+  isArchiveFilePath,
+  isLegacyExternalVideoPath,
+  isNonVideoArchiveTitle,
+  isRawDiscImage
+} from './releaseQuality.js'
 
 /** A title that names a work: not one that is only a kind word (`Specials`), where the era has it (inspectionEra.js `kindWordNoName`). */
 const namesAWork = (title) => !(inspectionEra().kindWordNoName && namesOnlyAKind(title))
@@ -247,7 +255,7 @@ const EXTRA_NOTE_WORD = new RegExp(String.raw`^(?:${CREDIT_LATIN}|${NOTE_LATIN}|
 // it, a stage greeting, a picture drama.
 const TITLE_NOTE = /^(?:recaps?|digest|soundtracks?|osts?|kouhen|zenpen|butai[\s-]*aisatsu|stage[\s-]+greetings?|picture[\s-]+dramas?)$/i
 // An extra's own format word: the one a line carries to name it rather than its parent.
-const OWN_FORMAT_WORD = { OVA: /\b(?:ova|oad|oav)(?:\d{1,2}(?!\.\d))?\b/i, ONA: /\bona(?:\d{1,2}(?!\.\d))?\b/i, SPECIAL: /\b(?:specials?|especial(?:es)?|especiais|sp\d{1,2}(?!\.\d)|tokubetsu[\s._-]*eizou)\b/i }
+const OWN_FORMAT_WORD = { OVA: /\b(?:ova|oad|oav)(?:\d{1,2}(?!\.\d))?\b/i, ONA: /\bona(?:\d{1,2}(?!\.\d))?\b/i, SPECIAL: /\b(?:specials?|especial(?:es)?|especiais|sp\d{1,2}(?!\.\d)|tokubetsu[\s._-]*(?:eizou|hen|bangumi))\b/i }
 // Where a line's work name ends and its episode begins.
 const EPISODE_MARKER = /\s[-–—~]\s*(?:\d|(?=(?:sp\d{1,2}|specials?|ova|oad)\b))|\bS\d{1,2}E\d|\b(?:(?:EP|Episode|Epis[oó]dio)\.?\s*#?|E)\s*\d|\s#\d|\s\d{1,4}(?:v\d+)?(?=\s*(?:[-–—[(]|$))/i
 
@@ -18433,16 +18441,26 @@ export function yearTitledSubfolderExactRunFile (paths, target, wanted) {
   const keys = (wanted || []).map(Number)
   const count = Number(target?.episodes)
   const tYear = Number(target?.year) || 0
-  if (!targetIsExtra(target) || !(count >= 2) || !tYear || keys.length !== 1 || keys[0] < 1 || keys[0] > count) return -1
+  const isExtra = targetIsExtra(target)
+  const isSerial = ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target))
+  if ((!isExtra && !isSerial) || !(count >= 2) || !tYear || keys.length !== 1 || keys[0] < 1 || keys[0] > count) return -1
   const specs = []
   for (const lt of literalTitles(target)) {
-    const m = /^(.+?)\s+((?:19|20)\d{2})\s*$/.exec(String(lt || '').trim())
+    const m = /^(.+?)\s*\(?((?:19|20)\d{2})\)?\s*$/.exec(String(lt || '').trim())
     if (!m) continue
     const yr = Number(m[2])
     const baseKey = foldAlnum(m[1])
-    if (baseKey.length >= 10 && Math.abs(yr - tYear) <= 1) specs.push({ baseKey, yr })
+    if (baseKey.length >= 8 && Math.abs(yr - tYear) <= 1) specs.push({ baseKey, yr })
   }
   if (!specs.length) return -1
+  if (!isExtra) {
+    // For TV/TV_SHORT/ONA, require no related work or competing aliasOwner sharing the same baseKey in the same year.
+    const sameYearRival = relatedOf(target).some((r) => Number(r?.year) === tYear &&
+      titlesOf(r).some((t) => specs.some((sp) => foldAlnum(t).includes(sp.baseKey)))) ||
+      (target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId) && Number(o?.year) === tYear &&
+        specs.some((sp) => String(o?.key || '').split('|')[0] === sp.baseKey))
+    if (sameYearRival) return -1
+  }
   const byDir = new Map()
   for (let i = 0; i < (paths || []).length; i++) {
     const p = String(paths[i] || '')
@@ -18454,26 +18472,65 @@ export function yearTitledSubfolderExactRunFile (paths, target, wanted) {
     byDir.get(dir).push({ i, leaf })
   }
   const matches = []
-  for (const vids of byDir.values()) {
-    if (vids.length !== count) continue
+  for (const [dir, vids] of byDir.entries()) {
+    const dirSeg = dir.split('/').filter(Boolean).at(-1) || ''
+    const dirFold = foldAlnum(dirSeg)
+    const dirYrs = explicitTitleYears(dirSeg)
     for (const { baseKey, yr } of specs) {
-      const byEp = new Map()
-      let ok = true
-      for (const v of vids) {
+      // Shape 1: Subfolder itself states exact `<base>` + `yr` (`(2004) Massugu ni Ikou/01.mkv..05.mkv`).
+      if (vids.length === count && dirFold.includes(baseKey) && dirYrs.length === 1 && dirYrs[0] === yr) {
+        const byEp = new Map()
+        let ok = true
+        for (const v of vids) {
+          const leafYrs = explicitTitleYears(v.leaf)
+          if (leafYrs.some((y) => y !== yr)) { ok = false; break }
+          const bare = bareNumber(v.leaf)
+          const eps = bare != null ? [bare] : episodesFromFileName(v.leaf)
+          if (eps.length !== 1 || eps[0] < 1 || eps[0] > count || byEp.has(eps[0])) { ok = false; break }
+          byEp.set(eps[0], v.i)
+        }
+        if (ok && byEp.size === count) {
+          matches.push(byEp.get(keys[0]))
+          break
+        }
+      }
+      // Shape 2: Exact `1..count` files in a folder carrying `<base>` + exact `yr` (`[C1]Massugu_ni_Ikou_(2004)_-_1.mkv..5.mkv`),
+      // either as all files of the folder or as the exact year-tagged subset beside other-year/unsuffixed files.
+      const taggedVids = vids.filter((v) => {
         const lf = foldAlnum(dropGroupTags(v.leaf.replace(/\.[a-z0-9]{2,4}$/i, ''), target))
         const yrs = explicitTitleYears(v.leaf)
-        if (!lf.includes(baseKey) || !yrs.includes(yr) || yrs.some((y) => y !== yr)) { ok = false; break }
-        const eps = episodesFromFileName(v.leaf)
-        if (eps.length !== 1 || eps[0] < 1 || eps[0] > count || byEp.has(eps[0])) { ok = false; break }
-        byEp.set(eps[0], v.i)
-      }
-      if (ok && byEp.size === count) {
-        matches.push(byEp.get(keys[0]))
-        break
+        return lf.includes(baseKey) && yrs.includes(yr) && !yrs.some((y) => y !== yr)
+      })
+      if (taggedVids.length === count && (vids.length === count || !isExtra)) {
+        const byEp = new Map()
+        let ok = true
+        for (const v of taggedVids) {
+          const eps = episodesFromFileName(v.leaf)
+          if (eps.length !== 1 || eps[0] < 1 || eps[0] > count || byEp.has(eps[0])) { ok = false; break }
+          byEp.set(eps[0], v.i)
+        }
+        if (ok && byEp.size === count) {
+          matches.push(byEp.get(keys[0]))
+          break
+        }
       }
     }
   }
   return matches.length === 1 && Number.isInteger(matches[0]) ? matches[0] : -1
+}
+
+function yearTitledSubfolderExactRun (target, verification, index, paths) {
+  if (!verification || yearTitledSubfolderExactRunFile(paths, target, [Number(target?.nextEpisode)]) !== index) return null
+  const readings = [verification.pathVerification, verification.basenameVerification, verification.contextualVerification].filter(Boolean)
+  const settles = (d) => PARENT_PACK_SETTLES.has(d) || d === 'unproven_work_context_identity' ||
+    d === 'unproven_alias_ownership' || d === 'unproven_unqualified_head' ||
+    d === 'unproven_path_context_identity' || d === 'unproven_title_year'
+  if (![verification, ...readings].every((item) => !(item.conflicts || []).length && (item.uncertainties || []).every(settles))) return null
+  const settle = (r) => r && { ...r, verdict: 'verified', conflicts: [], uncertainties: [],
+    evidence: [...(r.evidence || []), 'year_titled_subfolder_exact_run'] }
+  return { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], yearTitledSubfolderExactRun: true,
+    pathVerification: settle(verification.pathVerification), basenameVerification: settle(verification.basenameVerification),
+    contextualVerification: settle(verification.contextualVerification) }
 }
 
 /**
@@ -18826,6 +18883,331 @@ function standaloneAkaParentheticalExactRun (target, verification, index, paths,
   const settle = (r) => r && { ...r, verdict: 'verified', conflicts: [], uncertainties: [],
     evidence: [...(r.evidence || []), 'standalone_aka_parenthetical_exact_run'] }
   return { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], standaloneAkaParentheticalExactRun: true,
+    pathVerification: settle(verification.pathVerification), basenameVerification: settle(verification.basenameVerification),
+    contextualVerification: settle(verification.contextualVerification) }
+}
+
+/**
+ * R288-2: Exact 1..count contiguous video run whose files glue the episode number directly onto an own literal title
+ * (`[Shomentoppa]Pikaia1.mkv`..`[Shomentoppa]Pikaia13.mkv`), with zero rival aliasOwners and zero related-work ambiguity.
+ */
+export function gluedDigitExactRunFile (paths, target, wanted, candidateTitle = null) {
+  if (!inspectionEra().extraFileProof) return -1
+  const count = Number(target?.episodes)
+  const keys = (wanted || []).map(Number)
+  if (!(count >= 2) || keys.length !== 1 || keys[0] < 1 || keys[0] > count) return -1
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))) return -1
+  const relDiffCountFolds = new Set(
+    relatedOf(target)
+      .filter((r) => !(Number(r?.episodes) === count && formatOf(r) === formatOf(target)))
+      .flatMap(titlesOf).map(foldAlnum).filter(Boolean)
+  )
+  const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((k) => k.length >= 4 && !relDiffCountFolds.has(k)))
+  if (!ownFolds.size) return -1
+  if (candidateTitle) {
+    const cf = foldAlnum(String(candidateTitle))
+    if (![...ownFolds].some((k) => cf.includes(k))) return -1
+  }
+  const vids = []
+  for (let i = 0; i < (paths || []).length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    if (foldersOf(p).some((seg) => bracketClaimsRelatedResidue(seg, target))) return -1
+    const leaf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(leaf.replace(/[_.[\]()]/g, ' '))) continue
+    vids.push({ i, leaf })
+  }
+  if (vids.length !== count) return -1
+  const byEp = new Map()
+  let sharedPrefix = null
+  for (const v of vids) {
+    if (episodesFromFileName(v.leaf).length > 0) return -1
+    const stem = dropGroupTags(v.leaf.replace(/\.[a-z0-9]{2,4}$/i, ''), target)
+      .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').trim()
+    const m = /^(.*?\p{L})0*(\d{1,3})(?:v\d+)?$/iu.exec(stem)
+    if (!m) return -1
+    const prefFold = foldAlnum(m[1])
+    const ep = Number(m[2])
+    if (!ownFolds.has(prefFold) || ep < 1 || ep > count || byEp.has(ep)) return -1
+    if (sharedPrefix === null) sharedPrefix = prefFold
+    else if (sharedPrefix !== prefFold) return -1
+    byEp.set(ep, v.i)
+  }
+  return byEp.size === count && Number.isInteger(byEp.get(keys[0])) ? byEp.get(keys[0]) : -1
+}
+
+function gluedDigitExactRun (target, verification, index, paths, candidateTitle = null) {
+  if (!verification || gluedDigitExactRunFile(paths, target, [Number(target?.nextEpisode)], candidateTitle) !== index) return null
+  const readings = [verification.pathVerification, verification.basenameVerification, verification.contextualVerification].filter(Boolean)
+  const settles = (d) => PARENT_PACK_SETTLES.has(d) || d === 'unproven_work_context_identity' ||
+    d === 'unproven_alias_ownership' || d === 'unproven_unqualified_head' || d === 'unproven_path_context_identity'
+  if (![verification, ...readings].every((item) => !(item.conflicts || []).length && (item.uncertainties || []).every(settles))) return null
+  const settle = (r) => r && { ...r, verdict: 'verified', conflicts: [], uncertainties: [],
+    evidence: [...(r.evidence || []), 'glued_digit_exact_run'] }
+  return { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], gluedDigitExactRun: true,
+    pathVerification: settle(verification.pathVerification), basenameVerification: settle(verification.basenameVerification),
+    contextualVerification: settle(verification.contextualVerification) }
+}
+
+const CO_TITLE_GENERIC = /^(?:season\s*\d+|s\d{1,2}(?:\s*[-~]\s*s?\d{1,2})?|e\d{1,4}(?:\s*[-~]\s*e?\d{1,4})?|batch|complete|full|collection|bd|bdrip|dvd|dvdrip|web|webrip|webdl|raw|raws|eng|engsub|engsubs|sub|subs|subbed|dub|dubbed|dual\s*audio|multi\s*sub|multisub|hevc|avc|x264|x265|h264|h265|10bit|8bit|1080p|720p|480p|2160p|4k|flac|aac|opus|mkv|mp4|ova|ona|oad|special|specials|movie|film|tv|tva|anime|donghua|chinese\s*donghua|kr\s*batch|jpn|eng\s*mtl\s*subs|uncensored|remux|v\d+)$/i
+
+function extractListingCoTitles (rawTitle) {
+  const line = String(rawTitle || '').trim()
+  if (!line) return []
+  const cleaned = line
+    .replace(/^(?:\s*(?:\[[^\]]*\]|【[^】]*】)\s*)+/, '')
+    .replace(/\.(?:mkv|mp4|m4v|avi|webm|ogm|flv|rmvb|wmv)$/i, '')
+    .trim()
+  const rawSegs = []
+  const addSeg = (s) => {
+    const t = String(s || '')
+      .replace(/\[[^\]]*\]|【[^】]*】/g, ' ')
+      .replace(/\((?:19|20)\d\d(?:\s*[-~–]\s*(?:19|20)\d\d)?\)/g, ' ')
+      .replace(/\b(?:1080p|720p|480p|2160p|4k|bdrip|dvdrip|web-?dl|webrip|x264|x265|h\.?264|h\.?265|hevc|10bit|8bit|aac\d*\.?\d*|flac|opus|dual[\s.-]*audio|multi[\s.-]*sub(?:s|title)?|eng[\s.-]*subs?|chinese[\s.-]*donghua|hardsubs?|softsubs?|complete|batch|remux)\b/gi, ' ')
+      .replace(/\s+by\s+[A-Za-z0-9_-]+$/i, '')
+      .replace(/[-–—_\s.]+(?:S\d{1,2}(?:\s*[-~–]\s*S\d{1,2})?(?:E\d{1,4}(?:\s*[-~–]\s*E?\d{1,4})?)?|E\d{1,4}\s*[-~–]\s*E?\d{1,4}|Season\s*\d+(?:\s*[-~–]\s*\d+)?|第\d+季)\b.*$/i, '')
+      .replace(/[._]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/^[-–—:：/\s]+|[-–—:：/\s]+$/g, '')
+      .trim()
+    if (!t || CO_TITLE_GENERIC.test(t)) return
+    const f = foldAlnum(t)
+    const hasCjk = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(t)
+    if (f.length >= 4 || (hasCjk && t.replace(/[\s\p{P}]/gu, '').length >= 2)) {
+      rawSegs.push(t)
+    }
+  }
+  // 0. Leading non-group bilingual slash bracket (`[MY-RAW][Native/Romaji/]`, `[DBD-Raws][ZH/EN/JP]`)
+  const leadBrackets = [...line.matchAll(/^(?:\s*(?:\[[^\]]*\]|【[^】]*】))+/g)]
+  if (leadBrackets.length) {
+    const groups = [...leadBrackets[0][0].matchAll(/\[([^\]]+)\]|【([^】]+)】/g)].map((m) => (m[1] ?? m[2] ?? '').trim())
+    for (let gi = 1; gi < groups.length; gi++) {
+      const g = groups[gi]
+      if (!/[\/／｜|]/.test(g)) continue
+      const parts = g.split(/[\/／｜|]/).map((p) => p.trim()).filter(Boolean)
+      if (parts.length >= 2) {
+        const hasCjk = parts.some((p) => /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(p))
+        const longParts = parts.filter((p) => foldAlnum(p).length >= 6 && !CO_TITLE_GENERIC.test(p))
+        if (hasCjk || longParts.length >= 2) {
+          for (const part of parts) addSeg(part.replace(/\([^)]*\)/g, ' '))
+        }
+      }
+    }
+  }
+  // 1. Pipe-separated (`A | B | C`)
+  if (/\s+\|\s+/.test(cleaned)) {
+    for (const part of cleaned.split(/\s+\|\s+/)) {
+      addSeg(part.replace(/\([^)]*\)/g, ' '))
+      for (const pm of part.matchAll(/\(([^()]{2,})\)/g)) {
+        for (const sub of pm[1].split(/[;；]/)) addSeg(sub)
+      }
+    }
+  }
+  // 2. Slash-separated (`A / B`, fullwidth `A／B`, or unspaced bilingual `Native/Romaji` / `LongTitleA/LongTitleB`)
+  const slashNorm = cleaned.replace(/／/g, ' / ')
+  if (/\s+\/\s+/.test(slashNorm)) {
+    for (const part of slashNorm.split(/\s+\/\s+/)) {
+      addSeg(part.replace(/\([^)]*\)/g, ' '))
+    }
+  } else if (/\//.test(slashNorm)) {
+    const preSlash = slashNorm.replace(/(?:\s+[-–—]\s*\d|\bS\d{1,2}E\d|\b\d{3,4}p\b|\b(?:WEB-?DL|WEBRip|BDRip|DVDRip|HDTV|x26[45]|HEVC|AVC|10bit|FLAC|AAC)\b).*$/i, '').trim()
+    const parts = preSlash.split('/').map((p) => p.trim()).filter(Boolean)
+    if (parts.length >= 2) {
+      const hasCjk = parts.some((p) => /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(p))
+      const noTech = parts.every((p) => !CO_TITLE_GENERIC.test(p) && !/^(?:19|20)\d\d$/.test(p) && !/^\d{1,2}$/.test(p))
+      const longEnough = hasCjk || parts.every((p) => foldAlnum(p).length >= 6)
+      if (noTech && longEnough) {
+        for (const part of parts) addSeg(part.replace(/\([^)]*\)/g, ' '))
+      }
+    }
+  }
+  // 3. Head + parenthesized co-title aside before episode/encode tags (`Head (Alias1; Alias2)`,
+  //    `Head - S01 (Alias1; Alias2)`, `Head.(Alias).S01-S08`). Never a trailing `(Target)` after `S02E04` / `- 04` / `1080p`.
+  const preTag = cleaned.replace(/(?:\s+[-–—]\s*\d|\bS\d{1,2}E\d|\b\d{3,4}p\b|\b(?:WEB-?DL|WEBRip|BDRip|DVDRip|HDTV|x26[45]|HEVC|AVC|10bit|FLAC|AAC)\b).*$/i, '').trim()
+  const parens = [...preTag.matchAll(/\(([^()]{2,})\)/g)]
+  if (parens.length) {
+    const beforeFirst = preTag.slice(0, parens[0].index)
+    addSeg(beforeFirst)
+    for (const pm of parens) {
+      const inner = pm[1].trim()
+      if (/^(?:(?:19|20)\d\d|bd|dvd|web|hd|sd|raw|sub|dub|dual|multi|eng|jpn|chi|kor|v\d|\d{3,4}p|\d+x\d+)/i.test(inner)) continue
+      for (const sub of inner.split(/[;；]/)) addSeg(sub)
+    }
+  }
+  // Deduplicate by folded key
+  const out = []
+  const seen = new Set()
+  for (const s of rawSegs) {
+    const k = foldAlnum(s) || s
+    if (!seen.has(k)) { seen.add(k); out.push(s) }
+  }
+  return out
+}
+
+function listingCoversSeason (rawTitle, season) {
+  const s = String(rawTitle || '').replace(/[._]/g, ' ')
+  for (const m of s.matchAll(/\bS0*(\d{1,2})\s*[-~–+]\s*S?0*(\d{1,2})\b/gi)) {
+    const a = Number(m[1]); const b = Number(m[2])
+    if (a <= season && season <= b) return true
+  }
+  for (const m of s.matchAll(/\b(?:S0*(\d{1,2})(?:E\d{1,4})?|Season\s*0*(\d{1,2})|(\d{1,2})(?:st|nd|rd|th)\s*Season|第\s*0*(\d{1,2})\s*季)\b/gi)) {
+    const n = Number(m[1] || m[2] || m[3] || m[4])
+    if (n === season) return true
+  }
+  return false
+}
+
+/**
+ * R288-3: Listing-declared co-title alias proof.
+ * When a release listing explicitly declares co-titles (`Native | Romaji | English`, `English - S01 (Native; Romaji)`,
+ * `English.(Romaji).E001-E074`, `English / Romaji`) where one co-title unambiguously owns the target (absent from
+ * competing related works) and none names a different related work, files inside that torrent named after another
+ * declared co-title with exact episode/season match are proven.
+ */
+export function listedCoTitleAliasMatch (paths, target, wanted, candidateTitle = null, manifestName = null) {
+  if (!inspectionEra().extraFileProof || !candidateTitle) return -1
+  const keys = (wanted || []).map(Number)
+  if (keys.length !== 1 || !(keys[0] >= 1)) return -1
+  const wantedEp = keys[0]
+  if (targetIsExtra(target)) return -1
+  const candStr = String(candidateTitle || '')
+  if (/\s\+\s/.test(candStr) && !/\bS0*\d{1,2}\s*[-~–+]\s*S?0*\d{1,2}\b/i.test(candStr)) return -1
+  const segs = extractListingCoTitles(candStr)
+  if (segs.length < 2) return -1
+
+  let targetSeason = Number(target?.seasonHint) || Number(benchmarkSeasonHint(target)) || 0
+  const ownLiteralFolds = new Set(literalTitles(target).map(foldAlnum).filter(Boolean))
+  const ownNativeClean = new Set((Array.isArray(target?.nativeTitles) ? target.nativeTitles : []).map((t) => String(t || '').replace(/[\s\p{P}]/gu, '')).filter((t) => t.length >= 2))
+  const ownBaseFolds = new Set(literalTitles(target).map((t) => foldAlnum(stripSeasonWords(t).body)).filter((k) => k.length >= 4))
+  if (!(targetSeason >= 2)) {
+    for (const lt of literalTitles(target)) {
+      const m = /^(.+?)\s+0*(\d{1,2})$/.exec(String(lt || '').trim())
+      if (!m) continue
+      const n = Number(m[2])
+      const base = foldAlnum(m[1])
+      if (n >= 2 && n <= 20 && base.length >= 4) {
+        const hasChainRel = relatedOf(target).some((r) => ['PREQUEL', 'SEQUEL'].includes(r?.relationType) &&
+          titlesOf(r).some((rt) => {
+            const rf = foldAlnum(rt)
+            return rf === base || rf === `${base}${n - 1}` || rf === `${base}${n + 1}`
+          }))
+        if (hasChainRel) {
+          targetSeason = n
+          ownBaseFolds.add(base)
+          break
+        }
+      }
+    }
+  }
+  if (!(targetSeason >= 2)) targetSeason = 1
+  if (targetSeason >= 2) {
+    for (const lt of literalTitles(target)) {
+      const m = /^(.+?)\s+0*(\d{1,2})$/.exec(String(lt || '').trim())
+      if (m && Number(m[2]) === targetSeason) {
+        const base = foldAlnum(m[1])
+        if (base.length >= 4) ownBaseFolds.add(base)
+      }
+    }
+  }
+  const relatedAllFolds = new Set(relatedOf(target).flatMap(titlesOf).map(foldAlnum).filter(Boolean))
+  const relatedUniqueFolds = new Set([...relatedAllFolds].filter((k) => !ownLiteralFolds.has(k) && !ownBaseFolds.has(k)))
+
+  const segMatchesOwnExact = (seg) => {
+    const f = foldAlnum(seg)
+    if (f && ownLiteralFolds.has(f)) return true
+    const nc = seg.replace(/[\s\p{P}]/gu, '')
+    return nc.length >= 2 && ownNativeClean.has(nc)
+  }
+  const segMatchesOwnBase = (seg) => {
+    const f = foldAlnum(stripSeasonWords(seg).body || seg)
+    return !!f && ownBaseFolds.has(f)
+  }
+
+  // Reject if any declared co-title uniquely names a DIFFERENT related work.
+  if (segs.some((seg) => {
+    const f = foldAlnum(seg)
+    return f.length >= 5 && relatedUniqueFolds.has(f)
+  })) return -1
+
+  const hasExactOwn = segs.some(segMatchesOwnExact)
+  const hasBaseWithSeason = targetSeason >= 2 && segs.some(segMatchesOwnBase) && listingCoversSeason(candStr, targetSeason)
+  if (!hasExactOwn && !hasBaseWithSeason) return -1
+
+  // For unsuffixed S1 targets, reject if the matched own title is also a related work's exact title unless listing explicitly states S01/Season 1.
+  if (targetSeason === 1) {
+    const exactOwnSegs = segs.filter(segMatchesOwnExact)
+    const unambiguousOwn = exactOwnSegs.some((seg) => {
+      const f = foldAlnum(seg)
+      return !relatedAllFolds.has(f) || listingCoversSeason(candStr, 1)
+    })
+    if (!unambiguousOwn) return -1
+  }
+  // Guard against unrelated competing aliasOwners unless season >= 2 or year matches.
+  const hasRivalOwner = (target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))
+  if (hasRivalOwner && targetSeason === 1 && !(Number(target?.year) > 0 && explicitTitleYears(candStr).includes(Number(target.year)))) return -1
+
+  const altSegFolds = segs
+    .map((seg) => foldAlnum(seg))
+    .filter((f) => f.length >= 5 && !relatedUniqueFolds.has(f))
+  if (!altSegFolds.length) return -1
+
+  const videoIndexes = []
+  for (let i = 0; i < (paths || []).length; i++) {
+    if (isDeliveryVideoPath(String(paths[i] || ''))) videoIndexes.push(i)
+  }
+  const isSingleEpTarget = Number(target?.episodes) === 1 && wantedEp === 1
+  const matched = []
+  for (const i of videoIndexes) {
+    const p = String(paths[i] || '')
+    const leaf = leafName(p)
+    if (foldersOf(p).some((seg) => bracketClaimsRelatedResidue(seg, target))) continue
+    if (extraMarkedPath(p, target) || unownedWorkKind(leaf, target)) continue
+    if (PACK_EXTRA_JUNK.test(leaf.replace(/[_.[\]()]/g, ' '))) continue
+    const cleanLeaf = dropGroupTags(leaf.replace(/\.[a-z0-9]{2,4}$/i, ''), target).replace(/[_.]/g, ' ').trim()
+    const leafFold = foldAlnum(cleanLeaf)
+    if (!altSegFolds.some((af) => leafFold.startsWith(af))) continue
+
+    // Parse season & episode from path/leaf
+    const seM = /(?:^|[^A-Za-z0-9])S0*(\d{1,2})[ ._-]?E0*(\d{1,4})(?!\d)/i.exec(p.replace(/[_.]/g, ' '))
+    let fileSeason = seM ? Number(seM[1]) : null
+    let fileEp = seM ? Number(seM[2]) : null
+    if (fileSeason == null) {
+      const folderS = /(?:^|\/)(?:S0*(\d{1,2})|Season\s*0*(\d{1,2}))\//i.exec(p)
+      if (folderS) fileSeason = Number(folderS[1] || folderS[2])
+    }
+    if (fileEp == null) {
+      const eps = episodesFromFileName(leaf, { target })
+      if (eps.length === 1) fileEp = eps[0]
+    }
+    if (targetSeason >= 2) {
+      if (fileSeason !== targetSeason || fileEp !== wantedEp) continue
+    } else {
+      if (fileSeason != null && fileSeason !== 1) continue
+      if (isSingleEpTarget) {
+        if (videoIndexes.length > 1 && fileEp !== 1) continue
+      } else if (fileEp !== wantedEp) {
+        continue
+      }
+    }
+    matched.push(i)
+  }
+  return matched.length === 1 ? matched[0] : -1
+}
+
+function listedCoTitleAlias (target, verification, index, paths, candidateTitle = null, manifestName = null, candidateVerification = null, manifestVerification = null) {
+  if (!verification) return null
+  if ((candidateVerification?.conflicts || []).length || (manifestVerification?.conflicts || []).length) return null
+  if (candidateTitle && alternativeNamesOtherWork(candidateTitle, target, null)) return null
+  if (listedCoTitleAliasMatch(paths, target, [Number(target?.nextEpisode)], candidateTitle, manifestName) !== index) return null
+  const readings = [verification.pathVerification, verification.basenameVerification, verification.contextualVerification].filter(Boolean)
+  const settles = (d) => PARENT_PACK_SETTLES.has(d) || d === 'unproven_season_for_unsuffixed_target' ||
+    d === 'unproven_work_context_identity' || d === 'unproven_alias_ownership' ||
+    d === 'unproven_unqualified_head' || d === 'unproven_path_context_identity' ||
+    d === 'unproven_title_qualifier' || d === 'unproven_work_kind'
+  if (![verification, ...readings].every((item) => !(item.conflicts || []).length && (item.uncertainties || []).every(settles))) return null
+  const settle = (r) => r && { ...r, verdict: 'verified', conflicts: [], uncertainties: [],
+    evidence: [...(r.evidence || []), 'listed_co_title_alias'] }
+  return { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], listedCoTitleAlias: true,
     pathVerification: settle(verification.pathVerification), basenameVerification: settle(verification.basenameVerification),
     contextualVerification: settle(verification.contextualVerification) }
 }
@@ -28257,7 +28639,7 @@ export function joinedFileSpan (path, target) {
   // (`Ep03+Ep04`, `E01&E02`); a spaced pair of widths that differ is an installment's number before an episode (`tsuiho 2 - 08`), no run.
   const written = new RegExp(`(?<!\\d)(0*${lo})(\\s*)(?:-|~|–)(\\s*)(0*${hi})(?!\\d)`).exec(leaf)
   const markedJoined = !written && hi - lo <= 12 &&
-    new RegExp(`(?:^|[^A-Za-z0-9])(?:ep\\.?|e)(0*${lo})(?:v\\d{1,2})?\\s*[+&]\\s*(?:ep\\.?|e)(0*${hi})(?:v\\d{1,2})?(?!\\d)`, 'i').exec(leaf)
+    new RegExp(`(?:^|[^A-Za-z0-9])(?:(?:eps?|episodes?)\\.?[\\s._-]*|e)(0*${lo})(?:v\\d{1,2})?\\s*[+&]\\s*(?:(?:eps?|e)\\.?[\\s._-]*)?(0*${hi})(?:v\\d{1,2})?(?!\\d)`, 'i').exec(leaf)
   if (!commaPair && !markedJoined && (!written || ((written[2] || written[3]) && written[1].length !== written[4].length))) return null
   // Nor is an end written shorter than the start (`Boku no Yayoi-san - 01-2`: episode 1's part 2; parity27 row 106320).
   if (written && written[4].length < written[1].length) return null
@@ -28342,7 +28724,7 @@ const ledNumber = (path) => {
 // `仙人部落 - 10 - 星の話の巻.mkv`): tags in front and a stated year or remaster label after the name are set aside.
 // Round 24 (dmhy/Mikan, coordinator 2026-11-11): also a number set off by a space or an `EP` label after the name (`纳米核心 01`, `魁拔 妖侠传
 // EP01.WEB-DL...`), the name keeping one non-Latin character at least (`nativeNumbered` folds and compares it whole).
-const NATIVE_NUMBERED = /^(.*?)[\s　_-]*(?:第\s*0*(\d{1,4})\s*[話话集回]|[#＃]\s*0*(\d{1,4})|[\s_]-[\s_]*0*(\d{1,4})(?=[\s_.[(]|$)|(?<=[^\x00-\x7F])[\s　_]+(?:EP?\s*)?0*(\d{1,4})(?=[\s_.[(]|$)|(?<=[^\x00-\x7F])0(\d{1,3})$)/iu
+const NATIVE_NUMBERED = /^(.*?)[\s　_-]*(?:[:：]?\s*第\s*0*(\d{1,4})\s*[話话集回]|[#＃]\s*0*(\d{1,4})|[\s_]-[\s_]*0*(\d{1,4})(?=[\s_.[(]|$)|(?<=[^\x00-\x7F])[\s　_]+(?:EP?\s*)?0*(\d{1,4})(?=[\s_.[(]|$)|(?<=[^\x00-\x7F])0(\d{1,3})$|(?<=[^\x00-\x7F])[-–—]\s*0*(\d{1,4})(?=[\s_.[(]|$))/iu
 // A name and its number each in brackets, tags around them (`[盲僧压制][艺洲人音像][喜羊羊与灰太狼之羊羊运动会][03][开幕典礼][DVD修复版]`): the bracket
 // just before the number's, when it holds a non-Latin name.
 const NATIVE_BRACKETED = /\[([^\]]*[^\x00-\x7F][^\]]*)\]\s*\[\s*(?:第\s*)?0*(\d{1,4})\s*(?:[話话集回])?\s*\]/u
@@ -28376,7 +28758,7 @@ const nativeNumbered = (path) => {
   const jpDateYear = inspectionEra().extraFileProof && year == null && named.year == null
     ? Number(/(?:^|[\s　])((?:19|20)\d{2})年\d{1,2}月/.exec(trimmedLeaf.slice(match.index + match[0].length))?.[1] || 0) || null
     : null
-  return { key: nativeFold(named.name), year: year ?? named.year ?? jpDateYear, number: Number(match[2] || match[3] || match[4] || match[5] || match[6]) }
+  return { key: nativeFold(named.name), year: year ?? named.year ?? jpDateYear, number: Number(match[2] || match[3] || match[4] || match[5] || match[6] || match[7]) }
 }
 
 /**
@@ -28402,22 +28784,28 @@ export function nativeNumberedFileProof (target, index, paths, nameReadings, len
   const latins = (target?.titles || []).filter((title) => title && !NON_LATIN_NAME.test(String(title))).map((title) => nativeFold(String(title))).filter((key) => key.length >= 6)
   const seasonHintNum = Number(target?.seasonHint)
   const nativeSubsByFull = new Map()
+  const relNativeFolds = new Set(relatedOf(target).flatMap(titlesOf).filter((t) => NON_LATIN_NAME.test(String(t))).map((t) => nativeFold(withoutYear(String(t)).name)).filter(Boolean))
   if (inspectionEra().extraFileProof) {
     for (const rawTitle of (target?.nativeTitles || [])) {
       const cleaned = withoutYear(String(rawTitle || '').trim()).name
       const full = nativeFold(cleaned)
       if (!full || !NON_LATIN_NAME.test(cleaned)) continue
-      const parts = cleaned.split(/[:：\-–—]+/).map((p) => p.trim()).filter(Boolean)
-      if (parts.length >= 2) {
-        const tail = parts.slice(1).join(' ').trim()
-        const tailKey = nativeFold(tail)
-        if (tailKey.length >= 4 && NON_LATIN_NAME.test(tail) && tailKey !== full) {
-          if (!nativeSubsByFull.has(full)) nativeSubsByFull.set(full, new Set())
-          nativeSubsByFull.get(full).add(tailKey)
+      for (const sep of [/[:：\-–—]+/, /之/]) {
+        const parts = cleaned.split(sep).map((p) => p.trim()).filter(Boolean)
+        if (parts.length >= 2) {
+          const tail = parts.slice(1).join(' ').trim()
+          const tailKey = nativeFold(tail)
+          const minLen = sep.source === '之' ? 3 : 4
+          if (tailKey.length >= minLen && NON_LATIN_NAME.test(tail) && tailKey !== full &&
+              ![...relNativeFolds].some((rf) => rf.includes(tailKey))) {
+            if (!nativeSubsByFull.has(full)) nativeSubsByFull.set(full, new Set())
+            nativeSubsByFull.get(full).add(tailKey)
+          }
         }
       }
     }
   }
+  const readingNativeFolds = (nameReadings || []).map((r) => nativeFold(String(r?.title || ''))).filter(Boolean)
   const keyOf = (/** @type {any} */ read, /** @type {string} */ filePath = '') => {
     if (!read?.key || natives.includes(read.key)) return read
     // For season 1 (`!(seasonHint > 1)`), strip a trailing native season-1 marker (`第一季`/`第1季`) and an optional
@@ -28425,20 +28813,30 @@ export function nativeNumberedFileProof (target, index, paths, nameReadings, len
     // (`Peerless Battle Spirit Sr. 01 - 绝世战魂第一季 - 第78集.mkv`).
     const key = !(seasonHintNum > 1) ? read.key.replace(/第[1一]季$/u, '') : read.key
     if (natives.includes(key)) return { ...read, key }
+    // R292-3: Normalize trailing native season counter `第N期`/`第N季` to `N` when an own nativeTitle ends in that exact digit
+    // (`YAT安心！宇宙旅行 第2期` <-> `ＹＡＴ　安心！宇宙旅行 2`).
+    const seasonDigitKey = key.replace(/第(\d{1,2})[期季]$/u, '$1')
+    if (seasonDigitKey !== key && natives.includes(seasonDigitKey)) return { ...read, key: seasonDigitKey }
     const native = natives.find((n) => {
       if (!n || key.length <= n.length || !key.endsWith(n)) return false
       const prefix = key.slice(0, -n.length)
       return latins.includes(prefix) || (!(seasonHintNum > 1) && latins.includes(prefix.replace(/(?:sr|s|season)0*1$/i, '')))
     })
     if (native) return { ...read, key: native }
-    // R213-3: When the direct parent folder names the full native title (`CMFU学院-王子碰碰球/`) and the file
-    // carries its `>= 4`-char post-separator native subtitle (`王子碰碰球_01.mp4`), anchor the file to that native title.
+    // R213-3 & R292-3: When the direct parent folder OR listing names the full native title (`CMFU学院-王子碰碰球/`,
+    // `Three Swordsman - Half Face / 三剑豪之半面人`) and the file carries its unique post-separator native subtitle
+    // (`王子碰碰球_01.mp4`, `半面人：第1话`), anchor the file to that native title.
     if (inspectionEra().extraFileProof && filePath && nativeSubsByFull.size) {
       const segs = String(filePath).split('/').filter(Boolean)
       if (segs.length >= 2) {
         const dirKey = nativeFold(withoutYear(segs[segs.length - 2].replace(LEADING_TAGS, '').trim()).name)
         const subs = nativeSubsByFull.get(dirKey)
         if (subs && subs.has(read.key)) return { ...read, key: dirKey }
+      }
+      for (const [full, subs] of nativeSubsByFull.entries()) {
+        if (subs.has(read.key) && readingNativeFolds.some((rf) => rf.includes(full))) {
+          return { ...read, key: full }
+        }
       }
     }
     return read
@@ -28910,7 +29308,9 @@ const GENERIC_TITLE_WORDS = new Set([
 ])
 
 function normalizeReleaseBrackets (value) {
-  return String(value || '').replace(/[「『]/g, '[').replace(/[」』]/g, ']')
+  return String(value || '')
+    .replace(/[「『]/g, '[').replace(/[」』]/g, ']')
+    .replace(/[\s\u3000._-]+＃\s*(\d{1,4})(?=$|[\s\u3000._\-[(\])])/g, ' #$1')
 }
 const PINYIN_DIGITS = ['yi', 'er', 'san', 'si', 'wu', 'liu', 'qi', 'ba', 'jiu', 'shi']
 /**
@@ -30099,15 +30499,16 @@ function releaseIdentityHeadline (releaseTitle) {
   // Remove complete episode ranges before the general noise stripper consumes only
   // their leading episode and leaves a fake subtitle such as `~13` behind.
   return stripReleaseNoise(normalizeReleaseBrackets(releaseTitle)
-    .replace(/\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv|ogv)$/i, '')
+    .replace(/\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv|ogv|ogm|flv|rmvb)$/i, '')
     .replace(/\(((?:19|20)\d{2})\)/g, '$1')
     // Consume the label together with its delimiter before generic noise
     // stripping removes only the number and leaves a false "Ep-" subtitle.
     .replace(/\s+0*(\d{1,3})\s+Act\s+\d{1,2}\s+Ep\.?\s*0*\1\b/gi, ' ')
-    .replace(/\b(?:(?:EP|Episode|Epis[oó]dio)\.?\s*(?:[-–—]|#)|E\.?\s*[-–—])\s*\d{1,3}\b/gi, ' ')
+    .replace(/\b(?:(?:EP|Episode|Epis[oó]dio)\.?\s*(?:[-–—]|#)\s*\d{1,4}|E\.?\s*[-–—]\s*\d{1,3})\b/gi, ' ')
     // Joined episode markers enumerate one video's episodes. Remove the whole
     // literal token before noise stripping can leave an apparent work subtitle.
     .replace(/\b(S\d{1,2})E\d{1,3}(?:E\d{1,3}|-E?\d{1,3})+\b/gi, '$1')
+    .replace(/(?:^|[\s._-])(?:eps?|episodes?)\.?[\s._-]*\d{1,3}(?:v\d+)?\s*[+&]\s*(?:(?:eps?|e)\.?[\s._-]*)?\d{1,3}(?:v\d+)?(?=$|[\s._\-[(\]])/gi, ' ')
     .replace(/\s+\d{1,3}[-~–—]\d{1,3}(?:v\d+)?(?=\s*(?:[[(]|$|complete\b|batch\b))/gi, ' ')
     .replace(/\s[-–—]\s*\d{1,3}\s*[-~–—]\s*\d{1,3}(?:v\d+)?\b/gi, ' '))
     .replace(/\bv\d+\s*$/i, ' ')
@@ -30116,7 +30517,7 @@ function releaseIdentityHeadline (releaseTitle) {
     .replace(/\bS\d{1,2}(?:E\d{1,3})?\b/gi, ' ')
     .replace(/\b(?:seasons?|saison|stagione|temporada|staffel)\s*\d{1,2}\b/gi, ' ')
     .replace(/\b\d{1,2}(?:st|nd|rd|th)\s+season\b/gi, ' ')
-    .replace(/\b(?:(?:EP|Episode|Epis[oó]dio)\.?\s*#?|E\.?)\s*\d{1,3}\b/gi, ' ')
+    .replace(/\b(?:(?:EP|Episode|Epis[oó]dio)\.?\s*#?\s*\d{1,4}|E\.?\s*\d{1,3})\b/gi, ' ')
     .replace(/\b\d{1,2}x\d{1,3}\b/gi, ' ')
     .replace(/\s[-–—]\s*\d{1,3}(?:v\d+)?\b/gi, ' ')
     .replace(/\b(?:batch|complete(?:\s+(?:series|collection))?|all\s+episodes?)\b/gi, ' ')
@@ -30146,6 +30547,23 @@ function stripExpectedExtraMarker (value, target) {
     return title.replace(/\bona\b/gi, ' ')
   }
   if (format === 'SPECIAL') {
+    if (inspectionEra().extraFileProof &&
+        literalTitles(target).some((lt) => /\btokubetsu[\s._-]*(?:hen|bangumi)\b/i.test(String(lt || '')))) {
+      const tokMatch = literalTitles(target).find((lt) => /\btokubetsu[\s._-]*(?:hen|bangumi)\b/i.test(String(lt || '')))
+      const tokBase = String(tokMatch || '').replace(/\btokubetsu[\s._-]*(?:hen|bangumi)\b/gi, ' ')
+      const tokBaseKey = foldAlnum(tokBase)
+      const rivalSpecial = tokBaseKey.length < 6 ||
+        relatedOf(target).some((rel) => formatOf(rel) === 'SPECIAL' && titlesOf(rel).some((rt) => {
+          const rk = foldAlnum(String(rt || '').replace(/\b(?:(?:the\s+)?specials?|tokubetsu[\s._-]*(?:hen|bangumi|eizou))\b/gi, ' '))
+          return rk === tokBaseKey
+        })) ||
+        (sharedNameIndex().get(ownershipKey(canonicalTitle(tokBase))) || []).some((row) => Number(row?.id) !== Number(target?.anilistId) && formatOf(row) === 'SPECIAL')
+      if (!rivalSpecial) {
+        return title
+          .replace(/\btokubetsu[\s._-]*(?:hen|bangumi)\b/gi, ' special ')
+          .replace(/\b(?:the\s+)?specials\b/gi, ' special ')
+      }
+    }
     return title.replace(/\b(?:(?:the\s+)?specials?|ncop|nced|promo(?:tional)?|trailer|preview)\b/gi, ' ')
   }
   return title
@@ -31637,12 +32055,12 @@ const unownedClosingPeriod = (line, target) => {
 /** Strictly literal episode syntax; parser guesses are not benchmark proof. */
 function numberedFileClaim (title, target) {
   const basename = leafName(title)
-  const match = /^(.*?)\s+0*(\d{1,3})(?:v\d+)?\s*\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv|ogv)$/i.exec(basename)
+  const match = /^(.*?)\s+0*(\d{1,3})(?:v\d+)?\s*\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv|ogv|ogm|flv|rmvb)$/i.exec(basename)
   if (match) return { title: match[1], episode: Number(match[2]) }
   if (!sourceBoundTargets.has(target)) return null
   // A padded filename episode before technical tags is equally literal, but only an exact native-bound work prefix may claim it. Read
   // each entire tag; a hidden sibling subtitle, year or title-owned trailing digit is not noise.
-  const tagged = /^(.*?)\s+(\d{2,3})(?:v\d+)?\s*((?:(?:\[[^\]]*\]|\([^)]*\))\s*)+)\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv|ogv)$/i.exec(basename)
+  const tagged = /^(.*?)\s+(\d{2,3})(?:v\d+)?\s*((?:(?:\[[^\]]*\]|\([^)]*\))\s*)+)\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv|ogv|ogm|flv|rmvb)$/i.exec(basename)
   if (!tagged || !Number(tagged[2])) return null
   const tags = [...tagged[3].matchAll(/\[([^\]]*)\]|\(([^)]*)\)/g)].map(match => match[1] ?? match[2])
   if (!tags.length || tags.some(tag => !isTechnicalBracketContent(tag, target) || /\b(?:19|20)\d{2}\b/.test(tag))) return null
@@ -32107,13 +32525,13 @@ export function statedEpisode (title, target, bare = true) {
   }
   // A complete literal work name followed by "- 05 - Episode Title 1" states episode five. This is a contradiction check even without a
   // native catalog reference: the subtitle's last digit cannot certify episode one instead.
-  const named = /^(.*?)\s[-–—]\s*0*(\d{1,3})(?:v\d+)?\s*[-–—]\s+(?!\d).+\.(?:mkv|mp4|webm|ogm)$/i.exec(line)
+  const named = /^(.*?)\s[-–—]\s*0*(\d{1,3})(?:v\d+)?\s*[-–—]\s+(?!\d).+\.(?:mkv|mp4|webm|ogm|avi|flv|wmv|rmvb)$/i.exec(line)
   if (named && titleEvidence(named[1], target) &&
       (sourceBoundTargets.has(target) || !allowedSearchEpisodes(target).includes(Number(named[2])))) return Number(named[2])
   // `S03E17.5` / `Episode 12.5` / `Episode 0.25` is a fractional/half episode (a recap or stage between two), never the whole number.
-  const sxe = /(?:^|[^A-Za-z0-9])S\d{1,2}E(\d{1,3})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm)\b)))/i.exec(line)
+  const sxe = /(?:^|[^A-Za-z0-9])S\d{1,2}E(\d{1,3})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm|flv|rmvb)\b)))/i.exec(line)
   if (sxe) return Number(sxe[1])
-  const kxe = /(?:^|[^A-Za-z0-9])(?:ONA|OVA|OAD)\d{1,2}E(\d{1,3})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm)\b)))/i.exec(line)
+  const kxe = /(?:^|[^A-Za-z0-9])(?:ONA|OVA|OAD)\d{1,2}E(\d{1,3})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm|flv|rmvb)\b)))/i.exec(line)
   if (kxe && Number(kxe[1]) > 0) return Number(kxe[1])
   const seasonFile = seasonNumberedFileClaim(line)
   if (seasonFile && titleEvidence(seasonFile.title, target)) return seasonFile.episode
@@ -32124,7 +32542,8 @@ export function statedEpisode (title, target, bare = true) {
   // An ordinal is no label's number (`Kyoushitsu e 2nd Season`: the particle, then a season).
   // R122-2: Calendar/era abbreviations (`C.E. 73`, `P.E. 01`) are in-universe years, not `E. 73` episode labels.
   const lineForLabel = inspectionEra().extraFileProof ? line.replace(/\b[A-Za-z]\.E\.\s*\d{1,4}\b/gi, ' ') : line
-  const labelled = /(?:^|[^A-Za-z0-9])(?:(?:EP|Episode|Epis[oó]dio)\.?\s*(?:[-–—]|#)?|E\.?\s*[-–—]?)\s*0*(\d{1,3})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm)\b))|(?:st|nd|rd|th)\b)/i.exec(lineForLabel)
+  const labelledLong = /(?:^|[^A-Za-z0-9])(?:EP|Episode|Epis[oó]dio)\.?\s*(?:[-–—]|#)?\s*0*(\d{1,4})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm|flv|rmvb)\b))|(?:st|nd|rd|th)\b)/i.exec(lineForLabel)
+  const labelled = labelledLong || /(?:^|[^A-Za-z0-9])E\.?\s*[-–—]?\s*0*(\d{1,3})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm|flv|rmvb)\b))|(?:st|nd|rd|th)\b)/i.exec(lineForLabel)
   // A label an own title spells is the title's (`Koroshiya 1 The Animation Episode 0`, `X OVA: Episode 0`): it states no episode.
   if (labelled && !ownLabelNumbers(target).has(Number(labelled[1]))) return Number(labelled[1])
   // Bracketed season-local + absolute dual episode tag (`[01_14]` -> `[01 14]` for S2 ep 1 = abs 14): both numbers must match the target's chain.
@@ -32152,8 +32571,12 @@ export function statedEpisode (title, target, bare = true) {
   // Require a real, positive season on the left. Release groups such as `[0x539]` are common and look superficially like `01x02`;
   // treating their suffix as an episode turns a clean pack into a fabricated contradiction in the independent oracle.
   // R223-4: A literal `<A>x<B>` owned by the target's own title (`3x3 EYES Seima Densetsu`) is part of the title, not SxE.
-  const xNotation = /(?:^|[^A-Za-z0-9])0*(\d{1,2})x0*(\d{1,3})(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm)\b)))/i.exec(line)
-  if (xNotation && Number(xNotation[1]) > 0 && !titleOwnsXNotation(xNotation[1], xNotation[2], target)) return Number(xNotation[2])
+  // R289-1: Unpadded `4x3` / `16x9` inside technical brackets/parens or beside video/source tags is an aspect ratio, not SxE.
+  for (const xNotation of line.matchAll(/(?:^|[^A-Za-z0-9])(0*(\d{1,2}))x(0*(\d{1,3}))(?![0-9]|[.,]\d{1,2}(?![0-9A-Za-z]|\.(?!(?:mkv|mp4|m4v|avi|webm|ogm)\b)))/gi)) {
+    if (isAspectRatioXNotation(line, xNotation.index, xNotation[0].length, xNotation[1], xNotation[3])) continue
+    if (Number(xNotation[2]) > 0 && !titleOwnsXNotation(xNotation[2], xNotation[4], target)) return Number(xNotation[4])
+    break
+  }
   // A torrent file has a real video extension instead of the release-title `[1080p]` delimiter. Accept that shape explicitly; a loose
   // `- 1080` would otherwise turn a resolution suffix into an episode, so the extension is part of the proof. `Show - 3 - 06`: a small
   // number set off by dashes before the episode is a season's, not the episode. Release notes may follow the number (`- 124 VOSTFR HD
@@ -32237,6 +32660,30 @@ function seasonDashPair (line) {
  * `Show 17 (BD 720p)`: a bare number right after a complete target name is its episode. Not
  * when the whole line is itself a name (`Show 2`) that this target or another work answers to.
  */
+/**
+ * R289-3: `<Parent/Prequel Title> [:|-] <Own Full Literal Title>` where `<Own Full Literal Title>` is a unique
+ * >=10-char >=2-word literal title of `target` absent from all related works and rival `aliasOwners`
+ * (`Chainsaw Man - Chainsaw Biyori` for `Chainsaw Biyori` under `PARENT: Chainsaw Man`).
+ */
+function parentPrefixedOwnTitle (head, target) {
+  if (!inspectionEra().extraFileProof || !target || !head) return null
+  const clean = dropGroupTags(spacedLine(head), target).replace(/\.(?:mkv|mp4|avi|webm|m4v|ogm)$/i, '').trim()
+  const parts = clean.split(/\s*(?:[:：]|[-–—])\s+/)
+  if (parts.length < 2) return null
+  const headFold = foldAlnum(parts[0])
+  const tailFold = foldAlnum(parts.slice(1).join(' '))
+  if (headFold.length < 6 || tailFold.length < 10) return null
+  const parents = relatedOf(target).filter((r) => ['PARENT', 'PREQUEL'].includes(r?.relationType) && serialFormat(r))
+  if (!parents.some((p) => titlesOf(p).map(foldAlnum).some((pf) => pf.length >= 6 && (headFold === pf || headFold.startsWith(pf))))) return null
+  const relFolds = relatedTitleList(target).map(foldAlnum).filter(Boolean)
+  const ownerKeys = (target?.aliasOwners || []).filter((w) => Number(w?.id) !== Number(target?.anilistId)).map((w) => String(w?.key || '').split('|')[0]).filter(Boolean)
+  return literalTitles(target).find((lt) => {
+    const lk = foldAlnum(lt)
+    return lk.length >= 10 && latinWords(lt).length >= 2 && tailFold.startsWith(lk) &&
+      !relFolds.some((rf) => rf.includes(lk)) && !ownerKeys.some((ok) => ok.includes(lk))
+  }) || null
+}
+
 function bareNumberClaim (title, target) {
   // `Show 548[VFR-HD]`: a bracket closing the number ends the name as a spaced one does.
   // A closing mark joined to the number (`Duel Masters King! 43-END (TVA 1080p)`, round 25) is set aside as a spaced one is.
@@ -32269,7 +32716,7 @@ function bareNumberClaim (title, target) {
   const words = String(titled?.[3] || '').replace(/[[(].*$/, '')
   const rest = foldAlnum(words)
   const relatedSubtitle = rest.length >= 6 && relatedAny(target, (relation) => titleAny(relation, (title) => foldAlnum(title).includes(rest)))
-  if (titled && target && !relatedSubtitle && !/\s[-–—~]\s*\d|[&+,~]$|[([【][^)\]】]*$/.test(titled[1]) && Number(titled[2]) > 0 && (!(count > 0) || Number(titled[2]) <= count) && titleEvidence(titled[1], target)) {
+  if (titled && target && !relatedSubtitle && !/\s[-–—~]\s*\d|[&+,~]$|[([【][^)\]】]*$/.test(titled[1]) && Number(titled[2]) > 0 && (!(count > 0) || Number(titled[2]) <= count) && (titleEvidence(titled[1], target) || parentPrefixedOwnTitle(titled[1], target))) {
     // Nor when `<Name> N` reads as a name: a season numeral (`Infinite Stratos 2 - World Purge OVA`, `Psycho-Pass 3 - First
     // Inspector`; an episode is padded, `Natsume Yuujinchou 02 - Shigure and the Girl`), the target's or another
     // work's name as spelled (`Digimon Adventure 02 - ...`), a name of the target's ledger or of the shipped catalog index. Nor when the words after the dash are no episode's title:
@@ -32284,7 +32731,9 @@ function bareNumberClaim (title, target) {
     const head = canonicalTitle(titled[1]).base
     const countedFranchise = !/\s0\d*$/.test(work) && !/^\s?v\d/i.test(line.slice(work.length)) && Number(titled[2]) >= 2 && relatedAny(target, (relation) =>
       titleAny(relation, (title) => { const c = canonicalTitle(title); return !!c.numeral && c.base === head }))
-    if (named.numeral || countedFranchise || workOwnershipKeys(allTargetTitles(target)).has(ownershipKey(named)) || competingOwners(target, ownershipKey(named)).length ||
+    const parentPrefixedUnnumberedSeq = inspectionEra().extraFileProof && !!parentPrefixedOwnTitle(titled[1], target) &&
+      !countedFranchise && !relatedAny(target, (r) => ['SEQUEL', 'PREQUEL'].includes(r?.relationType) && titlesOf(r).some((t) => !!canonicalTitle(t).numeral))
+    if ((named.numeral && !parentPrefixedUnnumberedSeq) || countedFranchise || workOwnershipKeys(allTargetTitles(target)).has(ownershipKey(named)) || competingOwners(target, ownershipKey(named)).length ||
         (sharedNameIndex().get(ownershipKey(named)) || []).some((row) => row.id !== Number(target?.anilistId)) ||
         labelled || extrasPhraseOpening(words, target) || [...words.matchAll(WORK_KIND)].some((m) => FORMAT_WORD.test(m[0]) || /\d$/.test(m[0]))) return null
     return { title: titled[1], episode: Number(titled[2]) }
@@ -32342,10 +32791,13 @@ function parentSeasonOrdinalSubtitleExtraMatch (text, target) {
 }
 
 function statedSeasonFromXNotation (title, target = null) {
-  const match = /(?:^|[^A-Za-z0-9])0*(\d{1,2})x0*(\d{1,3})(?![0-9])/i.exec(String(title || ''))
-  if (!match) return null
-  if (target && titleOwnsXNotation(match[1], match[2], target)) return null
-  return Number(match[1])
+  const s = String(title || '')
+  for (const match of s.matchAll(/(?:^|[^A-Za-z0-9])(0*(\d{1,2}))x(0*(\d{1,3}))(?![0-9])/gi)) {
+    if (isAspectRatioXNotation(s, match.index, match[0].length, match[1], match[3])) continue
+    if (target && titleOwnsXNotation(match[2], match[4], target)) return null
+    return Number(match[2])
+  }
+  return null
 }
 
 /**
@@ -33224,7 +33676,18 @@ function extraIdentityUnproven (target, named, { line, episode, alias = '', head
     !(target?.aliasOwners || []).some((owner) => ['OVA', 'SPECIAL', 'ONA'].includes(formatOf(owner)) && Number(owner.year) === ownYear && String(owner.key).split('|')[0] === named.base)) return false
   if (uniqueLongLiteral && extra && [...stated].some((kind) => ['ova', 'ona', 'special'].includes(kind)) &&
     !competingOwners(target, ownershipKey(named), { publishedAt: published }).length) return false
-  if (formattedOnly && !subtitleWithOwnExtraKind) return true
+  // R292-4: A 1-ep MOVIE whose own literal title carries a format word (`Dallos Special`, #10313) when the release
+  // literally spells that full title including its format word and no related work or competing aliasOwner is an
+  // extra/rival sharing that full literal title or that base+format kind.
+  const movieOwnFormatLiteral = inspectionEra().extraFileProof && !extra && formatOf(target) === 'MOVIE' &&
+    formattedOnly && literalTitles(target).includes(alias) && formatKinds(alias).size > 0 &&
+    [...formatKinds(alias)].every((k) => stated.has(k)) && spellsWholeExtraName(line, alias) &&
+    !relatedTitleList(target).some((rt) => foldAlnum(rt) === foldAlnum(alias)) &&
+    !relatedAny(target, (r) => ['OVA', 'SPECIAL', 'ONA'].includes(formatOf(r)) &&
+      titlesOf(r).some((rt) => canonicalTitle(rt).base === named.base && [...formatKinds(alias)].some((k) => formatKinds(rt).has(k)))) &&
+    !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId) &&
+      ['OVA', 'SPECIAL', 'ONA'].includes(formatOf(o)) && String(o?.key || '').split('|')[0] === named.base)
+  if (formattedOnly && !subtitleWithOwnExtraKind && !movieOwnFormatLiteral) return true
   // A film line stating no single episode names the film by its title (`Akira (1988)`), or a
   // package of its parts (`Show (01-04) Batch`) whose files show their own names.
   if (!extra && !Number.isFinite(episode)) return false
@@ -33709,7 +34172,7 @@ function unexplainedNameQualifier (line, target, packaged = false) {
   // Braces hold a release's notes (`{OP & ED Lyrics}`, `{Finale}`), never a name. The target's native title written whole beside its
   // Latin one, up to a bracket, a dash or the end (`Show (<native> THE ANIMATION) - 01`), is its own name too; not one a count or a
   // mark runs on (`(<native> 2)`, `(<native>!)` for `<native>`), a sequel's name.
-  const jpAdultPkg = inspectionEra().extraFileProof ? /[(（[【]\s*(?:18禁アニメ|無修正|アダルトアニメ)\s*[)）\]】]/gu : /$^/
+  const jpAdultPkg = inspectionEra().extraFileProof ? /[(（[【]\s*(?:アニメ|18禁アニメ|無修正|アダルトアニメ)\s*[)）\]】]/gu : /$^/
   const standaloneNativeTilde = inspectionEra().extraFileProof && !relatedOf(target).length &&
     !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))
     ? nativeTitleVariants(target?.nativeTitles)
@@ -33719,9 +34182,18 @@ function unexplainedNameQualifier (line, target, packaged = false) {
       })
       .filter(Boolean)
     : []
-  const s = [...nativeTitleVariants(target?.nativeTitles), ...standaloneNativeTilde].reduce((rest, title) => rest.replace(new RegExp(String.raw`(?<=^|[\s([【/|])` +
-    title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + String.raw`(?=\s*(?:$|[)\]】]|[-–—~/|]))`, 'giu'), ' '),
-  basename.replace(jpAdultPkg, ' ').replace(/^(?:\s*(?:\[[^\]]*\]|【[^】]*】))+/, '').replace(/\{[^{}]*\}/g, ' ').replace(KANA_GLOSS, ''))
+  // R293-1: Japanese/Chinese catalog native titles often insert word spaces (`カラオケ戦士 マイク次郎`)
+  // that uploaders write naturally without spaces (`カラオケ戦士マイク次郎`). Collapse CJK-internal
+  // spaces in catalog titles only (never in the release text, preserving `(りんかん倶楽 部)` guards).
+  const collapsedCatalogNatives = inspectionEra().extraFileProof
+    ? nativeTitleVariants(target?.nativeTitles)
+      .map((t) => String(t || '').replace(/(?<=[^\x00-\x7F])[\s\u3000]+(?=[^\x00-\x7F])/gu, ''))
+      .filter((t, i, arr) => t && arr.indexOf(t) === i)
+    : []
+  const nativeAfterRe = inspectionEra().extraFileProof ? String.raw`(?=\s*(?:$|[)\]】([【]|[-–—~/|]))` : String.raw`(?=\s*(?:$|[)\]】]|[-–—~/|]))`
+  const s = [...nativeTitleVariants(target?.nativeTitles), ...collapsedCatalogNatives, ...standaloneNativeTilde].reduce((rest, title) => rest.replace(new RegExp(String.raw`(?<=^|[\s([【/|])` +
+    title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + nativeAfterRe, 'giu'), ' '),
+  basename.replace(jpAdultPkg, ' ').replace(inspectionEra().extraFileProof ? /(?:全\d{1,3}[話话]|(?:TV)?全集)/gu : /$^/, ' ').replace(/^(?:\s*(?:\[[^\]]*\]|【[^】]*】))+/, '').replace(/\{[^{}]*\}/g, ' ').replace(KANA_GLOSS, ''))
   // One bracket, or several in a row of which only those in native script are read (`Show (2016) (<native> 2) - 05`; Latin ones among
   // several are a group's or copy: `Show [Simuldub] [Funi-DL] - 10`); several after a name that states its episode already are its copy
   // (`Show - S02E09 (BD) (Dual Audio) | Other - 09`).
@@ -33855,8 +34327,19 @@ function unownedNativeQualifier (line, target) {
     return raw.replace(/\s*[～〜~].*$/u, '')
   })
     .filter((group) => HAS_CJK.test(group) && !group.match(CJK_CHAR).every((char) => '合集全话話字幕简繁体體中日英双语語内封外挂嵌原盘盤'.includes(char)))
-  const jpAdultPkg = inspectionEra().extraFileProof ? /[(（[【]\s*(?:18禁アニメ|無修正|アダルトアニメ)\s*[)）\]】]/gu : /$^/
-  const text = [name, ...brackets].join(' ').replace(jpAdultPkg, ' ').replace(KANA_GLOSS, '').replace(/全\d{1,3}[話话]/gu, '')
+  const jpAdultPkg = inspectionEra().extraFileProof ? /[(（[【]\s*(?:アニメ|18禁アニメ|無修正|アダルトアニメ)\s*[)）\]】]/gu : /$^/
+  // R293-1: Leading square-bracketed CJK group/event tags (`[六一快乐][DBD制作组][喜羊羊与灰太狼/Pleasant Goat...]`)
+  // before a bracket containing BOTH an own native title and own Latin title are uploader/group tags, not work qualifiers.
+  const strippedLeadingTags = inspectionEra().extraFileProof && ownNativeFolds.length &&
+    /^\s*(?:\[[^\]]*\]|【[^】]*】){2,}/.test(name) &&
+    ownNativeFolds.some((nf) => fold(name).includes(nf))
+    ? name.replace(/^(?:\s*(?:\[[^\]]*\]|【[^】]*】))+/, (lead) =>
+      lead.replace(/\[([^\]]*)\]|【([^】]*)】/gu, (all, a, b) => {
+        const inner = a ?? b ?? ''
+        return ownNativeFolds.some((nf) => fold(inner).includes(nf)) || own.some((ok) => foldAlnum(inner).includes(ok)) ? all : ' '
+      }))
+    : name
+  const text = [strippedLeadingTags, ...brackets].join(' ').replace(jpAdultPkg, ' ').replace(KANA_GLOSS, '').replace(/(?:全\d{1,3}[話话]|(?:TV)?全集)/gu, '').replace(inspectionEra().extraFileProof ? /[(（]\s*(?:19|20)\d{2}(?:\s*[-–—~]\s*(?:19|20)?\d{2})?\s*[)）]/gu : /$^/, ' ')
   if (!/\p{Script=Latin}{2}/u.test(name) || !(text.match(CJK_CHAR)?.length >= 1)) return false
   const standaloneNativeTilde = inspectionEra().extraFileProof && !relatedOf(target).length &&
     !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))
@@ -33983,7 +34466,14 @@ function unownedClosingMark (line, target, episode = null) {
   if (!run || /^[!?]$/.test(run)) return null
   // Spaced or not, and `×` written for the letter `x` (`Show ×☆☆☆` for `Show x ☆☆☆`), the marks are the title's.
   const marks = (text) => text.normalize('NFKC').replace(/\s+/g, '').replace(/[×✕]/g, 'x')
-  return allTargetTitles(target).some((title) => marks(title).includes(marks(run))) ? null : run
+  if (allTargetTitles(target).some((title) => marks(title).includes(marks(run)))) return null
+  // R290-1: A bilingual `<Romaji> / <Exact Own Native Title!!>` release closing with the exact closing marks
+  // of one of the target's own verbatim `nativeTitles` owns those marks (`#9282`).
+  if (inspectionEra().extraFileProof && (target?.nativeTitles || []).some((nt) => {
+    const m = marks(nt)
+    return m.length >= 4 && m.endsWith(marks(run)) && marks(named).endsWith(m)
+  })) return null
+  return run
 }
 
 /**
@@ -36472,7 +36962,7 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
   } else if (sibling && continuousOnaHead && siblingRelation?.relationType === 'PREQUEL' && ['ONA', 'OVA'].includes(formatOf(siblingRelation)) &&
     siblingCount > 0 && episode > siblingCount) {
     if (!evidence) evidence = { kind: 'continuous_ona_chain', alias: continuousOnaHead }
-  } else if (sibling && isExtra && ['PARENT', 'PREQUEL'].includes(siblingRelation?.relationType) && serialFormat(siblingRelation) && (() => {
+  } else if (sibling && (isExtra || (inspectionEra().extraFileProof && ['ONA', 'TV_SHORT', 'TV'].includes(format))) && ['PARENT', 'PREQUEL'].includes(siblingRelation?.relationType) && serialFormat(siblingRelation) && (() => {
     const clean = dropGroupTags(spacedLine(title), target).replace(/\.(?:mkv|mp4|avi|webm|m4v|ogm)$/i, '')
     const parts = clean.split(/\s*(?:[:：]|[-–—])\s+/)
     const relFolds = relatedTitleList(target).map(foldAlnum).filter(Boolean)
@@ -37083,12 +37573,16 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
       !(inspectionEra().extraFileProof && statedSeason === 1 && sourceBoundTargets.has(target) && target?.anidbAidLearned !== true &&
         relations.length === 1 && relations[0]?.relationType === 'PREQUEL' && Number(relations[0]?.episodes) === 1 &&
         titlesOf(relations[0]).some((pt) => /\b(?:episode|ep\.?)\s*0\b|\bprologue\b/i.test(String(pt || '')))) &&
-      !(isExtra && Number(target?.episodes) === 1 && statedSeason >= 2 && namesOwnKind(title, target) &&
+      !(isExtra && Number(target?.episodes) === 1 && statedSeason >= 1 && namesOwnKind(title, target) &&
         !relations.some((r) => formatOf(r) === formatOf(target)) &&
         !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId) && formatOf(o) === formatOf(target)) && (() => {
           const parents = relations.filter((r) => ['PARENT', 'PREQUEL'].includes(r?.relationType))
           if (parents.length !== 1) return false
           const pid = Number(parents[0].id)
+          if (statedSeason === 1) {
+            return !titlesOf(parents[0]).some((pt) => Number(seasonTokenFromReleaseTitle(pt)) >= 2) &&
+              !(target?.aliasOwners || []).some((o) => Number(o?.id) === pid && /\|[2-9]\|\d+$/.test(String(o?.key || '')))
+          }
           return (target?.aliasOwners || []).some((o) => Number(o?.id) === pid && String(o?.key || '').endsWith(`|${statedSeason}|1`)) ||
             titlesOf(parents[0]).some((pt) => seasonTokenFromReleaseTitle(pt) === statedSeason)
         })())) {
@@ -38083,10 +38577,24 @@ function folderStanding (segment, target, withBase = false) {
   // A folder listing a package's contents (`R2 + R1/`, `S1 & S2/`) leaves them to its files, unless every member it counts
   // or kinds is another installment or another kind of work (`Show 2+OVA/` beside the first season, `Show 2&3/`).
   // (Read before encode brackets go: a title's own year bracket is part of its literal name.)
+  // R293-2: Pure dot/space/underscore-separated technical-spec folders (`SourceUnknow.AVI.720x480.RAW`,
+  // `DVDRip.MKV.640x480.itaSub`) carry only resolution + container/source/codec + language-sub tokens,
+  // never a work name: treat as neutral container folder.
+  const isTechSpecFolder = inspectionEra().extraFileProof && (() => {
+    const toks = String(segment || '').trim().split(/[\s._-]+/).filter(Boolean)
+    if (toks.length < 3) return false
+    const hasRes = toks.some((tk) => /^(?:\d{3,4}x\d{3,4}|\d{3,4}[pi])$/i.test(tk))
+    const hasMedia = toks.some((tk) => /^(?:mkv|mp4|avi|ogm|wmv|rmvb|flv|dvdrip|bdrip|webrip|webdl|hdtv|tvrip|raw|raws|x264|x265|h264|h265|hevc|avc|av1|xvid|divx|sourceunknow(?:n)?)$/i.test(tk))
+    if (!hasRes || !hasMedia) return false
+    return toks.every((tk) =>
+      /^(?:\d{3,4}x\d{3,4}|\d{3,4}[pi]|mkv|mp4|avi|ogm|wmv|rmvb|flv|dvdrip|bdrip|webrip|webdl|hdtv|tvrip|raw|raws|x264|x265|h264|h265|hevc|avc|av1|xvid|divx|aac|flac|ac3|eac3|opus|mp3|10bit|8bit|hi10p?|sourceunknow(?:n)?)$/i.test(tk) ||
+      /^(?:eng|jpn|jap|chi|chs|cht|ita|fre|fra|ger|deu|spa|esp|por|rus|kor|pol|ara|ind|tha|vie|multi|dual|hard|soft|no|raw)?subs?$/i.test(tk) ||
+      isTechnicalBracketContent(tk, target))
+  })()
   const listed = readListing(named, target).listed
   const standing = relatedName || counted || listed === 'other' ? 'other'
     : ownSeason || (titleEvidence(name, target) && (copyOnly || words.every((word) => own.has(word) || GENERIC_TITLE_WORDS.has(word)))) ? 'own'
-      : !words.length || copyOnly || head || listed ? 'neutral' : 'other'
+      : !words.length || copyOnly || isTechSpecFolder || head || listed ? 'neutral' : 'other'
   // A word beyond the target's own names makes the name another work's, unless it is copy or edition vocabulary (`DC`, `Remastered`,
   // `AVI`, `unofficial`) or a spelling of the target's own name (`Konnani` for `Konna ni`) no related work's title carries.
   const related = new Set(relatedTitleList(target).flatMap(titleWords))
@@ -38547,9 +39055,9 @@ const EXPLICIT_SEGMENT_SEASONS_PATTERNS = [
   /\bS0*(\d{1,2})(?=\s*(?:E\d{1,3}|[-–—:]|\b))/gi,
   /\b(?:seasons?|saison|stagione|temporada|staffel)\s*0*(\d{1,2})(?![.,]\d|[A-Za-z0-9])/gi,
   /^\s*(?:seasons?|saison|stagione|temporada|staffel)\s*[-–—:._]\s*0*(\d{1,2})\s*$/gi,
-  /\b0*(\d{1,2})(?:st|nd|rd|th)\s+season\b/gi,
-  /\b0*(\d{1,2})x0*\d{1,3}\b/gi
+  /\b0*(\d{1,2})(?:st|nd|rd|th)\s+season\b/gi
 ]
+const EXPLICIT_SEGMENT_NXN_RE = /\b(0*(\d{1,2}))x(0*\d{1,3})\b/gi
 const EXPLICIT_SEGMENT_SPAN_RE = /\b(?:seasons?|saison|stagione|temporada|staffel)\s*0*(\d{1,2})\s*(?:[-–—+&]|to)\s*(?:(?:seasons?|saison|stagione|temporada|staffel)\s*)?0*(\d{1,2})\b/gi
 
 /**
@@ -38578,6 +39086,10 @@ export function explicitSegmentSeasons (value) {
     for (const match of text.matchAll(pattern)) {
       addSeason(match[1])
     }
+  }
+  for (const match of text.matchAll(EXPLICIT_SEGMENT_NXN_RE)) {
+    if (isAspectRatioXNotation(text, match.index, match[0].length, match[1], match[3])) continue
+    addSeason(match[2])
   }
   // `Season 1 & 2` and `Season 1-2` are one broad container, not a single S01 folder.
   // Expand their literal span before deciding whether a directory makes an ownership claim.
@@ -40729,8 +41241,19 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
   // A pack named by the TVDB season of a long single entry's key (`tvdbSeasonRenamed`: `Inuyasha.S02...` for key 41, TVDB's `S02E14`) is
   // read in the season the target is asked under; the file it delivers still proves the key.
   const candidateVerification = verifyBenchmarkCandidate(target?.tvdbSlot ? { ...candidate, title: tvdbSeasonRenamed(candidate?.title, target) } : candidate, target, verificationOptions)
+  const candProvedOwnNamesS1 = inspectionEra().extraFileProof && candidateVerification &&
+    candidateVerification.statedSeason === 1 && !!candidateVerification.matchedAlias &&
+    !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+    ((candidateVerification.evidence || []).includes('own_names_aside') ||
+      [target?.title, target?.english, target?.displayTitle].filter(Boolean).some((pt) => {
+        const pf = foldAlnum(pt)
+        return pf.length >= 6 && foldAlnum(String(candidate?.title || '')).includes(pf)
+      }))
+  const manifestOpts = candProvedOwnNamesS1
+    ? { ...verificationOptions, ownNamesWhole: true }
+    : verificationOptions
   const manifestVerification = manifestName
-    ? verifyBenchmarkCandidate({ title: target?.tvdbSlot ? tvdbSeasonRenamed(manifestName, target) : manifestName, isPack: true, infoHash: manifestInfoHash || undefined }, target, verificationOptions)
+    ? verifyBenchmarkCandidate({ title: target?.tvdbSlot ? tvdbSeasonRenamed(manifestName, target) : manifestName, isPack: true, infoHash: manifestInfoHash || undefined }, target, manifestOpts)
     : null
   const videoFileCount = videoStats.videoFileCount
   // The complete immutable tree is examined, not merely the selected video. The worker never writes a dangerous file
@@ -41433,12 +41956,16 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         parentBonusOwnEpisodeTitleSeasonDisambiguated(originalTarget, verification, index, paths, candidate?.title) ||
         franchisePackOvaSubfolderExactCountQualifier(originalTarget, verification, index, paths, candidate?.title) ||
         ownLiteralExactCountOnaInMixedBundle(originalTarget, verification, index, paths, candidate?.title) ||
-        mappedSeasonSubfolderTitledAbsOffset(originalTarget, verification, index, paths, candidate?.title))
+        mappedSeasonSubfolderTitledAbsOffset(originalTarget, verification, index, paths, candidate?.title) ||
+        yearTitledSubfolderExactRun(originalTarget, verification, index, paths) ||
+        gluedDigitExactRun(originalTarget, verification, index, paths, candidate?.title) ||
+        listedCoTitleAlias(originalTarget, verification, index, paths, candidate?.title, manifestName, candidateVerification, manifestVerification))
     if (parentPackExtra) verification = parentPackExtra
     if (!multiVideo && verification?.verdict !== 'verified') {
       const svStem = parentSpecialCompiledOwnStemSpecialSingleVideo(originalTarget, verification, index, paths, candidate?.title) ||
         parenGlossCollapsedSeasonPack(originalTarget, verification, index, paths, candidate?.title) ||
-        franchiseSpecialsSubfolderWordBagOwnSubtitle(originalTarget, verification, index, paths, candidate?.title)
+        franchiseSpecialsSubfolderWordBagOwnSubtitle(originalTarget, verification, index, paths, candidate?.title) ||
+        listedCoTitleAlias(originalTarget, verification, index, paths, candidate?.title, manifestName, candidateVerification, manifestVerification)
       if (svStem) verification = svStem
     }
     if (multiVideo && verification?.verdict === 'verified' && !verification.franchiseCollectionSeasonOneRun &&
@@ -46328,28 +46855,32 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
   // 200 OK with `anidb_aid: null` (explicitly unassigned), or an intact un-tampered AnimeTosho receipt for a target with no
   // AniDB ID to compare against — provides no contrary evidence and must not downgrade a delivery that every filename/manifest/
   // selection/safety/hash gate already proved. Transient outages (`timeout_or_aborted`, 5xx, etc.) still block as before.
-  if (!conflicts.length && expectedInfoHash && expectedInfoHash === manifestInfoHash &&
-      ['accepted', 'deselected'].includes(torrentSafety.verdict) && !wholePackFallback && !usedFileIndexHint &&
-      selectedVideo.length > 0 && selectedVideo.every((file) => file.verification?.verdict === 'verified') &&
-      uncertainties.length === 1 && opts.catalogReference?.version === ANIMETOSHO_CATALOG_REFERENCE_VERSION) {
+  const canClearBenignCatalogRef = !conflicts.length && expectedInfoHash && expectedInfoHash === manifestInfoHash &&
+    ['accepted', 'deselected'].includes(torrentSafety.verdict) && !wholePackFallback && !usedFileIndexHint &&
+    selectedVideo.length > 0 && opts.catalogReference?.version === ANIMETOSHO_CATALOG_REFERENCE_VERSION
+  const isBenignCatalogDoubt = (doubt) => {
+    if (!canClearBenignCatalogRef) return false
     const definitiveMissing = opts.catalogReference.status === 'unavailable' && opts.catalogReference.reason === 'http_404'
-    if (uncertainties[0] === 'catalog_reference_unavailable') {
-      if (definitiveMissing || opts.catalogReference.status === 'fetched') {
-        uncertainties.length = 0
-      }
-    } else if (uncertainties[0] === 'catalog_reference_invalid' &&
+    if (doubt === 'catalog_reference_unavailable') {
+      return definitiveMissing || opts.catalogReference.status === 'fetched'
+    }
+    if (doubt === 'catalog_reference_invalid' &&
         !(Number.isSafeInteger(originalTarget?.anidbAid) && originalTarget.anidbAid > 0) &&
         ['TV', 'TV_SHORT', 'ONA', 'OVA', 'MOVIE', 'SPECIAL'].includes(formatOf(originalTarget)) &&
         sameAnimetoshoFeedUrl(opts.catalogReference?.url, animetoshoCatalogReferenceUrl(candidate))) {
-      let intact = definitiveMissing
-      if (!intact && opts.catalogReference.status === 'fetched' && typeof opts.catalogReference.json === 'string') {
+      if (definitiveMissing) return true
+      if (opts.catalogReference.status === 'fetched' && typeof opts.catalogReference.json === 'string') {
         try {
           const row = JSON.parse(opts.catalogReference.json)
-          intact = !!row && !Array.isArray(row) && normalizedInfoHash(row.info_hash) === manifestInfoHash && row.deleted !== true
-        } catch { intact = false }
+          return !!row && !Array.isArray(row) && normalizedInfoHash(row.info_hash) === manifestInfoHash && row.deleted !== true
+        } catch { return false }
       }
-      if (intact) uncertainties.length = 0
     }
+    return false
+  }
+  if (canClearBenignCatalogRef && selectedVideo.every((file) => file.verification?.verdict === 'verified') &&
+      uncertainties.length === 1 && isBenignCatalogDoubt(uncertainties[0])) {
+    uncertainties.length = 0
   }
 
   let verdict = 'ambiguous'
@@ -46363,14 +46894,18 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
   let settled = null
   const file = selectedVideo.length === 1 && !conflicts.length && verdict === 'ambiguous' && expectedInfoHash && manifestInfoHash &&
     !wholePackFallback && !usedFileIndexHint ? selectedVideo[0] : null
+  // R291-1: A benign R81-1 catalog reference (`catalog_reference_invalid` with no target AniDB ID & intact AT receipt, or
+  // HTTP 404 `catalog_reference_unavailable`) must not deadlock `countClosedPack` / `weeklyAiringDoubt` / `multilingual_feature`
+  // from settling the remaining filename/identity doubts.
+  const settleUncertainties = file ? uncertainties.filter((u) => !isBenignCatalogDoubt(u)) : uncertainties
   const readings = file ? [candidateVerification, manifestVerification, file.verification?.pathVerification, file.verification?.basenameVerification].filter(Boolean) : []
   const ownReadings = file ? [file.verification?.pathVerification, file.verification?.basenameVerification].filter(Boolean) : []
   /** @type {Array<[string | null | undefined, any]>} */
   const listing = [[candidate?.title, candidateVerification], [manifestName, manifestVerification]]
   if (file && multiVideo) {
-    if (uncertainties.every((uncertainty) => COUNT_SETTLES.test(uncertainty)) && readings.some((reading) => reading.matchedAlias) &&
+    if (settleUncertainties.length > 0 && settleUncertainties.every((uncertainty) => COUNT_SETTLES.test(uncertainty)) && readings.some((reading) => reading.matchedAlias) &&
       countClosedPack(target, paths, file.path, publishedAt, ownReadings, listing)) settled = 'count'
-  } else if (file && uncertainties.every((uncertainty) => AIRING_SETTLES.test(uncertainty)) && !fileNameNamesOtherWork(file.path, target, ownReadings, listing)) {
+  } else if (file && settleUncertainties.length > 0 && settleUncertainties.every((uncertainty) => AIRING_SETTLES.test(uncertainty)) && !fileNameNamesOtherWork(file.path, target, ownReadings, listing)) {
     const basename = file.path.split('/').pop()
     const stated = [...new Set(readings.map((reading) => reading.statedEpisode).filter((n) => n != null))]
     // A number only the file name's reader finds counts as written two digits wide (`_02_-_Fool's_mate`), never a bare
@@ -46401,17 +46936,17 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
     else if (named.length >= 1 && ownSeason && !targetIsExtra(target) && !lines.some((line) => unownedWorkKind(line, target)) && airing.every((doubt) => !doubt)) settled = 'airing'
     // Out after its week, a number counted on from the prequels (`Show - 26`, the second season's key 2 after 24) places it
     // when nothing else answering to the name holds that number; a line stating the key itself must prove it on its own.
-    else if (named.some((n) => n !== Number(target?.nextEpisode)) && ownSeason && !targetIsExtra(target) && uncertainties.every((uncertainty) => COUNTED_ON_SETTLES.test(uncertainty)) &&
+    else if (named.some((n) => n !== Number(target?.nextEpisode)) && ownSeason && !targetIsExtra(target) && settleUncertainties.every((uncertainty) => COUNTED_ON_SETTLES.test(uncertainty)) &&
       !lines.some((line) => unownedWorkKind(line, target)) && named.every((n, i) => n === Number(target?.nextEpisode)
       ? readingLines.some(([line, reading]) => line && reading?.statedEpisode === n && reading.verdict === 'verified')
       : airing[i] === 'window' && !weeklyAiringDoubt(target, { lines, episode: n, season: seasons[0] ?? null, stating: stating(n) }, publishedAt, { late: true }))) settled = 'counted_on'
-    else if (named.length === 1 && ownSeason && uncertainties.every((uncertainty) => TITLE_SETTLES.test(uncertainty)) &&
+    else if (named.length === 1 && ownSeason && settleUncertainties.every((uncertainty) => TITLE_SETTLES.test(uncertainty)) &&
       [target?.nextEpisode, target?.absoluteEpisode, target?.mappedEpisode].map(Number).includes(named[0]) &&
       !(scene && (scene.sameNumberKey != null || scene.shift === 'merge')) && lines.some((line) => namesOwnEpisodeTitle(line, target))) settled = 'title'
     // A torrent whose name proves the target and its episode, its one video at its root named short by its group (`[Grp] <Long
     // Title> - 08` holding `[Grp] tsuiho - 08.mkv`): a file stating that episode alone (a one-episode work's none) under words the target's
     // own names spell, no related work's, stating no season, kind or other year, is that episode.
-    else if (uncertainties.length === 1 && candidateVerification.verdict === 'verified' && !candidateVerification.isPack && !file.path.includes('/') && ownReadings.every((reading) => reading.statedSeason == null) &&
+    else if (settleUncertainties.length === 1 && candidateVerification.verdict === 'verified' && !candidateVerification.isPack && !file.path.includes('/') && ownReadings.every((reading) => reading.statedSeason == null) &&
       String(episodesFromFileName(basename, { target })) === String(isMultiEpisode(target) ? [candidateVerification.statedEpisode] : []) &&
       ![...maskLiteralTargetTitles(basename.replace(/[_.]/g, ' '), target).matchAll(STATED_SEASON)].length && !unownedWorkKind(basename, target) &&
       explicitTitleYears(basename).every((year) => year === Number(target?.year)) && !fileNameNamesOtherWork(file.path, target, ownReadings, [], { ownOnly: true })) settled = 'named'
@@ -46422,8 +46957,8 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
   if (!settled && file && formatOf(originalTarget) === 'MOVIE' && Number(originalTarget?.episodes || 1) === 1 && Number(originalTarget?.nextEpisode) === 1 &&
     (candidateVerification?.verdict === 'verified' || (candidateVerification?.isPack && candidateVerification?.verdict === 'ambiguous' &&
       candidateVerification?.matchedAlias && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length)) &&
-    !conflicts.length && uncertainties.length === 1 &&
-    uncertainties[0] === 'selected_file_identity_or_episode_unproven') {
+    !conflicts.length && settleUncertainties.length === 1 &&
+    settleUncertainties[0] === 'selected_file_identity_or_episode_unproven') {
     const basename = file.path.split('/').pop() || ''
     const supplementFolder = /^(?:menus?(?:\s*(?:\+|&|and)\s*pvs?)?|pvs?(?:\s*[+&]\s*cms?)?|cms?|promos?|trailers?|teasers?|extras?|bonus(?:\s+features?)?|special\s+features?|(?:nc|ncop|nced|op|ed)(?:\s*[+&]\s*(?:ncop|nced|op|ed))?|图集|圖集|画集|畫集|菜单|菜單|花絮|预告|預告|特典(?:映像)?|映像特典|扫描图?|掃描圖?)$/i
     const otherVideos = paths.filter((p) => p !== file.path && isDeliveryVideoPath(p))
@@ -46603,6 +47138,171 @@ export function verifySeasonalRuntimeFileMapping (candidate, target, manifest, f
  * the production matcher accepted can be independently verified. The benchmark report also
  * exposes "verified availability" (one proven usable candidate) as a separate, weaker fact.
  */
+/**
+ * Conservative, R214-compliant verifier for downloadable external-player-only releases
+ * (`raw_disc` BDMV/DVD-ISO/VIDEO_TS, `archive` `.rar`/`.7z`/`.zip`, and `legacy_container`
+ * `.rmvb`/`.rm`/`.divx`/`.m2v`/`.dat`).
+ *
+ * Called ONLY as a last-resort fallback after ordinary playable verification fails (never
+ * displaces a verified playable `.mkv`/`.mp4`/`.webm` encode). Enforces exact infohash binding,
+ * zero dangerous files (`findDangerousTorrentFiles`), strict candidate/manifest identity with
+ * zero conflicts, volume-restriction checks, and non-video archive guards (no subtitle/OST zips).
+ */
+const EXTERNAL_PLAYER_WAIVABLE_UNCERTAINTIES = new Set([
+  'missing_explicit_episode',
+  'unproven_pack_numbering',
+  'unproven_pack_span',
+  'unproven_stated_numbering'
+])
+
+function singleVolumeRestrictionMismatch (title, target) {
+  const s = String(title || '').replace(/_/g, ' ')
+  if (!s) return false
+  // Multi-volume range or full box (`Vol. 1-4`, `Vol.01~06`, `Complete`, `Box`, `All Rounds`) covers the run.
+  if (/\b(?:vol(?:ume)?\.?\s*0*\d+\s*[-~～]\s*0*\d+|complete|box(?:\s*set)?|all\s+rounds|collection)\b/i.test(s)) return false
+  // Explicit episode range covering target's wanted episode settles coverage (`Vol. 1 Episodes 1-39`).
+  const span = releaseEpisodeSpan(s)
+  const wanted = Number(target?.nextEpisode) || 1
+  const allowed = allowedSearchEpisodes(target)
+  const lo = span?.lo ?? span?.start
+  const hi = span?.hi ?? span?.end
+  if (Number.isFinite(lo) && Number.isFinite(hi) && allowed.some((ep) => ep >= lo && ep <= hi)) return false
+  const m = /\b(?:vol(?:ume)?\.?\s*|disc\s*)0*(\d{1,2})\b/i.exec(s)
+  if (!m) return false
+  const vol = Number(m[1])
+  // Volume 1 guarantees episode 1; any other single volume without an episode range cannot prove episode N.
+  return !(vol === 1 && wanted === 1)
+}
+
+function stripDiscVolumeTag (title) {
+  return String(title || '')
+    .replace(/\b(?:vol(?:ume)?\.?\s*0*\d+(?:\s*[-~～]\s*0*\d+)?|disc\s*0*\d+(?:\s*[-~～]\s*0*\d+)?|(?:episodes?|eps?\.?)\s*0*\d+\s*[-~～]\s*0*\d+)\b/ig, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
+export function verifyExternalPlayerManifest (candidate, target, manifest, opts = {}) {
+  if (!manifest) return null
+  const files = normalizedManifestFiles(manifest)
+  if (!files.length) return null
+  const expectedInfoHash = normalizedInfoHash(candidate?.infoHash)
+  const manifestInfoHash = normalizedInfoHash(manifest?.infoHash)
+  if (!expectedInfoHash || !manifestInfoHash || expectedInfoHash !== manifestInfoHash) return null
+  const paths = manifestPaths(files)
+  // Zero tolerance for executables/scripts/malware anywhere in a raw disc, archive, or legacy torrent.
+  const dangerousFiles = findDangerousTorrentFiles(paths)
+  if (dangerousFiles.length > 0) return null
+
+  const manifestName = String(manifest?.name || '').trim() || null
+  let reason = classifyExternalPlayerRelease({ title: candidate?.title || manifestName || '', files })
+  if (!reason && manifestName && isRawDiscImage(manifestName)) reason = 'raw_disc'
+  if (!reason) return null
+
+  const publishedAt = releasePublishedAt(candidate)
+  const verificationOptions = {
+    manifestName,
+    ...(candidate?.title ? { listingTitle: String(candidate.title) } : {}),
+    ...(publishedAt != null ? { publishedAt } : {}),
+    multiVideo: files.length > 1
+  }
+  let candidateVerification = verifyBenchmarkCandidate(candidate, target, verificationOptions)
+  if (!candidateVerification || (candidateVerification.conflicts || []).length > 0) return null
+  if (!candidateVerification.matchedAlias && reason === 'raw_disc') {
+    const volStripped = stripDiscVolumeTag(candidate?.title)
+    if (volStripped && volStripped !== String(candidate?.title || '').trim()) {
+      const recheck = verifyBenchmarkCandidate({ ...candidate, title: volStripped }, target, verificationOptions)
+      if (recheck && !(recheck.conflicts || []).length && recheck.matchedAlias) candidateVerification = recheck
+    }
+  }
+  if (!candidateVerification.matchedAlias) return null
+  if (!(candidateVerification.uncertainties || []).every((u) => EXTERNAL_PLAYER_WAIVABLE_UNCERTAINTIES.has(u))) return null
+
+  let manifestVerification = manifestName && manifestName !== String(candidate?.title || '').trim()
+    ? verifyBenchmarkCandidate({ title: manifestName, isPack: true, infoHash: manifestInfoHash }, target, verificationOptions)
+    : null
+  if (manifestVerification && (manifestVerification.conflicts || []).length > 0) return null
+  if (manifestVerification && !manifestVerification.matchedAlias && reason === 'raw_disc') {
+    const volStripped = stripDiscVolumeTag(manifestName)
+    if (volStripped && volStripped !== manifestName) {
+      const recheck = verifyBenchmarkCandidate({ title: volStripped, isPack: true, infoHash: manifestInfoHash }, target, verificationOptions)
+      if (recheck && !(recheck.conflicts || []).length && recheck.matchedAlias) manifestVerification = recheck
+    }
+  }
+  if (manifestVerification && !(manifestVerification.uncertainties || []).every((u) => EXTERNAL_PLAYER_WAIVABLE_UNCERTAINTIES.has(u))) return null
+
+  const allowed = allowedSearchEpisodes(target)
+  const wanted = Number(target?.nextEpisode) || 1
+  const singleEpTarget = Number(target?.episodes) === 1 || formatOf(target) === 'MOVIE'
+  let selectedFileIndexes = []
+
+  if (reason === 'legacy_container') {
+    const legacyIndexes = paths.flatMap((p, i) => isLegacyExternalVideoPath(p) && !isJunkExtraTitle(leafName(p)) ? [i] : [])
+    if (!legacyIndexes.length) return null
+    if (singleEpTarget && legacyIndexes.length === 1) {
+      const eps = episodesFromFileName(leafName(paths[legacyIndexes[0]]), { target, allowContentExtras: true })
+      if (eps.length && !eps.some((e) => allowed.includes(e))) return null
+      selectedFileIndexes = [legacyIndexes[0]]
+    } else {
+      selectedFileIndexes = legacyIndexes.filter((i) => {
+        const eps = episodesFromFileName(leafName(paths[i]), { target, allowContentExtras: true })
+        return eps.some((e) => allowed.includes(e))
+      })
+    }
+    if (!selectedFileIndexes.length) return null
+    for (const idx of selectedFileIndexes) {
+      const fileCheck = verifyBenchmarkCandidate({ title: leafName(paths[idx]), isPack: false, pubDate: candidate?.pubDate ?? candidate?.date }, target)
+      if (fileCheck && (fileCheck.conflicts || []).length > 0) return null
+    }
+  } else if (reason === 'archive') {
+    if (isNonVideoArchiveTitle(candidate?.title) || isNonVideoArchiveTitle(manifestName)) return null
+    const archiveIndexes = files.flatMap((f, i) => isArchiveFilePath(paths[i]) && !isNonVideoArchiveTitle(paths[i]) ? [i] : [])
+    if (!archiveIndexes.length) return null
+    const sized = archiveIndexes.map((i) => Number(files[i]?.length)).filter((n) => Number.isFinite(n) && n > 0)
+    const totalBytes = sized.reduce((sum, n) => sum + n, 0)
+    if (sized.length && totalBytes < EXTERNAL_ARCHIVE_MIN_BYTES) return null
+    const numbered = archiveIndexes.map((i) => ({ i, eps: episodesFromFileName(leafName(paths[i]), { target, allowContentExtras: true }) }))
+    if (numbered.some((x) => x.eps.length > 0)) {
+      selectedFileIndexes = numbered.filter((x) => x.eps.some((e) => allowed.includes(e))).map((x) => x.i)
+      if (!selectedFileIndexes.length) return null
+    } else {
+      if (singleVolumeRestrictionMismatch(candidate?.title, target) || singleVolumeRestrictionMismatch(manifestName, target)) return null
+      selectedFileIndexes = archiveIndexes
+    }
+  } else if (reason === 'raw_disc') {
+    if (singleVolumeRestrictionMismatch(candidate?.title, target) || singleVolumeRestrictionMismatch(manifestName, target)) return null
+    selectedFileIndexes = files.map((_, i) => i)
+  }
+
+  if (!selectedFileIndexes.length) return null
+  return {
+    version: BENCHMARK_FILE_VERIFIER_VERSION,
+    verdict: 'verified',
+    externalPlayerOnly: true,
+    externalPlayerReason: reason,
+    expectedInfoHash,
+    manifestInfoHash,
+    infoHashMatches: true,
+    manifestName,
+    fileCount: files.length,
+    videoFileCount: 0,
+    torrentSafety: { verdict: 'accepted', dangerousFiles: [] },
+    selectedFileIndexes,
+    selectedFiles: selectedFileIndexes.map((index) => ({
+      index,
+      path: paths[index],
+      length: files[index]?.length ?? 0,
+      video: false,
+      verification: null
+    })),
+    usedFileIndexHint: false,
+    fileIndexHintStatus: null,
+    candidateVerification,
+    manifestVerification,
+    conflicts: [],
+    uncertainties: []
+  }
+}
+
 export function verifyBenchmarkAccepts (accepted, target) {
   const candidates = (accepted || []).map((candidate) => verifyBenchmarkCandidate(candidate, target))
   const torrent = candidates.filter((candidate) => !candidate.seadex)

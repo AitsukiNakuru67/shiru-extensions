@@ -2421,12 +2421,13 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
       (seasonRun[3] == null || (seasonRun[1] != null && Number(seasonRun[3]) === Number(seasonRun[1])))) {
     return { lo: Number(seasonRun[2]), hi: Number(seasonRun[4]) }
   }
-  // Joined multi-episode files repeating the explicit episode marker on both sides (`Ep03+Ep04`, `E01&E02`, `Ep.05 + Ep.06`):
-  // unambiguous episode span because both numbers carry `Ep`/`E`, bounded to <=12 episodes.
-  const markedJoinedRun = /(?:^|[[(\s_.-])(?:ep\.?|e)(\d{1,4})(?:v\d{1,2})?\s*[+&]\s*(?:ep\.?|e)(\d{1,4})(?:v\d{1,2})?(?=$|[^A-Za-z0-9])/i.exec(t)
-  if (markedJoinedRun && Number(markedJoinedRun[1]) >= 1 && Number(markedJoinedRun[2]) > Number(markedJoinedRun[1]) &&
-      Number(markedJoinedRun[2]) - Number(markedJoinedRun[1]) <= 12) {
-    return { lo: Number(markedJoinedRun[1]), hi: Number(markedJoinedRun[2]) }
+  // Joined multi-episode files with explicit episode label (`Ep03+Ep04`, `E01&E02`, `Eps_01&02`, `Episodes 1 & 2`):
+  // unambiguous episode span because the pair carries an explicit episode marker, bounded to <=12 episodes.
+  const markedJoinedRun = /(?:^|[[(\s_.-])(?:(?:ep\.?|e)(\d{1,4})(?:v\d{1,2})?\s*[+&]\s*(?:ep\.?|e)(\d{1,4})|(?:eps?|episodes?)\.?[\s._-]*(\d{1,4})(?:v\d{1,2})?\s*[+&]\s*(?:(?:eps?|e)\.?[\s._-]*)?(\d{1,4}))(?:v\d{1,2})?(?=$|[^A-Za-z0-9])/i.exec(t)
+  if (markedJoinedRun) {
+    const lo = Number(markedJoinedRun[1] || markedJoinedRun[3])
+    const hi = Number(markedJoinedRun[2] || markedJoinedRun[4])
+    if (lo >= 1 && hi > lo && hi - lo <= 12) return { lo, hi }
   }
   // R267-1: Dual-numbered seasonal(absolute) episode range (`Episodes 01(22) - 04(25)`):
   // both endpoints carry parenthetical absolute numbers whose difference equals the seasonal span (`25 - 22 === 4 - 1`).

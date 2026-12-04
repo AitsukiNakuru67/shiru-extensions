@@ -18,6 +18,7 @@ import { possiblyInaccurateBadge, possiblyInaccurateWhy, possiblyInaccurateTone,
 import { statedReleaseLanguage, LANGUAGE_LABELS } from './matcher/common/modules/anime/releaseLanguage.js'
 import { groupCategory } from './matcher/common/modules/seasonal/grab/knownGroup.js'
 import { isDubOnlyRelease } from './matcher/common/modules/seasonal/grab/viewingFactors.js'
+import { classifyExternalPlayerRelease, isLegacyExternalVideoPath } from './matcher/common/modules/seasonal/grab/releaseQuality.js'
 import { aliveRank } from './matcher/common/modules/seasonal/grab/rankCandidates.js'
 import { setWorkerViewerSettings } from './shims/seasonalSettings.js'
 import {
@@ -152,7 +153,15 @@ async function formatRankRow (r, ctx) {
         cls: possiblyInaccurateTone(r.rejectReason)
       }
     : null
-  const facts = releaseCardFacts(r, { media: ctx.media, episode: ctx.episode, type: cardType, preferredHit: false })
+  const rawExtTitle = r.rawTitle || r.parseObject?.file_name || r.title || ''
+  const inferredExtReason = classifyExternalPlayerRelease({ title: rawExtTitle, parsed: r.parseObject, files: r.files }) ||
+    (isLegacyExternalVideoPath(rawExtTitle) ? 'legacy_container' : null)
+  const externalPlayerOnly = r.externalPlayerOnly === true || r.rawDisc === true || !!inferredExtReason
+  const externalPlayerReason = externalPlayerOnly
+    ? (r.externalPlayerReason || inferredExtReason || (r.rawDisc ? 'raw_disc' : 'external_player_only'))
+    : null
+  const cardRow = externalPlayerOnly ? { ...r, externalPlayerOnly, externalPlayerReason } : r
+  const facts = releaseCardFacts(cardRow, { media: ctx.media, episode: ctx.episode, type: cardType, preferredHit: false })
   const rawGroup = r.parseObject?.release_group && r.parseObject.release_group !== 'No Group' ? r.parseObject.release_group : ''
   const group = facts.groupName || rawGroup || ''
   const parse = r.parseObject ? { ...r.parseObject, file_name: r.parseObject.file_name ?? r.title ?? '' } : null
@@ -160,7 +169,7 @@ async function formatRankRow (r, ctx) {
   const displayName = parse ? await simplifyFilename(search, parse) : (r.title || '')
   const sanitised = parse ? await sanitiseTerms(search, parse) : []
   const terms = parse ? orderedTerms(sanitised, { drop: facts.dropTerm }) : []
-  const labels = releaseCardLabels(r, facts, { type: cardType, reason, preferredHit: false })
+  const labels = releaseCardLabels(cardRow, facts, { type: cardType, reason, preferredHit: false })
   const scoreBreakdown = formatScoreBreakdown(
     { ...r, episodesCovered: modalPackSpan(r, ctx.media) },
     { sortEngine: ctx.engine, settings: ctx.scoreSettings }
@@ -213,6 +222,8 @@ async function formatRankRow (r, ctx) {
     fansub: !!facts.isFansub,
     remake: r.remake === true,
     rawDisc: r.rawDisc === true,
+    externalPlayerOnly,
+    externalPlayerReason,
     superseded: r.superseded === true,
     dub: isDubOnlyRelease(r.title),
     possibleReason: r.possibleMatch ? (r.rejectReason || null) : null,
@@ -694,6 +705,7 @@ export async function formatSeededRankPayload (payload, { media = null, episode 
     if (!Array.isArray(rows) || !rows.length) return []
     const prepared = rows.map((r) => ({
       ...r,
+      rawTitle: r.rawTitle || r.title || '',
       date: r.uploaded ? new Date(r.uploaded) : null,
       undated: !r.uploaded,
       infoHash: r.hash || ''

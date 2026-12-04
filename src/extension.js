@@ -31,6 +31,7 @@ function toTorrentResult (row, trackers = []) {
     remake: row?.remake === true,
     seadex: row?.seadex === true,
     seadexBest: row?.seadexBest === true,
+    ...(row?.externalPlayerOnly === true ? { externalPlayerOnly: true, externalPlayerReason: row?.externalPlayerReason || null } : {}),
     host: String(row?.host || (Array.isArray(row?.source) ? row.source[0] : '') || '')
   }
 }

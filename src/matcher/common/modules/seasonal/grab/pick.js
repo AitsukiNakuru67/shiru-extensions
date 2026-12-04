@@ -1576,21 +1576,23 @@ async function pickRelease (items, target, settings, ledger, seederScrapes) {
        * be taken the moment sections 1–5 claim nothing.
        */
       if (!isIdentifiable({ title: item.title, parsed: parsedForFilter })) {
-        rejected++
-        reasons.raw_disc = (reasons.raw_disc || 0) + 1
-        skips.push({
-          anilistId: target.anilistId,
-          episode: target.nextEpisode,
-          status: 'skipped',
-          reason: 'raw_disc',
-          title: item.title,
-          group: parsedForFilter.releaseGroup,
-          hash: item.infoHash,
-          displayTitle: target.displayTitle,
-          cover: target.cover,
-          updatedAt: Date.now()
-        })
-        continue
+        if (ledger?.allowExternalPlayerFallback !== true) {
+          rejected++
+          reasons.raw_disc = (reasons.raw_disc || 0) + 1
+          skips.push({
+            anilistId: target.anilistId,
+            episode: target.nextEpisode,
+            status: 'skipped',
+            reason: 'raw_disc',
+            title: item.title,
+            group: parsedForFilter.releaseGroup,
+            hash: item.infoHash,
+            displayTitle: target.displayTitle,
+            cover: target.cover,
+            updatedAt: Date.now()
+          })
+          continue
+        }
       }
 
       /**

@@ -8,6 +8,32 @@
 import { isVideoFilePath } from './videoFiles.js'
 import { maskLiteralTargetTitles } from './titleOwnedTokens.js'
 
+const ASPECT_RATIO_TECH_RE = /\b(?:360|480|540|576|720|1080|2160)[pi]?\b|\b(?:4K|DVD(?:Rip)?|BD(?:Rip|Remux)?|Blu-?Ray|WEB(?:-?DL|-?Rip)?|HDTV|SD|HD|HEVC|AVC|x26[45]|H\.?26[45]|Hi10P?|10bit|8bit|FLAC|AAC|AC3|Remux|Dual[\s._-]*Audio|Eng(?:Sub|Dub)|Subbed|Dubbed|HIDIVE|CR|NF|AMZN|OAR|AR|Fullscreen|Widescreen|Ratio)\b/i
+
+/**
+ * Unpadded `4x3` or `16x9` inside technical brackets/parens (`(4x3 1080p HIDIVE ...)`, `[16x9]`)
+ * or directly adjacent to video/source/resolution tags in the same segment is an aspect ratio,
+ * never Season 4 Ep 3 / Season 16 Ep 9.
+ */
+export function isAspectRatioXNotation (text, startIndex, fullLength, rawA, rawB) {
+  if (!((rawA === '4' && rawB === '3') || (rawA === '16' && rawB === '9'))) return false
+  const before = String(text || '').slice(0, startIndex)
+  const after = String(text || '').slice(startIndex + fullLength)
+  let paren = 0
+  let bracket = 0
+  for (let i = 0; i < before.length; i++) {
+    const ch = before[i]
+    if (ch === '(') paren++
+    else if (ch === ')' && paren > 0) paren--
+    else if (ch === '[') bracket++
+    else if (ch === ']' && bracket > 0) bracket--
+  }
+  if (paren > 0 || bracket > 0) return true
+  const segBefore = before.replace(/^.*(?:[([/\\]|\s[-–—]\s)/, '')
+  const segAfter = after.replace(/(?:[([/\\]|\s[-–—]\s).*$/, '')
+  return ASPECT_RATIO_TECH_RE.test(`${segBefore} ${segAfter}`)
+}
+
 /**
  * Explicit episode marker only — `S01E02`, `01x12`, or ` - 02 `. Deliberately strict: it is
  * better to return null than to read a resolution or a year as an episode.
@@ -34,10 +60,14 @@ export function explicitEpisodeFromTitle (sourceTitle) {
   // Extra-kind season/episode stamp (`Golden Kamuy - ONA1E01.mkv`, `Show - OVA1E02.mkv`).
   const kxe = file.match(/(?:^|[^A-Za-z0-9])(?:ONA|OVA|OAD)(\d{1,2})E(\d{1,3})(?![0-9])/i)
   if (kxe && Number(kxe[2]) > 0) return { episode: Number(kxe[2]) }
-  // Death Note-style `01x12` / `1x05` (not codecs like `H.264` / `x264` — those lack the season digits before x).
-  const nxn = file.match(/(?:^|[^A-Za-z0-9])(?<!\d[.,])(\d{1,2})x(\d{1,3})(?![0-9a-z])/i)
-  if (nxn) return { season: Number(nxn[1]), episode: Number(nxn[2]) }
-  const eOnly = file.match(/(?:^|[\s._-])(?:E(?:P(?:isode)?|pis[oó]dio)\.?[\s._-]*(?:#\s*)?|E[\s._-]*)(\d{1,3})(?!\.\d)(?=$|[\s[()._-])/i)
+  // Death Note-style `01x12` / `1x05` (not codecs like `H.264` / `x264`, nor aspect ratios like `(4x3 1080p)`).
+  for (const nxn of file.matchAll(/(?:^|[^A-Za-z0-9])(?<!\d[.,])(\d{1,2})x(\d{1,3})(?![0-9a-z])/gi)) {
+    if (isAspectRatioXNotation(file, nxn.index, nxn[0].length, nxn[1], nxn[2])) continue
+    return { season: Number(nxn[1]), episode: Number(nxn[2]) }
+  }
+  const eLong = file.match(/(?:^|[\s._-])E(?:P(?:isode)?|pis[oó]dio)\.?[\s._-]*(?:#\s*)?(\d{1,4})(?!\.\d)(?=$|[\s[()._-])/i)
+  if (eLong && Number(eLong[1]) > 0) return { episode: Number(eLong[1]) }
+  const eOnly = file.match(/(?:^|[\s._-])E[\s._-]*(\d{1,3})(?!\.\d)(?=$|[\s[()._-])/i)
   if (eOnly) return { episode: Number(eOnly[1]) }
   const dashed = file.match(/\s[-–]\s+(\d{1,3})(?!\.\d)(?:\s*[([.]|\s*$)/)
   if (dashed) return { episode: Number(dashed[1]) }
@@ -91,8 +121,8 @@ export function explicitEpisodesFromTitle (sourceTitle) {
     }
     return dedupeEpisodes(eps)
   }
-  const nxn = file.match(NXN_RUN_RE)
-  if (nxn) {
+  for (const nxn of file.matchAll(new RegExp(NXN_RUN_RE.source, 'gi'))) {
+    if (isAspectRatioXNotation(file, nxn.index, nxn[0].length, nxn[1], nxn[2])) continue
     const eps = [Number(nxn[2])]
     for (const m of String(nxn[3] || '').matchAll(/([-._\s]*)(\d{1,3})/g)) {
       const n = Number(m[2])
@@ -121,6 +151,16 @@ export function explicitEpisodesFromTitle (sourceTitle) {
     const from = Number(commaPair[1])
     const to = Number(commaPair[2])
     if (from >= 1 && to === from + 1) return [from, to]
+  }
+  const epJoined = file.match(/(?:^|[\s._-])(?:eps?|episodes?)\.?[\s._-]*(\d{1,4})(?:v\d{1,2})?\s*[&+]\s*(?:(?:eps?|e)\.?[\s._-]*)?(\d{1,4})(?:v\d{1,2})?(?=$|[\s[()._-])/i)
+  if (epJoined) {
+    const from = Number(epJoined[1])
+    const to = Number(epJoined[2])
+    if (from >= 1 && to > from && to - from <= MAX_RUN_GAP) {
+      const eps = []
+      for (let n = from; n <= to; n++) eps.push(n)
+      return eps
+    }
   }
   const single = explicitEpisodeFromTitle(file)
   return single ? [single.episode] : []

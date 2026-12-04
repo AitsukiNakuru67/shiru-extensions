@@ -72,7 +72,17 @@ export function releaseCardLabels (result, facts, { type = 'default', reason = n
   // "Remake" is Nyaa's word for its uploader-declared flag: someone's re-encode of another group's release, never a remake of the
   // show. The field stays `remake`; every surface says re-encode.
   if (result?.remake) out.push({ text: 're-encode', cls: 'chip-warn' })
-  // A BDMV / ISO / BD50 dump: listed, but not a playable episode encode, and AutoGrab will not take it.
-  if (result?.rawDisc) out.push({ text: 'raw disc', cls: 'chip-bad', title: 'A full disc image, not a playable episode' })
+  // A BDMV / ISO / BD50 dump, archive, or legacy container: downloadable, but only playable in an external player.
+  if (result?.externalPlayerOnly || result?.rawDisc) {
+    const reason = result?.externalPlayerReason || (result?.rawDisc ? 'raw_disc' : null)
+    const text = reason === 'archive' ? 'External player (archive)'
+      : reason === 'legacy_container' ? 'External player only'
+        : 'External player (raw disc)'
+    out.push({
+      text,
+      cls: 'chip-warn',
+      title: 'Downloadable, but requires an external player (e.g. MPV/VLC) to play'
+    })
+  }
   return out
 }

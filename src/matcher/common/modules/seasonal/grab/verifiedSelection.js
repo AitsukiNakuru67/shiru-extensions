@@ -11,14 +11,14 @@ import { groupPreferencesFor, untrustedPolicy } from './filters.js'
 import { isTrusted, trustedGroupsOf } from './listedTrust.js'
 import { findDangerousTorrentFiles } from '../../torrentSafety.js'
 import { compareIdentityPrelude, compareStanding, compareStandingOrder, sortEngineFromSettings } from './sortEngine.js'
-import { detectResolution, resolutionLadder } from './releaseQuality.js'
+import { detectResolution, isRawDiscImage, resolutionLadder } from './releaseQuality.js'
 import { compareReleaseCandidates, toRankCandidate } from './rankCandidates.js'
 import { classifyDeliveryInspection, listedCandidate, listedFilesManifest, nzbFilesInspection } from './candidateInspection.js'
 import { recalledEpisodeHdSource } from './hdSource.js'
 import { nzbVariant } from './nzbVariant.js'
 import { isUsenetIndexer } from './usenetIndexers.js'
 import { releaseIndexFacts } from './releaseIndexSearch.js'
-import { JOINED_FILE_POLICY, namesInstallmentsByPart } from './benchmarkVerifier.js'
+import { JOINED_FILE_POLICY, namesInstallmentsByPart, verifyExternalPlayerManifest } from './benchmarkVerifier.js'
 import { existenceFailOpen } from './existenceFailOpen.js'
 import { releaseEpisodeSpan } from './titleNormalize.js'
 import { episodesFromFileName } from '../../anime/episodeFromName.js'
@@ -845,6 +845,32 @@ export function nativeProvenInspection (inspection) {
 const NATIVE_SETTLED = new Set(['selected_file_identity_or_episode_unproven', 'catalog_reference_invalid', 'catalog_reference_unavailable', 'catalog_reference_ambiguous'])
 
 /**
+ * Fallback verification for a release that cannot play in Shiru's built-in player
+ * (`raw_disc` BDMV/DVD-ISO/VIDEO_TS, `archive` `.rar`/`.7z`/`.zip`, or `legacy_container`
+ * `.rmvb`/`.rm`/`.divx`/`.m2v`/`.dat`), but IS downloadable and playable in an external player
+ * (MPV/VLC). Strictly R214-verified with zero dangerous files; only taken as a last resort
+ * when no playable encode (torrent or Usenet) exists.
+ * @param {any} item
+ * @param {any} target
+ * @param {any} inspection
+ */
+export function externalPlayerInspection (item, target, inspection) {
+  if (!inspection?.manifest || !item || !target) return null
+  const extProof = verifyExternalPlayerManifest(item, target, inspection.manifest)
+  if (!extProof || extProof.verdict !== 'verified' || !extProof.selectedFileIndexes?.length) return null
+  return {
+    ...inspection,
+    verification: extProof,
+    deliverySelectedFileIndexes: extProof.selectedFileIndexes,
+    deliveryWholePackFallback: false,
+    externalPlayerOnly: true,
+    externalPlayerReason: extProof.externalPlayerReason
+  }
+}
+const MAX_EXTERNAL_PLAYER_ATTEMPTS = 3
+const EXTERNAL_REASON_PRIORITY = { legacy_container: 0, archive: 1, raw_disc: 2 }
+
+/**
  * A Usenet post's file check (`nzbDeliveryInspection`) proven by the torrent walk's last resort (`nativeProvenInspection`): the post's
  * files, or Anime Tosho's list of the torrent it posts, are named by the show's native title and a marked number and nothing else
  * doubts them. The same check as for a torrent, now also for posts (held-replay's 42 dead torrents with a post, 11 Nov: 16 posts read
@@ -1009,6 +1035,18 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
         }
       }
     }
+    if (!primary.ok && !primary.nativeFallback && !primary.externalPlayerFallback && deep.externalPlayerFallback) {
+      const offset = primary.attempts?.length || 0
+      return {
+        ...primary,
+        externalPlayerFallback: {
+          ...deep.externalPlayerFallback,
+          attempts: [...(primary.attempts || []), ...(deep.externalPlayerFallback.attempts || [])],
+          finalAttemptIndex: deep.externalPlayerFallback.finalAttemptIndex != null ? offset + deep.externalPlayerFallback.finalAttemptIndex : null,
+          initialResult: primary.initialResult ?? deep.externalPlayerFallback.initialResult ?? null
+        }
+      }
+    }
     return primary
   }
   // N3 (owner 2026-11-05, "Yes, download anyway" / "Yes, server too"; `ledger.existenceFailOpen`): an existence Nyaa could not confirm is taken
@@ -1059,6 +1097,8 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
   let joinedFallback = null
   /** @type {Array<{ result: any, inspection: any, finalAttemptIndex: number, availability: any }>} copies proven only by a native-named file, in walk order */
   const nativeHeld = []
+  /** @type {Array<{ result: any, inspection: any, finalAttemptIndex: number, availability: any, reason: string }>} verified external-player-only fallbacks (raw_disc / archive / legacy_container) */
+  const externalPlayerHeld = []
   // Owner "Seeded single episode" (`ledger.seededSingleOverBatch`): the verified trusted unknown-swarm batch held for a seeded single.
   const seededSingleOverBatch = ledger.seededSingleOverBatch === true
   /** @type {{ result: any, inspection: any, finalAttemptIndex: number } | null} */
@@ -1793,6 +1833,13 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
     // A copy whose only doubt is its native-named file (`nativeProvenInspection`) waits for the end of the walk.
     const nativeProven = attemptReason === 'delivery_unproven' && !privateOnly && !deadSwarm ? nativeProvenInspection(rawInspection) : null
     if (nativeProven) nativeHeld.push({ result, inspection: nativeProven, finalAttemptIndex: attempts.length - 1, availability })
+    // A non-playable format (DVD-ISO, archive, legacy .rmvb/.divx) that failed ordinary playable verification waits as a last-resort external-player fallback.
+    if (!nativeProven && !privateOnly && !deadSwarm && (attemptReason === 'delivery_unproven' || attemptReason === 'contradicted_delivery') && rawInspection?.manifest) {
+      const extIns = externalPlayerInspection(result.item, target, rawInspection)
+      if (extIns) {
+        externalPlayerHeld.push({ result, inspection: extIns, finalAttemptIndex: attempts.length - 1, availability, reason: extIns.externalPlayerReason })
+      }
+    }
     if (attemptReason === 'private_tracker_only') {
       const record = privatelyAvailableRecord({ item: result.item, pick: result.pick, inspection, target })
       if (record && !privatelyAvailable.some(prior => prior.infoHash === record.infoHash)) privatelyAvailable.push(record)
@@ -2048,13 +2095,108 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
     ...(shownReason && !heldBack && !existenceOutage ? { shownReason } : {}),
     ...(heldBack && !heldCounted && !existenceOutage && ledger.uncountedHoldsNoUsenet === true ? { heldUncountedOnly: true } : {}),
     ...(pendingFallback ? { pendingFallback } : {}) }
-  if (!native) return ended
-  const at = native.finalAttemptIndex
-  const counted = native.availability.status === 'measured_live'
-  const nativeAttempts = attempts.slice()
-  nativeAttempts[at] = { ...attempts[at], inspection: native.inspection, decision: counted ? 'accepted' : 'unproven', reason: counted ? 'verified_delivery' : 'availability_unproven' }
-  return { ...ended, nativeFallback: { version: VERIFIED_SELECTION_VERSION, ok: true, reason: counted ? 'verified_delivery' : 'verified_delivery_availability_unknown', result: native.result,
-    inspection: native.inspection, finalAttemptIndex: at, attempts: nativeAttempts, initialResult: firstResult ?? null, terminalResult, continuationReason: ended.reason, sizeBandHold, privatelyAvailable, nativeProven: true } }
+  if (native) {
+    const at = native.finalAttemptIndex
+    const counted = native.availability.status === 'measured_live'
+    const nativeAttempts = attempts.slice()
+    nativeAttempts[at] = { ...attempts[at], inspection: native.inspection, decision: counted ? 'accepted' : 'unproven', reason: counted ? 'verified_delivery' : 'availability_unproven' }
+    return { ...ended, nativeFallback: { version: VERIFIED_SELECTION_VERSION, ok: true, reason: counted ? 'verified_delivery' : 'verified_delivery_availability_unknown', result: native.result,
+      inspection: native.inspection, finalAttemptIndex: at, attempts: nativeAttempts, initialResult: firstResult ?? null, terminalResult, continuationReason: ended.reason, sizeBandHold, privatelyAvailable, nativeProven: true } }
+  }
+  // Last-resort external-player-only fallback (`raw_disc` / `archive` / `legacy_container`):
+  // runs ONLY when no playable encode, nativeFallback, or pendingFallback verified and the walk is not paused on a hold/outage.
+  if (!pendingFallback && !heldBack && !existenceOutage && ledger?.allowExternalPlayerFallback !== false) {
+    const extAttempts = attempts.slice()
+    const extAttempted = new Set(attempted)
+    if (!externalPlayerHeld.some((entry) => entry.availability?.status === 'measured_live')) {
+      const hasUntriedRawDisc = pool.some((item) => {
+        const h = candidateHash(item)
+        return h && !extAttempted.has(h) && isRawDiscImage(item?.title)
+      })
+      if (hasUntriedRawDisc) {
+        const extLedger = { ...ledger, allowExternalPlayerFallback: true, oversizeFallback: true }
+        for (let extTry = 0; extTry < MAX_EXTERNAL_PLAYER_ATTEMPTS; extTry++) {
+          const remaining = pool.filter((item) => {
+            const h = candidateHash(item)
+            return h && !extAttempted.has(h) && isRawDiscImage(item?.title)
+          })
+          if (!remaining.length) break
+          const extPick = await picker(remaining, target, settings, extLedger)
+          if (!extPick?.ok || !extPick.item) break
+          const h = candidateHash(extPick.item)
+          if (!h || extAttempted.has(h)) break
+          extAttempted.add(h)
+          let extExistence = null
+          if (confirmExists) {
+            extExistence = await existenceOf(confirmExists, extPick.item, target)
+            if (nyaaExistenceAttemptOutcome(extExistence)) continue
+          }
+          let extRaw = null
+          try {
+            extRaw = await inspectCandidate(extPick.item, extPick)
+          } catch { continue }
+          if (!extRaw?.manifest) continue
+          const extReceipt = extRaw?.seederScrape || extPick.item?.seederScrape
+          const extAt = availabilityAsOf ? availabilityAsOf(extReceipt) : null
+          const extAvail = await seederAvailability(extPick.item, extReceipt, extRaw?.preparedPayload, Number.isFinite(extAt) ? { asOfMs: extAt } : undefined)
+          const extPrivate = extRaw?.preparedPayload instanceof Uint8Array && privateTrackerOnly(extRaw.preparedPayload)
+          if (extPrivate || extAvail.status === 'measured_zero' || extAvail.status === 'invalid_evidence') continue
+          if (extAvail.status !== 'measured_live' && extPick.item?.seeders === 0) continue
+          const extIns = externalPlayerInspection(extPick.item, target, extRaw)
+          if (!extIns) continue
+          const counted = extAvail.status === 'measured_live'
+          extAttempts.push({
+            result: extPick,
+            inspection: extIns,
+            decision: counted ? 'accepted' : 'unproven',
+            reason: counted ? 'verified_delivery' : 'availability_unproven',
+            availability: extAvail,
+            ...(confirmExists ? { existence: extExistence } : {})
+          })
+          externalPlayerHeld.push({
+            result: extPick,
+            inspection: extIns,
+            finalAttemptIndex: extAttempts.length - 1,
+            availability: extAvail,
+            reason: extIns.externalPlayerReason
+          })
+          if (counted) break
+        }
+      }
+    }
+    const extOrder = (entry) => (entry.availability?.status === 'measured_live' ? 0 : 10) + (EXTERNAL_REASON_PRIORITY[entry.reason] ?? 5)
+    const standingExt = externalPlayerHeld
+      .filter((entry) => ['measured_live', 'unmeasured', 'measurement_missing', 'scrape_failed'].includes(entry.availability?.status))
+      .sort((a, b) => extOrder(a) - extOrder(b))
+    const bestExt = standingExt[0] || null
+    if (bestExt) {
+      const at = bestExt.finalAttemptIndex
+      const counted = bestExt.availability.status === 'measured_live'
+      if (at < attempts.length) {
+        extAttempts[at] = { ...attempts[at], inspection: bestExt.inspection, decision: counted ? 'accepted' : 'unproven', reason: counted ? 'verified_delivery' : 'availability_unproven' }
+      }
+      return {
+        ...ended,
+        externalPlayerFallback: {
+          version: VERIFIED_SELECTION_VERSION,
+          ok: true,
+          reason: counted ? 'verified_delivery' : 'verified_delivery_availability_unknown',
+          result: bestExt.result,
+          inspection: bestExt.inspection,
+          finalAttemptIndex: at,
+          attempts: extAttempts,
+          initialResult: firstResult ?? null,
+          terminalResult,
+          continuationReason: ended.reason,
+          sizeBandHold,
+          privatelyAvailable,
+          externalPlayerOnly: true,
+          externalPlayerReason: bestExt.reason
+        }
+      }
+    }
+  }
+  return ended
 }
 
 /**

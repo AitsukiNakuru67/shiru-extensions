@@ -259,7 +259,72 @@ export function isRawDiscImage (title, parsed = null) {
   // (`[15BDBD66]`, `[E8BFBD25]`) is a checksum, not a disc: a bracket and four hex digits
   // right before it make it the tail of a bracketed eight-digit checksum (`BD50BD25` stays a disc).
   if (/(?<![[(][0-9A-F]{4})BD(?:25|50|66|100)\b/.test(hay)) return true
-  return /\b(?:BDMV|BDISO|DVDISO|ISO|VIDEO_TS|AVCHD)\b/.test(hay) || /\.ISO\b/.test(hay)
+  return /\b(?:BDMV|BD[_-]?ISO|DVD[_-]?ISO|ISO|VIDEO_TS|AVCHD)\b/.test(hay) || /\.ISO\b/.test(hay)
+}
+
+/** Minimum aggregate archive payload size (15 MiB) to distinguish real video archives from subtitle/script/OST zips. */
+export const EXTERNAL_ARCHIVE_MIN_BYTES = 15 * 1024 * 1024
+
+const RAW_DISC_FILE_PATH = /(?:^|\/)(?:bdmv|video_ts|certificate)\/|\.(?:iso|img|mdf|nrg|bdmv|mpls|clpi|ifo|bup)$/i
+const LEGACY_EXTERNAL_VIDEO_PATH = /\.(?:rmvb|rm|m2v|divx|dat|f4v|tp|trp|mts|nsv|vcd|svcd|bik|ivf)$/i
+const ARCHIVE_FILE_PATH = /\.(?:rar|7z|zip|tar|tgz|r\d{2})$|\.tar\.(?:gz|bz2|xz|zst)$/i
+const NON_VIDEO_ARCHIVE_SUFFIX = /\b(?:subs?|subtitles?|scripts?|fonts?|chapters?|ost|soundtrack|music|cd\s*\d*|scans?|booklet|artbook|manga|novel|drama\s*cd|vost)\b[^/]*\.(?:rar|7z|zip|tar|tgz|r\d{2})$/i
+const NON_VIDEO_ARCHIVE_TITLE = /\b(?:subs?\s*(?:only|pack|v\d+)?|subtitles?\s*(?:only|pack)?|scripts?|fonts?|chapters?|ost|original\s+soundtrack|soundtrack|character\s+song|drama\s*cd|scans?|booklet|artbook|manga|light\s*novel)\b/i
+const EXPLICIT_VIDEO_ARCHIVE_HINT = /\b(?:rmvb|rm|mkv|mp4|avi|ogm|flv|wmv|divx|xvid|dvdrip|bdrip|webrip|hdtv|tvrip|raws?|480p|576p|720p|1080p|x26[45]|h\.?26[45]|hevc|avc)\b/i
+
+/** Whether a manifest path belongs to a raw Blu-ray / DVD disc tree or disc image. */
+export function isRawDiscFilePath (path) {
+  return RAW_DISC_FILE_PATH.test(String(path || '').replace(/\\/g, '/'))
+}
+
+/** Whether a manifest path is a legacy / non-browser video container playable in external players (MPV/VLC). */
+export function isLegacyExternalVideoPath (path) {
+  return LEGACY_EXTERNAL_VIDEO_PATH.test(String(path || '').trim())
+}
+
+/** Whether a manifest path is an archive container (`.rar`, `.7z`, `.zip`, `.tar`, split `.r00`). */
+export function isArchiveFilePath (path) {
+  return ARCHIVE_FILE_PATH.test(String(path || '').trim())
+}
+
+/**
+ * Guard against subtitle-only / OST / scan / booklet archives (`[Moozzi2] ... Subs v2.zip`):
+ * an archive whose title or filename names non-video material (without an explicit video-source
+ * release framing) must never be delivered as an episode archive.
+ */
+export function isNonVideoArchiveTitle (text) {
+  const s = String(text || '').trim()
+  if (!s) return false
+  if (NON_VIDEO_ARCHIVE_SUFFIX.test(s)) return true
+  return NON_VIDEO_ARCHIVE_TITLE.test(s) && !EXPLICIT_VIDEO_ARCHIVE_HINT.test(s)
+}
+
+/**
+ * Classify a release that cannot play in Shiru's built-in player but CAN be downloaded and opened in
+ * an external player (MPV/VLC/MPC-HC) or extracted:
+ *   - `'raw_disc'`: BDMV / VIDEO_TS / ISO / BD25 / BD50 / DVD_ISO disc dumps
+ *   - `'legacy_container'`: `.rmvb`, `.rm`, `.divx`, `.m2v`, `.dat`, `.f4v`, etc.
+ *   - `'archive'`: `.rar` / `.7z` / `.zip` video archives (never subtitle/OST/scan packs)
+ * Returns `null` if the release does not match any external-player fallback category.
+ *
+ * @param {{ title?: string, parsed?: any, files?: Array<{ path?: string, name?: string, length?: number, size?: number }> }} input
+ * @returns {'raw_disc' | 'legacy_container' | 'archive' | null}
+ */
+export function classifyExternalPlayerRelease ({ title = '', parsed = null, files = [] } = {}) {
+  const list = Array.isArray(files) ? files : []
+  const paths = list.map((f) => String(f?.path || f?.name || '').replace(/\\/g, '/')).filter(Boolean)
+  if (isRawDiscImage(title, parsed) || paths.some(isRawDiscFilePath)) return 'raw_disc'
+  if (paths.some(isLegacyExternalVideoPath)) return 'legacy_container'
+  const archiveFiles = list.filter((f) => {
+    const p = String(f?.path || f?.name || '').replace(/\\/g, '/')
+    return isArchiveFilePath(p) && !isNonVideoArchiveTitle(p)
+  })
+  if (archiveFiles.length && !isNonVideoArchiveTitle(title)) {
+    const sized = archiveFiles.map((f) => Number(f?.length ?? f?.size)).filter((n) => Number.isFinite(n) && n > 0)
+    const totalBytes = sized.reduce((sum, n) => sum + n, 0)
+    if (!sized.length || totalBytes >= EXTERNAL_ARCHIVE_MIN_BYTES) return 'archive'
+  }
+  return null
 }
 
 /**
