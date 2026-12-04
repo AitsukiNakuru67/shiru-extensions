@@ -80,7 +80,7 @@ export function explicitEpisodeFromTitle (sourceTitle) {
  * first number makes the second episode of every pair invisible — and an unfindable
  * episode is what makes the caller fall back to downloading the entire season.
  */
-const SXE_RUN_RE = /(?:^|[^A-Za-z0-9])S(\d{1,2})EP?(\d{1,3})((?:[-._\s]*EP?\d{1,3}|-\d{1,3})*)(?![0-9])/i
+const SXE_RUN_RE = /(?:^|[^A-Za-z0-9])S(\d{1,2})EP?(\d{1,3})((?:[-._\s+&]*(?:S\d{1,2})?EP?\d{1,3}|[-+&]\d{1,3})*)(?![0-9])/i
 
 /** `01x12` / `01x12-13` style (same season×episode family as Death Note rips). */
 const NXN_RUN_RE = /(?:^|[^A-Za-z0-9])(?<!\d[.,])(\d{1,2})x(\d{1,3})((?:[-._\s]*\d{1,3})*)(?![0-9a-z])/i
@@ -88,8 +88,8 @@ const NXN_RUN_RE = /(?:^|[^A-Za-z0-9])(?<!\d[.,])(\d{1,2})x(\d{1,3})((?:[-._\s]*
 /** Dashed range with no season marker: `Show - 02-03 [1080p]`. */
 const DASHED_RUN_RE = /\s[-–]\s+(\d{1,3})\s*[-–]\s*(\d{1,3})(?!\.\d)(?:\s*[([.]|\s*$)/
 
-/** Dashed equal-width consecutive comma pair: `Show - 01, 02 (1080p)` / `Show - 05, 06 END (1080p)`. */
-const DASHED_COMMA_PAIR_RE = /\s[-–]\s+(\d{1,3}),\s*(\d{1,3})(?!\.\d)(?:\s+(?:END|FIN))?(?:\s*[([.]|\s*$)/i
+/** Dashed equal-width consecutive comma/plus/amp pair: `Show - 01, 02 (1080p)` / `Show - 17+18 [720p]`. */
+const DASHED_COMMA_PAIR_RE = /\s[-–]\s+(\d{1,3})(?:,\s*|\s*[+&]\s*)(\d{1,3})(?!\.\d)(?:\s+(?:END|FIN))?(?:\s*[([.]|\s*$)/i
 
 /** Furthest a single file's episode run is believed to reach. */
 const MAX_RUN_GAP = 12
@@ -108,9 +108,11 @@ export function explicitEpisodesFromTitle (sourceTitle) {
   const file = String(sourceTitle || '').replace(/(^|[\\/])\s*\[0x[0-9a-f]+\]/gi, '$1 ')
   const run = file.match(SXE_RUN_RE)
   if (run) {
+    const baseSeason = Number(run[1])
     const eps = [Number(run[2])]
-    for (const m of String(run[3] || '').matchAll(/([-._\s]*(?:EP?)?)(\d{1,3})/gi)) {
-      const n = Number(m[2])
+    for (const m of String(run[3] || '').matchAll(/([-._\s+&]*)(?:S(\d{1,2}))?(?:EP?)?(\d{1,3})/gi)) {
+      if (m[2] != null && Number(m[2]) !== baseSeason) break
+      const n = Number(m[3])
       // A continuation has to read as the next episode. Without this, `S01E02-720p`
       // hands back episode 720 — the resolution, wearing the range's clothes.
       if (!Number.isFinite(n) || n <= eps[eps.length - 1] || n - eps[eps.length - 1] > MAX_RUN_GAP) break
