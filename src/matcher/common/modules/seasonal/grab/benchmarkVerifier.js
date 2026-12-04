@@ -47214,8 +47214,15 @@ export function verifyExternalPlayerManifest (candidate, target, manifest, opts 
       if (recheck && !(recheck.conflicts || []).length && recheck.matchedAlias) candidateVerification = recheck
     }
   }
+  const standaloneOvaWaiver = reason === 'raw_disc' &&
+    ['OVA', 'ONA'].includes(formatOf(target)) &&
+    relatedOf(target).length === 0 &&
+    !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))
+  const isWaivableExtUncertainty = (u) =>
+    EXTERNAL_PLAYER_WAIVABLE_UNCERTAINTIES.has(u) ||
+    (standaloneOvaWaiver && u === 'unproven_extra_identity')
   if (!candidateVerification.matchedAlias) return null
-  if (!(candidateVerification.uncertainties || []).every((u) => EXTERNAL_PLAYER_WAIVABLE_UNCERTAINTIES.has(u))) return null
+  if (!(candidateVerification.uncertainties || []).every(isWaivableExtUncertainty)) return null
 
   let manifestVerification = manifestName && manifestName !== String(candidate?.title || '').trim()
     ? verifyBenchmarkCandidate({ title: manifestName, isPack: true, infoHash: manifestInfoHash }, target, verificationOptions)
@@ -47228,7 +47235,7 @@ export function verifyExternalPlayerManifest (candidate, target, manifest, opts 
       if (recheck && !(recheck.conflicts || []).length && recheck.matchedAlias) manifestVerification = recheck
     }
   }
-  if (manifestVerification && !(manifestVerification.uncertainties || []).every((u) => EXTERNAL_PLAYER_WAIVABLE_UNCERTAINTIES.has(u))) return null
+  if (manifestVerification && !(manifestVerification.uncertainties || []).every(isWaivableExtUncertainty)) return null
 
   const allowed = allowedSearchEpisodes(target)
   const wanted = Number(target?.nextEpisode) || 1
