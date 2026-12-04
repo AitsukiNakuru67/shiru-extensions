@@ -199,7 +199,7 @@ const JUNK_EXTRA_RE =
  * episodes; kept — and preferred — when the AniList target is itself an extra.
  */
 const CONTENT_EXTRA_TOKEN_RE =
-  /(?:^|[\s[(_.-])(?:OVAs?|OADs?|ONAs?|Specials?|SPs?)(?:\s*[-#]?\s*\d+)?(?:$|[\s\])_.-]|(?<=\d)[[(])/i
+  /(?:^|[\s[(_.-])(?:OVAs?|OADs?|ONAs?|Specials?|Especial(?:es)?|Especiais|SPs?)(?:\s*[-#]?\s*\d+)?(?:$|[\s\])_.-]|(?<=\d)[[(])/i
 
 const JUNK_SAMPLE_RE = /(?:^|[\\/])(?:[^\\/]*\s)?samples?(?:[\\/]|\s*[-_.]\s*\d)/i
 const junkExtraCache = new Map()
@@ -501,7 +501,7 @@ function computeEpisodesCore (base, full, allowContentExtras) {
   if (allowContentExtras) {
     // The count may also be glued to its kind word (`- OVA1`, `- SP01`, `_-_Special1[CRC]`, `S01OVA02-Title`); `SP` is
     // the specials' short form. A resolution right after the word (`OVA 720p`) is no count: the number must end there.
-    const afterOva = base.match(/(?:^|[^A-Za-z0-9]|S\d{1,2})(?:OVAs?|OADs?|Specials?|SPs?)(?:[.\s_-]*E?|(?=\d))(\d{1,3})(?:v\d+)?(?![0-9A-Za-z])/i)
+    const afterOva = base.match(/(?:^|[^A-Za-z0-9]|S\d{1,2})(?:OVAs?|OADs?|Specials?|Especial(?:es)?|Especiais|SPs?)(?:[.\s_-]*E?|(?=\d))(\d{1,3})(?:v\d+)?(?![0-9A-Za-z])/i)
     if (afterOva) {
       const n = Number(afterOva[1])
       if (Number.isFinite(n) && n > 0) return [n]
