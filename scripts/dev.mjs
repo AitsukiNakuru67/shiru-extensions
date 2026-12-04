@@ -8,6 +8,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { context } from 'esbuild'
+import { resolveAriCommon, syncMatcherFiles } from './sync-matcher.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const MATCHER_COMMON = path.join(ROOT, 'src/matcher/common')
@@ -68,6 +69,25 @@ const ctx = await context({
   keepNames: true,
   plugins: [workerShimsPlugin]
 })
+
+const ariCommon = resolveAriCommon()
+if (ariCommon) {
+  const initial = syncMatcherFiles(ariCommon)
+  if (initial.length) console.log(`[dev] synced ${initial.length} matcher file(s) from ${ariCommon}`)
+  let timer = null
+  fs.watch(ariCommon, { recursive: true }, () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      try {
+        const changed = syncMatcherFiles(ariCommon)
+        if (changed.length) console.log(`[dev] hot-synced ${changed.length} file(s): ${changed.join(', ')}`)
+      } catch (e) {
+        console.error('[dev] hot-sync error:', e?.message || e)
+      }
+    }, 120)
+  })
+  console.log(`[dev] hot-syncing ${ariCommon} -> src/matcher/common`)
+}
 
 await ctx.watch()
 console.log('[dev] watching src/ -> sources/release-index.js')
