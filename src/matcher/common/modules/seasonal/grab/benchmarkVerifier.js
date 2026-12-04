@@ -17561,9 +17561,12 @@ export function mirroredGroupCopiesOneEpExtraFile (paths, target, candidateTitle
   const targetId = Number(target?.anilistId)
   const relFolds = relatedTitleList(target).map(foldAlnum).filter(Boolean)
   const rivalKeys = new Set((target?.aliasOwners || []).filter((w) => Number(w?.id) !== targetId).map((w) => String(w?.key || '').split('|')[0]).filter(Boolean))
+  const standaloneYearExact = !relatedOf(target).length && !rivalKeys.size && tYear > 0 && explicitTitleYears(candStr).includes(tYear)
+  const minFk = standaloneYearExact ? 10 : 20
+  const minWords = standaloneYearExact ? 2 : 4
   const ownLits = literalTitles(target).filter((lt) => {
     const fk = foldAlnum(lt)
-    return fk.length >= 20 && latinWords(lt).length >= 4 && candFold.includes(fk) &&
+    return fk.length >= minFk && latinWords(lt).length >= minWords && candFold.includes(fk) &&
       !relFolds.some((rf) => rf.includes(fk)) && !rivalKeys.has(fk)
   }).map(foldAlnum)
   if (!ownLits.length) return -1
@@ -17576,17 +17579,21 @@ export function mirroredGroupCopiesOneEpExtraFile (paths, target, candidateTitle
     return [{ i, p: String(p), leaf }]
   })
   if (vids.length < 2 || vids.length > 3 || vids.some((v) => !isDirectRoot(v.p))) return -1
+  if (standaloneYearExact && !vids.every((v) => explicitTitleYears(v.leaf).includes(tYear))) return -1
   const cores = vids.map((v) => {
     const stripped = v.leaf.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
       .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').replace(/[_.]/g, ' ').trim()
     return foldAlnum(stripped)
   })
   const core = cores[0]
-  if (!core || core.length < 20 || !cores.every((c) => c === core)) return -1
+  if (!core || core.length < minFk || !cores.every((c) => c === core)) return -1
   if (!ownLits.some((ok) => ok.includes(core))) return -1
   if (relFolds.some((rf) => rf.includes(core)) || rivalKeys.has(core)) return -1
-  const nonForeign = vids.find((v) => !/\((?:esp(?:anol|añol)?|ita(?:liano)?|fre(?:nch)?|ger(?:man)?|por(?:tugues)?|rus(?:sian)?)\)/i.test(v.leaf))
-  return (nonForeign || vids[0]).i
+  const nonForeign = vids.filter((v) => !/\((?:esp(?:anol|añol)?|ita(?:liano)?|fre(?:nch)?|ger(?:man)?|por(?:tugues)?|rus(?:sian)?)\)/i.test(v.leaf))
+  const pool = nonForeign.length ? nonForeign : vids
+  const resScore = (s) => { const m = /\b(2160|1440|1080|720|576|480)p\b/i.exec(s); return m ? Number(m[1]) : 0 }
+  pool.sort((a, b) => resScore(b.leaf) - resScore(a.leaf))
+  return pool[0].i
 }
 
 function mirroredGroupCopiesOneEpExtra (target, verification, index, paths, candidateTitle = null) {
@@ -17633,7 +17640,26 @@ export function colonHeadUniqueSubSingleVideoFile (paths, target, candidateTitle
     const chi = cf.indexOf(hk)
     const csi = cf.indexOf(sk)
     return hi >= 0 && si > hi && chi >= 0 && csi > chi
-  })
+  }) || (() => {
+    // R312-5: `<OwnColonHead> <OwnExactSynonym>` joined into one filename (`Majokko Club Yonin-gumi Alien X from A Zone`).
+    const heads = [...new Set(literalTitles(target).flatMap((lt) => {
+      const m = /^([^:：]+)\s*[:：]\s*.+$/.exec(String(lt || '').trim())
+      const hk = m ? foldAlnum(m[1]) : ''
+      return hk.length >= 10 && !relFolds.some((rf) => rf.includes(hk)) && !rivalKeys.has(hk) ? [hk] : []
+    }))]
+    const syns = [...new Set(literalTitles(target).flatMap((lt) => {
+      const sk = foldAlnum(String(lt || ''))
+      return sk.length >= 10 && latinWords(lt).length >= 3 && !relFolds.some((rf) => rf.includes(sk)) && !rivalKeys.has(sk) ? [sk] : []
+    }))]
+    return heads.some((hk) => syns.some((sk) => {
+      if (hk === sk || hk.includes(sk) || sk.includes(hk)) return false
+      const hi = lf.indexOf(hk)
+      const si = lf.indexOf(sk)
+      const chi = cf.indexOf(hk)
+      const csi = cf.indexOf(sk)
+      return hi >= 0 && si >= hi + hk.length && chi >= 0 && csi >= chi + hk.length
+    }))
+  })()
   return ok ? vids[0].i : -1
 }
 
@@ -18988,10 +19014,15 @@ export function gluedDigitExactRunFile (paths, target, wanted, candidateTitle = 
   if (vids.length !== count) return -1
   const byEp = new Map()
   let sharedPrefix = null
+  const candLeadGrp = candidateTitle ? /^\s*\[([^\]]{2,32})\]/.exec(String(candidateTitle))?.[1]?.trim() : null
+  const unbGrpRe = candLeadGrp && !ownFolds.has(foldAlnum(candLeadGrp))
+    ? new RegExp(`^${candLeadGrp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s_-]+`, 'i')
+    : null
   for (const v of vids) {
     if (episodesFromFileName(v.leaf).length > 0) return -1
-    const stem = dropGroupTags(v.leaf.replace(/\.[a-z0-9]{2,4}$/i, ''), target)
+    let stem = dropGroupTags(v.leaf.replace(/\.[a-z0-9]{2,4}$/i, ''), target)
       .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').trim()
+    if (unbGrpRe && unbGrpRe.test(stem)) stem = stem.replace(unbGrpRe, '').trim()
     const m = /^(.*?\p{L})0*(\d{1,3})(?:v\d+)?$/iu.exec(stem)
     if (!m) return -1
     const prefFold = foldAlnum(m[1])
@@ -35430,6 +35461,17 @@ function unexplainedNameQualifier (line, target, packaged = false) {
     // (`(CA)`, `(JP)`) is a group's language or region tag.
     if (!/\p{L}/u.test(text) || /\s[+&]|[+&]\s*\d/.test(text) || /^[A-Z]{2}$/.test(text) || isTechnicalBracketContent(text)) return false
     if (seasonal(text) || partSplitNumber(text) > 0) return false
+    // R312-2: Spelled-out `[Part One]`..`[Part Four]` matching `target.episodes >= num` with no competing related `Part` title.
+    if (inspectionEra().extraFileProof) {
+      const wp = /^part\s+(one|two|three|four)$/i.exec(text)
+      if (wp) {
+        const wNum = { one: 1, two: 2, three: 3, four: 4 }[wp[1].toLowerCase()]
+        if (Number(target?.episodes) >= wNum &&
+            !relatedTitleList(target).some((rt) => new RegExp(`\\bpart\\s*(?:${wNum}|${wp[1]})\\b`, 'i').test(String(rt || '')))) {
+          return false
+        }
+      }
+    }
     // Packaging (`(ep. 1-2 of 2)`, `(Vol. 3)`) counts nothing but files.
     if (ownTranslation(text, target)) return false
     // A parenthetical gloss naming an extra's parent series plus the extra's own format kind (`(Seirei Gensouki ONAs)`
@@ -48130,17 +48172,16 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
       }
     }
   }
-  // R311-6: Single-video 1-ep `<Base> OVA` (`videoFileCount === 1`, no episode > 1, no range) matching its own literal
+  // R311-6 / R312-6: Single-video 1-ep `<Base> OVA` (`videoFileCount === 1`, no episode > 1, no range) matching its own literal
   // `<Base> OVA` title with ONLY `unproven_alias_ownership`, when EVERY competing OVA in `aliasOwners` / `relatedTitles`
-  // has `episodes >= 2` (so a lone unnumbered OVA file cannot belong to a multi-episode rival OVA).
+  // has `episodes >= 2` (null-safe when `manifestVerification` is null for empty `torrentname`).
   if (inspectionEra().extraFileProof && !multiVideo && videoFileCount === 1 && selectedVideo.length === 1 &&
       selectedVideo[0].verification?.verdict !== 'verified' && !wholePackFallback && !usedFileIndexHint &&
       formatOf(originalTarget) === 'OVA' && Number(originalTarget?.episodes) === 1 && Number(originalTarget?.nextEpisode) === 1 &&
       candidateVerification && !(candidateVerification.conflicts || []).length &&
-      manifestVerification && !(manifestVerification.conflicts || []).length &&
+      (!manifestVerification || (!(manifestVerification.conflicts || []).length && (manifestVerification.uncertainties || []).every((d) => d === 'unproven_alias_ownership'))) &&
       !(selectedVideo[0].verification?.conflicts || []).length &&
       (candidateVerification.uncertainties || []).every((d) => d === 'unproven_alias_ownership') &&
-      (manifestVerification.uncertainties || []).every((d) => d === 'unproven_alias_ownership') &&
       (selectedVideo[0].verification?.uncertainties || []).every((d) => d === 'unproven_alias_ownership') &&
       /\b(?:ova|oad|oav)\b/i.test(String(candidateVerification.matchedAlias || '')) &&
       literalTitles(originalTarget).includes(candidateVerification.matchedAlias) &&
@@ -48152,6 +48193,65 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
     ]
     if (compOvas.length > 0 && compOvas.every((o) => Number(o?.episodes) >= 2)) {
       selectedVideo[0].verification = { ...selectedVideo[0].verification, verdict: 'verified', uncertainties: [], soleOneEpOvaVsMultiEpOwners: true }
+    }
+  }
+  // R312-3: Standalone zero-relation multi-ep pack whose listing AND root folder both carry an exact >= 12-char (>= 4-word)
+  // literal own title (0 conflicts, 0 uncertainties) and whose direct-root non-junk videos form an exact `1..count` run
+  // carrying a shortened ordered word-subsequence (>= 3 words, >= 2 informative words, >= 12 alnum chars) of that own title
+  // (`Dark Shell in the Cage - 01..02` inside `Dark Shell Lust in the Cage/`).
+  if (inspectionEra().extraFileProof && multiVideo && selectedVideo.length === 1 &&
+      selectedVideo[0].verification?.verdict !== 'verified' && !wholePackFallback && !usedFileIndexHint &&
+      !relatedOf(originalTarget).length && !(originalTarget?.aliasOwners || []).some((o) => Number(o?.id) !== Number(originalTarget?.anilistId)) &&
+      Number(originalTarget?.episodes) >= 2 && Number(originalTarget?.nextEpisode) >= 1 && Number(originalTarget?.nextEpisode) <= Number(originalTarget.episodes) &&
+      candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+      (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+      !(selectedVideo[0].verification?.conflicts || []).length &&
+      (selectedVideo[0].verification?.uncertainties || []).every((d) => d === 'unproven_path_context_identity')) {
+    const count = Number(originalTarget.episodes)
+    const wanted = Number(originalTarget.nextEpisode)
+    const folder = foldersOf(selectedVideo[0].path).join('/')
+    const rootF = torrentRootFolder(paths) || ''
+    const candF = foldAlnum(String(candidate?.title || ''))
+    const rootFold = foldAlnum(rootF)
+    const matchedOwnLit = folder === rootF && rootFold
+      ? literalTitles(originalTarget).find((lt) => {
+          const fk = foldAlnum(String(lt || ''))
+          return fk.length >= 12 && latinWords(lt).length >= 4 && candF.includes(fk) && rootFold.includes(fk)
+        })
+      : null
+    if (matchedOwnLit) {
+      const aliasWords = latinWords(matchedOwnLit)
+      const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) && foldersOf(p).join('/') === folder &&
+        !PACK_EXTRA_JUNK.test(leafName(p).replace(/[_.[\]()]/g, ' ')) ? [{ i, p }] : [])
+      if (vids.length === count) {
+        const isOrderedSubseq = (sub, full) => {
+          let j = 0
+          for (let i = 0; i < full.length && j < sub.length; i++) if (full[i] === sub[j]) j++
+          return j === sub.length
+        }
+        const seen = new Set()
+        let picked = false
+        let sharedHead = null
+        let okSub = true
+        for (const { i, p } of vids) {
+          const lf = leafName(p)
+          const headStr = releaseIdentityHeadline(lf)
+          const hw = latinWords(headStr)
+          const hf = foldAlnum(headStr)
+          const inf = hw.filter((w) => w.length >= 3 && !GENERIC_TITLE_WORDS.has(w))
+          if (hw.length < 3 || inf.length < 2 || hf.length < 12 || !isOrderedSubseq(hw, aliasWords)) { okSub = false; break }
+          if (sharedHead == null) sharedHead = hf
+          else if (sharedHead !== hf) { okSub = false; break }
+          const eps = episodesFromFileName(lf, { target: originalTarget, allowContentExtras: targetIsExtra(originalTarget) })
+          const ep = eps.length === 1 ? eps[0] : 0
+          if (!(ep >= 1 && ep <= count) || seen.has(ep)) { okSub = false; break }
+          seen.add(ep)
+          if (i === selectedVideo[0].index && ep === wanted) picked = true
+        }
+        if (okSub && picked && seen.size === count) {
+          selectedVideo[0].verification = { ...selectedVideo[0].verification, verdict: 'verified', uncertainties: [], standaloneOrderedSubsetExactRun: true }
+        }
+      }
     }
   }
   const filesProven = selectedVideo.length > 0 && selectedVideo.every((file) => file.verification?.verdict === 'verified')
