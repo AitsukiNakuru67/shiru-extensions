@@ -3139,6 +3139,21 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     if (noOwnNumbering && (!digitIsAlsoAStatedEpisode || dashZeroOwnMovie) && !releaseNumbersItselfIntoASeason && zeroEpisodeIdentifiesTarget) {
       return { ok: true, episode: seasonEp > 0 ? seasonEp : 1 }
     }
+    // R330-3: Non-video batch torrent whose bracket/group-stripped headline literally equals an own target title ending in
+    // `ep` (`[Exiled-Destiny] Super Dimension Century Orguss 02 [Dual Audio]`, `Choujikuu Seiki Orguss 02 [BDRip]`): that
+    // trailing number belongs to the work's own title, not an episode number — pass to file-level manifest verification.
+    if (inspectionEra().extraFileProof && !/\.(?:mkv|mp4|avi|webm|ogm|m4v|ts|m2ts)\s*$/i.test(String(release || '')) &&
+        !digitIsAlsoAStatedEpisode && !releaseNumbersItselfIntoASeason &&
+        (['OVA', 'ONA', 'SPECIAL'].includes(formatOf(target)) || packsAreAcceptable(target))) {
+      const head330 = String(release || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[[(|]/)[0].trim()
+      const headFold = foldAlnum(head330)
+      if (headFold.length >= 8 && ownTitleList(target).some((t) => {
+        const tm = /\b0*(\d{1,3})\s*$/.exec(String(t || '').trim())
+        return !!tm && Number(tm[1]) === ep && foldAlnum(t) === headFold
+      })) {
+        return { ok: true, episode: seasonEp > 0 ? seasonEp : 1 }
+      }
+    }
     return { ok: false, reason: 'wrong_episode' }
   }
 
