@@ -29149,7 +29149,7 @@ const LEADING_TAGS = /^(?:\s*[([（【［][^)\]）】］]*[)\]）】］]\s*)+/u
 const STATED_YEAR = /[\s　]*[(（]\s*((?:19|20)\d\d)(?:年版?)?[^)）]*[)）]\s*$/u
 const REMASTER_LABEL = /[\s　]*(?:HD|デジタル)\s*リマスター版?\s*$/iu
 const NON_LATIN_NAME = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
-const nativeFold = (name) => String(name || '').normalize('NFKC').toLowerCase().replace(/[\s　・·･、。:：!！?？~〜～'’_.,\u200b-\u200d\ufeff-]+/gu, '')
+const nativeFold = (name) => String(name || '').normalize('NFKC').toLowerCase().replace(/[\s　・·･、。☆★♪♫♥♡:：!！?？~〜～'’_.,\u200b-\u200d\ufeff-]+/gu, '')
 const withoutYear = (name) => { const year = STATED_YEAR.exec(name); return { name: (year ? name.slice(0, year.index) : name).trim(), year: year ? Number(year[1]) : null } }
 // The scene shape, dots for spaces: the name, the year it states (if any), then `SxxEyyy` (`ちびまる子ちゃん.1995.S02E082.暑中見舞いを出そう.の巻.
 // 1080p.UNXT.WEB-DL.AAC2.0.H.264-R1.mkv`; Chibi Maruko-chan (1995), AniList 6149, held-replay's live case of 2026-11-12: 941 answers of
@@ -29522,7 +29522,11 @@ export function nativeStandaloneWorkFileProof (target, index, paths, nameReading
         if (STANDALONE_CJK_TAG_BRACKET.test(b) || isStandaloneTechTag(b, target) || STANDALONE_EXTRA_TECH_TOK.test(b)) continue
         // Allow a Latin franchise/own-head bracket (`[Perfect World]`) only if it matches or prefixes an own title or related prequel/parent
         if (!NON_LATIN_NAME.test(b)) {
-          const lf = foldAlnum(firstOfFormatSequel ? b.replace(/[\s]+(?:1|I|Ⅰ)$/u, '') : b)
+          const romanMap = { 'Ⅰ': '1', 'Ⅱ': '2', 'Ⅲ': '3', 'Ⅳ': '4', 'Ⅴ': '5' }
+          const bNorm = firstOfFormatSequel
+            ? b.replace(/[\s]+(?:1|I|Ⅰ)$/u, '')
+            : b.replace(/[\s]+([ⅠⅡⅢⅣⅤ])$/u, (_, r) => ` ${romanMap[r]}`)
+          const lf = foldAlnum(bNorm)
           const lfNoZhi = lf.replace(/zhi/g, '')
           const ownOrHead = lf.length >= 4 && (ownLatinFolds.some((ot) => ot === lf || ot.startsWith(lf) || lf.startsWith(ot) || (ot.length >= 10 && lfNoZhi === ot)) || relatedLatinFolds.has(lf))
           if (ownOrHead) continue
@@ -29825,6 +29829,15 @@ export function nativeGlossedListingExactRunProof (target, index, paths, candida
       }
     }
   }
+  if (!matched) {
+    // R309-5: Unbracketed exact unique native title (>= 5 CJK/Hangul chars) embedded directly in a bilingual listing
+    // (`Inmu 2 Flesh Dreams 淫夢2 恥辱の果肉祭 ...`, `新・脅迫2 THE ANIMATION ~傷に咲く花 鮮血の紅~ Kyouhaku 2...`).
+    const listNativeFold = nativeFold(listing)
+    for (const e of nativeEntries) {
+      const cjkLen = (e.key.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length
+      if (cjkLen >= 5 && listNativeFold.includes(e.key)) { matched = e; break }
+    }
+  }
   if (!matched) return false
 
   // Unique native title guard: no related work or competing aliasOwner may share this native title (unless disambiguated by target year).
@@ -29846,7 +29859,7 @@ export function nativeGlossedListingExactRunProof (target, index, paths, candida
   const folderSegs = foldersOf(targetPath)
   const folderName = folderSegs.at(-1) || ''
   const folderClean = folderName.replace(/\b(?:1080p|720p|480p|2160p|web-?dl|bdrip|dvdrip|x26[45]|h\.?26[45]|hevc|avc|aac|flac|ac3)[^/]*$/i, ' ').replace(/[_.]/g, ' ').replace(/\bEP?\s*0*\d{1,3}\s*[-~–—]\s*0*\d{1,3}\b/gi, ' ').replace(/\b(?:19|20)\d\d\b/g, ' ')
-  const stripTightDashEp = (lf) => lf.replace(/\.([a-z0-9]{2,4})$/i, '').replace(/-\s*0*\d{1,3}(?:v\d+)?$/i, '').trim()
+  const stripTightDashEp = (lf) => lf.replace(/\.([a-z0-9]{2,4})$/i, '').replace(/(?:[-_\s]|\bep\.?\s*)0*\d{1,3}(?:v\d+)?(?=[\s._-]*(?:\[[^\]]*\][\s._-]*)*$)/i, '').trim()
   const fileHead = bareNumberedLeaf
     ? (folderClean ? foldAlnum(releaseIdentityHeadline(folderClean)) : '')
     : foldAlnum(releaseIdentityHeadline(stripTightDashEp(targetLeaf)))
@@ -29860,7 +29873,10 @@ export function nativeGlossedListingExactRunProof (target, index, paths, candida
     .replace(/[([（【][^()[\]（）【】]*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}][^()[\]（）【】]*[)\]）】]/gu, ' ')
     .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu, ' ')
   const latinSegs = latinListing.split(/[\/|／｜]/u).map((s) => foldAlnum(releaseIdentityHeadline(s))).filter((s) => s.length >= 4)
-  if (!latinSegs.some((ls) => ls === fileHead || ls.startsWith(fileHead))) return false
+  const ownLatinPrefixMatch = fileHead.length >= 5 &&
+    [target?.title, target?.english, target?.displayTitle].filter(Boolean).some((t) => foldAlnum(t).startsWith(fileHead)) &&
+    !relatedTitleList(target).some((rt) => foldAlnum(rt).startsWith(fileHead))
+  if (!latinSegs.some((ls) => ls === fileHead || ls.startsWith(fileHead)) && !ownLatinPrefixMatch) return false
 
   // Exact `1..count` run in the same folder for non-junk videos carrying `fileHead` (or bare-numbered files).
   const folder = folderSegs.join('/')
@@ -29898,6 +29914,7 @@ export function nativeTitledExactRunProof (target, index, paths, candidateTitle,
   const rawNatives = (target?.nativeTitles || []).map((t) => String(t || '').trim()).filter((t) => NON_LATIN_NAME.test(t))
   if (!rawNatives.length) return false
   const normNative = (s) => nativeFold(withoutYear(String(s || '')).name)
+    .replace(/[\u30A1-\u30F6]/gu, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
     .replace(/第([0-9]{1,2}|[一二三四五六七八九十])(?:期|季|部|シーズン)/gu, (_, n) => String(Number(n) || '一二三四五六七八九十'.indexOf(n) + 1))
   const nativeEntries = rawNatives.map((raw) => ({ raw, key: normNative(raw), nKey: nativeKey(raw) })).filter((e) => e.key.length >= 3)
   if (!nativeEntries.length) return false
@@ -29909,9 +29926,10 @@ export function nativeTitledExactRunProof (target, index, paths, candidateTitle,
   if (!targetPath || !isDeliveryVideoPath(targetPath)) return false
   const NATIVE_PREVIEW_JUNK = /(?:新番組予告|次回予告|予告|特報|番宣|映像特典|特典映像|ノンテロップ)/u
   const extractNativeHead = (filePath) => {
-    let leaf = leafName(filePath).replace(/\.[a-z0-9]{2,4}$/i, '').trim()
+    let leaf = leafName(filePath).replace(/\.[a-z0-9]{2,4}$/i, '').normalize('NFKC').trim()
     if (!leaf || !NON_LATIN_NAME.test(leaf)) return null
-    if (PACK_EXTRA_JUNK.test(leaf.replace(/[_.[\]()]/g, ' ')) || NATIVE_PREVIEW_JUNK.test(leaf)) return null
+    const leafNoEpQuote = leaf.replace(/[「『][^」』]*[」』]/gu, ' ')
+    if (PACK_EXTRA_JUNK.test(leafNoEpQuote.replace(/[_.[\]()]/g, ' ')) || NATIVE_PREVIEW_JUNK.test(leafNoEpQuote)) return null
     // Unwrap `【<Native Title>】#01` when the leading lenticular bracket holds a target native title.
     const lentic = /^\s*【([^】]+)】\s*(.*)$/u.exec(leaf)
     if (lentic && nativeEntries.some((e) => normNative(lentic[1]) === e.key)) {
@@ -29920,7 +29938,7 @@ export function nativeTitledExactRunProof (target, index, paths, candidateTitle,
       leaf = leaf.replace(LEADING_TAGS, '').replace(/^(?:HD|SD|FHD|UHD|4K)\s+/i, '').trim()
     }
     const cut = /(?:\s+[-–—]\s*|\s*(?:#|＃)\s*|\s*第\s*0*\d{1,4}\s*[話话集回]|\s+0*\d{1,3}\s*[話话](?=[\s\u3000._\-「『([（【]|$)|\s+0*\d{1,3}(?:[\s._-]|$))/u.exec(leaf)
-    if (cut && cut.index >= 2) return normNative(leaf.slice(0, cut.index))
+    if (cut && cut.index >= 2) return normNative(leaf.slice(0, cut.index).replace(REMASTER_LABEL, '').trim())
     // Leading episode number before native title (`01 甜心格格 第三部 [4969cfdd]`)
     const leadEp = /^0*\d{1,3}\s+(.+?)(?:\s*\[[^\]]*\]\s*)*$/u.exec(leaf)
     if (leadEp && NON_LATIN_NAME.test(leadEp[1])) return normNative(leadEp[1])
@@ -31513,7 +31531,7 @@ function releaseIdentityHeadline (releaseTitle) {
 function stripExpectedExtraMarker (value, target) {
   const format = formatOf(target)
   const title = String(value || '')
-  if (format === 'OVA') return title.replace(/\b(?:ova|oad)\b/gi, ' ')
+  if (format === 'OVA') return title.replace(inspectionEra().extraFileProof ? /\b(?:h[\s._-]+)?(?:ova|oad)\b/gi : /\b(?:ova|oad)\b/gi, ' ')
   if (format === 'ONA') {
     if (Number(target?.episodes) >= 2 && /\bspecials?\b/i.test(title)) {
       const stripped = title.replace(/\b(?:ona|specials?)\b/gi, ' ')
