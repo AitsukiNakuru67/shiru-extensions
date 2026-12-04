@@ -1834,7 +1834,7 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
     const nativeProven = attemptReason === 'delivery_unproven' && !privateOnly && !deadSwarm ? nativeProvenInspection(rawInspection) : null
     if (nativeProven) nativeHeld.push({ result, inspection: nativeProven, finalAttemptIndex: attempts.length - 1, availability })
     // A non-playable format (DVD-ISO, archive, legacy .rmvb/.divx) that failed ordinary playable verification waits as a last-resort external-player fallback.
-    if (!nativeProven && !privateOnly && !deadSwarm && (attemptReason === 'delivery_unproven' || attemptReason === 'contradicted_delivery') && rawInspection?.manifest) {
+    if (!nativeProven && !privateOnly && !deadSwarm && (attemptReason === 'delivery_unproven' || attemptReason === 'contradicted_delivery' || attemptReason === 'delivery_unavailable') && rawInspection?.manifest) {
       const extIns = externalPlayerInspection(result.item, target, rawInspection)
       if (extIns) {
         externalPlayerHeld.push({ result, inspection: extIns, finalAttemptIndex: attempts.length - 1, availability, reason: extIns.externalPlayerReason })
