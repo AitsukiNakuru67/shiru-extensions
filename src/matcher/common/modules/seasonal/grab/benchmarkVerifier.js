@@ -29480,7 +29480,8 @@ export function nativeStandaloneWorkFileProof (target, index, paths, nameReading
     const leaf = leafName(filePath).replace(/\.[a-z0-9]{2,4}$/i, '').trim()
     if (!leaf || !NON_LATIN_NAME.test(leaf)) return null
     if (extraMarkedPath(filePath, target) || PACK_EXTRA_JUNK.test(leaf.replace(/[_.[\]()]/g, ' ')) || STANDALONE_PREVIEW_JUNK.test(leaf)) return null
-    if (episodesFromFileName(leaf, { target }).some((n) => n > 1)) return null
+    const STD_RES_HEIGHTS = new Set([240, 360, 480, 540, 576, 720, 1080, 1440, 2160])
+    if (episodesFromFileName(leaf, { target }).some((n) => n > 1 && !(fmt === 'MOVIE' && STD_RES_HEIGHTS.has(n)))) return null
     if (releaseEpisodeSpan(leaf, allTargetTitles(target))) return null
 
     // Shape 2: All-bracket CJK release (`[GM-Team][国漫][完美世界剧场版 九劫焚天][Perfect World][Movie][2026][HEVC][GB][1080P]`)
@@ -29563,21 +29564,57 @@ export function nativeStandaloneWorkFileProof (target, index, paths, nameReading
       const qCjk = (qk.match(CJK_CHAR) || []).length
       if (qCjk >= 5 && nativeByKey.has(qk)) return { key: qk, nKey: nativeByKey.get(qk).nKey, year: withoutYear(qm[1]).year ?? year }
     }
+    // Shape 3b (R308-3): Bilingual / prefixed single-video file containing an exact unique native title >= 6 CJK/Hangul chars
+    // (`Mobile Suit Gundam UC Perfectibility 機動戦士ガンダムUC ペルフェクティビリティ α6500 1080p.mp4`,
+    // `극장판 꼬마버스 타요의 에이스 구출작전(한국어더빙) [2016]...mp4`).
+    const leafFold = nativeFold(leaf)
+    const leafYears = explicitTitleYears(leaf)
+    const fileYear = year ?? (leafYears.length === 1 ? leafYears[0] : null)
+    for (const entry of nativeEntries) {
+      const cjkLen = (entry.key.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length
+      if (cjkLen >= 6 && leafFold.includes(entry.key)) return { key: entry.key, nKey: entry.nKey, year: fileYear }
+    }
     return null
   }
-
-  const own = parseStandalone(paths[index])
-  if (!own) return false
-  const targetYear = Number(target?.year)
-  if (own.year != null && targetYear > 0 && own.year !== targetYear) return false
 
   const readings = (nameReadings || []).filter(Boolean)
   if (!readings.length) return false
   const standaloneNoRels = !relatedOf(target).length
   if (readings.some((r) => (r.conflicts || []).length ||
       !(r.uncertainties || []).every((d) => standaloneNoRels && d === 'unproven_extra_identity' && !!r.matchedAlias))) return false
+  const targetYear = Number(target?.year)
   const readingYears = [...new Set(readings.flatMap((r) => r?.statedTitleYears || []).filter(Number.isFinite))]
   if (targetYear > 0 && readingYears.some((y) => y !== targetYear)) return false
+
+  let own = parseStandalone(paths[index])
+  // Shape 4 (R308-3): Sole-video torrent whose listing carries an exact unique `(<Native Title>)` gloss (>= 6 CJK/Hangul chars)
+  // while the sole video filename matches the listing's exact Latin prefix (e.g. `... Baka to Smartphone ... (遠井さんは青春したい！『バカとスマホとロマンスと』)`).
+  if (!own && (paths || []).filter((p) => isDeliveryVideoPath(p)).length === 1) {
+    const lf = leafName(paths[index]).replace(/\.[a-z0-9]{2,4}$/i, '').trim()
+    const stripQuoteBrackets = (s) => nativeFold(withoutYear(String(s || '').replace(/[「」『』[\]]/gu, '')).name)
+    const nativeByQuoteFree = new Map(nativeEntries.map((e) => [stripQuoteBrackets(e.raw), e]))
+    if (lf && !extraMarkedPath(paths[index], target) && !PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' ')) && !STANDALONE_PREVIEW_JUNK.test(lf)) {
+      const lfFold = foldAlnum(lf)
+      for (const r of readings) {
+        const rt = String(r.title || '').trim()
+        for (const bm of rt.matchAll(/[（(]([^()（）]{6,80})[)）]/gu)) {
+          const bk = stripQuoteBrackets(bm[1])
+          const cjkLen = (bk.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length
+          if (cjkLen >= 6 && nativeByQuoteFree.has(bk)) {
+            const withoutGloss = (rt.slice(0, bm.index) + rt.slice(bm.index + bm[0].length)).trim()
+            if (lfFold.length >= 12 && foldAlnum(withoutGloss) === lfFold) {
+              const e = nativeByQuoteFree.get(bk)
+              own = { key: e.key, nKey: e.nKey, year: withoutYear(bm[1]).year ?? null }
+              break
+            }
+          }
+        }
+        if (own) break
+      }
+    }
+  }
+  if (!own) return false
+  if (own.year != null && targetYear > 0 && own.year !== targetYear) return false
 
   // Rival / remake / relation native-title collision check
   const yearOf = (value) => {
@@ -29609,10 +29646,12 @@ export function nativeStandaloneWorkFileProof (target, index, paths, nameReading
 
   // Listing/manifest agreement: at least one reading verified via alias, spells the exact whole native title,
   // parses via `parseStandalone` to the same key, or has a `/`/`|` co-title segment matching `own.key`.
+  const quoteFreeOwn = own.key.replace(/[「」『』[\]]/gu, '')
   const readingAgrees = readings.some((r) => !!r.matchedAlias ||
     nativeTitleSpelling(r.title, own.key, 1, targetYear || null) === 'whole' ||
     parseStandalone(r.title)?.key === own.key ||
-    String(r.title || '').split(/[\/|／｜]/u).some((seg) => nativeFold(withoutYear(seg).name) === own.key))
+    String(r.title || '').split(/[\/|／｜]/u).some((seg) => nativeFold(withoutYear(seg.replace(/(?:\s*[([]\s*(?:chn|kor|jpn|jp|cn|kr|tw|hk|raw|sub|dub|correct\s+video)\s*[)\]])+/gi, '')).name) === own.key) ||
+    [...String(r.title || '').matchAll(/[（(]([^()（）]{6,80})[)）]/gu)].some((m) => nativeFold(withoutYear(m[1].replace(/[「」『』[\]]/gu, '')).name) === quoteFreeOwn))
   return readingAgrees
 }
 
@@ -29878,11 +29917,14 @@ export function nativeTitledExactRunProof (target, index, paths, candidateTitle,
     if (lentic && nativeEntries.some((e) => normNative(lentic[1]) === e.key)) {
       leaf = `${lentic[1]} ${lentic[2]}`
     } else {
-      leaf = leaf.replace(LEADING_TAGS, '').trim()
+      leaf = leaf.replace(LEADING_TAGS, '').replace(/^(?:HD|SD|FHD|UHD|4K)\s+/i, '').trim()
     }
-    const cut = /(?:\s+[-–—]\s*|\s*(?:#|＃)\s*|\s*第\s*0*\d{1,4}\s*[話话集回]|\s+0*\d{1,3}(?:[\s._-]|$))/u.exec(leaf)
-    if (!cut || cut.index < 2) return null
-    return normNative(leaf.slice(0, cut.index))
+    const cut = /(?:\s+[-–—]\s*|\s*(?:#|＃)\s*|\s*第\s*0*\d{1,4}\s*[話话集回]|\s+0*\d{1,3}\s*[話话](?=[\s\u3000._\-「『([（【]|$)|\s+0*\d{1,3}(?:[\s._-]|$))/u.exec(leaf)
+    if (cut && cut.index >= 2) return normNative(leaf.slice(0, cut.index))
+    // Leading episode number before native title (`01 甜心格格 第三部 [4969cfdd]`)
+    const leadEp = /^0*\d{1,3}\s+(.+?)(?:\s*\[[^\]]*\]\s*)*$/u.exec(leaf)
+    if (leadEp && NON_LATIN_NAME.test(leadEp[1])) return normNative(leadEp[1])
+    return null
   }
 
   const headKey = extractNativeHead(targetPath)
@@ -41412,6 +41454,13 @@ function selectedMovieComponentOnly (target, manifestName, files, selectedFileIn
   if (!selectedVideos.length || selectedVideos.length === videos.length) return false
   const selectedNumbered = selectedVideos.map(index => numbered[videos.findIndex(file => file.index === index)])
   if (!selectedNumbered.some(file => Number.isInteger(file?.episode))) return false
+  // R308-1: Multi-episode MOVIE entries on AniList (`format === 'MOVIE' && episodes >= 2`, e.g. 6-part short-film series
+  // `Kazoku Dekki (01-06)`) with no non-MOVIE related series: an exact `1..episodes` pack selecting `nextEpisode` is that episode.
+  const targetEps = Number(target?.episodes)
+  if (inspectionEra().extraFileProof && targetEps >= 2 && videos.length === targetEps && numbers.size === targetEps &&
+      [...numbers].every((n) => n >= 1 && n <= targetEps) && selectedVideos.length === 1 &&
+      selectedNumbered[0]?.episode === Number(target?.nextEpisode) &&
+      !relatedOf(target).some((r) => formatOf(r) !== 'MOVIE')) return false
   // A file whose own name holds a film's whole title, the target's or a related film's (`07 Kara No Kyoukai - Satsujin Kousatsu
   // (Kou)-8`, `City Hunter the Movie 01 - .357 Magnum`), is that film, whatever place number it carries: a film component, not an
   // episode. Not a title another related work (the TV series, an OVA) holds too (`City Hunter - 001` of `City Hunter`), nor one
@@ -44089,11 +44138,11 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
       (verification.uncertainties || []).every((d) => ['unproven_path_context_identity', 'unproven_alias_ownership'].includes(d)) &&
       nativeGlossedListingExactRunProof(originalTarget, index, paths, candidate?.title || manifestName, [candidateVerification, manifestVerification])
     if (nativeGlossedRunVerified) verification = { ...verification, verdict: 'verified', uncertainties: [], nativeGlossedListingExactRun: true }
-    // R306-3: Native-titled files (`めちゃっこドタコン 第01話`, `八百八町表裏 化粧師 #01`, `【ぬいぬい日昇三兄弟】#01`) forming exact `1..count` run.
+    // R306-3 / R308-2: Native-titled files (`めちゃっこドタコン 第01話`, `八百八町表裏 化粧師 #01`, `【ぬいぬい日昇三兄弟】#01`, `01 甜心格格 第三部`, `プリティーオールフレンズセレクション 第01話 ...`) forming exact `1..count` run.
     const nativeTitledRunVerified = !baseNamed && !parentPackExtra && !parentSlot && !headKind && !bareNumbered && !nativeFolderVerified && !nativeStandaloneVerified && !allBracketNativeVerified && !nativeGlossedRunVerified &&
       video && selectedFileIndexes.length === 1 && !wholePackFallback && !usedFileIndexHint &&
       verification?.verdict === 'ambiguous' && !(verification.conflicts || []).length &&
-      (verification.uncertainties || []).every((d) => ['unproven_path_context_identity', 'unproven_alias_ownership'].includes(d)) &&
+      (verification.uncertainties || []).every((d) => ['unproven_path_context_identity', 'unproven_alias_ownership', 'unproven_title_qualifier'].includes(d)) &&
       nativeTitledExactRunProof(originalTarget, index, paths, candidate?.title || manifestName, [candidateVerification, manifestVerification])
     if (nativeTitledRunVerified) verification = { ...verification, verdict: 'verified', uncertainties: [], nativeTitledExactRun: true }
     // R307-4: Exact `1..target.episodes` Volume-numbered files (`Show - Volume 01.avi`, `Volume 02.avi` for 2-ep OVA)
@@ -47776,6 +47825,21 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
       selectedVideo[0].verification = { ...selectedVideo[0].verification, verdict: 'verified', uncertainties: [], standaloneYearColonHeadMovie: true }
     }
   }
+  // R308-4: Standalone zero-relation 1-ep ONA/OVA/SPECIAL single-video release with explicit `(Pilot)` / `[Pilot]` marker
+  // matching an exact literal own title (`[Anime-Releases] Sharedol (Pilot) ...mp4`).
+  if (inspectionEra().extraFileProof && !multiVideo && videoFileCount === 1 && selectedVideo.length === 1 &&
+      selectedVideo[0].verification?.verdict !== 'verified' && !wholePackFallback && !usedFileIndexHint &&
+      ['ONA', 'OVA', 'SPECIAL'].includes(formatOf(originalTarget)) && Number(originalTarget?.episodes) === 1 && Number(originalTarget?.nextEpisode) === 1 &&
+      !relatedOf(originalTarget).length && !(originalTarget?.aliasOwners || []).some((o) => Number(o?.id) !== Number(originalTarget?.anilistId)) &&
+      candidateVerification && !(candidateVerification.conflicts || []).length && literalTitles(originalTarget).includes(candidateVerification.matchedAlias) &&
+      manifestVerification && !(manifestVerification.conflicts || []).length &&
+      !(selectedVideo[0].verification?.conflicts || []).length &&
+      (candidateVerification.uncertainties || []).every((d) => d === 'unproven_extra_identity') &&
+      (manifestVerification.uncertainties || []).every((d) => d === 'unproven_extra_identity') &&
+      (selectedVideo[0].verification?.uncertainties || []).every((d) => d === 'unproven_extra_identity') &&
+      /[([（【]\s*pilot(?:\s+film)?\s*[)\]）】]/i.test(leafName(selectedVideo[0].path))) {
+    selectedVideo[0].verification = { ...selectedVideo[0].verification, verdict: 'verified', uncertainties: [], standalonePilotExtra: true }
+  }
   const filesProven = selectedVideo.length > 0 && selectedVideo.every((file) => file.verification?.verdict === 'verified')
   // An extra delivered in its franchise's pack (`Show [BD]` holding `OVA/Show OVA - 01`): files each naming the extra by
   // its own kind word or its own title settle the pack line's extra doubt too, unless the pack's own episodes are a
@@ -47829,7 +47893,7 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
     !(filesProven && ['unproven_work_kind', 'unproven_work_context_identity', 'unproven_season_for_unsuffixed_target'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.shortOnaPrimaryTitleSingleVideo && file.verification?.shortOnaPrequelId > 0)) &&
     !(inspectionEra().extraFileProof && filesProven && uncertainty === 'unproven_alias_ownership' && selectedVideo.every((file) => file.verification?.prequelTotalSpanSequelRun)) &&
     !(inspectionEra().extraFileProof && filesProven && ['unproven_season_for_unsuffixed_target', 'unproven_extra_identity', 'unproven_alias_ownership', 'unproven_title_qualifier'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.nativeTitledPrequelSeasonSpecialPack)) &&
-    !(inspectionEra().extraFileProof && filesProven && uncertainty === 'unproven_extra_identity' && selectedVideo.every((file) => file.verification?.ownTitleExtraRunWithSiblingExtras || file.verification?.coTitleExactExtraRun || file.verification?.parentAltHeadUniqueSubtitleExtraRun || file.verification?.nativeStandalone || file.verification?.soleMainVideoWithCreditsExtra || file.verification?.standaloneYearColonHeadMovie)) &&
+    !(inspectionEra().extraFileProof && filesProven && uncertainty === 'unproven_extra_identity' && selectedVideo.every((file) => file.verification?.ownTitleExtraRunWithSiblingExtras || file.verification?.coTitleExactExtraRun || file.verification?.parentAltHeadUniqueSubtitleExtraRun || file.verification?.nativeStandalone || file.verification?.soleMainVideoWithCreditsExtra || file.verification?.standaloneYearColonHeadMovie || file.verification?.standalonePilotExtra)) &&
     !(inspectionEra().extraFileProof && filesProven && ['unproven_work_context_identity', 'unproven_work_kind', 'unproven_title_qualifier'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.franchiseMoviePackYearSubtitle || file.verification?.coTitleExactExtraRun || file.verification?.parentAltHeadUniqueSubtitleExtraRun)) &&
     !(inspectionEra().extraFileProof && filesProven && uncertainty === 'unproven_work_context_identity' && selectedVideo.every((file) => file.verification?.flatMultiSeasonOwnVsSequelTagRun || file.verification?.pairedShortParentSpecials || file.verification?.parentPackSoleTrailingEpisode)) &&
     !(filesProven && uncertainty === 'unproven_title_qualifier' && selectedVideo.every((file) => file.verification?.ownNativeHeadDisambig || file.verification?.dedicatedOwnTitleSpecialsListedSpan || file.verification?.singleLetterParentheticalEpTitle || file.verification?.listedCustomSeasonMappedSeriesRun || file.verification?.listedParenthesizedOwnSubtitleSingleOva || file.verification?.standaloneColonShortStorySingleVideo)) &&
