@@ -17956,21 +17956,38 @@ export function splitPartContinuousSpanRunFile (paths, target, wantedEpisodes, c
   const ownerStems = new Set((target?.aliasOwners || [])
     .filter((w) => Number(w?.id) === preqId && Number(w?.reach) >= P + N && Array.isArray(w?.chain) && w.chain.map(Number).includes(targetId))
     .map((w) => String(w?.key || '').split('|')[0]).filter((k) => k.length >= 12))
-  if (!ownerStems.size) return -1
+  const ownerStems6 = new Set((target?.aliasOwners || [])
+    .filter((w) => Number(w?.id) === preqId && Number(w?.reach) >= P + N && Array.isArray(w?.chain) && w.chain.map(Number).includes(targetId))
+    .map((w) => String(w?.key || '').split('|')[0]).filter((k) => k.length >= 6))
+  if (!ownerStems.size && !ownerStems6.size) return -1
+  const candStr = String(candidateTitle)
+  if (ownYear > 0 && explicitTitleYears(candStr).some((y) => y !== ownYear)) return -1
+  const candFold = foldAlnum(candStr)
+  let stem = null
   const matchingStems = [...new Set(literalTitles(target).flatMap((lt) => {
     const m = /^(.+?)\s*\(?\s*(?:part|cour|partie)\s*2\s*\)?$/i.exec(String(lt || '').trim())
     if (!m) return []
     const sk = foldAlnum(m[1])
     return sk.length >= 12 && ownerStems.has(sk) ? [sk] : []
   }))]
-  if (!matchingStems.length) return -1
-  const candStr = String(candidateTitle)
-  if (ownYear > 0 && explicitTitleYears(candStr).some((y) => y !== ownYear)) return -1
-  const candFold = foldAlnum(candStr)
-  const stem = matchingStems.find((sk) => candFold.includes(sk))
-  if (!stem) return -1
   const spanRe = new RegExp(`(?:^|[\\s[(-])0*${P + 1}\\s*[-–~]\\s*0*${P + N}(?=$|[\\s\\])_])`)
-  if (!spanRe.test(candStr)) return -1
+  if (matchingStems.length && spanRe.test(candStr)) {
+    stem = matchingStems.find((sk) => candFold.includes(sk)) || null
+  }
+  // R310-6: Season 2+ continuous-numbering exact-run pack (`(P+1)..(P+N)`) whose listing explicitly names an own
+  // literal title of `target` (>= 10 alnum chars, absent from `preq` and all other related works, e.g. `Ranma 1/2: Nettou-hen`),
+  // while `preq` owns a shared base key (`ownerStems6`, `reach >= P + N`, `chain` includes `targetId`) carried by every file.
+  if (!stem && ownerStems6.size) {
+    const relLitFolds = new Set(relatedOf(target).flatMap(titlesOf).map((t) => foldAlnum(String(t || ''))).filter(Boolean))
+    const candHasUniqueOwnLit = literalTitles(target).some((lt) => {
+      const fk = foldAlnum(String(lt || ''))
+      return fk.length >= 10 && !relLitFolds.has(fk) && candFold.includes(fk)
+    })
+    if (candHasUniqueOwnLit) {
+      stem = [...ownerStems6].find((sk) => candFold.includes(sk)) || null
+    }
+  }
+  if (!stem) return -1
   const root = torrentRootFolder(paths)
   const isDirectRoot = (p) => root ? (p.startsWith(`${root}/`) && !p.slice(root.length + 1).includes('/')) : !p.includes('/')
   const vids = (paths || []).flatMap((p, i) => isDeliveryVideoPath(p) && isDirectRoot(p) && !PACK_EXTRA_JUNK.test(leafName(p).replace(/[_.[\]()]/g, ' ')) ? [{ i, p: String(p) }] : [])
@@ -17990,9 +18007,9 @@ function splitPartContinuousSpanRun (target, verification, index, paths, candida
   if (!verification || splitPartContinuousSpanRunFile(paths, target, [Number(target?.nextEpisode)], candidateTitle) !== index) return null
   const readings = [verification.pathVerification, verification.basenameVerification, verification.contextualVerification].filter(Boolean)
   const settles = (d) => PARENT_PACK_SETTLES.has(d) || d === 'unproven_stated_numbering' || d === 'unproven_pack_numbering' ||
-    d === 'unproven_season_continuous_number' || d === 'unproven_work_context_identity' || d === 'unproven_alias_ownership' ||
+    d === 'unproven_season_continuous_number' || d === 'unproven_work_context_identity' || d === 'unproven_path_context_identity' || d === 'unproven_alias_ownership' ||
     d === 'unproven_unqualified_head' || d === 'unproven_season_for_unsuffixed_target'
-  if (![verification, ...readings].every((item) => !(item.conflicts || []).length && (item.uncertainties || []).every(settles))) return null
+  if (![verification, ...readings].every((item) => (item.conflicts || []).every((c) => c === 'wrong_episode') && (item.uncertainties || []).every(settles))) return null
   const settle = (r) => r && { ...r, verdict: 'verified', conflicts: [], uncertainties: [],
     evidence: [...(r.evidence || []).filter((v) => v !== 'missing_explicit_episode'), 'split_part_continuous_span_run'] }
   return { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], splitPartContinuousSpanRun: true,
@@ -29431,7 +29448,7 @@ export function nativeNumberedFileProof (target, index, paths, nameReadings, len
 // R302-1: Standalone 1-episode MOVIE/SPECIAL/OVA/ONA whose file is named by its own native (CJK) title
 // (plain `[Group] <Native> [year] (tech).mkv` or all-bracket `[Group][国漫][<Native>][<LatinHead>][year][tech].mp4`).
 const STANDALONE_EXTRA_TECH_TOK = /^(?:nhk|nhkbs\d*|nhke|nhkg|at-?x|bs\d{1,2}|tx|mx|mbs|tbs|cx|ex|ntv|ytv|abc|ktv|fujitv|tokyomx|wowow|abema|nicovideo|baha|bilibili|hulu|amzn|nf|cr|hidive|main10p?|ma10p?|yuv420p\d*|hi10p?|hi444pp?|10bit|8bit|\d{2,3}p|\d{2,3}fps|\d{2,4}kbit|\d{3,4}x\d{3,4}|4k|uhd|fhd|hd|sd|bd|bdrip|bdremux|bluray|dvd|dvdrip|web|web-?dl|webrip|hdtv|tvrip|raw|raws|remux|hevc|avc|av1|vp9|x26[45]|h\.?26[45](?:-\d{2,4}kbit)?|mpeg-?2|flac(?:x\d)?|aac(?:x\d)?|ac3(?:x\d)?|eac3|dts|opus|mp3|pcm|ddp?[\d.]*|2\.0|5\.1|jpn|jp|ja|eng|en|fre|fr|ger|de|spa|es|ita|it|rus|ru|kor|ko|chi|chs|cht|zh|gb|big5|cn|multi|dual|sub|subs|subbed|dub|dubbed|v\d+|mkv|mp4|avi|fin|end|uncen|uncensored|censored)$/i
-const STANDALONE_CJK_TAG_BRACKET = /^(?:国漫|國漫|国漫电影|國漫電影|动画电影|動畫電影|动画|動畫|动漫|動漫|番剧|番劇|剧场版|劇場版|电影|電影|简繁|簡繁|简体|簡體|繁体|繁體|中字|中日|内封|內封|外挂|外掛|双语|雙語|无修|無修|完结|完結|全集|高清|超清)$/u
+const STANDALONE_CJK_TAG_BRACKET = /^(?:国漫|國漫|国漫电影|國漫電影|动画电影|動畫電影|动画|動畫|动漫|動漫|番剧|番劇|剧场版|劇場版|电影|電影|简繁|簡繁|简体|簡體|繁体|繁體|中字|中日|内封|內封|外挂|外掛|双语|雙語|无修|無修|完结|完結|全集|高清|超清|(?:[国國日粤粵英简簡繁中德法西俄韩韓双雙多]+[语語音字幕]*)+(?:内封|內封|外挂|外掛|字幕|音轨|音軌))$/u
 
 function isStandaloneTechTag (inner, target) {
   const text = String(inner || '').trim()
@@ -29585,7 +29602,7 @@ export function nativeStandaloneWorkFileProof (target, index, paths, nameReading
   if (!readings.length) return false
   const standaloneNoRels = !relatedOf(target).length
   if (readings.some((r) => (r.conflicts || []).length ||
-      !(r.uncertainties || []).every((d) => standaloneNoRels && d === 'unproven_extra_identity' && !!r.matchedAlias))) return false
+      !(r.uncertainties || []).every((d) => (standaloneNoRels && d === 'unproven_extra_identity' && !!r.matchedAlias) || d === 'unproven_alias_ownership'))) return false
   const targetYear = Number(target?.year)
   const readingYears = [...new Set(readings.flatMap((r) => r?.statedTitleYears || []).filter(Number.isFinite))]
   if (targetYear > 0 && readingYears.some((y) => y !== targetYear)) return false
@@ -29615,10 +29632,51 @@ export function nativeStandaloneWorkFileProof (target, index, paths, nameReading
         }
         if (own) break
       }
+      // Shape 4b (R310-1b): Sole-video MOVIE carrying exact target year & a dotted/spaced NFKC Latin stem
+      // (`Kuiba.Ⅱ.2013.1080p...`) matching an own literal colon-head (`Kuiba II: Dazhan Yuan Yang Jie`, >= 5 chars,
+      // absent from all related titles), while the listing carries a unique >= 4-CJK native subtitle/title of `target`.
+      if (!own && fmt === 'MOVIE' && targetYear > 0) {
+        const ym = new RegExp(`^(.+?)[\\s._-]+(?:\\(?)(${targetYear})(?:\\)?)(?=$|[\\s._-]|[([])`).exec(lf.replace(LEADING_TAGS, '').trim())
+        const fileYrs = (lf.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) || []).map(Number)
+        if (ym && fileYrs.length === 1 && fileYrs[0] === targetYear) {
+          const stemNorm = foldAlnum(ym[1].normalize('NFKC'))
+          const relLitFolds = new Set(relatedOf(target).flatMap(titlesOf).map((t) => foldAlnum(String(t || '').normalize('NFKC'))).filter(Boolean))
+          const colonHeadMatch = stemNorm.length >= 5 && !relLitFolds.has(stemNorm) &&
+            literalTitles(target).some((lt) => {
+              const s = String(lt || '').normalize('NFKC')
+              const ch = /[:：]\s+\S/.test(s) ? foldAlnum(s.split(/\s*[:：]\s+/)[0]) : foldAlnum(s)
+              return ch === stemNorm
+            })
+          if (colonHeadMatch) {
+            const relNatFolds = relatedOf(target).flatMap(titlesOf).filter((t) => NON_LATIN_NAME.test(String(t))).map((t) => nativeFold(withoutYear(String(t)).name)).filter(Boolean)
+            const uniqueSubEntries = []
+            for (const e of nativeEntries) {
+              if ((e.key.match(CJK_CHAR) || []).length >= 4 && !relNatFolds.some((rf) => rf.includes(e.key))) {
+                uniqueSubEntries.push({ ...e, subKey: e.key })
+              }
+              const parts = withoutYear(e.raw).name.split(/[：:之\-–—]/u).slice(1).map((s) => nativeFold(s)).filter((k) => (k.match(CJK_CHAR) || []).length >= 4)
+              for (const pk of parts) {
+                if (!relNatFolds.some((rf) => rf.includes(pk))) uniqueSubEntries.push({ ...e, subKey: pk })
+              }
+            }
+            for (const r of readings) {
+              const rFold = nativeFold(r.title)
+              const hit = uniqueSubEntries.find((u) => rFold.includes(u.subKey))
+              if (hit) {
+                own = { key: hit.key, nKey: hit.nKey, subKey: hit.subKey, year: targetYear }
+                break
+              }
+            }
+          }
+        }
+      }
     }
   }
   if (!own) return false
   if (own.year != null && targetYear > 0 && own.year !== targetYear) return false
+  // Any reading carrying `unproven_alias_ownership` is allowed ONLY if that reading itself spells the exact unique native title (>= 5 CJK chars).
+  if (readings.some((r) => (r.uncertainties || []).includes('unproven_alias_ownership') &&
+      !((own.key.match(CJK_CHAR) || []).length >= 5 && nativeFold(r.title).includes(own.key)))) return false
 
   // Rival / remake / relation native-title collision check
   const yearOf = (value) => {
@@ -29652,6 +29710,7 @@ export function nativeStandaloneWorkFileProof (target, index, paths, nameReading
   // parses via `parseStandalone` to the same key, or has a `/`/`|` co-title segment matching `own.key`.
   const quoteFreeOwn = own.key.replace(/[「」『』[\]]/gu, '')
   const readingAgrees = readings.some((r) => !!r.matchedAlias ||
+    (own.subKey && nativeFold(r.title).includes(own.subKey)) ||
     nativeTitleSpelling(r.title, own.key, 1, targetYear || null) === 'whole' ||
     parseStandalone(r.title)?.key === own.key ||
     String(r.title || '').split(/[\/|／｜]/u).some((seg) => nativeFold(withoutYear(seg.replace(/(?:\s*[([]\s*(?:chn|kor|jpn|jp|cn|kr|tw|hk|raw|sub|dub|correct\s+video)\s*[)\]])+/gi, '')).name) === own.key) ||
@@ -29890,15 +29949,42 @@ export function nativeGlossedListingExactRunProof (target, index, paths, candida
   let picked = false
   for (const { i, p } of vids) {
     const leaf = leafName(p)
-    const eps = bareNumberedLeaf
+    let eps = bareNumberedLeaf
       ? [Number(/^\s*0*(\d{1,3})\./.exec(leaf)?.[1] || 0)].filter((n) => n > 0)
       : episodesFromFileName(leaf, { target, allowContentExtras: targetIsExtra(target) })
+    if (!eps.length && !bareNumberedLeaf) {
+      const trail = /[\s_-]0*(\d{1,3})\.[a-z0-9]{2,4}$/i.exec(leaf)
+      if (trail && Number(trail[1]) >= 1 && Number(trail[1]) <= count) eps = [Number(trail[1])]
+    }
     const ep = eps.length === 1 ? eps[0] : 0
     if (!(ep >= 1 && ep <= count) || seen.has(ep)) return false
     seen.add(ep)
     if (i === index && ep === wanted) picked = true
   }
   return picked && seen.size === count
+}
+
+/**
+ * R310-5a: File selector counterpart of `nativeGlossedListingExactRunProof` for packs whose video filenames
+ * carry trailing bare numbers (`[WuykSubs] RESTOL Special Rescue Squad 01.mkv .. 26.mkv`) inside a native-glossed listing.
+ */
+export function nativeGlossedListingExactRunFile (paths, target, wantedEpisodes, candidateTitle = null) {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (wantedEpisodes?.length !== 1 || Number(wantedEpisodes[0]) !== Number(target?.nextEpisode)) return -1
+  if (!(Number(target?.episodes) >= 2)) return -1
+  const count = Number(target.episodes)
+  const wanted = Number(wantedEpisodes[0])
+  if (!(wanted >= 1 && wanted <= count)) return -1
+  const dummyReadings = [{ conflicts: [], uncertainties: [], title: candidateTitle }]
+  for (let i = 0; i < paths.length; i++) {
+    if (!isDeliveryVideoPath(paths[i])) continue
+    const lf = leafName(paths[i])
+    const eps = episodesFromFileName(lf, { target, allowContentExtras: targetIsExtra(target) })
+    const trail = !eps.length ? /[\s_-]0*(\d{1,3})\.[a-z0-9]{2,4}$/i.exec(lf) : null
+    const ep = eps.length === 1 ? eps[0] : (trail ? Number(trail[1]) : 0)
+    if (ep === wanted && nativeGlossedListingExactRunProof(target, i, paths, candidateTitle, dummyReadings)) return i
+  }
+  return -1
 }
 
 /**
@@ -37652,36 +37738,65 @@ export function bracketedRunningNumber (title, target) {
  * @param {string} title @returns {string | null}
  */
 export function allBracketLine (title) {
+  const list = allBracketLines(title)
+  return list.length === 1 ? list[0] : null
+}
+
+/**
+ * R310-1a: All-bracketed fansub/donghua lines carrying either one Latin name bracket or two adjacent bilingual
+ * Latin name brackets (`[GM-Team][国漫][观海策 第2季][Guan Hai Ce Ⅱ][Strategies of Sea Observation Ⅱ][2020][01][AVC][GB][1080P].mkv`).
+ */
+function allBracketLines (title) {
   const line = leafName(String(title || '')).trim()
   const ext = /\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv)$/i.exec(line)?.[0] || ''
   const body = ext ? line.slice(0, -ext.length) : line
-  if (!/^(?:\[[^\][]*\]\s*){4,}$/.test(body)) return null
+  if (!/^(?:\[[^\][]*\]\s*){4,}$/.test(body)) return []
   const parts = [...body.matchAll(/\[([^\][]*)\]/g)].map((m) => m[1].trim())
   const latin = (part) => /^[A-Za-z][A-Za-z0-9'’:!?.,&-]*(?:\s+[A-Za-z0-9'’:!?.,&Ⅰ-Ⅻ-]+)+$/.test(part) && /[a-z]/.test(part)
   const names = parts.map((part, at) => latin(part) ? at : -1).filter((at) => at > 0)
-  if (names.length !== 1) return null
-  const at = names[0]
-  const episodeAt = parts.findIndex((part, i) => i > at && /^\d{1,4}(?:v\d)?(?:\s*-\s*\d{1,4}(?:\s*Fin)?)?$/i.test(part) && !/^(?:19|20)\d\d$/.test(part))
-  if (episodeAt < 0 || parts.slice(episodeAt + 1).some((part) => /^\d{1,4}(?:\s*-\s*\d{1,4})?$/.test(part) && !/^(?:19|20)\d\d$/.test(part))) return null
-  // A season, part or film another script states is read only where the Latin name states its own (`[大主宰 第2季][The Great Ruler Ⅱ]`).
-  const latinStatesInstallment = /\b(?:S\d{1,2}|Season|Part|Movie|Film|OVA)\b|\b\d{1,2}(?:st|nd|rd|th)\b|\s(?:\d{1,2}|[IVX]{1,4}|[Ⅰ-Ⅻ])$/i.test(parts[at])
-  if (!latinStatesInstallment && parts.some((part) => !latin(part) && /第\s*[0-9一二三四五六七八九十]+\s*[季部期]|剧场版|劇場版|电影|映画|OVA|特别篇|番外/i.test(part))) return null
-  const year = parts.slice(at + 1, episodeAt).find((part) => /^(?:19|20)\d\d$/.test(part))
+  if (!names.length || names.length > 2) return []
+  if (names.length === 2 && names[1] !== names[0] + 1) return []
+  const lastAt = names[names.length - 1]
+  const episodeAt = parts.findIndex((part, i) => i > lastAt && /^\d{1,4}(?:v\d)?(?:\s*-\s*\d{1,4}(?:\s*Fin)?)?$/i.test(part) && !/^(?:19|20)\d\d$/.test(part))
+  if (episodeAt < 0 || parts.slice(episodeAt + 1).some((part) => /^\d{1,4}(?:\s*-\s*\d{1,4})?$/.test(part) && !/^(?:19|20)\d\d$/.test(part))) return []
+  const statesInstallment = (part) => /\b(?:S\d{1,2}|Season|Part|Movie|Film|OVA)\b|\b\d{1,2}(?:st|nd|rd|th)\b|\s(?:\d{1,2}|[IVX]{1,4}|[Ⅰ-Ⅻ])$/i.test(part)
+  const hasCjkInstallment = parts.some((part) => !latin(part) && /第\s*[0-9一二三四五六七八九十]+\s*[季部期]|剧场版|劇場版|电影|映画|OVA|特别篇|番外/i.test(part))
+  if (hasCjkInstallment && !names.every((at) => statesInstallment(parts[at]))) return []
+  const year = parts.slice(lastAt + 1, episodeAt).find((part) => /^(?:19|20)\d\d$/.test(part))
   const episode = parts[episodeAt].replace(/\s*Fin$/i, '').replace(/\s*-\s*/, '-')
-  // The Latin name in its compatibility form: a numeral sign is its letters (`The Great Ruler Ⅱ` reads `The Great Ruler II`).
-  return `[${parts[0]}] ${parts[at].normalize('NFKC')}${year ? ` (${year})` : ''} - ${episode} ${parts.slice(episodeAt + 1).map((part) => `[${part}]`).join('')}${ext}`.trim()
+  const tail = parts.slice(episodeAt + 1).map((part) => `[${part}]`).join('')
+  return names.map((at) => `[${parts[0]}] ${parts[at].normalize('NFKC')}${year ? ` (${year})` : ''} - ${episode} ${tail}${ext}`.trim())
 }
 
 export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
-  // A line in brackets alone (`allBracketLine`) is read the plain way when the line as written does not prove the key; only a plain
+  // A line in brackets alone (`allBracketLines`) is read the plain way when the line as written does not prove the key; only a plain
   // reading that proves it is taken, any other leaves the line as written (the reading adds proof, never a refusal).
   if (!opts.allBracketRead) {
-    const plain = allBracketLine(candidate?.title)
-    if (plain) {
+    const plains = allBracketLines(candidate?.title)
+    if (plains.length) {
       const written = verifyBenchmarkCandidate(candidate, target, { ...opts, allBracketRead: true })
       if (written.verdict === 'verified') return written
-      const read = verifyBenchmarkCandidate({ ...candidate, title: plain }, target, { ...opts, allBracketRead: true })
-      return read.verdict === 'verified' ? { ...read, evidence: [...new Set([...(read.evidence || []), 'all_bracket_line'])] } : written
+      for (const plain of plains) {
+        const read = verifyBenchmarkCandidate({ ...candidate, title: plain }, target, { ...opts, allBracketRead: true })
+        if (read.verdict === 'verified') return { ...read, evidence: [...new Set([...(read.evidence || []), 'all_bracket_line'])] }
+      }
+      return written
+    }
+  }
+  // R310-2: Collab release-group prefix (`[GroupA] feat [GroupB] Show - 01`) where neither bracket matches an own title.
+  if (!opts.collabGroupRead && inspectionEra().extraFileProof && target) {
+    const raw = String(candidate?.title || '')
+    const cm = /^(\s*\[([^\]]+)\])\s+(?:feat\.?|ft\.?)\s+(\[([^\]]+)\]\s+)/i.exec(raw)
+    if (cm) {
+      const own = new Set(allTargetTitles(target).map(foldAlnum))
+      if (!own.has(foldAlnum(cm[2])) && !own.has(foldAlnum(cm[4]))) {
+        const written = verifyBenchmarkCandidate(candidate, target, { ...opts, collabGroupRead: true })
+        if (written.verdict === 'verified' || (written.conflicts || []).length) return written
+        const joined = `${cm[1]}${cm[3]}${raw.slice(cm[0].length)}`
+        const read = verifyBenchmarkCandidate({ ...candidate, title: joined }, target, { ...opts, collabGroupRead: true })
+        if (read.verdict === 'verified') return read
+        return written
+      }
     }
   }
   // R303-3: Tight hyphenated episode (`[CYBRSRaw] Duel Masters Win-15 [WEBRip 1080p].mp4`) when the head before `-NN`
@@ -39746,8 +39861,8 @@ function dropGroupTags (text, target) {
     }
     if (hasTitle && parts.length) return `${parts.join(' ')}${epTail}${ext}`.trim()
   }
-  return raw.replace(/^(?:\s*(?:\[[^\]]*\]|【[^】]*】))+/, (lead) =>
-    lead.replace(/\[([^\]]*)\]|【([^】]*)】/g, (all, a, b) => own.has(foldAlnum(a ?? b)) ? ` ${a ?? b} ` : '')).trim()
+  return raw.replace(/^(?:\s*(?:\[[^\]]*\]|【[^】]*】)(?:\s+(?:feat\.?|ft\.?)\s+(?=\[|【))?)+/i, (lead) =>
+    lead.replace(/\s+(?:feat\.?|ft\.?)\s+(?=\[|【)/gi, '').replace(/\[([^\]]*)\]|【([^】]*)】/g, (all, a, b) => own.has(foldAlnum(a ?? b)) ? ` ${a ?? b} ` : '')).trim()
 }
 
 const packageWorkNameCache = new WeakMap()
@@ -40591,13 +40706,55 @@ function verifyManifestFilePath (path, target, infoHash, opts = {}) {
   // A file of a torrent is read as written (`bracketRead`): one numbered twice is settled by its place in the torrent
   // (`dualNumberedSlot`), which keeps the season it states for the reading of its package.
   const contextOpts = { ...opts, bracketRead: true, ...(directoryYears.length === 1 ? { contextTitleYears: directoryYears } : {}) }
-  const pathVerification = verifyBenchmarkCandidate(
+  let pathVerification = verifyBenchmarkCandidate(
     { title: ownPath, isPack: false, infoHash: infoHash || undefined },
     target, contextOpts
   )
-  const basenameVerification = basename !== fullPath
+  let basenameVerification = basename !== fullPath
     ? verifyBenchmarkCandidate({ title: basename, isPack: false, infoHash: infoHash || undefined }, target, contextOpts)
     : null
+  // R310-3: Unbracketed `<Group> - <Title>` file prefix matching the torrent listing's own leading `[Group]` tag
+  // (`[LCA Sub] Spirit Realm Season 4` -> `LCA Sub - Spirit Realm Season 4 Ep 01 ...mp4`).
+  if (inspectionEra().extraFileProof && pathVerification.verdict === 'ambiguous' && !(pathVerification.conflicts || []).length &&
+      (!basenameVerification || (basenameVerification.verdict === 'ambiguous' && !(basenameVerification.conflicts || []).length))) {
+    const listingHead = String(opts.candidateTitle || opts.manifestName || '')
+    const lg = /^\s*\[([^\]]{2,32})\]/.exec(listingHead)?.[1]?.trim()
+    if (lg && !allTargetTitles(target).some((t) => foldAlnum(t) === foldAlnum(lg))) {
+      const esc = lg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const unbRe = new RegExp(`^${esc}\\s*[-–—]\\s+`, 'i')
+      if (unbRe.test(basename)) {
+        const reBase = `[${lg}] ${basename.replace(unbRe, '')}`
+        const reOwn = ownPath.includes('/') ? `${ownPath.slice(0, ownPath.lastIndexOf('/') + 1)}${reBase}` : reBase
+        const tryPath = verifyBenchmarkCandidate({ title: reOwn, isPack: false, infoHash: infoHash || undefined }, target, contextOpts)
+        if (tryPath.verdict === 'verified') {
+          pathVerification = tryPath
+          if (basenameVerification) {
+            const tryBase = verifyBenchmarkCandidate({ title: reBase, isPack: false, infoHash: infoHash || undefined }, target, contextOpts)
+            if (tryBase.verdict === 'verified') basenameVerification = tryBase
+          }
+        }
+      }
+    }
+  }
+  // R310-4: `PD 01..PD N` ("Picture Drama") abbreviation in files of a Picture Drama pack when BOTH the target's
+  // literal title and the torrent listing explicitly name `Picture Drama(s)`.
+  if (inspectionEra().extraFileProof && pathVerification.verdict === 'ambiguous' && !(pathVerification.conflicts || []).length &&
+      (!basenameVerification || (basenameVerification.verdict === 'ambiguous' && !(basenameVerification.conflicts || []).length)) &&
+      formatOf(target) === 'SPECIAL' && Number(target?.episodes) >= 2 &&
+      literalTitles(target).some((lt) => /\bpicture\s+dramas?\b/i.test(String(lt || ''))) &&
+      /\bpicture\s+dramas?\b/i.test(String(opts.candidateTitle || opts.manifestName || '')) &&
+      /\bPD(?=\s*0*\d{1,2}\b)/.test(basename)) {
+    const expBase = basename.replace(/\bPD(?=\s*0*\d{1,2}\b)/g, 'Picture Drama')
+    const expOwn = ownPath.includes('/') ? `${ownPath.slice(0, ownPath.lastIndexOf('/') + 1)}${expBase}` : expBase
+    const tryPath = verifyBenchmarkCandidate({ title: expOwn, isPack: false, infoHash: infoHash || undefined }, target, contextOpts)
+    if (tryPath.verdict === 'verified') {
+      pathVerification = tryPath
+      if (basenameVerification) {
+        const tryBase = verifyBenchmarkCandidate({ title: expBase, isPack: false, infoHash: infoHash || undefined }, target, contextOpts)
+        if (tryBase.verdict === 'verified') basenameVerification = tryBase
+      }
+    }
+  }
   const localSeason = pathLocalSeasonVerification(fullPath, target, opts.publishedAt ?? null)
   if (localSeason.context?.directories.some(directory => directory.seasons.length > 1) &&
       !localSeason.context.directories.some(directory => directory.seasons.length === 1) &&
@@ -42524,7 +42681,7 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
     const nativePartRun = video && selectedFileIndexes.length === 1 && !wholePackFallback && !usedFileIndexHint &&
       nativeTitledFolderRun(originalTarget, paths, file.path)
     const readFile = (as) => {
-      const read = video ? verifyManifestFilePath(file.path, as, manifestInfoHash, { ...verificationOptions, ...(packOffsets ? { packOffsets } : {}), packLast,
+      const read = video ? verifyManifestFilePath(file.path, as, manifestInfoHash, { ...verificationOptions, candidateTitle: candidate?.title || manifestName, ...(packOffsets ? { packOffsets } : {}), packLast,
         packWhole, ownSeasonFolder, subtitleElsewhere, ...(ownRunSlice ? { ownRunSlice } : {}), ...(nativePartRun ? { nativePartRun: true } : {}), ...(nameRunWhole ? { nameRunWhole } : {}), ...(bothPartsRun ? { bothPartsRun } : {}), ...(chainRunPack ? { chainRunPack } : {}), ...(exactChainOwnRun ? { exactChainOwnRun } : {}), ...(twoPartsWhole ? { twoPartsWhole } : {}), ...(s1WithSequelRun ? { s1WithSequelRun } : {}), ...(placesNumberEpisodes(paths, file.path) ? { placeRun: true } : {}) }) : null
       return continuousPack && read ? continuousPackFileVerification(read, file.path, continuousPack) : read
     }

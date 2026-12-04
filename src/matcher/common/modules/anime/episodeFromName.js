@@ -554,7 +554,8 @@ function computeEpisodesCore (base, full, allowContentExtras) {
   // `第18集`; round 24: dmhy/Mikan files). A season counter (`第2季`, `第二季`) is no episode.
   const labelled = stem.match(/(?:^|[\s._-])E(\d{2,3})(?=$|[\s._-])/i) ||
     base.normalize('NFKC').match(/第\s*(\d{1,3})\s*[話话回集]/) ||
-    (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(base) ? base.normalize('NFKC').match(/(?:^|[\s\u3000._\-】」』》])0*(\d{1,3})\s*[話话](?=$|[\s\u3000._\-「『([（【])/u) : null)
+    (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(base) ? base.normalize('NFKC').match(/(?:^|[\s\u3000._\-】」』》])0*(\d{1,3})\s*[話话](?=$|[\s\u3000._\-「『([（【])/u) : null) ||
+    stem.match(/(?:^|[\s\u3000._\-】」』》])(?:#|＃)\s*0*(\d{1,3})(?:v\d+)?\s*$/)
   if (labelled) {
     const n = Number(labelled[1])
     if (Number.isFinite(n) && n > 0) return [n]
