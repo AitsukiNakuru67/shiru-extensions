@@ -617,7 +617,9 @@ const MOVIE_PROOF_LIMIT = 40
 // directories make them safe to leave deselected; another film at the root does not.
 function pathIsDedicatedMovieSupplement (path) {
   const segs = filePathSegments(path)
-  if (/\[(?:menu\d*|pv\d*|cm\d*|ncop\d*|nced\d*|trailer\d*|teaser\d*|preview\d*)\]/i.test(segs.at(-1) || '')) return true
+  const leaf = segs.at(-1) || ''
+  if (/\[(?:menu\d*|pv\d*|cm\d*|ncop\d*|nced\d*|trailer\d*|teaser\d*|preview\d*)\]/i.test(leaf)) return true
+  if (/(?:^|[\s._(-])(?:trailer|teaser)(?:\s*(?:ch|cn|en|jp|kr|zh|us|uk|hd|sd|\d+))?(?=[\s._()\[\]-]|$)/i.test(leaf.replace(/\.[a-z0-9]{2,4}$/i, ''))) return true
   return segs.slice(0, -1).some(segment =>
     /^(?:menus?(?:\s*(?:\+|&|and)\s*pvs?)?|pvs?(?:\s*[+&]\s*cms?)?|cms?|promos?|trailers?|teasers?|extras?|bonus(?:\s+features?)?|special\s+features?|(?:nc|ncop|nced|op|ed)(?:\s*[+&]\s*(?:ncop|nced|op|ed))?|图集|圖集|画集|畫集|菜单|菜單|花絮|预告|預告|特典(?:映像)?|映像特典|扫描图?|掃描圖?)$/i.test(segment))
 }
