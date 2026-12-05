@@ -2724,6 +2724,21 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
           const fk = foldAlnum(tt)
           return fk.length >= 8 && foldAlnum(release).includes(`${fk}2ndseason`)
         })) &&
+      // R343-1: Symbol-suffixed direct 2nd-season TV/TV_SHORT/ONA sequel (`Kamisama Hajimemashita◎` / `Kamisama Kiss◎`
+      // after sole direct same-format PREQUEL `Kamisama Hajimemashita` with identical `foldAlnum` and strictly shorter raw title)
+      // in a multi-video Season 2 / S02 pack leaves verification to manifest proof.
+      !(inspectionEra().extraFileProof && !isVideoFilePath(release) && releaseSeason === 2 &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+        !(Number(target?.seasonHint) > 1) && (() => {
+          const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 6)
+          if (preqs.length !== 1) return false
+          const preqRaws = titlesOf(preqs[0]).map((t) => String(t || '').trim()).filter(Boolean)
+          const ownRaws = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || [])].map((t) => String(t || '').trim()).filter(Boolean)
+          return ownRaws.some((o) => {
+            const ofk = foldAlnum(o)
+            return ofk.length >= 8 && /[^A-Za-z0-9\s]$/.test(o) && preqRaws.some((p) => foldAlnum(p) === ofk && o.length > p.length)
+          })
+        })()) &&
       // R340-3 + R341-1: Split-cour `S01P1-P2` or plain `S01 [BATCH]` combined continuous Season 1 pack for direct same-format sequel.
       !(inspectionEra().extraFileProof && !isVideoFilePath(release) && (releaseSeason == null || releaseSeason === 1) &&
         ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
@@ -2901,6 +2916,13 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         epField = parseEpisodeField(undefined)
       }
     }
+  }
+  // R343-3: Anitomy reads `(Arcs 01-10)` as `episodeNumber: ['01', '10']`; an explicit `Arcs? lo-hi` label
+  // counts story arcs, never episodes, so clear `epField` and let manifest arc subfolders decide.
+  if (inspectionEra().extraFileProof && epField.single == null && epField.lo != null && epField.hi != null &&
+      !episodeFieldCoversTarget(seasonEp, allowed, epField) &&
+      new RegExp(String.raw`\barcs?\s*0*${epField.lo}\s*[-–—~]\s*0*${epField.hi}(?!\d)`, 'i').test(String(release || ''))) {
+    epField = parseEpisodeField(undefined)
   }
   // R173-1: A double-zero brand token inside a target's own literal title (`Mobile Suit Gundam 00 Special Edition`)
   // is parsed by anitomy as `episodeNumber: "00"` (`epField.single === 0`), which `numberBelongsToTitle` skips (`n <= 0`).
@@ -5597,23 +5619,30 @@ function annualFranchiseMovieCollectionPackMatch (line, target) {
 function franchisePluralMoviesPackMatch (line, target) {
   if (!inspectionEra().extraFileProof) return false
   if (formatOf(target) !== 'MOVIE' || Number(target?.episodes) !== 1 || Number(target?.nextEpisode) !== 1) return false
-  const clean = String(line || '').replace(/[._]/g, ' ')
+  const primary = String(line || '').split('|')[0]
+  const clean = primary.replace(/[._]/g, ' ')
     .replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
     .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '')
     .replace(/\s+/g, ' ').trim()
   const mm = /^(.+?)\s+(?:movies|films)(?:\s+(?:collection|pack|batch|complete|box))?$/i.exec(clean)
-  if (!mm) return false
-  const head = mm[1].trim()
+  // R343-2: Also allow `<FranchiseHead> S01+S02+Specials+Movie` multi-season complete franchise packs explicitly bundling `+Movie(s)`.
+  const sm = !mm ? /^(.+?)\s+(?:S0*1|Season\s*0*1)\s*[+&].*?\+\s*(?:movies?|films?)\b/i.exec(clean) : null
+  if (!mm && !sm) return false
+  const head = (mm ? mm[1] : sm[1]).trim()
   const headFk = foldAlnum(head)
-  if (headFk.length < 4 || /\d/.test(head)) return false
+  if (headFk.length < (sm ? 6 : 4) || /\d/.test(head)) return false
   const headWords = head.normalize('NFKC').toLowerCase().match(/[a-z0-9]+/g) || []
   if (!headWords.length) return false
   const headRe = new RegExp(`^${headWords.join('[^a-z0-9]+')}(?:$|[^a-z0-9])`, 'i')
+  const matchesHead = (t) => {
+    const s = String(t || '').normalize('NFKC').trim()
+    return headRe.test(s) || (sm && headFk.length >= 6 && foldAlnum(s).startsWith(headFk))
+  }
   const ownHits = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
-    .some((t) => headRe.test(String(t || '').normalize('NFKC').trim()))
+    .some(matchesHead)
   if (!ownHits) return false
   return relatedOf(target).some((r) => ['PREQUEL', 'SEQUEL', 'ALTERNATIVE', 'PARENT'].includes(r?.relationType) &&
-    titlesOf(r).some((rt) => headRe.test(String(rt || '').normalize('NFKC').trim())))
+    titlesOf(r).some(matchesHead))
 }
 
 /**

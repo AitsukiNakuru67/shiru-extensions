@@ -2510,7 +2510,7 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
       re.lastIndex = m.index + 1
       continue
     }
-    if (hi <= lo || /\b(?:seasons?|saison|stagione|temporada|staffel|part|cour|aired|on\s?air)\s*$|\b(?:seasons?\s*|s)\d{1,2}\s*[+&,]\s*$/i.test(before) ||
+    if (hi <= lo || /\b(?:seasons?|saison|stagione|temporada|staffel|part|cour|arcs?|aired|on\s?air)\s*$|\b(?:seasons?\s*|s)\d{1,2}\s*[+&,]\s*$/i.test(before) ||
       VOLUME_COUNT_BEFORE.test(before) ||
       numeralNames.some((key) => foldAlnum(before + m[1]).endsWith(key)) ||
       pairNames.some((p) => p.lo === lo && p.hi === hi && p.head && foldAlnum(before).endsWith(p.head)) ||
