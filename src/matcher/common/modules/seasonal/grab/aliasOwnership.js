@@ -917,7 +917,21 @@ export function yearNamesOwnLine (target, year, { season = null, episode = null 
 export function publishedWhileAiring (target, publishedAt, line = '') {
   const published = Number(publishedAt)
   const aired = Date.parse(String(target?.episodeAirDate || ''))
-  return !discSourced(line) && published > 0 && Number.isFinite(aired) && published >= aired - 7 * DAY_MS && published <= aired + 30 * DAY_MS
+  if (!discSourced(line) && published > 0 && Number.isFinite(aired)) {
+    return published >= aired - 7 * DAY_MS && published <= aired + 30 * DAY_MS
+  }
+  // R341-5: Finished weekly TV/TV_SHORT series without a live `episodeAirDate`: estimate episode `k`'s
+  // broadcast window from `startAirDate + (k - 1) * 7d` so weekly simulcasts are not blocked by off-air spin-offs.
+  const start = Date.parse(String(target?.startAirDate || ''))
+  const ep = Number(target?.nextEpisode)
+  const count = Number(target?.episodes)
+  if (!discSourced(line) && published > 0 && Number.isFinite(start) &&
+      ['TV', 'TV_SHORT'].includes(String(target?.format || '').toUpperCase()) &&
+      count >= 2 && ep >= 1 && ep <= count) {
+    const estAir = start + (ep - 1) * 7 * DAY_MS
+    return published >= estAir - 7 * DAY_MS && published <= estAir + 30 * DAY_MS
+  }
+  return false
 }
 
 /**

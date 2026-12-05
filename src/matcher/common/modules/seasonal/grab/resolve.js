@@ -2413,11 +2413,12 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
-  // R340-3: Split-cour `S01P1-P2` / `S01 Part 1-2` combined continuous Season 1 pack naming the sole direct
-  // same-format prequel (`[Gecko] YouTuNya S01P1-P2 + Special` for `YouTuNya 2`).
+  // R340-3 + R341-1: Split-cour `S01P1-P2` / `S01 Part 1-2` or plain `S01 [BATCH]` combined continuous Season 1 pack
+  // naming the sole direct same-format prequel (`[Gecko] YouTuNya S01P1-P2`, `[Gecko] Muzik Tiger In the Forest - S01 [BATCH]`).
   if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
       ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 2 &&
-      /\bS0*1\s*(?:P1\s*[-–—+&]\s*P2|Part\s*1\s*[-–—+&]\s*(?:Part\s*|P)?2)\b/i.test(String(release || ''))) {
+      (/\bS0*1\s*(?:P1\s*[-–—+&]\s*P2|Part\s*1\s*[-–—+&]\s*(?:Part\s*|P)?2)\b/i.test(String(release || '')) ||
+       (/\bS0*1\b/i.test(String(release || '')) && !/\bS0*1E\d/i.test(String(release || '')) && /\b(?:batch|complete)\b/i.test(String(release || ''))))) {
     const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 2)
     if (preqs.length === 1) {
       const preqFolds = titlesOf(preqs[0]).map(foldAlnum).filter((k) => k.length >= 6)
@@ -2700,10 +2701,11 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
           const fk = foldAlnum(tt)
           return fk.length >= 8 && foldAlnum(release).includes(`${fk}2ndseason`)
         })) &&
-      // R340-3: Split-cour `S01P1-P2` / `S01 Part 1-2` combined continuous Season 1 pack for direct same-format sequel.
+      // R340-3 + R341-1: Split-cour `S01P1-P2` or plain `S01 [BATCH]` combined continuous Season 1 pack for direct same-format sequel.
       !(inspectionEra().extraFileProof && !isVideoFilePath(release) && (releaseSeason == null || releaseSeason === 1) &&
         ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
-        /\bS0*1\s*(?:P1\s*[-–—+&]\s*P2|Part\s*1\s*[-–—+&]\s*(?:Part\s*|P)?2)\b/i.test(String(release || '')) &&
+        (/\bS0*1\s*(?:P1\s*[-–—+&]\s*P2|Part\s*1\s*[-–—+&]\s*(?:Part\s*|P)?2)\b/i.test(String(release || '')) ||
+         (/\bS0*1\b/i.test(String(release || '')) && !/\bS0*1E\d/i.test(String(release || '')) && /\b(?:batch|complete)\b/i.test(String(release || '')))) &&
         relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 2).length === 1)) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
