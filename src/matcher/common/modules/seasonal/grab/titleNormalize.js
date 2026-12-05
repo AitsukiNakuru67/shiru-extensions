@@ -4250,6 +4250,8 @@ export function stripReleaseNoise (title) {
   const decoded = decodeHtmlEntities(String(title || ''))
     .replace(/_+/g, ' ')
     .replace(/\s+-\s+/g, ' - ')
+    // R338-1: stray malformed leading group tag missing its opening `[` (`Bird] Terra Live - 05v2 ...`).
+    .replace(/^\s*[^\s[\]()]{2,24}\]\s+/, '')
   const outside = decoded.replace(/\[([^\]]*)\]/g, (_, inner) => {
     const kept = bracketTitleContent(inner)
     if (kept) bracketed.push(kept)
