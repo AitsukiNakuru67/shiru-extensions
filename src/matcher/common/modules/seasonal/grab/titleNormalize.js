@@ -838,6 +838,8 @@ export function foldPunctuation (title) {
   const folded = foldDiacritics(foldLatinHomoglyphs(text))
     .normalize('NFKD')
     .toLowerCase()
+    // German eszett (`Weiß kreuz Glühen` → `weiss kreuz gluhen`, matching ASCII `Weiss Kreuz Gluhen`).
+    .replace(/ß/g, 'ss')
     // Season markers ×× / × (Kakegurui ××) → xx / x for Nyaa latin search
     .replace(/××/g, ' xx ')
     .replace(/×/g, ' x ')
