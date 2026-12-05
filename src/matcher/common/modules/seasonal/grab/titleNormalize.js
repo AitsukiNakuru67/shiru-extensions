@@ -4271,6 +4271,8 @@ function stripNonBracketNoise (text) {
     .replace(/\s[-–]\s*\d{1,3}(?:v\d+)?(?:\s+(?:SUB|DUB|RAW))?\s*[-–—]\s+.+$/i, ' ')
     // Trailing fansub episode dashes: "Show - 01" / "Show - 13v2"
     .replace(/\s[-–]\s*\d{1,3}(?:v\d+)?\b/gi, ' ')
+    // R354-1: Glued episode-span + bonus tails (`#01-06+All Episodes Stream`, `TV 01-26+Pilot+Promo`, `01-12+OVA+Specials`).
+    .replace(/(?:\s+(?:TV|ONA|OVA))?\s+#?\d{1,4}\s*[-~–—]\s*\d{1,4}(?:\s*\+\s*(?:All\s+Episodes?(?:\s+Stream)?|Pilot|Promo|PV|CM|Specials?|OVAs?|OADs?|Extras?|Bonus(?:es)?|Movies?|NCOP|NCED))+(?=\s|$)/gi, ' ')
     // Unbracketed tech tokens (ToonsHub-style flat names). A word opening the name and joined by a dot to the name word after it is
     // the name's own (`Opus.COLORs - 01`, the series `Opus.COLORs`, not the codec before `COLORs`): a tag follows the name it tags.
     // A streamer's audio and language tags too (`AMZN WEB-DL JPN DDP2.0 H.264`, ToonsHub's): left in, they ran on the work's name.
@@ -6861,7 +6863,7 @@ export function releaseCarriesNativeTitle (releaseTitle, nativeTitles) {
     let from = 0
     while (from <= hay.length - needle.length) {
       const idx = hay.indexOf(needle, from)
-      if (idx < 0) return false
+      if (idx < 0) break
       const start = origIdx[idx]
       const end = origIdx[idx + needle.length - 1]
       const prev = start > 0 ? raw[start - 1] : ''
@@ -6873,6 +6875,36 @@ export function releaseCarriesNativeTitle (releaseTitle, nativeTitles) {
         (needle.endsWith('番外') && /^[篇編编](?:(?![぀-ヿ㐀-鿿豈-﫿가-힯])|(?=第[\d一二三四五六七八九十]|全\d))/.test(raw.slice(end + 1)))
       if (leftOk && rightOk) return true
       from = idx + 1
+    }
+    // R354-2: Chinese donghua native titles with inserted season tag (`[枪神记 第3季：血族秘史]` vs `枪神记 血族秘史篇`):
+    // strip `第<N>季` from the release and allow optional trailing `篇`/`编`/`編` when >= 6 CJK chars remain.
+    if (cjkChars >= 7 && /第[\d一二三四五六七八九十]+季/.test(raw)) {
+      const rawNoSeason = raw.replace(/第[\d一二三四五六七八九十]+季/g, '')
+      let hayNs = ''
+      const origNs = []
+      for (let i = 0; i < rawNoSeason.length; i++) {
+        const ch = rawNoSeason[i]
+        if (NATIVE_STRIP_RE.test(ch)) continue
+        hayNs += ch
+        origNs.push(i)
+      }
+      const candidates = [needle]
+      if (/[篇编編]$/.test(needle) && cjkChars >= 7) candidates.push(needle.slice(0, -1))
+      for (const nd of candidates) {
+        let f2 = 0
+        while (f2 <= hayNs.length - nd.length) {
+          const i2 = hayNs.indexOf(nd, f2)
+          if (i2 < 0) break
+          const s2 = origNs[i2]
+          const e2 = origNs[i2 + nd.length - 1]
+          const p2 = s2 > 0 ? rawNoSeason[s2 - 1] : ''
+          const n2 = e2 + 1 < rawNoSeason.length ? rawNoSeason[e2 + 1] : ''
+          const lOk = !startsCjk || !p2 || !CJK_RE.test(p2)
+          const rOk = !endsCjk || !n2 || !CJK_RE.test(n2) || CJK_AFTER_TITLE_RE.test(rawNoSeason.slice(e2 + 1))
+          if (lOk && rOk) return true
+          f2 = i2 + 1
+        }
+      }
     }
     return false
   })
@@ -7154,6 +7186,15 @@ export function releaseMatchesTargetTitles (releaseTitle, targetTitles, opts = {
   return targetTitles.some((t) => {
     let matched =
       titlesLooselyMatch(releaseTitle, t) || releaseNamesMiniAnimeBookends(releaseTitle, t)
+    // R354-3: Exact English `<Name> the <Modifier...> <Noun>` <-> `<Modifier...> <Noun> <Name>` permutation
+    // (e.g. `Nell the Wandering Girl` <-> `Wandering Girl Nell`, >= 14 folded alnum chars, zero extra words).
+    if (!matched) {
+      const mPerm = /^([A-Z][a-z]{2,})\s+the\s+([A-Za-z]+(?:\s+[A-Za-z]+)+)$/.exec(String(t || '').trim())
+      if (mPerm) {
+        const swappedFk = foldAlnum(`${mPerm[2]} ${mPerm[1]}`)
+        if (swappedFk.length >= 14 && foldAlnum(stripReleaseNoise(releaseTitle)) === swappedFk) matched = true
+      }
+    }
     // R269-1 + R337-5a: Reversed/bare pack tail (`Cluster Edge series complete`, `Cluster Edge TV Series Complete`,
     // `Show Series Batch`, `Smile PreCure Full Series`): only strip when the plain match failed AND target title `t`
     // does not itself end in `Series`/`Collection` (preserving `Aoi Bungaku Series Complete`).

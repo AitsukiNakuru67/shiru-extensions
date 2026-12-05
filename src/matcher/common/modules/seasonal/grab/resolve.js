@@ -963,8 +963,18 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // the ones that arrive named 镇魂街 or みちるレスキュー! were being thrown away with nothing else to match on.
   // Not when the line states an installment the entry's own titles do not (`进击的巨人 The Final Season完结篇` for the first season): the
   // native name is the whole franchise's, so it proves no single entry then (`lineAddsInstallment`).
-  if (!titleOk) titleOk = releaseCarriesNativeTitle(release, target.nativeTitles) &&
-    !lineAddsInstallment(release, [...titles, ...(target.nativeTitles || []), ...(target.rawSearchTitles || [])])
+  if (!titleOk) {
+    const nativeHit = releaseCarriesNativeTitle(release, target.nativeTitles)
+    const ownNativeCheck = [...titles, ...(target.nativeTitles || []), ...(target.rawSearchTitles || [])]
+    // R354-2: When a `>= 6`-CJK-char own native arc title matches a sequel (`seasonHint >= 2`),
+    // account for the target's own season number (`第3季`/`Ⅲ`) so `lineAddsInstallment` does not
+    // misread the target's own season tag as a foreign installment.
+    if (nativeHit && Number(target?.seasonHint) >= 2 &&
+        (target.nativeTitles || []).some((nt) => (String(nt || '').match(/[぀-ヿ㐀-鿿豈-﫿가-힯]/g) || []).length >= 6 && releaseCarriesNativeTitle(release, [nt]))) {
+      ownNativeCheck.push(`Season ${Number(target.seasonHint)}`)
+    }
+    titleOk = nativeHit && !lineAddsInstallment(release, ownNativeCheck)
+  }
   // Continuous CJK donghua sequel under its prequel's bare native franchise title (`[武神主宰][第400集]` for `武神主宰 大威篇` after
   // 272 prequel episodes): match only when the line states the exact continuous CJK episode number `chainEpisodes + nextEpisode`, and
   // the leading native prefix of `target.nativeTitles` is certified as the prequel's own `nativeKey` in `aliasOwners`.

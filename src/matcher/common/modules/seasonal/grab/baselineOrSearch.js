@@ -814,6 +814,7 @@ export function extrasKindFromTitles (titles) {
       return 'ova'
     }
     if (/[\s:_-]+(?:Specials?|SPs?|Tokubetsu[- ]?hen|特別編)\s*$/iu.test(s)) return 'special'
+    if (/[\s:_-]+Pilots?\s*$/i.test(s)) return 'pilot'
     if (EXTRAS_INLINE_RE.test(s)) return 'special'
   }
   return null
@@ -853,6 +854,9 @@ export function releaseMatchesExtrasKind (line, kind) {
   }
   if (kind === 'picture_drama') {
     return /\bpicture\s*dramas?\b/i.test(s) || /\bSpecials?\b/i.test(s) || /\bS00E\d{1,3}\b/i.test(s)
+  }
+  if (kind === 'pilot') {
+    return /\b(?:Pilots?|Specials?|Extras?)\b/i.test(s)
   }
   if (kind === 'recap') {
     return /\brecaps?\b/i.test(s) || /\bSpecials?\b/i.test(s)
@@ -917,6 +921,8 @@ export function extrasParentTitles (titles) {
       parent = s.replace(/\s*[:：]?\s*Interlude\b.*$/i, '').trim()
     } else if (/\bKansoukyoku\b/i.test(s)) {
       parent = s.replace(/\s*[:：]?\s*Kansoukyoku\b.*$/i, '').trim()
+    } else if (/[\s:_-]+Pilots?\s*$/i.test(s)) {
+      parent = s.replace(/[\s:_-]+Pilots?\s*$/i, '').trim()
     } else {
       continue
     }
