@@ -7112,13 +7112,15 @@ export function releaseMatchesTargetTitles (releaseTitle, targetTitles, opts = {
   return targetTitles.some((t) => {
     let matched =
       titlesLooselyMatch(releaseTitle, t) || releaseNamesMiniAnimeBookends(releaseTitle, t)
-    // R269-1: Reversed bare pack tail (`Cluster Edge series complete`, `Cluster Edge TV Series Complete`,
-    // `Show Series Batch`): only strip `(TV )?(Series|Collection) (Completed?|Batch)` when the plain match
-    // failed AND target title `t` does not itself end in `Series`/`Collection` (preserving `Aoi Bungaku Series Complete`).
+    // R269-1 + R337-5a: Reversed/bare pack tail (`Cluster Edge series complete`, `Cluster Edge TV Series Complete`,
+    // `Show Series Batch`, `Smile PreCure Full Series`): only strip when the plain match failed AND target title `t`
+    // does not itself end in `Series`/`Collection` (preserving `Aoi Bungaku Series Complete`).
     if (!matched && !/\b(?:Series|Collection)\s*$/i.test(String(t || '').trim()) &&
-        /\b(?:(?:TV|Anime)\s+)?(?:Series|Collection)\s+(?:Completed?|Batch)\b/i.test(releaseTitle)) {
+        (/\b(?:(?:TV|Anime)\s+)?(?:Series|Collection)\s+(?:Completed?|Batch)\b/i.test(releaseTitle) ||
+         /\b(?:Full|Complete|Whole|Entire)\s+(?:(?:TV|Anime)\s+)?(?:Series|Collection)\s*$/i.test(releaseTitle))) {
       const strippedPack = String(releaseTitle)
         .replace(/\b(?:(?:TV|Anime)\s+)?(?:Series|Collection)\s+(?:Completed?|Batch)\b/gi, ' ')
+        .replace(/\b(?:Full|Complete|Whole|Entire)\s+(?:(?:TV|Anime)\s+)?(?:Series|Collection)\s*$/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim()
       if (strippedPack && strippedPack !== releaseTitle) {
