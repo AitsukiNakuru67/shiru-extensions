@@ -2473,6 +2473,14 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
       return { lo: e1, hi: e2 }
     }
   }
+  // R346-3: Dot/separator-delimited explicit `E`/`EP`-prefixed ranges on both ends (`Show.E001-E485.(EFC)`, `Show.EP01-EP24.1080p`).
+  const bothMarkedRun = /(?:^|[^A-Za-z0-9])(?:ep\.?|e)0*(\d{1,4})(?:v\d{1,2})?\s*[-–—~]\s*(?:ep\.?|e)0*(\d{1,4})(?:v\d{1,2})?(?=$|[^A-Za-z0-9])/i.exec(t)
+  if (bothMarkedRun) {
+    const lo = Number(bothMarkedRun[1])
+    const hi = Number(bothMarkedRun[2])
+    const tail = t.slice(bothMarkedRun.index + bothMarkedRun[0].length)
+    if (lo >= 1 && hi > lo && !/^\.\d(?!\d{2,3}p\b)/i.test(tail)) return { lo, hi }
+  }
   const re = /(?:^|[[(\s_-])(?:(?:E|EP|Ep|ep)\.?|#)?\s?(\d{1,4})(?:v\d{1,2})?(\s*(?:~|-|–|—|to)\s*)((?:E|EP|Ep|ep)\.?|#)?\s?(\d{1,4})(?:v\d{1,2})?(?![\d.])/g
   let best = null
   let headed = null
