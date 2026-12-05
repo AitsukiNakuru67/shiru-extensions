@@ -920,14 +920,15 @@ export function publishedWhileAiring (target, publishedAt, line = '') {
   if (!discSourced(line) && published > 0 && Number.isFinite(aired)) {
     return published >= aired - 7 * DAY_MS && published <= aired + 30 * DAY_MS
   }
-  // R341-5: Finished weekly TV/TV_SHORT series without a live `episodeAirDate`: estimate episode `k`'s
-  // broadcast window from `startAirDate + (k - 1) * 7d` so weekly simulcasts are not blocked by off-air spin-offs.
+  // R341-5 + R344-4: Weekly TV/TV_SHORT series without a live `episodeAirDate` (finished or ongoing with
+  // `episodes == null`): estimate episode `k`'s broadcast window from `startAirDate + (k - 1) * 7d` so weekly
+  // simulcasts are not blocked by off-air spin-offs or older remakes.
   const start = Date.parse(String(target?.startAirDate || ''))
   const ep = Number(target?.nextEpisode)
   const count = Number(target?.episodes)
   if (!discSourced(line) && published > 0 && Number.isFinite(start) &&
       ['TV', 'TV_SHORT'].includes(String(target?.format || '').toUpperCase()) &&
-      count >= 2 && ep >= 1 && ep <= count) {
+      ((count >= 2 && ep >= 1 && ep <= count) || (target?.episodes == null && ep >= 1 && ep <= 26))) {
     const estAir = start + (ep - 1) * 7 * DAY_MS
     return published >= estAir - 7 * DAY_MS && published <= estAir + 30 * DAY_MS
   }
