@@ -37221,6 +37221,317 @@ export function firstOvaContinuousChainPlusDirectSequelPackFile (paths, target, 
 }
 
 /**
+ * R365-1: Year-range root folder `[Y1-Y2] <OwnTitle>..._TV` (`Y1 === targetYear`) holding an exact contiguous
+ * `1..episodes` run whose leaf filenames carry `<OwnTitle>` and episode number (`[NN]` or standard ep token),
+ * e.g. `[1981-1982] Belle and Sebastian_靈犬雪麗(名犬ジョリィ)_TV/[MY-RAW][Belle_and_Sebastian][27]...mp4`.
+ */
+export function yearRangeRootFolderOwnTitleExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !Array.isArray(paths) || !paths.length) return -1
+  const fmt = formatOf(target)
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(fmt)) return -1
+  const count = Number(target?.episodes)
+  const targetYear = Number(target?.year)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2) || !(targetYear >= 1950) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ownKeys = [...new Set(literalTitles(target).map(foldAlnum).filter((k) => k.length >= 6))]
+  if (!ownKeys.length) return -1
+  const rootSet = new Set()
+  const mainVids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const segs = foldersOf(p)
+    if (!segs.length) return -1
+    rootSet.add(segs[0])
+    if (segs.slice(1).some((s) => /(?:^|[\s._-])(?:extras?|bonus|specials?|ova|oad|oav|ncop|nced|pv|cm|menu|sub|subs)(?=$|[\s._-])/i.test(s))) continue
+    const lf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    mainVids.push({ i, lf })
+  }
+  if (rootSet.size !== 1 || mainVids.length !== count) return -1
+  const root = [...rootSet][0]
+  const ym = /[\[(]\s*(\d{4})\s*[-~–]\s*(\d{4})\s*[\])]/.exec(root)
+  if (!ym) return -1
+  const y1 = Number(ym[1])
+  const y2 = Number(ym[2])
+  if (y1 !== targetYear || y2 < y1 || y2 > y1 + 5) return -1
+  const rootFold = foldAlnum(root)
+  if (!ownKeys.some((k) => rootFold.includes(k))) return -1
+  if (['TV', 'TV_SHORT'].includes(fmt) && /(?:^|[\s._-])(?:ova|oad|oav|movie|film|specials?)(?=$|[\s._-])/i.test(root)) return -1
+  const byEp = new Map()
+  for (const { i, lf } of mainVids) {
+    const lfClean = lf.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ')
+    const lfFold = foldAlnum(lfClean)
+    if (!ownKeys.some((k) => lfFold.includes(k))) return -1
+    let eps = episodesFromFileName(lfClean, { target })
+    if (eps.length !== 1) {
+      const bm = /\[0*(\d{1,3})\]/.exec(lfClean)
+      if (bm) eps = [Number(bm[1])]
+    }
+    const ep = eps.length === 1 ? eps[0] : 0
+    if (!(ep >= 1 && ep <= count) || byEp.has(ep)) return -1
+    byEp.set(ep, i)
+  }
+  return byEp.size === count ? (byEp.get(keys[0]) ?? -1) : -1
+}
+
+/**
+ * R365-2: Ongoing or long-running TV/TV_SHORT series (`episodes == null || episodes >= 12`, non-sequel)
+ * with a clean single-folder contiguous `1..N` (`N >= 12`) run strictly exceeding every related/rival
+ * same-franchise entry's episode count (e.g. Ninjala TV 01-51 vs 5-ep ONA).
+ */
+export function ongoingTvExactContiguousPrefixRunExceedingShortSiblingsFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  const fmt = formatOf(target)
+  if (!['TV', 'TV_SHORT'].includes(fmt)) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || !(keys[0] >= 1)) return -1
+  const declaredEps = Number(target?.episodes) || 0
+  if (declaredEps > 0 && (declaredEps < 12 || keys[0] > declaredEps)) return -1
+  if (relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && ['TV', 'TV_SHORT'].includes(formatOf(r)))) return -1
+  const ownKeys = [...new Set(literalTitles(target).map(foldAlnum).filter((k) => k.length >= 5))]
+  if (!ownKeys.length) return -1
+  const candStr = String(candidateTitle || '')
+  const candFold = foldAlnum(candStr)
+  if (!ownKeys.some((k) => candFold.includes(k))) return -1
+  if (/\b(?:ova|oad|oav|movie|film|specials?|s0?[2-9]|season\s*0?[2-9])\b/i.test(candStr)) return -1
+  const targetYear = Number(target?.year) || 0
+  const candYears = explicitTitleYears(candStr)
+  if (targetYear >= 1950 && candYears.length && !candYears.every((y) => y === targetYear)) return -1
+  const dirs = new Set()
+  const byEp = new Map()
+  let totalMain = 0
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const segs = foldersOf(p)
+    if (segs.some((s) => /(?:^|[\s._-])(?:extras?|bonus|specials?|ova|oad|oav|ncop|nced|pv|cm|menu)(?=$|[\s._-])/i.test(s))) continue
+    const lf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    const lfClean = lf.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ')
+    if (/\b(?:ova|oad|oav|movie|film|specials?|s0?[2-9]|season\s*0?[2-9])\b/i.test(lfClean)) return -1
+    if (!ownKeys.some((k) => foldAlnum(lfClean).includes(k))) return -1
+    dirs.add(segs.join('/'))
+    totalMain++
+    const eps = episodesFromFileName(lfClean, { target })
+    const ep = eps.length === 1 ? eps[0] : 0
+    if (!(ep >= 1) || byEp.has(ep)) return -1
+    byEp.set(ep, i)
+  }
+  const n = byEp.size
+  if (dirs.size > 1 || n < 12 || totalMain !== n || keys[0] > n) return -1
+  if (declaredEps > 0 && n > declaredEps) return -1
+  for (let e = 1; e <= n; e++) {
+    if (!byEp.has(e)) return -1
+  }
+  // Every related anime & rival aliasOwner that could compete must have known episodes < n.
+  for (const r of relatedOf(target)) {
+    const rf = formatOf(r)
+    if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(rf)) continue
+    const re = Number(r?.episodes) || 0
+    if (!(re > 0 && re < n)) return -1
+  }
+  const tid = Number(target?.anilistId)
+  for (const o of (target?.aliasOwners || [])) {
+    if (Number(o?.id) === tid) continue
+    const ofmt = formatOf(o)
+    if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(ofmt)) continue
+    const oe = Number(o?.episodes) || 0
+    if (!(oe > 0 && oe < n)) return -1
+  }
+  return byEp.get(keys[0]) ?? -1
+}
+
+/**
+ * R365-3: Year-anchored candidate (`<OwnTitle> (YYYY) ...`) holding an exact own-title folder (`Steel Jeeg/`)
+ * whose videos form an exact contiguous `1..episodes` run with leading episode numbers (`01 - <EpTitle>.mkv`).
+ */
+export function yearAnchoredCandidateOwnTitleFolderLeadingEpNumberExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const targetYear = Number(target?.year)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2) || !(targetYear >= 1950) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ownKeys = [...new Set(literalTitles(target).map(foldAlnum).filter((k) => k.length >= 6))]
+  if (!ownKeys.length) return -1
+  const candStr = String(candidateTitle || '')
+  const candYears = explicitTitleYears(candStr)
+  if (!candYears.length || !candYears.every((y) => y === targetYear)) return -1
+  if (!ownKeys.some((k) => foldAlnum(candStr).includes(k))) return -1
+  const dirs = new Set()
+  const byEp = new Map()
+  let totalMain = 0
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const segs = foldersOf(p)
+    if (!segs.length) return -1
+    if (segs.some((s) => /(?:^|[\s._-])(?:extras?|bonus|specials?|ova|oad|oav|ncop|nced|pv|cm|menu)(?=$|[\s._-])/i.test(s))) continue
+    const leafDirFold = foldAlnum(segs.at(-1))
+    if (!ownKeys.some((k) => leafDirFold === k || leafDirFold.includes(k))) return -1
+    const lf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    const stem = lf.replace(/\.[a-z0-9]{2,4}$/i, '').trim()
+    const m = /^0*(\d{1,3})\s*[-._–—]\s*\S/.exec(stem)
+    if (!m) return -1
+    const ep = Number(m[1])
+    if (!(ep >= 1 && ep <= count) || byEp.has(ep)) return -1
+    dirs.add(segs.join('/'))
+    totalMain++
+    byEp.set(ep, i)
+  }
+  return dirs.size === 1 && totalMain === count && byEp.size === count ? (byEp.get(keys[0]) ?? -1) : -1
+}
+
+/**
+ * R365-4: Multi-entry franchise collection holding a unique entry subfolder carrying both a distinctive
+ * own target title and the exact premiere year (`Tenchi Muyo! Tenchi Universe (1995) (a409) [Kuraze]/`),
+ * with an exact contiguous `1..episodes` main video run inside it.
+ */
+export function franchiseCollectionYearTaggedOwnTitleSubfolderExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !Array.isArray(paths) || !paths.length) return -1
+  const fmt = formatOf(target)
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(fmt)) return -1
+  const count = Number(target?.episodes)
+  const targetYear = Number(target?.year)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2) || !(targetYear >= 1950) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const relSameYearFolds = new Set(relatedOf(target).filter((r) => Number(r?.year) === targetYear).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean))
+  const ownKeys = [...new Set(literalTitles(target).map(foldAlnum).filter((k) => k.length >= 8 && !relSameYearFolds.has(k)))]
+  if (!ownKeys.length) return -1
+  const entryFolders = new Set()
+  const byDir = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const segs = foldersOf(p)
+    if (!segs.length) continue
+    entryFolders.add(segs.join('/'))
+    const dir = segs.at(-1)
+    if (/(?:^|[\s._-])(?:extras?|bonus|specials?|ncop|nced|pv|cm|menu)(?=$|[\s._-])/i.test(dir)) continue
+    const yrs = explicitTitleYears(dir)
+    if (!yrs.length || yrs[0] !== targetYear || yrs.some((y) => y < targetYear || y > targetYear + 3)) continue
+    const cleanDir = dir.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+    const cleanDirFold = foldAlnum(cleanDir)
+    if (!ownKeys.some((k) => cleanDirFold.includes(k))) continue
+    const lf = leafName(p)
+    const lfNoExt = lf.replace(/\.[a-z0-9]{2,4}$/i, '')
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' ')) || /(?:^|[\s._-])(?:op|ed|ncop|nced|pv|cm|menu|trailer)\s*\d*(?=$|[\s._\[(\]-])/i.test(lfNoExt)) continue
+    const dirKey = segs.join('/')
+    if (!byDir.has(dirKey)) byDir.set(dirKey, [])
+    byDir.get(dirKey).push({ i, lf })
+  }
+  if (entryFolders.size < 2) return -1
+  const matched = []
+  for (const vids of byDir.values()) {
+    if (vids.length !== count) continue
+    const byEp = new Map()
+    let ok = true
+    for (const { i, lf } of vids) {
+      const eps = episodesFromFileName(lf.replace(/_/g, ' '), { target })
+      const ep = eps.length === 1 ? eps[0] : 0
+      if (!(ep >= 1 && ep <= count) || byEp.has(ep)) { ok = false; break }
+      byEp.set(ep, i)
+    }
+    if (ok && byEp.size === count) matched.push(byEp)
+  }
+  return matched.length === 1 ? (matched[0].get(keys[0]) ?? -1) : -1
+}
+
+/**
+ * R365-5: Season 1 (`episodes >= 6`, no same-format PREQUEL, direct same-format SEQUEL of `seqEps >= 6`)
+ * inside a `S1 + S2` / `Season 1-2` continuous `1..(episodes + seqEps)` pack containing `[ Commentary ]`
+ * companion files alongside each episode.
+ */
+export function firstSeasonContinuousS1PlusS2PackWithCommentaryExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  const fmt = formatOf(target)
+  if (!['TV', 'TV_SHORT', 'ONA'].includes(fmt)) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 6) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  if (relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && formatOf(r) === fmt)) return -1
+  const seqs = relatedOf(target).filter((r) => r?.relationType === 'SEQUEL' && formatOf(r) === fmt && Number(r?.episodes) >= 6)
+  if (seqs.length !== 1) return -1
+  const total = count + Number(seqs[0].episodes)
+  const candStr = String(candidateTitle || '')
+  if (!/\b(?:s0?1\s*[+&~-]\s*s?0?2|season\s*0?1\s*[+&~-]\s*(?:season\s*)?0?2)\b/i.test(candStr)) return -1
+  const ownKeys = [...new Set(literalTitles(target).map(foldAlnum).filter((k) => k.length >= 8))]
+  if (!ownKeys.length || !ownKeys.some((k) => foldAlnum(candStr).includes(k))) return -1
+  const byEp = new Map()
+  let totalMain = 0
+  let sawCommentary = false
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const segs = foldersOf(p)
+    if (segs.some((s) => /^(?:extras?|bonus|specials?|ncop|nced|pv|cm|menu|tokuten(?:\s*bd)?)$/i.test(s.trim()))) continue
+    const lf = leafName(p)
+    if (/\bcommentary\b/i.test(lf)) { sawCommentary = true; continue }
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' ')) || /(?:^|[\s._\[(-])(?:sp\d*|ova|oad|ncop|nced|pv|cm|menu)(?=$|[\s._\[(\]-])/i.test(lf)) continue
+    const lfClean = lf.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ')
+    if (!ownKeys.some((k) => foldAlnum(lfClean).includes(k))) return -1
+    totalMain++
+    const eps = episodesFromFileName(lfClean, { target })
+    const ep = eps.length === 1 ? eps[0] : 0
+    if (!(ep >= 1 && ep <= total) || byEp.has(ep)) return -1
+    byEp.set(ep, i)
+  }
+  return sawCommentary && totalMain === total && byEp.size === total ? (byEp.get(keys[0]) ?? -1) : -1
+}
+
+/**
+ * R365-6: Multi-year special compilation pack (e.g. `Black Clover - Jump Festa (2016)&(2018)`) holding
+ * a unique main video file whose folder and leaf both explicitly carry `targetYear` (with no other year)
+ * and match the target's franchise head + distinctive subtitle (ignoring `Bonus`/`Menu` files).
+ */
+export function yearTaggedMultiYearSpecialSubfolderExactYearSingleVideoFile (paths, target, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['SPECIAL', 'OVA', 'ONA', 'MOVIE'].includes(formatOf(target))) return -1
+  if (Number(target?.episodes) !== 1 || Number(target?.nextEpisode) !== 1) return -1
+  const targetYear = Number(target?.year)
+  if (!(targetYear >= 1950)) return -1
+  const candYears = explicitTitleYears(String(candidateTitle || ''))
+  if (candYears.length < 2 || !candYears.includes(targetYear)) return -1
+  const pairs = []
+  for (const lt of literalTitles(target)) {
+    const m = /^([^:：]+)[:：]\s*(.+)$/.exec(String(lt || '').trim())
+    if (!m) continue
+    const headKey = foldAlnum(m[1])
+    const subClean = m[2]
+      .replace(new RegExp(`\\b${targetYear}\\b`, 'g'), ' ')
+      .replace(/\b(?:specials?|ova|oad|oav|ona|movie|film|video|episode|anime)\b/gi, ' ')
+      .trim()
+    const subKey = foldAlnum(subClean)
+    if (headKey.length >= 5 && subKey.length >= 6) pairs.push({ headKey, subKey })
+  }
+  if (!pairs.length) return -1
+  const candFold = foldAlnum(String(candidateTitle || ''))
+  if (!pairs.some(({ headKey }) => candFold.includes(headKey))) return -1
+  const hits = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const segs = foldersOf(p)
+    if (segs.some((s) => /(?:^|[\s._-])(?:bonus|extras?|menu|ncop|nced|pv|cm|trailer|credits|sample)(?=$|[\s._-])/i.test(s))) continue
+    const lf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' ')) || /\b(?:menu|ncop|nced|pv|cm|trailer|sample|credits)\b/i.test(lf)) continue
+    const lfYears = explicitTitleYears(lf)
+    if (lfYears.length !== 1 || lfYears[0] !== targetYear) continue
+    if (segs.length) {
+      const dirYears = explicitTitleYears(segs.at(-1))
+      if (dirYears.length && (dirYears.length !== 1 || dirYears[0] !== targetYear)) continue
+    }
+    const lfFold = foldAlnum(lf)
+    if (pairs.some(({ headKey, subKey }) => lfFold.includes(headKey) && lfFold.includes(subKey))) {
+      hits.push(i)
+    }
+  }
+  return hits.length === 1 ? hits[0] : -1
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -53642,6 +53953,54 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         firstOvaContinuousChainPlusDirectSequelPackFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], firstOvaContinuousChainPlusDirectSequelPack: true }
     }
+    // R365-1: Year-range root folder `[Y1-Y2] <OwnTitle>..._TV` (`Y1 === targetYear`) holding an exact `1..episodes` run.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        yearRangeRootFolderOwnTitleExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], yearRangeRootFolderOwnTitleExactRun: true }
+    }
+    // R365-2: Ongoing/long TV series (`episodes == null || >= 12`, non-sequel) exact `1..N` (`N >= 12`) run strictly exceeding short siblings.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        ongoingTvExactContiguousPrefixRunExceedingShortSiblingsFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], ongoingTvExactContiguousPrefixRunExceedingShortSiblings: true }
+    }
+    // R365-3: Year-anchored candidate holding an exact own-title folder with leading-episode-number `1..episodes` run.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        yearAnchoredCandidateOwnTitleFolderLeadingEpNumberExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], yearAnchoredCandidateOwnTitleFolderLeadingEpNumberExactRun: true }
+    }
+    // R365-4: Multi-entry franchise collection holding a unique year-tagged own-title subfolder with an exact `1..episodes` run.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || (manifestVerification.conflicts || []).every((c) => ['movie_for_tv_target', 'work_kind_for_series', 'ova_for_tv_target', 'special_for_tv_target', 'movie_for_extra_target'].includes(c))) &&
+        franchiseCollectionYearTaggedOwnTitleSubfolderExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], franchiseCollectionYearTaggedOwnTitleSubfolderExactRun: true }
+    }
+    // R365-5: Season 1 inside `S1 + S2` continuous `1..(S1+S2)` pack with `[ Commentary ]` companion files.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        firstSeasonContinuousS1PlusS2PackWithCommentaryExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], firstSeasonContinuousS1PlusS2PackWithCommentaryExactRun: true }
+    }
+    // R365-6: Multi-year special compilation pack holding a unique `targetYear`-tagged own-head + distinctive-subtitle video file.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        yearTaggedMultiYearSpecialSubfolderExactYearSingleVideoFile(paths, originalTarget, candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], yearTaggedMultiYearSpecialSubfolderExactYearSingleVideo: true }
+    }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
       ...(headKind ? { parentHeadKind: true } : {}), ...(verification?.joined ? { joined: verification.joined } : {}) })
@@ -53697,7 +54056,7 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
   if (selectedVideo.length === 1 && (selectedVideo[0].verification?.parentPackFolderRun || selectedVideo[0].verification?.halfEpisodeRun || selectedVideo[0].verification?.listedOwnTitleParentSpanSpecialRun || selectedVideo[0].verification?.ovaPackOwnSpecialsRun) && Number(selectedVideo[0].verification?.parentSiblingId) > 0) {
     resolvedSiblingConflicts.push(`wrong_sibling:${Number(selectedVideo[0].verification.parentSiblingId)}`)
   }
-  if (selectedVideo.length === 1 && selectedVideo[0].verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun) {
+  if (selectedVideo.length === 1 && (selectedVideo[0].verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun || selectedVideo[0].verification?.franchiseCollectionYearTaggedOwnTitleSubfolderExactRun)) {
     resolvedSiblingConflicts.push('movie_for_tv_target', 'work_kind_for_series', 'ova_for_tv_target', 'special_for_tv_target', 'movie_for_extra_target')
   }
   if (selectedVideo.length === 1 && selectedVideo[0].verification?.anthologyListedSeriesOwnSubfolderRun) {
@@ -54549,7 +54908,7 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
       }
       return dirVids === expected && seen.size === expected
     })()
-  if (!sequelPrologueZero && !soleVideoWrapper && !dualTitledTwoEp && !uniqueOwnLit && !extraInParentPack && !ownTitledExtraInRelatedSerialPack && !firstWorkCombinedSequelOwnTitledRun && !cleanCandidateOwnSeasonFolderRun && !verifiedSpanExactSliceRun && !sequelExtendedSub && !standaloneExactOva && !mirroredOwnExtra && !countedNextEpLone && !(selectedVideo.length > 0 && selectedVideo.every((file) => file.verification?.franchiseOwnLiteralSubfolderExactRun || file.verification?.anthologyListedSeriesOwnSubfolderRun || file.verification?.listedSiblingBundleOwnSubfolderRun || file.verification?.otherSerialPackExactSpecialsSubfolderRun || file.verification?.parentPackUniqueOwnExtra || file.verification?.parentSeasonSubfolderHalfEpisodePastParent || file.verification?.otherSeasonSubfolderSoleHalfEpisodeOva || file.verification?.moviePackOrdinalAndUniqueOwnWord || file.verification?.oneEpOvaPairNumberedLabelPack || file.verification?.parentPackSpecialsSubfolderOwnSubtitleRun || file.verification?.parentPackNumberedTvAndLoneSpecialSubfolder || file.verification?.twoPartMoviePairNumberedPack || file.verification?.zeroIndexedExactOwnOvaRun || file.verification?.dualOwnLiteralTitleAndSubtitleSingleVideo || file.verification?.soleOwnKindTitledCompiledSpecial || file.verification?.franchiseAnthologyExactNativeTitle || file.verification?.mangaSpecialPvSingleVideo || file.verification?.mkOrdinalCollectionRun || file.verification?.singleVideoHeadPromoFullVersion || file.verification?.movieShortOwnTitleSingleVideo || file.verification?.relatedSerialShortAnimeSingleVideo || file.verification?.prequelOvaExtraSingleVideo || file.verification?.franchiseTvOrdinalSeasonExactRun || file.verification?.parentPackSameYearNamedOvaCountedOnPlusOne || file.verification?.prequelSerialPackInlineSpecialsRun || file.verification?.bridgeOvaInPrequelYearPack || file.verification?.ownEpisodeSynonymsPerFilePack || file.verification?.parentHeadVariantUniqueOwnSubtitleSingleVideo || file.verification?.listedExtraSubtitleRun || file.verification?.cjkFullCountCompiledExtraSingleVideo || file.verification?.mirroredGroupCopiesOneEpExtra || file.verification?.colonHeadUniqueSubSingleVideo || file.verification?.singleVideoWordBagOwnSubtitle || file.verification?.anthologyProjectSingleVideo || file.verification?.compiledTwoPartMovieSingleVideo || file.verification?.unairedNextEpOwnTitledExtraSingleVideo || file.verification?.parentOvaSpanPlusExactSpRun || file.verification?.splitPartContinuousSpanRun || file.verification?.parentMoviePackOwnQualifierExtra || file.verification?.ownLiteralTitledSubfolderEpTitle || file.verification?.prequelYearPackOwnSubtitleKindExtra || file.verification?.ovaChainHeadInstallmentSubtitle || file.verification?.listedSequelBundleOwnNumberedSubfolderRun || file.verification?.yearTitledSubfolderExactRun || file.verification?.seasonSubfolderContinuousSpanRun || file.verification?.numberedExtraSubseriesCollection || file.verification?.compiledEditionOfParentOvaSingleFeature || file.verification?.standaloneTitlePlusAnimeSuffix || file.verification?.standaloneColonShortStorySingleVideo || file.verification?.standaloneAkaParentheticalExactRun || file.verification?.numberedMovieUniqueSubtitleSingleVideo || file.verification?.solePrequelTvOvaExactRun || file.verification?.franchiseCollectionSeasonOneRun || file.verification?.sequelTvEpisode0Ova || file.verification?.prequelPlusOwnSubtitleOvaRun || file.verification?.parentPackOwnExtraSubfolderWithSequelRun || file.verification?.parentMoviePackRootSubtitleSpecial || file.verification?.franchisePackAlternativeTvTitleSoleMovie || file.verification?.parentPackExtraWordSubfolderRun || file.verification?.partNumberedMovieSeries || file.verification?.parentPackSubtitleSpecialsSubfolderRun || file.verification?.franchiseSeasonExtrasOwnStemRun || file.verification?.franchisePackParentAndOwnWordBonusRun || file.verification?.franchiseMovieVerbatimSubtitleSingleVideo || file.verification?.parentPackOwnQualifierPreColonExtra || file.verification?.ovaChainSeasonPackContiguousRun || file.verification?.parentPackPlusBonusOwnLiteralExtra || file.verification?.parentPackFranchiseHeadOwnSubtitleExtra || file.verification?.prequelBarePackOwnLiteralSubfolderRun || file.verification?.franchiseMoviePackExactOwnTitleYearSpecial || file.verification?.multiEpSpecialExactOwnSynonymSingleVideo || file.verification?.arcRangeNamedSubfolderOwnSubtitleRun || file.verification?.parentPackPlusOneLabeledSpecial || file.verification?.parentPackSoleCompiledPluralPictureDramas || file.verification?.franchisePackOvaSubfolderPrequelPairSequelExtra || file.verification?.parentPackSpecialSlotRun || file.verification?.containsEarlierOvaCompleteEdition || file.verification?.parentPackOwnLiteralSubfolderRun || file.verification?.parentMovieExtrasOwnSubtitleSpecial || file.verification?.franchisePackOwnSubtitleSpecialSingleVideo || file.verification?.sequelNumberedExtraExactCountPack || file.verification?.parentMovieOrdinalShortInFranchisePack || file.verification?.franchisePackParentMovieSpecialsSubfolderRun || file.verification?.parentPackShortSpecialsPrefixInExtrasSubfolder || file.verification?.parentPackSlotOneEpisodeZeroSpecials || file.verification?.parentPackMidLengthExtrasSlice || file.verification?.parentPackBonusBracketedOwnTitleSingleVideo || file.verification?.prequelSequelBridgeExactOwnSubtitleNumbered || file.verification?.franchisePackParentOvaSubfolderExactSpecials || file.verification?.franchisePackNumberedOwnOvaTitle || file.verification?.parentPackExtrasSubfolderDistinctiveOwnWords || file.verification?.prequelPackCountedOnSpTagRun || file.verification?.parenGlossCollapsedSeasonPack || file.verification?.movieParentExtrasOwnDistinctiveToken || file.verification?.franchisePackSeasonOrdinalContinuousExtrasSubfolderRun || file.verification?.parentSubfolderCountedOnKindRun || file.verification?.moviePrologueFolderSharedProperNoun || file.verification?.franchiseExtrasSubfolderVerbatimOwnSuffix || file.verification?.moviePairedShortsFolderByMovieOrdinal || file.verification?.parentExtrasDedicatedPartRunSubfolder || file.verification?.parentBdRemuxOwnSubtitleSubfolderRun || file.verification?.prequelDiscPackCodedEx || file.verification?.franchiseSubseriesSubfolderUniqueSubtitleWords || file.verification?.anthologyYearSubfolderOwnEpisodeSubtitles || file.verification?.prequelNamedPackOwnLiteralSubfolderRun || file.verification?.franchiseSpecialsSubfolderWordBagOwnSubtitle || file.verification?.parentBonusCompiledSubtitleSeasonDisambiguated || file.verification?.parentSpecialBonusOmakeFlashSingleVideo || file.verification?.parentOnaSpecialsSubfolderCountedOnRun || file.verification?.franchiseOvaSubfolderUniqueOwnEpisodeWords || file.verification?.sequelTvSpecialsSubfolderOwnSubtitle || file.verification?.parentSpecialsFolderVerbatimOwnSubtitle || file.verification?.parentSpecialCompiledOwnStemSpecialSingleVideo || file.verification?.parentSpecialsDedicatedPackEpisodeTitleOwn || file.verification?.parentBonusOwnEpisodeTitleSeasonDisambiguated || file.verification?.franchisePackOvaSubfolderExactCountQualifier || file.verification?.ownLiteralExactCountOnaInMixedBundle || file.verification?.mappedSeasonSubfolderTitledAbsOffset || (inspectionEra().extraFileProof && (file.verification?.flatMultiSeasonOwnVsSequelTagRun || file.verification?.nativeGlossedPartNumeralExactPartition || file.verification?.prequelTvPlusOnaContinuationS01Pack || file.verification?.ownTitledOffsetSeasonZeroSpanPack || file.verification?.parentPackNumberedTrailingSpRun || file.verification?.soleParentExEpisodeSingleVideo || file.verification?.nativeTitledMovieDirectRootSubtitle || file.verification?.singleVideoDeclaredDecimalEpisodeOwnSynonym || file.verification?.soleNativeTitledCmOnaSingleVideo || file.verification?.primaryMultiEpOvaSeasonOneExactRun || file.verification?.franchiseHeadPrefixedOwnOvaSubfolderOrSingle || file.verification?.movieLiterallyNamedSpecialSingleVideo || file.verification?.firstWorkCombinedSequelChapterSplitPack || file.verification?.listedOwnSeasonSpecialRomanNumeralSingleVideo || file.verification?.singleVideoOneWordInsertedOwnSubtitleS00 || file.verification?.standaloneMovieFixedVsOriginalDuplicate || file.verification?.bilingualFullFolderShortHeadExactRun || file.verification?.flatMultiSeasonFirstSeasonUnsuffixedRun || file.verification?.prequelOvaVsRomanTwoSubfolderRun || file.verification?.mirroredResolutionRomanEpisodeSpecial || file.verification?.firstInOvaChainSeasonOneOwnArcRun || file.verification?.closingAsideUniqueSubtitleSingleExtra || file.verification?.exactOwnCountDisambiguatesAlternativeOwnerRun || file.verification?.bundledOwnSpanPlusExtrasExactRun || file.verification?.sequelOwnTitledSeasonSubfolderExactRun || file.verification?.moviePlusExtrasBundleExact || file.verification?.bundledFirstWorkAndDirectSequelPack || file.verification?.multiSeasonOwnClosingMarkSubfolderRun || file.verification?.sharedHeadThreePartContinuousChainPack || file.verification?.gluedSeasonWordEpisodeExactRun || file.verification?.franchisePackSoleOwnTitleKindVideo || file.verification?.sequelSeasonSubfolderExplicitSxeRun || file.verification?.parentTitlePlusDistinctiveOwnWordSubfolderRun || file.verification?.ownLiteralDisjointRangePartition || file.verification?.verifiedCandidateUniformWordExactCountRun || file.verification?.bridgeSpecialSequelSeasonTwoPack || file.verification?.franchisePackSoleOwnMovieVideo || file.verification?.prequelSplitCourCombinedSeasonOnePack || file.verification?.bundledTwoWorkExactOwnPair || file.verification?.oneEpParentPlusSoleKindSpecialPair || file.verification?.firstSeasonAndDirectSequelFlatSplitPack || file.verification?.soleFranchiseYearMovieHeadSingleVideo || file.verification?.franchiseContinuousAbsoluteRun || file.verification?.symbolSuffixedDirectSequelSeasonTwoPack || file.verification?.franchisePackDedicatedMovieSubfolderSubtitle || file.verification?.arcRangeSubfolderExactAbsoluteSpan || file.verification?.parentPackSpSubfolderExactMainSpWithSubclips || file.verification?.ownLiteralParenNumberedSpanPack || file.verification?.nativeTvPlusMovieBoxSoleTheatrical || file.verification?.multiSeasonFirstSeasonSubfolderBareS01DualNum || file.verification?.sequelTvPlusOvaPackSoleTitledOva || file.verification?.laterSeasonParentOvaInMultiSeasonPack || file.verification?.singleVideoPremiereYearDistinctiveWordsExtra || file.verification?.ownExactTitleSubfolderUniformEpisodeRun || file.verification?.ownTitleSpanPackAcronymMainRunExcludingSSpecials || file.verification?.franchisePackSeasonNumberDashOwnSubtitleSubfolder || file.verification?.standaloneTvColonHeadExactRunInPack || file.verification?.mainMovieVsPilotOrShortRivalSingleVideo || file.verification?.parentMovieIdentifiedOrdinalSpecialInFranchisePack || file.verification?.chronologicalMultiOvaTotalSumS00Run || file.verification?.standaloneCompiledMultiEpOvaExactTitleYearSingleVideo || file.verification?.ownUniqueFullTitleRootFolderHeadExactRun || file.verification?.compiledMultiEpExtraExactUniqueTitleSingleVideo || file.verification?.ownTitleSubfolderPairedSxeSpanRun || file.verification?.directSequelSeasonTwoUniqueTitleExactS02Run || file.verification?.franchisePackDedicatedOvaSubfolderExactCountOvaRun || file.verification?.standaloneTvPlusDirectOvaCountedOnExactRun || file.verification?.multiSeasonSequelSubfolderBareSxeExactRun || file.verification?.verifiedExactSpanPackSpaceNumberedRun || file.verification?.verifiedSingleMovieCandidatePipeTranslatedLeaf || file.verification?.flatMultiSeasonYearPartitionedExactRuns || file.verification?.bundledMultiSeasonOwnSeasonSubfolderExactRun || file.verification?.laterSeasonParentSoleExtraWordMatchedInSeasonFolder || file.verification?.yearAnchoredTvMainSeriesSubfolderRun || file.verification?.exactCountUniqueAmongHomonymousExtrasPack || file.verification?.movieSoleRootVideoBesideExtrasSubfolderMatchingCandidate || file.verification?.uniqueOwnCandidateWordBagPrefixExactRun || file.verification?.cjkOwnSpecialHeadDashSpSingleVideo || file.verification?.verifiedExactSpanPackShortenedOwnPrefixRun || file.verification?.distinctTitledMultiEpOvaExactRun || file.verification?.multiPartInstallmentSynonymsExactSumPack || file.verification?.subtitledSequelSeasonBatchExactRun || file.verification?.standaloneExactOwnRunWithGlossedFolder || file.verification?.firstInstallmentYearAnchoredS01SingleOva || file.verification?.standaloneColonSubtitleSingleVideo || file.verification?.standaloneMultiEpOvaWordPrefixStoryRun || file.verification?.sequelTvPackSolePilotSpecial || file.verification?.franchiseCompleteContinuousPackChainOffsetOva || file.verification?.standaloneCompiledMultiEpOnaBdNextYearSingleVideo || file.verification?.singleVideoUniqueOwnTitleExactSpanExtra || file.verification?.standaloneCompiledMultiEpExactFullTitleSingleVideo || file.verification?.distinctTitledMultiEpOvaExactRunBesideSideExtras || file.verification?.parentPackExtrasSubfolderCountPlusSequelSpecialRun || file.verification?.shortTitleExplicitKindMultiEpOvaExactRun || file.verification?.seriesPackDedicatedMovieSubfolderExactYearSoleMovie || file.verification?.compiledMultiEpExtraUniqueOwnTitleSingleVideo || file.verification?.uniqueOwnTitleRunWithAlternateLetterEp || file.verification?.kanjiCounterNativeRunInVerifiedSpanPack || file.verification?.singleVideoMovieUniqueSubtitleExactMatch || file.verification?.chapterSubfolderUniqueArcWordExactRun || file.verification?.parentPackTranslatedHeadTvPlusExactOvaRun || file.verification?.yearAnchoredExactCountOvaOadMixedNumberedRun || file.verification?.soleMovieZeroRivalMoviesOwnTitleExactSingleVideo || file.verification?.singleVideoBracketedZeroOvaMatchingCandidateKind || file.verification?.franchiseCollectionDottedOrdinalOwnSubtitleRun || file.verification?.ownTitleOvaPackShortHeadGluedKindRun || file.verification?.multiSeasonPackParentSeasonSpecialsSubfolderExactRun || file.verification?.flatMultiSeasonOwnTitleSingleDigitSxeExactRun || file.verification?.yearAnchoredOwnTitleInitialismSubtitleExactRun || file.verification?.ongoingSpecialsSeriesExactSpecialNumber || file.verification?.parentSeasonOnePackNextEpisodeExtraSubtitle || file.verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun || file.verification?.firstOvaContinuousChainPlusDirectSequelPack)))) && (contextDoubt(packageName) || (!parentPackRead && extraRunOutrunsName(target, files, selectedVideo, publishedAt)) ||
+  if (!sequelPrologueZero && !soleVideoWrapper && !dualTitledTwoEp && !uniqueOwnLit && !extraInParentPack && !ownTitledExtraInRelatedSerialPack && !firstWorkCombinedSequelOwnTitledRun && !cleanCandidateOwnSeasonFolderRun && !verifiedSpanExactSliceRun && !sequelExtendedSub && !standaloneExactOva && !mirroredOwnExtra && !countedNextEpLone && !(selectedVideo.length > 0 && selectedVideo.every((file) => file.verification?.franchiseOwnLiteralSubfolderExactRun || file.verification?.anthologyListedSeriesOwnSubfolderRun || file.verification?.listedSiblingBundleOwnSubfolderRun || file.verification?.otherSerialPackExactSpecialsSubfolderRun || file.verification?.parentPackUniqueOwnExtra || file.verification?.parentSeasonSubfolderHalfEpisodePastParent || file.verification?.otherSeasonSubfolderSoleHalfEpisodeOva || file.verification?.moviePackOrdinalAndUniqueOwnWord || file.verification?.oneEpOvaPairNumberedLabelPack || file.verification?.parentPackSpecialsSubfolderOwnSubtitleRun || file.verification?.parentPackNumberedTvAndLoneSpecialSubfolder || file.verification?.twoPartMoviePairNumberedPack || file.verification?.zeroIndexedExactOwnOvaRun || file.verification?.dualOwnLiteralTitleAndSubtitleSingleVideo || file.verification?.soleOwnKindTitledCompiledSpecial || file.verification?.franchiseAnthologyExactNativeTitle || file.verification?.mangaSpecialPvSingleVideo || file.verification?.mkOrdinalCollectionRun || file.verification?.singleVideoHeadPromoFullVersion || file.verification?.movieShortOwnTitleSingleVideo || file.verification?.relatedSerialShortAnimeSingleVideo || file.verification?.prequelOvaExtraSingleVideo || file.verification?.franchiseTvOrdinalSeasonExactRun || file.verification?.parentPackSameYearNamedOvaCountedOnPlusOne || file.verification?.prequelSerialPackInlineSpecialsRun || file.verification?.bridgeOvaInPrequelYearPack || file.verification?.ownEpisodeSynonymsPerFilePack || file.verification?.parentHeadVariantUniqueOwnSubtitleSingleVideo || file.verification?.listedExtraSubtitleRun || file.verification?.cjkFullCountCompiledExtraSingleVideo || file.verification?.mirroredGroupCopiesOneEpExtra || file.verification?.colonHeadUniqueSubSingleVideo || file.verification?.singleVideoWordBagOwnSubtitle || file.verification?.anthologyProjectSingleVideo || file.verification?.compiledTwoPartMovieSingleVideo || file.verification?.unairedNextEpOwnTitledExtraSingleVideo || file.verification?.parentOvaSpanPlusExactSpRun || file.verification?.splitPartContinuousSpanRun || file.verification?.parentMoviePackOwnQualifierExtra || file.verification?.ownLiteralTitledSubfolderEpTitle || file.verification?.prequelYearPackOwnSubtitleKindExtra || file.verification?.ovaChainHeadInstallmentSubtitle || file.verification?.listedSequelBundleOwnNumberedSubfolderRun || file.verification?.yearTitledSubfolderExactRun || file.verification?.seasonSubfolderContinuousSpanRun || file.verification?.numberedExtraSubseriesCollection || file.verification?.compiledEditionOfParentOvaSingleFeature || file.verification?.standaloneTitlePlusAnimeSuffix || file.verification?.standaloneColonShortStorySingleVideo || file.verification?.standaloneAkaParentheticalExactRun || file.verification?.numberedMovieUniqueSubtitleSingleVideo || file.verification?.solePrequelTvOvaExactRun || file.verification?.franchiseCollectionSeasonOneRun || file.verification?.sequelTvEpisode0Ova || file.verification?.prequelPlusOwnSubtitleOvaRun || file.verification?.parentPackOwnExtraSubfolderWithSequelRun || file.verification?.parentMoviePackRootSubtitleSpecial || file.verification?.franchisePackAlternativeTvTitleSoleMovie || file.verification?.parentPackExtraWordSubfolderRun || file.verification?.partNumberedMovieSeries || file.verification?.parentPackSubtitleSpecialsSubfolderRun || file.verification?.franchiseSeasonExtrasOwnStemRun || file.verification?.franchisePackParentAndOwnWordBonusRun || file.verification?.franchiseMovieVerbatimSubtitleSingleVideo || file.verification?.parentPackOwnQualifierPreColonExtra || file.verification?.ovaChainSeasonPackContiguousRun || file.verification?.parentPackPlusBonusOwnLiteralExtra || file.verification?.parentPackFranchiseHeadOwnSubtitleExtra || file.verification?.prequelBarePackOwnLiteralSubfolderRun || file.verification?.franchiseMoviePackExactOwnTitleYearSpecial || file.verification?.multiEpSpecialExactOwnSynonymSingleVideo || file.verification?.arcRangeNamedSubfolderOwnSubtitleRun || file.verification?.parentPackPlusOneLabeledSpecial || file.verification?.parentPackSoleCompiledPluralPictureDramas || file.verification?.franchisePackOvaSubfolderPrequelPairSequelExtra || file.verification?.parentPackSpecialSlotRun || file.verification?.containsEarlierOvaCompleteEdition || file.verification?.parentPackOwnLiteralSubfolderRun || file.verification?.parentMovieExtrasOwnSubtitleSpecial || file.verification?.franchisePackOwnSubtitleSpecialSingleVideo || file.verification?.sequelNumberedExtraExactCountPack || file.verification?.parentMovieOrdinalShortInFranchisePack || file.verification?.franchisePackParentMovieSpecialsSubfolderRun || file.verification?.parentPackShortSpecialsPrefixInExtrasSubfolder || file.verification?.parentPackSlotOneEpisodeZeroSpecials || file.verification?.parentPackMidLengthExtrasSlice || file.verification?.parentPackBonusBracketedOwnTitleSingleVideo || file.verification?.prequelSequelBridgeExactOwnSubtitleNumbered || file.verification?.franchisePackParentOvaSubfolderExactSpecials || file.verification?.franchisePackNumberedOwnOvaTitle || file.verification?.parentPackExtrasSubfolderDistinctiveOwnWords || file.verification?.prequelPackCountedOnSpTagRun || file.verification?.parenGlossCollapsedSeasonPack || file.verification?.movieParentExtrasOwnDistinctiveToken || file.verification?.franchisePackSeasonOrdinalContinuousExtrasSubfolderRun || file.verification?.parentSubfolderCountedOnKindRun || file.verification?.moviePrologueFolderSharedProperNoun || file.verification?.franchiseExtrasSubfolderVerbatimOwnSuffix || file.verification?.moviePairedShortsFolderByMovieOrdinal || file.verification?.parentExtrasDedicatedPartRunSubfolder || file.verification?.parentBdRemuxOwnSubtitleSubfolderRun || file.verification?.prequelDiscPackCodedEx || file.verification?.franchiseSubseriesSubfolderUniqueSubtitleWords || file.verification?.anthologyYearSubfolderOwnEpisodeSubtitles || file.verification?.prequelNamedPackOwnLiteralSubfolderRun || file.verification?.franchiseSpecialsSubfolderWordBagOwnSubtitle || file.verification?.parentBonusCompiledSubtitleSeasonDisambiguated || file.verification?.parentSpecialBonusOmakeFlashSingleVideo || file.verification?.parentOnaSpecialsSubfolderCountedOnRun || file.verification?.franchiseOvaSubfolderUniqueOwnEpisodeWords || file.verification?.sequelTvSpecialsSubfolderOwnSubtitle || file.verification?.parentSpecialsFolderVerbatimOwnSubtitle || file.verification?.parentSpecialCompiledOwnStemSpecialSingleVideo || file.verification?.parentSpecialsDedicatedPackEpisodeTitleOwn || file.verification?.parentBonusOwnEpisodeTitleSeasonDisambiguated || file.verification?.franchisePackOvaSubfolderExactCountQualifier || file.verification?.ownLiteralExactCountOnaInMixedBundle || file.verification?.mappedSeasonSubfolderTitledAbsOffset || (inspectionEra().extraFileProof && (file.verification?.flatMultiSeasonOwnVsSequelTagRun || file.verification?.nativeGlossedPartNumeralExactPartition || file.verification?.prequelTvPlusOnaContinuationS01Pack || file.verification?.ownTitledOffsetSeasonZeroSpanPack || file.verification?.parentPackNumberedTrailingSpRun || file.verification?.soleParentExEpisodeSingleVideo || file.verification?.nativeTitledMovieDirectRootSubtitle || file.verification?.singleVideoDeclaredDecimalEpisodeOwnSynonym || file.verification?.soleNativeTitledCmOnaSingleVideo || file.verification?.primaryMultiEpOvaSeasonOneExactRun || file.verification?.franchiseHeadPrefixedOwnOvaSubfolderOrSingle || file.verification?.movieLiterallyNamedSpecialSingleVideo || file.verification?.firstWorkCombinedSequelChapterSplitPack || file.verification?.listedOwnSeasonSpecialRomanNumeralSingleVideo || file.verification?.singleVideoOneWordInsertedOwnSubtitleS00 || file.verification?.standaloneMovieFixedVsOriginalDuplicate || file.verification?.bilingualFullFolderShortHeadExactRun || file.verification?.flatMultiSeasonFirstSeasonUnsuffixedRun || file.verification?.prequelOvaVsRomanTwoSubfolderRun || file.verification?.mirroredResolutionRomanEpisodeSpecial || file.verification?.firstInOvaChainSeasonOneOwnArcRun || file.verification?.closingAsideUniqueSubtitleSingleExtra || file.verification?.exactOwnCountDisambiguatesAlternativeOwnerRun || file.verification?.bundledOwnSpanPlusExtrasExactRun || file.verification?.sequelOwnTitledSeasonSubfolderExactRun || file.verification?.moviePlusExtrasBundleExact || file.verification?.bundledFirstWorkAndDirectSequelPack || file.verification?.multiSeasonOwnClosingMarkSubfolderRun || file.verification?.sharedHeadThreePartContinuousChainPack || file.verification?.gluedSeasonWordEpisodeExactRun || file.verification?.franchisePackSoleOwnTitleKindVideo || file.verification?.sequelSeasonSubfolderExplicitSxeRun || file.verification?.parentTitlePlusDistinctiveOwnWordSubfolderRun || file.verification?.ownLiteralDisjointRangePartition || file.verification?.verifiedCandidateUniformWordExactCountRun || file.verification?.bridgeSpecialSequelSeasonTwoPack || file.verification?.franchisePackSoleOwnMovieVideo || file.verification?.prequelSplitCourCombinedSeasonOnePack || file.verification?.bundledTwoWorkExactOwnPair || file.verification?.oneEpParentPlusSoleKindSpecialPair || file.verification?.firstSeasonAndDirectSequelFlatSplitPack || file.verification?.soleFranchiseYearMovieHeadSingleVideo || file.verification?.franchiseContinuousAbsoluteRun || file.verification?.symbolSuffixedDirectSequelSeasonTwoPack || file.verification?.franchisePackDedicatedMovieSubfolderSubtitle || file.verification?.arcRangeSubfolderExactAbsoluteSpan || file.verification?.parentPackSpSubfolderExactMainSpWithSubclips || file.verification?.ownLiteralParenNumberedSpanPack || file.verification?.nativeTvPlusMovieBoxSoleTheatrical || file.verification?.multiSeasonFirstSeasonSubfolderBareS01DualNum || file.verification?.sequelTvPlusOvaPackSoleTitledOva || file.verification?.laterSeasonParentOvaInMultiSeasonPack || file.verification?.singleVideoPremiereYearDistinctiveWordsExtra || file.verification?.ownExactTitleSubfolderUniformEpisodeRun || file.verification?.ownTitleSpanPackAcronymMainRunExcludingSSpecials || file.verification?.franchisePackSeasonNumberDashOwnSubtitleSubfolder || file.verification?.standaloneTvColonHeadExactRunInPack || file.verification?.mainMovieVsPilotOrShortRivalSingleVideo || file.verification?.parentMovieIdentifiedOrdinalSpecialInFranchisePack || file.verification?.chronologicalMultiOvaTotalSumS00Run || file.verification?.standaloneCompiledMultiEpOvaExactTitleYearSingleVideo || file.verification?.ownUniqueFullTitleRootFolderHeadExactRun || file.verification?.compiledMultiEpExtraExactUniqueTitleSingleVideo || file.verification?.ownTitleSubfolderPairedSxeSpanRun || file.verification?.directSequelSeasonTwoUniqueTitleExactS02Run || file.verification?.franchisePackDedicatedOvaSubfolderExactCountOvaRun || file.verification?.standaloneTvPlusDirectOvaCountedOnExactRun || file.verification?.multiSeasonSequelSubfolderBareSxeExactRun || file.verification?.verifiedExactSpanPackSpaceNumberedRun || file.verification?.verifiedSingleMovieCandidatePipeTranslatedLeaf || file.verification?.flatMultiSeasonYearPartitionedExactRuns || file.verification?.bundledMultiSeasonOwnSeasonSubfolderExactRun || file.verification?.laterSeasonParentSoleExtraWordMatchedInSeasonFolder || file.verification?.yearAnchoredTvMainSeriesSubfolderRun || file.verification?.exactCountUniqueAmongHomonymousExtrasPack || file.verification?.movieSoleRootVideoBesideExtrasSubfolderMatchingCandidate || file.verification?.uniqueOwnCandidateWordBagPrefixExactRun || file.verification?.cjkOwnSpecialHeadDashSpSingleVideo || file.verification?.verifiedExactSpanPackShortenedOwnPrefixRun || file.verification?.distinctTitledMultiEpOvaExactRun || file.verification?.multiPartInstallmentSynonymsExactSumPack || file.verification?.subtitledSequelSeasonBatchExactRun || file.verification?.standaloneExactOwnRunWithGlossedFolder || file.verification?.firstInstallmentYearAnchoredS01SingleOva || file.verification?.standaloneColonSubtitleSingleVideo || file.verification?.standaloneMultiEpOvaWordPrefixStoryRun || file.verification?.sequelTvPackSolePilotSpecial || file.verification?.franchiseCompleteContinuousPackChainOffsetOva || file.verification?.standaloneCompiledMultiEpOnaBdNextYearSingleVideo || file.verification?.singleVideoUniqueOwnTitleExactSpanExtra || file.verification?.standaloneCompiledMultiEpExactFullTitleSingleVideo || file.verification?.distinctTitledMultiEpOvaExactRunBesideSideExtras || file.verification?.parentPackExtrasSubfolderCountPlusSequelSpecialRun || file.verification?.shortTitleExplicitKindMultiEpOvaExactRun || file.verification?.seriesPackDedicatedMovieSubfolderExactYearSoleMovie || file.verification?.compiledMultiEpExtraUniqueOwnTitleSingleVideo || file.verification?.uniqueOwnTitleRunWithAlternateLetterEp || file.verification?.kanjiCounterNativeRunInVerifiedSpanPack || file.verification?.singleVideoMovieUniqueSubtitleExactMatch || file.verification?.chapterSubfolderUniqueArcWordExactRun || file.verification?.parentPackTranslatedHeadTvPlusExactOvaRun || file.verification?.yearAnchoredExactCountOvaOadMixedNumberedRun || file.verification?.soleMovieZeroRivalMoviesOwnTitleExactSingleVideo || file.verification?.singleVideoBracketedZeroOvaMatchingCandidateKind || file.verification?.franchiseCollectionDottedOrdinalOwnSubtitleRun || file.verification?.ownTitleOvaPackShortHeadGluedKindRun || file.verification?.multiSeasonPackParentSeasonSpecialsSubfolderExactRun || file.verification?.flatMultiSeasonOwnTitleSingleDigitSxeExactRun || file.verification?.yearAnchoredOwnTitleInitialismSubtitleExactRun || file.verification?.ongoingSpecialsSeriesExactSpecialNumber || file.verification?.parentSeasonOnePackNextEpisodeExtraSubtitle || file.verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun || file.verification?.firstOvaContinuousChainPlusDirectSequelPack || file.verification?.yearRangeRootFolderOwnTitleExactRun || file.verification?.ongoingTvExactContiguousPrefixRunExceedingShortSiblings || file.verification?.yearAnchoredCandidateOwnTitleFolderLeadingEpNumberExactRun || file.verification?.franchiseCollectionYearTaggedOwnTitleSubfolderExactRun || file.verification?.firstSeasonContinuousS1PlusS2PackWithCommentaryExactRun || file.verification?.yearTaggedMultiYearSpecialSubfolderExactYearSingleVideo)))) && (contextDoubt(packageName) || (!parentPackRead && extraRunOutrunsName(target, files, selectedVideo, publishedAt)) ||
     (respelledPackage && respelledPackage !== packageName && contextDoubt(respelledPackage)))) {
     uncertainties.push('manifest_unproven_work_context_identity')
   }
@@ -57676,7 +58035,7 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
     !(inspectionEra().extraFileProof && filesProven && ['unproven_season_for_unsuffixed_target', 'unproven_extra_identity', 'unproven_work_kind', 'unproven_work_context_identity', 'unproven_alias_ownership', 'unproven_title_year'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.primaryMultiEpOvaSeasonOneExactRun || file.verification?.franchiseHeadPrefixedOwnOvaSubfolderOrSingle)) &&
     !(inspectionEra().extraFileProof && filesProven && ['unproven_numeral_name', 'unproven_pack_beyond_own_count', 'unproven_work_context_identity', 'unproven_extra_identity', 'unproven_alias_ownership', 'unproven_season_for_unsuffixed_target', 'unproven_title_qualifier', 'unproven_season_span_episode'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.firstWorkCombinedSequelChapterSplitPack || file.verification?.listedOwnSeasonSpecialRomanNumeralSingleVideo || file.verification?.singleVideoOneWordInsertedOwnSubtitleS00 || file.verification?.standaloneMovieFixedVsOriginalDuplicate || file.verification?.bilingualFullFolderShortHeadExactRun || file.verification?.flatMultiSeasonFirstSeasonUnsuffixedRun || file.verification?.prequelOvaVsRomanTwoSubfolderRun || file.verification?.mirroredResolutionRomanEpisodeSpecial || file.verification?.firstInOvaChainSeasonOneOwnArcRun || file.verification?.closingAsideUniqueSubtitleSingleExtra || file.verification?.exactOwnCountDisambiguatesAlternativeOwnerRun || file.verification?.bundledOwnSpanPlusExtrasExactRun || file.verification?.sequelOwnTitledSeasonSubfolderExactRun)) &&
     !(inspectionEra().extraFileProof && filesProven && ['unproven_work_kind', 'unproven_sibling_title', 'unproven_work_context_identity', 'unproven_pack_beyond_own_count', 'unproven_extra_identity', 'unproven_alias_ownership', 'unproven_season_for_unsuffixed_target', 'unproven_related_bracket'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.moviePlusExtrasBundleExact || file.verification?.bundledFirstWorkAndDirectSequelPack || file.verification?.multiSeasonOwnClosingMarkSubfolderRun || file.verification?.sharedHeadThreePartContinuousChainPack || file.verification?.gluedSeasonWordEpisodeExactRun || file.verification?.franchisePackSoleOwnTitleKindVideo || file.verification?.sequelSeasonSubfolderExplicitSxeRun || file.verification?.parentTitlePlusDistinctiveOwnWordSubfolderRun || file.verification?.ownLiteralDisjointRangePartition || file.verification?.verifiedCandidateUniformWordExactCountRun || file.verification?.bridgeSpecialSequelSeasonTwoPack || file.verification?.franchisePackSoleOwnMovieVideo || file.verification?.prequelSplitCourCombinedSeasonOnePack || file.verification?.bundledTwoWorkExactOwnPair || file.verification?.oneEpParentPlusSoleKindSpecialPair || file.verification?.firstSeasonAndDirectSequelFlatSplitPack || file.verification?.soleFranchiseYearMovieHeadSingleVideo || file.verification?.franchiseContinuousAbsoluteRun || file.verification?.symbolSuffixedDirectSequelSeasonTwoPack || file.verification?.franchisePackDedicatedMovieSubfolderSubtitle || file.verification?.arcRangeSubfolderExactAbsoluteSpan || file.verification?.parentPackSpSubfolderExactMainSpWithSubclips || file.verification?.ownLiteralParenNumberedSpanPack || file.verification?.nativeTvPlusMovieBoxSoleTheatrical || file.verification?.multiSeasonFirstSeasonSubfolderBareS01DualNum)) &&
-    !(inspectionEra().extraFileProof && filesProven && ['unproven_work_kind', 'unproven_sibling_title', 'unproven_work_context_identity', 'unproven_pack_beyond_own_count', 'unproven_extra_identity', 'unproven_alias_ownership', 'unproven_season_for_unsuffixed_target', 'unproven_unqualified_head', 'unproven_joined_listing', 'unproven_path_context_identity', 'unproven_path_season_context', 'unproven_title_qualifier', 'unproven_numeral_name'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.sequelTvPlusOvaPackSoleTitledOva || file.verification?.laterSeasonParentOvaInMultiSeasonPack || file.verification?.singleVideoPremiereYearDistinctiveWordsExtra || file.verification?.ownExactTitleSubfolderUniformEpisodeRun || file.verification?.ownTitleSpanPackAcronymMainRunExcludingSSpecials || file.verification?.franchisePackSeasonNumberDashOwnSubtitleSubfolder || file.verification?.standaloneTvColonHeadExactRunInPack || file.verification?.mainMovieVsPilotOrShortRivalSingleVideo || file.verification?.parentMovieIdentifiedOrdinalSpecialInFranchisePack || file.verification?.chronologicalMultiOvaTotalSumS00Run || file.verification?.standaloneCompiledMultiEpOvaExactTitleYearSingleVideo || file.verification?.ownUniqueFullTitleRootFolderHeadExactRun || file.verification?.compiledMultiEpExtraExactUniqueTitleSingleVideo || file.verification?.ownTitleSubfolderPairedSxeSpanRun || file.verification?.directSequelSeasonTwoUniqueTitleExactS02Run || file.verification?.franchisePackDedicatedOvaSubfolderExactCountOvaRun || file.verification?.standaloneTvPlusDirectOvaCountedOnExactRun || file.verification?.multiSeasonSequelSubfolderBareSxeExactRun || file.verification?.verifiedExactSpanPackSpaceNumberedRun || file.verification?.verifiedSingleMovieCandidatePipeTranslatedLeaf || file.verification?.flatMultiSeasonYearPartitionedExactRuns || file.verification?.bundledMultiSeasonOwnSeasonSubfolderExactRun || file.verification?.laterSeasonParentSoleExtraWordMatchedInSeasonFolder || file.verification?.yearAnchoredTvMainSeriesSubfolderRun || file.verification?.exactCountUniqueAmongHomonymousExtrasPack || file.verification?.movieSoleRootVideoBesideExtrasSubfolderMatchingCandidate || file.verification?.uniqueOwnCandidateWordBagPrefixExactRun || file.verification?.cjkOwnSpecialHeadDashSpSingleVideo || file.verification?.verifiedExactSpanPackShortenedOwnPrefixRun || file.verification?.distinctTitledMultiEpOvaExactRun || file.verification?.multiPartInstallmentSynonymsExactSumPack || file.verification?.subtitledSequelSeasonBatchExactRun || file.verification?.standaloneExactOwnRunWithGlossedFolder || file.verification?.firstInstallmentYearAnchoredS01SingleOva || file.verification?.standaloneColonSubtitleSingleVideo || file.verification?.standaloneMultiEpOvaWordPrefixStoryRun || file.verification?.sequelTvPackSolePilotSpecial || file.verification?.franchiseCompleteContinuousPackChainOffsetOva || file.verification?.standaloneCompiledMultiEpOnaBdNextYearSingleVideo || file.verification?.singleVideoUniqueOwnTitleExactSpanExtra || file.verification?.standaloneCompiledMultiEpExactFullTitleSingleVideo || file.verification?.distinctTitledMultiEpOvaExactRunBesideSideExtras || file.verification?.parentPackExtrasSubfolderCountPlusSequelSpecialRun || file.verification?.shortTitleExplicitKindMultiEpOvaExactRun || file.verification?.seriesPackDedicatedMovieSubfolderExactYearSoleMovie || file.verification?.compiledMultiEpExtraUniqueOwnTitleSingleVideo || file.verification?.uniqueOwnTitleRunWithAlternateLetterEp || file.verification?.kanjiCounterNativeRunInVerifiedSpanPack || file.verification?.singleVideoMovieUniqueSubtitleExactMatch || file.verification?.chapterSubfolderUniqueArcWordExactRun || file.verification?.parentPackTranslatedHeadTvPlusExactOvaRun || file.verification?.yearAnchoredExactCountOvaOadMixedNumberedRun || file.verification?.soleMovieZeroRivalMoviesOwnTitleExactSingleVideo || file.verification?.singleVideoBracketedZeroOvaMatchingCandidateKind || file.verification?.franchiseCollectionDottedOrdinalOwnSubtitleRun || file.verification?.ownTitleOvaPackShortHeadGluedKindRun || file.verification?.multiSeasonPackParentSeasonSpecialsSubfolderExactRun || file.verification?.flatMultiSeasonOwnTitleSingleDigitSxeExactRun || file.verification?.yearAnchoredOwnTitleInitialismSubtitleExactRun || file.verification?.ongoingSpecialsSeriesExactSpecialNumber || file.verification?.parentSeasonOnePackNextEpisodeExtraSubtitle || file.verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun || file.verification?.firstOvaContinuousChainPlusDirectSequelPack)) &&
+    !(inspectionEra().extraFileProof && filesProven && ['unproven_work_kind', 'unproven_sibling_title', 'unproven_work_context_identity', 'unproven_pack_beyond_own_count', 'unproven_extra_identity', 'unproven_alias_ownership', 'unproven_season_for_unsuffixed_target', 'unproven_unqualified_head', 'unproven_joined_listing', 'unproven_path_context_identity', 'unproven_path_season_context', 'unproven_title_qualifier', 'unproven_numeral_name'].includes(uncertainty) && selectedVideo.every((file) => file.verification?.sequelTvPlusOvaPackSoleTitledOva || file.verification?.laterSeasonParentOvaInMultiSeasonPack || file.verification?.singleVideoPremiereYearDistinctiveWordsExtra || file.verification?.ownExactTitleSubfolderUniformEpisodeRun || file.verification?.ownTitleSpanPackAcronymMainRunExcludingSSpecials || file.verification?.franchisePackSeasonNumberDashOwnSubtitleSubfolder || file.verification?.standaloneTvColonHeadExactRunInPack || file.verification?.mainMovieVsPilotOrShortRivalSingleVideo || file.verification?.parentMovieIdentifiedOrdinalSpecialInFranchisePack || file.verification?.chronologicalMultiOvaTotalSumS00Run || file.verification?.standaloneCompiledMultiEpOvaExactTitleYearSingleVideo || file.verification?.ownUniqueFullTitleRootFolderHeadExactRun || file.verification?.compiledMultiEpExtraExactUniqueTitleSingleVideo || file.verification?.ownTitleSubfolderPairedSxeSpanRun || file.verification?.directSequelSeasonTwoUniqueTitleExactS02Run || file.verification?.franchisePackDedicatedOvaSubfolderExactCountOvaRun || file.verification?.standaloneTvPlusDirectOvaCountedOnExactRun || file.verification?.multiSeasonSequelSubfolderBareSxeExactRun || file.verification?.verifiedExactSpanPackSpaceNumberedRun || file.verification?.verifiedSingleMovieCandidatePipeTranslatedLeaf || file.verification?.flatMultiSeasonYearPartitionedExactRuns || file.verification?.bundledMultiSeasonOwnSeasonSubfolderExactRun || file.verification?.laterSeasonParentSoleExtraWordMatchedInSeasonFolder || file.verification?.yearAnchoredTvMainSeriesSubfolderRun || file.verification?.exactCountUniqueAmongHomonymousExtrasPack || file.verification?.movieSoleRootVideoBesideExtrasSubfolderMatchingCandidate || file.verification?.uniqueOwnCandidateWordBagPrefixExactRun || file.verification?.cjkOwnSpecialHeadDashSpSingleVideo || file.verification?.verifiedExactSpanPackShortenedOwnPrefixRun || file.verification?.distinctTitledMultiEpOvaExactRun || file.verification?.multiPartInstallmentSynonymsExactSumPack || file.verification?.subtitledSequelSeasonBatchExactRun || file.verification?.standaloneExactOwnRunWithGlossedFolder || file.verification?.firstInstallmentYearAnchoredS01SingleOva || file.verification?.standaloneColonSubtitleSingleVideo || file.verification?.standaloneMultiEpOvaWordPrefixStoryRun || file.verification?.sequelTvPackSolePilotSpecial || file.verification?.franchiseCompleteContinuousPackChainOffsetOva || file.verification?.standaloneCompiledMultiEpOnaBdNextYearSingleVideo || file.verification?.singleVideoUniqueOwnTitleExactSpanExtra || file.verification?.standaloneCompiledMultiEpExactFullTitleSingleVideo || file.verification?.distinctTitledMultiEpOvaExactRunBesideSideExtras || file.verification?.parentPackExtrasSubfolderCountPlusSequelSpecialRun || file.verification?.shortTitleExplicitKindMultiEpOvaExactRun || file.verification?.seriesPackDedicatedMovieSubfolderExactYearSoleMovie || file.verification?.compiledMultiEpExtraUniqueOwnTitleSingleVideo || file.verification?.uniqueOwnTitleRunWithAlternateLetterEp || file.verification?.kanjiCounterNativeRunInVerifiedSpanPack || file.verification?.singleVideoMovieUniqueSubtitleExactMatch || file.verification?.chapterSubfolderUniqueArcWordExactRun || file.verification?.parentPackTranslatedHeadTvPlusExactOvaRun || file.verification?.yearAnchoredExactCountOvaOadMixedNumberedRun || file.verification?.soleMovieZeroRivalMoviesOwnTitleExactSingleVideo || file.verification?.singleVideoBracketedZeroOvaMatchingCandidateKind || file.verification?.franchiseCollectionDottedOrdinalOwnSubtitleRun || file.verification?.ownTitleOvaPackShortHeadGluedKindRun || file.verification?.multiSeasonPackParentSeasonSpecialsSubfolderExactRun || file.verification?.flatMultiSeasonOwnTitleSingleDigitSxeExactRun || file.verification?.yearAnchoredOwnTitleInitialismSubtitleExactRun || file.verification?.ongoingSpecialsSeriesExactSpecialNumber || file.verification?.parentSeasonOnePackNextEpisodeExtraSubtitle || file.verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun || file.verification?.firstOvaContinuousChainPlusDirectSequelPack || file.verification?.yearRangeRootFolderOwnTitleExactRun || file.verification?.ongoingTvExactContiguousPrefixRunExceedingShortSiblings || file.verification?.yearAnchoredCandidateOwnTitleFolderLeadingEpNumberExactRun || file.verification?.franchiseCollectionYearTaggedOwnTitleSubfolderExactRun || file.verification?.firstSeasonContinuousS1PlusS2PackWithCommentaryExactRun || file.verification?.yearTaggedMultiYearSpecialSubfolderExactYearSingleVideo)) &&
     !(inspectionEra().extraFileProof && filesProven && uncertainty === 'unproven_part_name_episode' && selectedVideo.every((file) => file.verification?.standaloneColonSubtitleSingleVideo)) &&
     !(inspectionEra().extraFileProof && filesProven && uncertainty === 'unproven_season_span_episode' && selectedVideo.every((file) => file.verification?.multiSeasonPackParentSeasonSpecialsSubfolderExactRun)) &&
     !(inspectionEra().extraFileProof && filesProven && uncertainty === 'unproven_work_context_identity' && selectedVideo.every((file) => file.verification?.flatMultiSeasonOwnVsSequelTagRun || file.verification?.pairedShortParentSpecials || file.verification?.parentPackSoleTrailingEpisode)) &&
@@ -57697,7 +58056,7 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
     !(uncertainty === 'unproven_sibling_title' && filesProven && selectedVideo.every((file) => file.verification?.countedOnBundle)) &&
     // A package named by an own title whole, what else it holds joined on (`ownNameAddedItems`), whose proven files name the target.
     !(uncertainty === 'unproven_sibling_title' && filesProven && ownNameAddedItems(candidate?.title, target)) &&
-    !(filesProven && (parentYearOnly || fileStatesOwnYear || standaloneOneYearOffExtra || multiSeasonSpanRootYear || selectedVideo.every((file) => file.verification?.catalogMatchedOneYearOffMovie || file.verification?.standaloneMovieNextYearRelease || file.verification?.standaloneCompiledMultiEpOnaBdNextYearSingleVideo || file.verification?.franchiseCompleteCollectionSubfolderExactRun || file.verification?.prequelSplitCourCombinedSeasonOnePack || file.verification?.chapterSubfolderUniqueArcWordExactRun || file.verification?.ongoingSpecialsSeriesExactSpecialNumber || file.verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun)) && uncertainty === 'unproven_title_year') &&
+    !(filesProven && (parentYearOnly || fileStatesOwnYear || standaloneOneYearOffExtra || multiSeasonSpanRootYear || selectedVideo.every((file) => file.verification?.catalogMatchedOneYearOffMovie || file.verification?.standaloneMovieNextYearRelease || file.verification?.standaloneCompiledMultiEpOnaBdNextYearSingleVideo || file.verification?.franchiseCompleteCollectionSubfolderExactRun || file.verification?.prequelSplitCourCombinedSeasonOnePack || file.verification?.chapterSubfolderUniqueArcWordExactRun || file.verification?.ongoingSpecialsSeriesExactSpecialNumber || file.verification?.franchiseYearRangeCollectionSubfolderExactPremiereYearRun || file.verification?.franchiseCollectionYearTaggedOwnTitleSubfolderExactRun || file.verification?.yearTaggedMultiYearSpecialSubfolderExactYearSingleVideo)) && uncertainty === 'unproven_title_year') &&
     // A later part's pack named by its earlier part's name and season (`No Doubt in Us S01 ...` for `Liang Bu Yi Part 2`, round 23), its
     // proven files numbered on past the earlier part: the season the name states is this part's too.
     !(uncertainty === 'unproven_season_for_unsuffixed_target' && filesProven && laterPartOwnSeasonNamed(target, [candidate?.title, packageName])) &&
