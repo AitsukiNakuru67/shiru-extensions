@@ -630,7 +630,7 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
   if (result.ok && !opts.seadex && opts.host !== 'seadex' &&
       releaseHasUnanchoredSingleWordAlias(rawLine629, target) &&
       !namesAnthologyProjectMainTitle(rawLine629, target) &&
-      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target)))) {
+      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target)))) {
     result = { ok: false, reason: 'no_match' }
   }
   if (cacheKey) {
@@ -639,6 +639,14 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
     perTarget.set(cacheKey, result)
   }
   return result
+}
+
+function isNativeAnchoredBilingualYearPack (release, target) {
+  if (!inspectionEra().extraFileProof || !release || isVideoFilePath(release)) return false
+  const y = Number(target?.year)
+  if (!(y >= 1950) || !new RegExp(`(?<!\\d)${y}(?!\\d)`).test(String(release))) return false
+  const natives = (target?.nativeTitles || []).map((n) => String(n || '').trim()).filter((n) => n.length >= 3 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(n))
+  return natives.some((n) => String(release).includes(n))
 }
 
 function isCreatorCommaAnthologyYearRange (release, target) {
@@ -2460,6 +2468,17 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       titlesOf(r).some((st) => { const sfk = foldAlnum(st); return sfk.length >= 12 && relFk.includes(sfk) && !titles.some((tt) => foldAlnum(tt) === sfk) }))
     if (ownHit && partnerHit) titleOk = true
   }
+  // R348-3: Native-leading bilingual classic/DVD-box pack (`ハゼドン (1972~1973) (640x480 WMV9) Hazedon`)
+  // whose parsed title is an exact `>= 3`-char native title of target AND release also states a Latin title + exact premiere year.
+  if (!titleOk && !seadex && inspectionEra().extraFileProof && !isVideoFilePath(release)) {
+    const rawTrim = String(rawTitle || '').trim()
+    const y = Number(target?.year)
+    const natives = (target?.nativeTitles || []).map((n) => String(n || '').trim()).filter((n) => n.length >= 3 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(n))
+    if (y >= 1950 && natives.includes(rawTrim) && new RegExp(`(?<!\\d)${y}(?!\\d)`).test(String(release || ''))) {
+      const relFk = foldAlnum(release)
+      if (titles.some((tt) => { const fk = foldAlnum(tt); return fk.length >= 6 && relFk.includes(fk) })) titleOk = true
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
@@ -2744,7 +2763,22 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
         (/\bS0*1\s*(?:P1\s*[-–—+&]\s*P2|Part\s*1\s*[-–—+&]\s*(?:Part\s*|P)?2)\b/i.test(String(release || '')) ||
          (/\bS0*1\b/i.test(String(release || '')) && !/\bS0*1E\d/i.test(String(release || '')) && /\b(?:batch|complete)\b/i.test(String(release || '')))) &&
-        relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 2).length === 1)) {
+        relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 2).length === 1) &&
+      // R348-4: Unsuffixed sequel serial (`TV`/`TV_SHORT`/`ONA`, has serial PREQUEL) whose non-video batch carries a
+      // unique own literal title (`>= 14` alnum, absent from serial siblings) alongside an explicit `[Season K]` (`K >= 2`).
+      !(inspectionEra().extraFileProof && !isVideoFilePath(release) && releaseSeason >= 2 &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+        !(Number(target?.seasonHint) > 1) &&
+        relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r))) && (() => {
+          const serialRels = relatedOf(target).filter((r) => ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r))).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean)
+          const tid = Number(target?.anilistId)
+          const serialOwners = new Set((target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(o))).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean))
+          const relFk = foldAlnum(release)
+          return titles.some((tt) => {
+            const fk = foldAlnum(tt)
+            return fk.length >= 14 && relFk.includes(fk) && !serialRels.some((rf) => rf.includes(fk)) && !serialOwners.has(fk)
+          })
+        })())) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
