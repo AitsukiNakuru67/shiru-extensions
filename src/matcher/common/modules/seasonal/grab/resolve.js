@@ -2186,6 +2186,12 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (annualFranMovPack) {
     titleOk = extrasMatched = true
   }
+  // R342-6: Plural `<FranchiseHead> Movies` / `Films` collection pack for a 1-ep MOVIE whose own title and a related
+  // work both start with `<FranchiseHead>` (`[DD] Touch Movies (WEB-DL 1080p)` -> verified exact movie file inside).
+  const franPluralMovPack = !titleOk && !seadex && !isVideoFilePath(release) && franchisePluralMoviesPackMatch(release, target)
+  if (franPluralMovPack) {
+    titleOk = extrasMatched = true
+  }
   // R196-3b: Multi-ep `Omake` SPECIAL (`episodes >= 2`, sole PARENT TV/TV_SHORT/OVA, zero rival SPECIAL relations),
   // inside a standalone exact-count `<ParentFullTitle> Omakes 1-<episodes>` pack.
   const parentOmakesRangePack = !titleOk && !seadex && !isVideoFilePath(release) && parentFullTitleOmakesRangePackMatch(release, target)
@@ -2377,21 +2383,38 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
-  // R339-1: Franchise collection/batch headline (`Himitsukessha Taka no Tsume Complete Series Collection (..., Countdown)`)
-  // carrying `<FranchisePrefix>` (`>= 10` alnum) AND explicitly naming the target's distinguishing word (`>= 5` chars)
-  // passes to manifest inspection so the verifier proves the exact subfolder & episode file.
+  // R339-1 / R342-5: Franchise collection/batch headline (`Himitsukessha Taka no Tsume Complete Series Collection (..., Countdown)`,
+  // `Cardfight!! Vanguard (Original Series Collection) | Asia Circuit | Link Joker | Legion Mate | ...`)
+  // carrying `<FranchisePrefix>` (`>= 10` alnum) AND explicitly naming the target's distinguishing word (`>= 5` chars) or
+  // multi-word distinguishing arc/subtitle tail (`>= 6` alnum) passes to manifest inspection so the verifier proves the exact subfolder & episode file.
   if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
       /\b(?:complete|collection|batch)\b/i.test(String(release || ''))) {
     const rawFk = foldAlnum(rawTitle)
-    const relWords = new Set(String(release || '').normalize('NFKC').toLowerCase().match(/[a-z]{5,}/g) || [])
+    const relNorm = String(release || '').normalize('NFKC').toLowerCase()
+    const relWords = new Set(relNorm.match(/[a-z]{5,}/g) || [])
     const STOP_COLL = /^(?:series|season|seasons|movie|movies|special|specials|complete|collection|batch|anime|edition|version|part|parts|chapter|story|stories|world|chronicles)$/i
     if (rawFk.length >= 10 && relWords.size) {
       const hitColl = titles.some((tt) => {
-        const m = /^(.+?)\s+([A-Za-z]{5,})\s*$/.exec(String(tt || '').trim())
-        if (!m || STOP_COLL.test(m[2])) return false
-        const prefFk = foldAlnum(m[1])
-        const tailW = m[2].toLowerCase()
-        return prefFk.length >= 10 && rawFk.startsWith(prefFk) && relWords.has(tailW)
+        const ts = String(tt || '').trim()
+        const m = /^(.+?)\s+([A-Za-z]{5,})\s*$/.exec(ts)
+        if (m && !STOP_COLL.test(m[2])) {
+          const prefFk = foldAlnum(m[1])
+          const tailW = m[2].toLowerCase()
+          if (prefFk.length >= 10 && rawFk.startsWith(prefFk) && relWords.has(tailW)) return true
+        }
+        // R342-5: Colon/dash-separated multi-word distinguishing arc/subtitle (`Cardfight!! Vanguard: Legion Mate-hen`).
+        const cm = /^(.+?)\s*(?:[:：]|\s[-–—]\s)\s*(.+)$/.exec(ts)
+        if (cm) {
+          const prefFk = foldAlnum(cm[1])
+          const subClean = cm[2].replace(/[-\s]*hen\s*$/i, '').trim()
+          const subWords = subClean.normalize('NFKC').toLowerCase().match(/[a-z0-9]+/g) || []
+          const nonStop = subWords.filter((w) => w.length >= 3 && !STOP_COLL.test(w))
+          if (prefFk.length >= 10 && rawFk.startsWith(prefFk) && foldAlnum(subClean).length >= 6 && nonStop.length >= 1) {
+            const phraseRe = new RegExp(`(?:^|[^a-z0-9])${subWords.join('[^a-z0-9]+')}(?![a-z0-9])`, 'i')
+            if (phraseRe.test(relNorm)) return true
+          }
+        }
+        return false
       })
       if (hitColl) titleOk = true
     }
@@ -2854,6 +2877,31 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     if (epField.single === releaseSeason && releaseSeason === want) return { ok: true, episode: seasonEp }
     epField = parseEpisodeField(undefined)
   }
+  // R342-2: A numeric range literally embedded inside the target's own title (`Tatsuki Fujimoto 17-26` -> anitomy
+  // `episode_number: ['17', '26']`): strip that title range from a copy of the release and re-read any actual
+  // episode range (`- 01 ~ 08`) or explicit single (`- 02` / `S01E02`), else clear `epField` so pack files decide.
+  if (inspectionEra().extraFileProof && epField.single == null && epField.lo != null && epField.hi != null &&
+      !episodeFieldCoversTarget(seasonEp, allowed, epField)) {
+    const lo = epField.lo
+    const hi = epField.hi
+    const titleRangeRe = new RegExp(String.raw`(?:^|\D)0*${lo}[\s._\-–—~]+0*${hi}(?!\d)`)
+    const inOwnTitle = (target.titles || []).some((t) => titleRangeRe.test(String(t || '')))
+    if (inOwnTitle) {
+      const stripped = String(release || '').replace(new RegExp(String.raw`(?<!\d)0*${lo}[\s._\-–—~]+0*${hi}(?!\d)`, 'g'), ' ')
+      const realSpan = /(?:[-–—]\s*|\bS\d{1,2}E)0*(\d{1,3})\s*[-~–—]\s*(?:E)?0*(\d{1,3})(?!\d)/i.exec(stripped)
+      const realSxe = /\bS\d{1,2}E0*(\d{1,3})(?!\d)/i.exec(stripped)
+      const realDash = /(?:\s[-–—]\s*|\b(?:ep|episode)\.?\s*)0*(\d{1,3})(?:v\d+)?(?=\s*(?:[\[(|.]|$))/i.exec(stripped)
+      if (realSpan && Number(realSpan[2]) >= Number(realSpan[1])) {
+        epField = { single: null, lo: Number(realSpan[1]), hi: Number(realSpan[2]) }
+      } else if (realSxe) {
+        epField = parseEpisodeField(realSxe[1])
+      } else if (realDash) {
+        epField = parseEpisodeField(realDash[1])
+      } else {
+        epField = parseEpisodeField(undefined)
+      }
+    }
+  }
   // R173-1: A double-zero brand token inside a target's own literal title (`Mobile Suit Gundam 00 Special Edition`)
   // is parsed by anitomy as `episodeNumber: "00"` (`epField.single === 0`), which `numberBelongsToTitle` skips (`n <= 0`).
   // When `00` sits inside a literal target title spelled verbatim in the release (and no explicit SxxE00 / Ep 00 / `- 00`
@@ -2963,7 +3011,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || parentOmakesRangePack || parentOmittedSubExtra) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
@@ -5539,6 +5587,33 @@ function annualFranchiseMovieCollectionPackMatch (line, target) {
   }
   const pYear = Number(parents[0]?.year)
   return pYear >= 1970 && tYear >= pYear
+}
+
+/**
+ * R342-6: Plural `<FranchiseHead> Movies` / `Films` collection pack for a 1-ep MOVIE whose own title and a related
+ * franchise entry both start with `<FranchiseHead>` (`>= 4` alnum, word-bounded; `[DD] Touch Movies (WEB-DL 1080p)`).
+ * Manifest inspection verifies the exact target movie file inside the pack.
+ */
+function franchisePluralMoviesPackMatch (line, target) {
+  if (!inspectionEra().extraFileProof) return false
+  if (formatOf(target) !== 'MOVIE' || Number(target?.episodes) !== 1 || Number(target?.nextEpisode) !== 1) return false
+  const clean = String(line || '').replace(/[._]/g, ' ')
+    .replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
+    .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '')
+    .replace(/\s+/g, ' ').trim()
+  const mm = /^(.+?)\s+(?:movies|films)(?:\s+(?:collection|pack|batch|complete|box))?$/i.exec(clean)
+  if (!mm) return false
+  const head = mm[1].trim()
+  const headFk = foldAlnum(head)
+  if (headFk.length < 4 || /\d/.test(head)) return false
+  const headWords = head.normalize('NFKC').toLowerCase().match(/[a-z0-9]+/g) || []
+  if (!headWords.length) return false
+  const headRe = new RegExp(`^${headWords.join('[^a-z0-9]+')}(?:$|[^a-z0-9])`, 'i')
+  const ownHits = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+    .some((t) => headRe.test(String(t || '').normalize('NFKC').trim()))
+  if (!ownHits) return false
+  return relatedOf(target).some((r) => ['PREQUEL', 'SEQUEL', 'ALTERNATIVE', 'PARENT'].includes(r?.relationType) &&
+    titlesOf(r).some((rt) => headRe.test(String(rt || '').normalize('NFKC').trim())))
 }
 
 /**

@@ -807,6 +807,24 @@ function memoTitle (cache, key, build) {
   return value
 }
 
+// R342-1: Cyrillic/Greek confusable lookalike letters accidentally typed inside Latin words
+// (e.g. AniList `Juuоu Mujin Dandivine` with Cyrillic U+043E `о`). Only fold when immediately
+// adjacent to an ASCII Latin letter so genuine Russian/Greek titles stay untouched.
+const LATIN_HOMOGLYPH_MAP = {
+  '\u0410': 'A', '\u0412': 'B', '\u0415': 'E', '\u041A': 'K', '\u041C': 'M', '\u041D': 'H',
+  '\u041E': 'O', '\u0420': 'P', '\u0421': 'C', '\u0422': 'T', '\u0425': 'X', '\u0406': 'I',
+  '\u0430': 'a', '\u0435': 'e', '\u043E': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x',
+  '\u0443': 'y', '\u0456': 'i', '\u0458': 'j',
+  '\u0391': 'A', '\u0392': 'B', '\u0395': 'E', '\u0396': 'Z', '\u0397': 'H', '\u0399': 'I',
+  '\u039A': 'K', '\u039C': 'M', '\u039D': 'N', '\u039F': 'O', '\u03A1': 'P', '\u03A4': 'T',
+  '\u03A7': 'X', '\u03BF': 'o', '\u03B1': 'a', '\u03B5': 'e', '\u03B9': 'i', '\u03BA': 'k', '\u03BD': 'v'
+}
+const LATIN_HOMOGLYPH_RE = /(?<=[A-Za-z])[\u0410\u0412\u0415\u041A\u041C\u041D\u041E\u0420\u0421\u0422\u0425\u0406\u0430\u0435\u043E\u0440\u0441\u0445\u0443\u0456\u0458\u0391\u0392\u0395\u0396\u0397\u0399\u039A\u039C\u039D\u039F\u03A1\u03A4\u03A7\u03BF\u03B1\u03B5\u03B9\u03BA\u03BD]|[\u0410\u0412\u0415\u041A\u041C\u041D\u041E\u0420\u0421\u0422\u0425\u0406\u0430\u0435\u043E\u0440\u0441\u0445\u0443\u0456\u0458\u0391\u0392\u0395\u0396\u0397\u0399\u039A\u039C\u039D\u039F\u03A1\u03A4\u03A7\u03BF\u03B1\u03B5\u03B9\u03BA\u03BD](?=[A-Za-z])/g
+
+function foldLatinHomoglyphs (text) {
+  return String(text || '').replace(LATIN_HOMOGLYPH_RE, (ch) => LATIN_HOMOGLYPH_MAP[ch] || ch)
+}
+
 /**
  * @param {string} title
  * @returns {string}
@@ -817,7 +835,7 @@ export function foldPunctuation (title) {
   // Cache only pure string results, with bounded entry count and key length.
   const cacheable = text.length <= 2048
   if (cacheable && punctuationCache.has(text)) return punctuationCache.get(text)
-  const folded = foldDiacritics(text)
+  const folded = foldDiacritics(foldLatinHomoglyphs(text))
     .normalize('NFKD')
     .toLowerCase()
     // Season markers ×× / × (Kakegurui ××) → xx / x for Nyaa latin search
