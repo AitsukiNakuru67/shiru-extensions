@@ -2341,6 +2341,42 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R336-1: Unique pre-colon head of a colon-subtitled target (`AIKa R-16` from `AIKa R-16: VIRGIN MISSION`)
+  // when `rawTitle` matches that exact head (`>= 6` alnum, `>= 2` tokens) and no related work or rival
+  // aliasOwner shares that head (so manifest inspection verifies the exact episode run).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof && !isVideoFilePath(release)) {
+    const rawFk = foldAlnum(rawTitle)
+    const rawWords = String(rawTitle || '').normalize('NFKC').toLowerCase().match(/[a-z0-9]+/g) || []
+    if (rawFk.length >= 6 && rawWords.length >= 2) {
+      const targetId = Number(target?.anilistId)
+      const rivalFolds = [
+        ...relatedOf(target).flatMap((r) => titlesOf(r)),
+        ...(target?.aliasOwners || []).filter((o) => Number(o?.id) !== targetId).map((o) => String(o?.key || '').split('|')[0])
+      ].map(foldAlnum).filter((k) => k.length >= 4)
+      if (!rivalFolds.some((rk) => rk.includes(rawFk))) {
+        const hitHead = titles.some((tt) => {
+          const cm = /^([^:：]+?)\s*[:：]\s*(.+)$/.exec(String(tt || '').trim())
+          if (!cm) return false
+          const hWords = cm[1].normalize('NFKC').toLowerCase().match(/[a-z0-9]+/g) || []
+          return hWords.length >= 2 && foldAlnum(cm[1]) === rawFk
+        })
+        if (hitHead) titleOk = true
+      }
+    }
+  }
+  // R336-4: Dual-group bundled `[GroupA] <OwnTitle> - [GroupB] <DirectSequelTitle>` pack passes to manifest inspection.
+  if (!titleOk && !seadex && inspectionEra().extraFileProof && !isVideoFilePath(release) && Number(target?.episodes) >= 2) {
+    const dm = /^\s*\[[^\]]+\]\s*(.+?)\s*(?:[-–—+&/|])\s*\[[^\]]+\]\s*(.+?)\s*$/.exec(String(release || '').trim())
+    if (dm) {
+      const leftFk = foldAlnum(dm[1].replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, ''))
+      const rightFk = foldAlnum(dm[2].replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, ''))
+      if (leftFk.length >= 8 && rightFk.length >= 8 && leftFk !== rightFk &&
+          titles.some((tt) => foldAlnum(tt) === leftFk) &&
+          relatedOf(target).some((r) => r?.relationType === 'SEQUEL' && Number(r?.episodes) >= 2 && titlesOf(r).some((st) => foldAlnum(st) === rightFk))) {
+        titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
