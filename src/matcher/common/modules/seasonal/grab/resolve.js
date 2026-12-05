@@ -2377,6 +2377,42 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R339-1: Franchise collection/batch headline (`Himitsukessha Taka no Tsume Complete Series Collection (..., Countdown)`)
+  // carrying `<FranchisePrefix>` (`>= 10` alnum) AND explicitly naming the target's distinguishing word (`>= 5` chars)
+  // passes to manifest inspection so the verifier proves the exact subfolder & episode file.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      /\b(?:complete|collection|batch)\b/i.test(String(release || ''))) {
+    const rawFk = foldAlnum(rawTitle)
+    const relWords = new Set(String(release || '').normalize('NFKC').toLowerCase().match(/[a-z]{5,}/g) || [])
+    const STOP_COLL = /^(?:series|season|seasons|movie|movies|special|specials|complete|collection|batch|anime|edition|version|part|parts|chapter|story|stories|world|chronicles)$/i
+    if (rawFk.length >= 10 && relWords.size) {
+      const hitColl = titles.some((tt) => {
+        const m = /^(.+?)\s+([A-Za-z]{5,})\s*$/.exec(String(tt || '').trim())
+        if (!m || STOP_COLL.test(m[2])) return false
+        const prefFk = foldAlnum(m[1])
+        const tailW = m[2].toLowerCase()
+        return prefFk.length >= 10 && rawFk.startsWith(prefFk) && relWords.has(tailW)
+      })
+      if (hitColl) titleOk = true
+    }
+  }
+  // R339-4: Standalone zero-anime-relation `TV`/`TV_SHORT`/`ONA` (`>= 14`-alnum, `>= 3`-word own literal title)
+  // whose release adds an adapted VN/LN/manga subtitle (`Nil Admirari no Tenbin - Teito Genwaku Kitan - 01 ~ 12`).
+  if (!titleOk && !seadex && !titleVetoed && ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) &&
+      !relatedOf(target).some((r) => ['TV', 'TV_SHORT', 'ONA', 'OVA', 'SPECIAL', 'MOVIE'].includes(String(r?.format || '').toUpperCase())) &&
+      !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))) {
+    const sm = /^(.+?)\s*(?:[-–—]|[:：])\s+(.+)$/.exec(String(rawTitle || '').trim())
+    if (sm) {
+      const leftFk = foldAlnum(sm[1])
+      const leftWords = String(sm[1]).normalize('NFKC').toLowerCase().match(/[a-z0-9]+/g) || []
+      const right = String(sm[2]).trim()
+      if (leftFk.length >= 14 && leftWords.length >= 3 && foldAlnum(right).length >= 6 && !/\d/.test(right) &&
+          !/\b(?:season|part|cour|ova|oad|oav|ona|specials?|movie|film|recap|digest|mini|chibi|omake|extras?|bonus|pv|cm|preview|trailer|prologue|abridged|parody|dub|ii|iii|iv)\b/i.test(right) &&
+          titles.some((tt) => foldAlnum(tt) === leftFk)) {
+        titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

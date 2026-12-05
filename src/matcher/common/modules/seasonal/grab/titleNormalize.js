@@ -7149,6 +7149,35 @@ export function releaseMatchesTargetTitles (releaseTitle, targetTitles, opts = {
         )
       }
     }
+    // R339-3: Colon-brand + parenthesized English short-title (`Re:Zero kara Hajimeru Kyuukei Jikan (Break Time) 3rd Season`
+    // -> `Re:Zero Break Time 3rd Season`), excluding meta/format parens.
+    if (!matched) {
+      const bm = /^([A-Za-z0-9]{2,}:[A-Za-z0-9]{2,})\s+.+?\(([A-Za-z][A-Za-z0-9 '&-]{5,35})\)(.*)$/.exec(String(t || '').trim())
+      if (bm && !/^(?:tv|ova|ona|movie|special|dub|sub|provisional|color\s+version|zoku-?hen|season|part|mini|anime)/i.test(bm[2].trim())) {
+        const shortBrand = `${bm[1]} ${bm[2].trim()}${bm[3] || ''}`.replace(/\s+/g, ' ').trim()
+        const shortHead = `${bm[1]} ${bm[2].trim()}`.replace(/\s+/g, ' ').trim()
+        const shortSeas = stripSeasonWords(shortBrand).season
+        matched = titlesLooselyMatch(releaseTitle, shortBrand) ||
+          (shortSeas != null && releaseSeason === shortSeas && titlesLooselyMatch(stripSeasonWords(releaseTitle).body, shortHead))
+      }
+    }
+    // R339-5: Long (`>= 4` words, `>= 20` alnum) English title equivalence ignoring articles (`a`/`an`/`the`) and
+    // trailing plural `-s` on `>= 5`-char words (`Transformers Legend of Micron` <-> `Transformers: Legends of the Microns`).
+    if (!matched) {
+      const normPluralArt = (s) => String(s || '')
+        .normalize('NFKC')
+        .replace(/\b(?:a|an|the)\b/gi, ' ')
+        .replace(/\b([A-Za-z]{4,}[^sS])s\b/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim()
+      const tNorm = normPluralArt(t)
+      if ((tNorm.match(/[A-Za-z0-9]+/g) || []).length >= 4 && foldAlnum(tNorm).length >= 20) {
+        const relNorm = normPluralArt(releaseTitle)
+        if (relNorm !== releaseTitle || tNorm !== t) {
+          matched = titlesLooselyMatch(relNorm, tNorm)
+        }
+      }
+    }
     // Multi-season pack naming the franchise head (`You Yao | Are you OK (S01-S02)` for
     // `You Yao 2`). The trailing digit / `2nd Season` on the target is season identity;
     // the pack declares coverage via the span instead. Without this the head never
