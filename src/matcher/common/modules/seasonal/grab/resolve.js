@@ -2413,6 +2413,29 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R340-3: Split-cour `S01P1-P2` / `S01 Part 1-2` combined continuous Season 1 pack naming the sole direct
+  // same-format prequel (`[Gecko] YouTuNya S01P1-P2 + Special` for `YouTuNya 2`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 2 &&
+      /\bS0*1\s*(?:P1\s*[-–—+&]\s*P2|Part\s*1\s*[-–—+&]\s*(?:Part\s*|P)?2)\b/i.test(String(release || ''))) {
+    const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 2)
+    if (preqs.length === 1) {
+      const preqFolds = titlesOf(preqs[0]).map(foldAlnum).filter((k) => k.length >= 6)
+      const relFk = foldAlnum(release)
+      if (preqFolds.some((pk) => relFk.includes(pk))) titleOk = true
+    }
+  }
+  // R340-4: Two-work crossover/sequel `&`/`+` bundle explicitly naming both own 1-ep literal title (`>= 12` alnum)
+  // and direct 1-ep SEQUEL/PREQUEL literal title (`>= 12` alnum) passes to manifest inspection.
+  if (!titleOk && !seadex && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      ['SPECIAL', 'OVA', 'MOVIE'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1 &&
+      /\s[&+]\s/.test(String(release || ''))) {
+    const relFk = foldAlnum(release)
+    const ownHit = titles.some((tt) => { const fk = foldAlnum(tt); return fk.length >= 12 && relFk.includes(fk) })
+    const partnerHit = relatedOf(target).some((r) => ['SEQUEL', 'PREQUEL'].includes(r?.relationType) && Number(r?.episodes) === 1 &&
+      titlesOf(r).some((st) => { const sfk = foldAlnum(st); return sfk.length >= 12 && relFk.includes(sfk) && !titles.some((tt) => foldAlnum(tt) === sfk) }))
+    if (ownHit && partnerHit) titleOk = true
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
@@ -2666,7 +2689,22 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !keyCatalogSeason(target, releaseSeason) &&
       // A season label over the key counted on, in the key's own week, for an entry the catalogue maps no row of (benchmarkVerifier.js
       // `seasonLabelCountsOn`: `PetitCure ~Precure Fairies~ - S01E27` for the fourth season's key 5). The files still prove the episode.
-      !(single != null && seasonLabelCountsOn(target, releaseSeason, single, published))) {
+      !(single != null && seasonLabelCountsOn(target, releaseSeason, single, published)) &&
+      // R340-1: Bridge-special TV/TV_SHORT/ONA (`PREQUEL` is a SPECIAL/OVA bridge, no direct same-format prequel)
+      // in a multi-video Season 2 / S02 pack not naming `<OwnTitle> 2nd Season` leaves verification to manifest proof.
+      !(inspectionEra().extraFileProof && !isVideoFilePath(release) && releaseSeason === 2 &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+        !relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target)) &&
+        relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && ['SPECIAL', 'OVA'].includes(formatOf(r)) && Number(r?.episodes) >= 1 && Number(r?.episodes) <= 2) &&
+        !titles.some((tt) => {
+          const fk = foldAlnum(tt)
+          return fk.length >= 8 && foldAlnum(release).includes(`${fk}2ndseason`)
+        })) &&
+      // R340-3: Split-cour `S01P1-P2` / `S01 Part 1-2` combined continuous Season 1 pack for direct same-format sequel.
+      !(inspectionEra().extraFileProof && !isVideoFilePath(release) && (releaseSeason == null || releaseSeason === 1) &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+        /\bS0*1\s*(?:P1\s*[-–—+&]\s*P2|Part\s*1\s*[-–—+&]\s*(?:Part\s*|P)?2)\b/i.test(String(release || '')) &&
+        relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 2).length === 1)) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
