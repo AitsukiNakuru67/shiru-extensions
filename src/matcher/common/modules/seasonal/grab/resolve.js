@@ -1317,6 +1317,9 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R118-3: A multi-ep compiled extra single video carrying its Latin colon-head, >=3-CJK native prefix, and exact `全<count>話`.
   const cjkFullCountCompiled = !seadex && !titleVetoed && namesCjkFullCountCompiledExtra(release, target)
   if (!titleOk && cjkFullCountCompiled) titleOk = true
+  // R426-4: Numbered TV remake (`Himitsu no Akko-chan 2`, ALTERNATIVE TV with diff year/count) matching base title + `第<N>作目` + exact `target.year` + exact `全<count>話`.
+  const cjkSeriesOrdinalRemake = !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && namesCjkSeriesOrdinalRemakePack(release, target)
+  if (!titleOk && cjkSeriesOrdinalRemake) titleOk = true
   // R119-1: 1-ep extra with `<Head>: <Unique >=15-char >=3-word Sub>` where both appear in order with an intermediate subseries/short tag.
   const colonHeadUniqueSub = !seadex && !titleVetoed && namesColonHeadAndUniqueSubExtra(release, target)
   if (!titleOk && colonHeadUniqueSub) titleOk = true
@@ -3241,7 +3244,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
@@ -4544,6 +4547,35 @@ function namesCjkFullCountCompiledExtra (line, target) {
     const hk = m ? foldAlnum(m[1]) : ''
     return hk.length >= 6 && lf.includes(hk)
   })
+}
+
+/**
+ * R426-4: Numbered TV remake (`format === 'TV'`, `episodes >= 12`, `year > 0`, trailing ordinal `2..9` and
+ * `ALTERNATIVE` TV remake with a different year & episode count) delivered as a Japanese complete pack carrying
+ * the base franchise title (`>= 10` alnum), exact `第<N>作目?` (NFKC), exact `target.year`, and exact `全<count>話`.
+ */
+function namesCjkSeriesOrdinalRemakePack (line, target) {
+  if (formatOf(target) !== 'TV') return false
+  const count = Number(target?.episodes)
+  const yr = Number(target?.year)
+  if (!(count >= 12) || !(yr > 0)) return false
+  const altTvs = relatedOf(target).filter((r) => r?.relationType === 'ALTERNATIVE' && formatOf(r) === 'TV')
+  if (!altTvs.length || altTvs.some((r) => Number(r?.year) === yr || Number(r?.episodes) === count)) return false
+  const ordM = /\s([2-9])\s*$/.exec(String(target?.title || '').trim())
+  const ord = ordM ? Number(ordM[1]) : (Number(target?.seasonHint) >= 2 && Number(target?.seasonHint) <= 9 ? Number(target.seasonHint) : 0)
+  if (!(ord >= 2 && ord <= 9)) return false
+  const norm = String(line || '').normalize('NFKC')
+  if (!new RegExp(`第\\s*0*${ord}\\s*作目?`).test(norm)) return false
+  if (!new RegExp(`全\\s*0*${count}\\s*[話话]`).test(norm)) return false
+  if (!new RegExp(`(?:^|[^0-9])${yr}(?=$|[^0-9])`).test(norm)) return false
+  const baseKeys = [...new Set([
+    target?.title,
+    target?.english,
+    ...(target?.rawSearchTitles || []),
+    ...altTvs.flatMap((r) => titlesOf(r))
+  ].map((t) => foldAlnum(String(t || '').replace(/\s+[2-9]\s*$/, '').trim())).filter((k) => k.length >= 10))]
+  const lf = foldAlnum(norm)
+  return baseKeys.some((k) => lf.includes(k))
 }
 
 /**
