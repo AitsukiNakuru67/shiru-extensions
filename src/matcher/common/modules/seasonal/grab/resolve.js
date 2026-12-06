@@ -630,7 +630,7 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
   if (result.ok && !opts.seadex && opts.host !== 'seadex' &&
       releaseHasUnanchoredSingleWordAlias(rawLine629, target) &&
       !namesAnthologyProjectMainTitle(rawLine629, target) &&
-      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target)))) {
+      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target)))) {
     result = { ok: false, reason: 'no_match' }
   }
   if (cacheKey) {
@@ -639,6 +639,20 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
     perTarget.set(cacheKey, result)
   }
   return result
+}
+
+function isBrandColonExactSpanStandalonePack (release, target) {
+  if (!inspectionEra().extraFileProof || !release || isVideoFilePath(release)) return false
+  if (!['ONA', 'TV_SHORT', 'TV'].includes(formatOf(target)) || !(Number(target?.episodes) >= 2)) return false
+  if (relatedOf(target).some((r) => r?.relationType && !['CHARACTER', 'MUSIC'].includes(r.relationType) && formatOf(r) !== 'MUSIC')) return false
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))) return false
+  const span = releaseEpisodeSpan(String(release), ownTitleList(target))
+  if (!span || span.lo !== 1 || span.hi !== Number(target.episodes)) return false
+  const noGroup = String(release).replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+  const bm = /^[^:：]{2,30}[:：]\s*([A-Za-z0-9][A-Za-z0-9 '&-]{4,40}?)(?=\s+0*1\s*[-~–—])/i.exec(noGroup)
+  if (!bm) return false
+  const postFk = foldAlnum(bm[1])
+  return postFk.length >= 6 && ownTitleList(target).some((lt) => foldAlnum(lt) === postFk)
 }
 
 function isNativeAnchoredBilingualYearPack (release, target) {
@@ -2534,6 +2548,54 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R414-2: Standalone `ONA`/`TV_SHORT`/`TV` (`episodes >= 2`, zero non-CHARACTER/non-MUSIC relations, zero competing aliasOwners)
+  // whose non-video batch prefixes a studio/brand colon `<Brand>: <OwnTitle>` (`[TardS] Hololive: Umisea 1-4 + MV`)
+  // alongside exact `1..episodes` span: pass to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      ['ONA', 'TV_SHORT', 'TV'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+      !relatedOf(target).some((r) => r?.relationType && !['CHARACTER', 'MUSIC'].includes(r.relationType) && formatOf(r) !== 'MUSIC') &&
+      !(target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))) {
+    const bm414 = /^[^:：]{2,30}[:：]\s*(.+)$/.exec(String(rawTitle || '').trim())
+    const span414 = releaseEpisodeSpan(release, titles)
+    if (bm414 && span414 && span414.lo === 1 && span414.hi === Number(target.episodes)) {
+      const postFk = foldAlnum(bm414[1])
+      if (postFk.length >= 6 && ownTitleList(target).some((lt) => foldAlnum(lt) === postFk)) {
+        titleOk = true
+      }
+    }
+  }
+  // R414-3: Colon-subtitled Season-N sequel (`TV`/`TV_SHORT`/`ONA`, `N >= 2`, sole direct same-format PREQUEL sharing the
+  // exact `>= 10`-alnum colon-head `<Head>: <Sub1>` vs `<Head>: <Sub2>`) released as `<Head> S<N> - <ep>`
+  // (`[NanakoRaws] Sai-Kyo-Oh! Zukan S2 - 02.mkv`): pass when stated season equals `targetInstallment(target)`.
+  let sharedColonHeadSequelSeason414 = false
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target))) {
+    const preqs414 = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target))
+    const wantS414 = Number(targetInstallment(target)) ||
+      (preqs414.length === 1 && !/\b(?:2|3|4|ii|iii|iv|s2|s3|season\s*[2-9])\b/i.test(titlesOf(preqs414[0]).join(' ')) ? 2 : 0)
+    const tid414 = Number(target?.anilistId)
+    if (wantS414 >= 2 && preqs414.length === 1 && statedSeasonToken === wantS414 &&
+        !(target?.aliasOwners || []).some((o) => Number(o?.id) !== tid414 && Number(String(o?.key || '').split('|')[1]) === wantS414)) {
+      const strippedS414 = String(rawTitle || '').trim()
+        .replace(/\s*(?:S0*\d{1,2}|Season\s*0*\d{1,2}|\d{1,2}(?:st|nd|rd|th)\s+Season)\s*$/i, '')
+        .trim()
+      const headFk414 = foldAlnum(strippedS414)
+      if (headFk414.length >= 10 && strippedS414 !== String(rawTitle || '').trim()) {
+        const ownColonMatch = ownTitleList(target).some((lt) => {
+          const cm = /^([^:：]+)[:：]\s*\S/.exec(String(lt || '').trim())
+          return Boolean(cm && foldAlnum(cm[1]) === headFk414)
+        })
+        const preqColonMatch = titlesOf(preqs414[0]).some((pt) => {
+          const cm = /^([^:：]+)[:：]\s*\S/.exec(String(pt || '').trim())
+          return Boolean(cm && foldAlnum(cm[1]) === headFk414)
+        })
+        if (ownColonMatch && preqColonMatch) {
+          titleOk = true
+          sharedColonHeadSequelSeason414 = true
+        }
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
@@ -2833,7 +2895,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
             const fk = foldAlnum(tt)
             return fk.length >= 14 && relFk.includes(fk) && !serialRels.some((rf) => rf.includes(fk)) && !serialOwners.has(fk)
           })
-        })())) {
+        })()) &&
+      !sharedColonHeadSequelSeason414) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
