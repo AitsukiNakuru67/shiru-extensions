@@ -6132,6 +6132,16 @@ export function releaseSeasonSpan (title) {
       return { lo: Math.min(...nums), hi: Math.max(...nums) }
     }
   }
+  // R416-2: Pure comma-separated ascending season list ("saison 1, 2, 3, 5", "Seasons 1, 2, 3").
+  const commaChain = t.match(
+    new RegExp(`\\b${sw}\\s*(\\d{1,2})((?:\\s*,\\s*\\d{1,2})+)\\b(?!\\s*(?:[+&/,]|and\\b|et\\b|\\{))`, 'i')
+  )
+  if (commaChain) {
+    const nums = [+commaChain[1], ...[...commaChain[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
+    if (nums.length >= 2 && nums.every((n, i) => i === 0 || n > nums[i - 1])) {
+      return { lo: nums[0], hi: nums[nums.length - 1] }
+    }
+  }
   const andRange = t.match(
     new RegExp(`\\b${sw}\\s*(\\d{1,2})\\s*(?:&|and|et|\\+|\\/)\\s*(?:${sw}\\s*)?(\\d{1,2})\\b`, 'i')
   )

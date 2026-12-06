@@ -3185,16 +3185,30 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !titleSpan && (wantSeason > 0 || !(Number(target.latestAired) <= 1)) && explicitEpisodeFromTitle(release)?.episode == null) {
     epField = parseEpisodeField(undefined)
   }
-  // R233-1 + R300-1: Non-video cross-season episode span (`S01E001-S02E093`, `S01E01-S03E24`, `S01E001-S11E145`)
-  // covering `wantSeason` and `seasonEp`: anitomy lifts only one endpoint episode, causing `wrong_episode`.
-  // Clear `epField` AND mark `crossSeasonEpSpanPack` so the bare-episode fallback below does not re-read `S01E001` as ep 1.
+  // R233-1 + R300-1 + R416-3: Non-video cross-season episode span (`S01E001-S02E093`, `S01E01-S03E24`, `S01E001-S11E145`)
+  // covering `effWantSeason` (including unsuffixed first-season serials with a same-format SEQUEL) and `seasonEp`:
+  // anitomy lifts only one endpoint episode, causing `wrong_episode`. Clear `epField` AND mark `crossSeasonEpSpanPack`
+  // so the bare-episode fallback below does not re-read `S01E001` as ep 1.
+  const firstSeasonWithSequel416 = ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 6 &&
+    !relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target)) &&
+    relatedOf(target).some((r) => r?.relationType === 'SEQUEL' && formatOf(r) === formatOf(target))
+  const effWantSeason416 = wantSeason >= 1 ? wantSeason : (firstSeasonWithSequel416 ? 1 : 0)
+  // R416-2: Non-video Roman-mirrored season pair (`Infinity Nado 1&2 (战斗王之飓风战魂Ⅰ&Ⅱ)`): anitomy lifts `1&2` as
+  // episode range `[1, 2]`, causing `wrong_episode`; clear `epField` so manifest subfolders decide.
+  if (!isVideoFilePath(release) && epField.single == null && epField.lo === 1 && epField.hi === 2 &&
+      (!titleSpan || (titleSpan.lo === 1 && titleSpan.hi === 2)) &&
+      (effWantSeason416 === 1 || effWantSeason416 === 2) &&
+      /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(String(release || '')) &&
+      /(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(String(release || ''))) {
+    epField = parseEpisodeField(undefined)
+  }
   let crossSeasonEpSpanPack = false
-  if (!isVideoFilePath(release) && wantSeason >= 1 && Number.isFinite(seasonEp) && seasonEp >= 1) {
+  if (!isVideoFilePath(release) && effWantSeason416 >= 1 && Number.isFinite(seasonEp) && seasonEp >= 1) {
     const csM = /(?:^|[^A-Za-z0-9])S0*(\d{1,2})E0*(\d{1,4})\s*[-~–]\s*S0*(\d{1,2})E0*(\d{1,4})(?=$|[^0-9])/i.exec(String(release || ''))
     if (csM) {
       const s1 = Number(csM[1]), e1 = Number(csM[2]), s2 = Number(csM[3]), e2 = Number(csM[4])
-      if (s1 >= 1 && s2 > s1 && wantSeason >= s1 && wantSeason <= s2 &&
-          (wantSeason > s1 || seasonEp >= e1) && (wantSeason < s2 || seasonEp <= e2)) {
+      if (s1 >= 1 && s2 > s1 && effWantSeason416 >= s1 && effWantSeason416 <= s2 &&
+          (effWantSeason416 > s1 || seasonEp >= e1) && (effWantSeason416 < s2 || seasonEp <= e2)) {
         epField = parseEpisodeField(undefined)
         crossSeasonEpSpanPack = true
       }

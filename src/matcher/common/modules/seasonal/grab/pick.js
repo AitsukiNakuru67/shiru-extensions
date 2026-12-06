@@ -867,6 +867,43 @@ export function listingContradiction (item, target) {
         return null
       }
     }
+    // R416-1: Non-video multi-series parenthetical collection (`Ultimate Hello Kitty Torrent (Paradise, Furry Tale Theater,
+    // ..., Stump Village, ...)`) whose only listing conflict is `work_kind_for_series` (from `Theater` in a sibling comma
+    // item) while another comma item matches an own >=2-word >=10-alnum literal title of `target`: leave to manifest proof.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'work_kind_for_series') &&
+        ['TV', 'TV_SHORT', 'OVA', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 6 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const rawLine = String(item?.title || '').replace(/[._]/g, ' ').replace(/\s+/g, ' ').trim()
+      const kindWordRe = /\b(?:theat(?:er|re)|movies?|films?|ovas?|oads?|oavs?|specials?)\b/i
+      const outsideParens = rawLine.replace(/\([^()]*\)/g, ' ')
+      if (!kindWordRe.test(outsideParens)) {
+        const ownFolds = new Set(
+          [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+            .filter((t) => t && !kindWordRe.test(String(t)) && (String(t).match(/[A-Za-z]{2,}/g) || []).length >= 2)
+            .map(foldAlnum).filter((f) => f.length >= 10)
+        )
+        const parenHit = [...rawLine.matchAll(/\(([^()]*,[^()]*)\)/g)].some((pm) => {
+          const segs = pm[1].split(',').map((s) => s.trim()).filter(Boolean)
+          if (segs.length < 3) return false
+          return segs.some((seg) => !kindWordRe.test(seg) && ownFolds.has(foldAlnum(seg)))
+        })
+        if (parenHit) return null
+      }
+    }
+    // R416-2: Non-video first-season serial Roman-mirrored season pair (`Infinity Nado 1&2 (战斗王之飓风战魂Ⅰ&Ⅱ)`)
+    // whose only listing conflict is `wrong_episode_span` (from `1&2`): leave to manifest subfolder proof.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_episode_span') &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 12 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const rawT = String(item?.title || '')
+      const fmt = String(target?.format || '').toUpperCase()
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const isFirst = !rels.some((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === fmt) &&
+        rels.some((r) => r?.relationType === 'SEQUEL' && String(r?.format || '').toUpperCase() === fmt)
+      if (isFirst && /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(rawT) && /(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT)) {
+        return null
+      }
+    }
     // R232-2: Non-video slash-enumerated multi-work anthology pack (`TOHO animation Music Films (A / B / ... / OwnTitle)`)
     // for a 1-ep work whose only listing conflicts are `wrong_sibling:<id>` for `OTHER` siblings explicitly listed alongside
     // the target's own unique literal title inside `(... / ...)`: leave to manifest/file verification.
