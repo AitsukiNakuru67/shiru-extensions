@@ -904,6 +904,20 @@ export function listingContradiction (item, target) {
         return null
       }
     }
+    // R420-4: Multi-ep SPECIAL whose own title carries `Omake` (`Tenshi no Shippo Omake`) bundled inside a
+    // parent TV/TV_SHORT/ONA pack explicitly advertising `+ Omake` (`Angel Tales (Dual Audio) + Omake`),
+    // whose only listing conflict is `wrong_sibling:<parentId>`: leave to manifest proof.
+    if (String(target?.format || '').toUpperCase() === 'SPECIAL' && Number(target?.episodes) >= 2 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        /(?:\+|&|\band\b|\bwith\b)\s*omake\b/i.test(String(item?.title || '')) &&
+        [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].some((t) => /\bomake\b/i.test(String(t || '')))) {
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const parIds = new Set(rels.filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase())).map((r) => Number(r?.id)))
+      if (parIds.size > 0 && (listing.conflicts || []).length > 0 &&
+          listing.conflicts.every((c) => /^wrong_sibling:\d+$/.test(c) && parIds.has(Number(c.slice('wrong_sibling:'.length))))) {
+        return null
+      }
+    }
     // R232-2: Non-video slash-enumerated multi-work anthology pack (`TOHO animation Music Films (A / B / ... / OwnTitle)`)
     // for a 1-ep work whose only listing conflicts are `wrong_sibling:<id>` for `OTHER` siblings explicitly listed alongside
     // the target's own unique literal title inside `(... / ...)`: leave to manifest/file verification.

@@ -2624,6 +2624,20 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R420-4: Multi-ep SPECIAL whose own title carries `Omake` (`Tenshi no Shippo Omake`) bundled inside a
+  // parent TV/TV_SHORT/ONA pack explicitly advertising `+ Omake` (`[Exiled-Destiny] Angel Tales (Dual Audio) + Omake`).
+  let parentPlusOmake420 = false
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      formatOf(target) === 'SPECIAL' && Number(target?.episodes) >= 2 &&
+      ownTitleList(target).some((t) => /\bomake\b/i.test(String(t || ''))) &&
+      /(?:\+|&|\band\b|\bwith\b)\s*omake\b/i.test(String(release || ''))) {
+    const parents420 = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)))
+    const relFold420 = foldAlnum(String(release || ''))
+    if (parents420.some((p) => titlesOf(p).some((pt) => { const fk = foldAlnum(pt); return fk.length >= 8 && relFold420.includes(fk) }))) {
+      titleOk = true
+      parentPlusOmake420 = true
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
@@ -2701,7 +2715,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
