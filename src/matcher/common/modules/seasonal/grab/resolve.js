@@ -828,6 +828,21 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R432-4: Multi-season bare ampersand pack (`Growing Up (天天成长记) 1&2 (CHN)`) for sequel target (`seasonHint >= 2`,
+  // `episodes >= 4`): anitomy lifts `1&2` as `episodeNumber: ['1', '2']`. When the line carries a base title + CJK native
+  // base title and `1&<hi>` (`hi >= seasonHint`, not preceded by `-`/`ep`/`e`/`#`), clear the lifted episodeNumber so
+  // manifest verification selects the exact season subfolder (`天天成长记Ⅱ/天天成长记Ⅱ - 07`).
+  if (inspectionEra().extraFileProof && !isVideoFilePath(line) && Array.isArray(parsed?.episodeNumber) &&
+      parsed.episodeNumber.length === 2 && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) &&
+      Number(target?.seasonHint) >= 2 && Number(target?.episodes) >= 4) {
+    const sh432 = Number(target.seasonHint)
+    const m432 = /(?<![\-–—#]|ep\.?\s*|e)\b0*1\s*&\s*0*(\d{1,2})\b(?!\s*[-~–—]\s*\d)/i.exec(String(line || ''))
+    if (m432 && Number(parsed.episodeNumber[0]) === 1 && Number(parsed.episodeNumber[1]) === Number(m432[1]) &&
+        Number(m432[1]) >= sh432 && Number(m432[1]) <= 6 &&
+        /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]{2,}/u.test(String(line || ''))) {
+      parsed = { ...parsed, episodeNumber: undefined }
+    }
+  }
   // R415-3: Non-video bilingual `/` pack carrying an exact unique `>= 6`-char CJK `nativeTitles` entry with no
   // episode number on the native side (`Balala The Fairies 5 Enchanted Sea Firefly Castle / 巴啦啦小魔仙之魔法海萤堡 (web) (CHN)`):
   // anitomy lifts the bare mid-title series ordinal (`5`) before the translated subtitle as `episodeNumber`; clear it

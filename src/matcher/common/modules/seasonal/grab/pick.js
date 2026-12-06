@@ -903,6 +903,15 @@ export function listingContradiction (item, target) {
       if (isFirst && /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(rawT) && /(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT)) {
         return null
       }
+      // R432-4: Non-video sequel bare ampersand multi-season pack (`Growing Up (天天成长记) 1&2 (CHN)`) carrying a CJK
+      // native base title whose only listing conflict is `wrong_episode_span` (from `1&2`): leave to manifest subfolder proof.
+      const sh432 = Number(target?.seasonHint)
+      const amp432 = /(?<![\-–—#]|ep\.?\s*|e)\b0*1\s*&\s*0*(\d{1,2})\b(?!\s*[-~–—]\s*\d)/i.exec(rawT)
+      if (sh432 >= 2 && amp432 && Number(amp432[1]) >= sh432 && Number(amp432[1]) <= 6 &&
+          rels.some((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === fmt) &&
+          /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]{2,}/u.test(rawT)) {
+        return null
+      }
     }
     // R420-4: Multi-ep SPECIAL whose own title carries `Omake` (`Tenshi no Shippo Omake`) bundled inside a
     // parent TV/TV_SHORT/ONA pack explicitly advertising `+ Omake` (`Angel Tales (Dual Audio) + Omake`),
