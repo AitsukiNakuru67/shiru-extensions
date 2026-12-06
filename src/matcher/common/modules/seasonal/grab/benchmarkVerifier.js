@@ -44042,6 +44042,201 @@ export function trilogySetsugetsukaMakiSingleVideoFile (paths, target, wantedEpi
 }
 
 /**
+ * R404-1: Verified non-extra series (`episodes >= 4`) whose non-junk videos form an exact disjoint partition
+ * of `1..count` using parenthesized single `(01)` and consecutive paired `(27-28)` episode tokens
+ * (`Metal Fight Beyblade 4D` `MFBB103 (01)..MFBB128 (26)` + `MFBB129 (27-28)..MFBB141 (51-52)`).
+ */
+export function verifiedCandidateMixedSingleAndPairedParenEpisodePartitionFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 2) return -1
+  if (targetIsExtra(target) || !['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 4) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const candFold = foldAlnum(candidateTitle)
+  const ownFolds = [...new Set([...literalTitles(target), ...(target?.titles || [])].map(foldAlnum).filter((k) => k.length >= 6))]
+  const nativeNorms = (target?.nativeTitles || []).map((t) => String(t || '').replace(/\s+/g, '')).filter((t) => t.length >= 4 && /[^\x00-\x7f]/.test(t))
+  const candCompact = String(candidateTitle).replace(/\s+/g, '')
+  if (!ownFolds.some((k) => candFold.includes(k)) && !nativeNorms.some((n) => candCompact.includes(n))) return -1
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    vids.push({ i, lf })
+  }
+  if (!(vids.length >= Math.ceil(count / 2) && vids.length < count)) return -1
+  const covered = new Map()
+  let pairCount = 0
+  const parenRe = /\(\s*0*(\d{1,3})(?:\s*[-~～]\s*0*(\d{1,3}))?\s*\)/g
+  for (const { i, lf } of vids) {
+    const matches = []
+    let m
+    parenRe.lastIndex = 0
+    while ((m = parenRe.exec(lf)) !== null) {
+      const a = Number(m[1])
+      const b = m[2] != null ? Number(m[2]) : a
+      if (a >= 1 && a <= count && b >= a && b <= count && (b === a || b === a + 1)) {
+        matches.push([a, b])
+      }
+    }
+    if (matches.length !== 1) return -1
+    const [a, b] = matches[0]
+    if (b === a + 1) pairCount++
+    for (let ep = a; ep <= b; ep++) {
+      if (covered.has(ep)) return -1
+      covered.set(ep, i)
+    }
+  }
+  return pairCount >= 1 && covered.size === count ? covered.get(keys[0]) : -1
+}
+
+/**
+ * R404-2: Standalone non-extra series (`episodes >= 6`, `relatedTitles === []`, `aliasOwners === []`) whose
+ * candidate title states the full `1..count` span plus an own/native title, and whose main videos carry
+ * bracketed `[001]..[N]` exact `1..count` episode tokens beside at most 4 `[12.5]`/`[SP]` extras (`Coji-Coji`).
+ */
+export function standaloneNativeOrTitleBracketedExactRunBesideExtrasFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 6) return -1
+  if (targetIsExtra(target)) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  if (relatedOf(target).length > 0) return -1
+  const tid = Number(target?.anilistId)
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 6) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const spanM = /(?:\b|\[|\()0*1\s*[-~～]\s*0*(\d{1,3})(?:\b|\+|\]|\))/.exec(String(candidateTitle))
+  if (!spanM || Number(spanM[1]) !== count) return -1
+  const ownFolds = [...new Set([...literalTitles(target), ...(target?.titles || [])].map(foldAlnum).filter((k) => k.length >= 6))]
+  const nativeNorms = (target?.nativeTitles || []).map((t) => String(t || '').replace(/\s+/g, '')).filter((t) => t.length >= 4 && /[^\x00-\x7f]/.test(t))
+  const matchesOwn = (s) => {
+    const f = foldAlnum(s)
+    const c = String(s || '').replace(/\s+/g, '')
+    return ownFolds.some((k) => f.includes(k)) || nativeNorms.some((n) => c.includes(n))
+  }
+  if (!matchesOwn(candidateTitle)) return -1
+  const epMap = new Map()
+  let ignoredCount = 0
+  const bracketEpRe = /\[\s*0*(\d{1,3})\s*\]/g
+  const bracketExtraRe = /\[\s*(?:\d{1,3}\.5|sp\d*|ova\d*|special\d*)\s*\]/i
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    if (bracketExtraRe.test(lf)) {
+      ignoredCount++
+      if (ignoredCount > 4) return -1
+      continue
+    }
+    if (!matchesOwn(lf) && !matchesOwn(p)) return -1
+    const nums = []
+    let m
+    bracketEpRe.lastIndex = 0
+    while ((m = bracketEpRe.exec(lf)) !== null) {
+      const n = Number(m[1])
+      if (n >= 1 && n <= count) nums.push(n)
+    }
+    if (nums.length !== 1) return -1
+    if (epMap.has(nums[0])) return -1
+    epMap.set(nums[0], i)
+  }
+  return epMap.size === count ? epMap.get(keys[0]) : -1
+}
+
+/**
+ * R404-3: Standalone work (`episodes >= 3`, `relatedTitles === []`, `aliasOwners === []`) with a `>=4`-char
+ * non-ASCII native title whose main videos carry that native title + `第1話..第N話` (optionally with `（全N話）`),
+ * ignoring promo/ad subfolders (`adv/`, `pv/`, `cm/`) and `PV`/`CM` trailers (`Mahou no Lumitear`).
+ */
+export function standaloneNativeKanjiEpisodeRunWithCountTagFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 3) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  if (relatedOf(target).length > 0) return -1
+  const tid = Number(target?.anilistId)
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 3) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const nativeNorms = (target?.nativeTitles || []).map((t) => String(t || '').replace(/\s+/g, '')).filter((t) => t.length >= 4 && /[^\x00-\x7f]/.test(t))
+  if (!nativeNorms.length) return -1
+  const ownFolds = [...new Set([...literalTitles(target), ...(target?.titles || [])].map(foldAlnum).filter((k) => k.length >= 6))]
+  const candCompact = String(candidateTitle).replace(/\s+/g, '')
+  if (!nativeNorms.some((n) => candCompact.includes(n)) && !ownFolds.some((k) => foldAlnum(candidateTitle).includes(k))) return -1
+  const promoDirRe = /^(?:adv|cm|pv|promo|commercials?|trailers?|extras?|bonus|specials?|ncop|nced|映像特典|特典)$/i
+  const promoLeafRe = /(?:^|[\s._\u3000-])(?:PV|CM|PR|Trailer|Teaser)(?:[\s._\u3000(\[-]|$)/i
+  const kanjiEpRe = /第\s*0*(\d{1,3})\s*話/
+  const totalTagRe = /[（(]\s*全\s*0*(\d{1,3})\s*話\s*[）)]/
+  const epMap = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    if (foldersOf(p).some((seg) => promoDirRe.test(String(seg || '').trim()))) continue
+    const lf = leafName(p)
+    const km = kanjiEpRe.exec(lf)
+    if (!km) {
+      if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' ')) || promoLeafRe.test(lf)) continue
+      return -1
+    }
+    const lfCompact = lf.replace(/\s+/g, '')
+    if (!nativeNorms.some((n) => lfCompact.includes(n))) return -1
+    const tm = totalTagRe.exec(lf)
+    if (tm && Number(tm[1]) !== count) return -1
+    const ep = Number(km[1])
+    if (!(ep >= 1 && ep <= count) || epMap.has(ep)) return -1
+    epMap.set(ep, i)
+  }
+  return epMap.size === count ? epMap.get(keys[0]) : -1
+}
+
+/**
+ * R404-4: Standalone non-extra series (`episodes >= 6`, `relatedTitles === []`, `aliasOwners === []`) with a
+ * `>=3`-char non-ASCII native title carried by the candidate title whose exact `1..count` videos sit inside a
+ * folder named verbatim after that native title with bare leading episode numbers (`正义红师/01..52`).
+ */
+export function standaloneNativeTitleFolderLeadingNumberedExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 6) return -1
+  if (targetIsExtra(target)) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  if (relatedOf(target).length > 0) return -1
+  const tid = Number(target?.anilistId)
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 6) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const nativeNorms = (target?.nativeTitles || []).map((t) => String(t || '').replace(/\s+/g, '')).filter((t) => t.length >= 3 && /[^\x00-\x7f]/.test(t))
+  if (!nativeNorms.length) return -1
+  const candCompact = String(candidateTitle).replace(/\s+/g, '')
+  if (!nativeNorms.some((n) => candCompact.includes(n))) return -1
+  const dirs = new Set()
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p)
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    const folders = foldersOf(p)
+    if (!folders.length) return -1
+    const parentCompact = String(folders[folders.length - 1] || '').replace(/\s+/g, '')
+    if (!nativeNorms.includes(parentCompact)) return -1
+    dirs.add(folders.join('/'))
+    vids.push({ i, lf })
+  }
+  if (dirs.size !== 1 || vids.length !== count) return -1
+  const epMap = new Map()
+  const leadEpRe = /^0*(\d{1,3})(?:[\s._-]|$)/
+  for (const { i, lf } of vids) {
+    const m = leadEpRe.exec(lf.trim())
+    if (!m) return -1
+    const ep = Number(m[1])
+    if (!(ep >= 1 && ep <= count) || epMap.has(ep)) return -1
+    epMap.set(ep, i)
+  }
+  return epMap.size === count ? epMap.get(keys[0]) : -1
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -61559,6 +61754,42 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
         trilogySetsugetsukaMakiSingleVideoFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], trilogySetsugetsukaMakiSingleVideo: true }
+    }
+    // R404-1: Verified non-extra series mixed single `(01)` + paired `(27-28)` exact episode partition (`Metal Fight Beyblade 4D`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        verifiedCandidateMixedSingleAndPairedParenEpisodePartitionFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateMixedSingleAndPairedParenEpisodePartition: true }
+    }
+    // R404-2: Standalone series full-span bracketed `[001]..[N]` exact run beside `[12.5]`/`[SP]` (`Coji-Coji`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        standaloneNativeOrTitleBracketedExactRunBesideExtrasFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], standaloneNativeOrTitleBracketedExactRunBesideExtras: true }
+    }
+    // R404-3: Standalone native-titled `第1話..第N話` (with optional `全N話`) exact run ignoring `adv/`/`PV` (`Mahou no Lumitear`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        standaloneNativeKanjiEpisodeRunWithCountTagFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], standaloneNativeKanjiEpisodeRunWithCountTag: true }
+    }
+    // R404-4: Standalone native-title folder exact `01..N` leading-numbered run (`正义红师/01..52`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        standaloneNativeTitleFolderLeadingNumberedExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], standaloneNativeTitleFolderLeadingNumberedExactRun: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
