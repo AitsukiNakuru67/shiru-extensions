@@ -7405,7 +7405,15 @@ export function releaseMatchesTargetTitles (releaseTitle, targetTitles, opts = {
       // every wanted episode, and Exodus is an entirely different series. Requiring the
       // season-stripped bodies to be equal keeps the waiver on genuine complete runs of
       // the target itself.
-      const namesThisWork = bodiesMatchExactly(releaseTitle, t)
+      const matchesThisWorkBody = (rawLine, targetTitle) => {
+        if (bodiesMatchExactly(rawLine, targetTitle)) return true
+        if (!/[|｜/／]/.test(String(rawLine || ''))) return false
+        const segs = String(rawLine || '').split(/\s*[|｜/／]\s*/).map((s) => s.trim()).filter((s) => /[A-Za-z]/.test(s))
+        if (segs.length < 2) return false
+        return segs.some((seg) => bodiesMatchExactly(stripReleaseNoise(seg), targetTitle)) &&
+          segs.every((seg) => targetTitles.some((u) => bodiesMatchExactly(stripReleaseNoise(seg), u)))
+      }
+      const namesThisWork = matchesThisWorkBody(releaseTitle, t)
       const spanCoversWanted =
         !!span &&
         namesThisWork &&
@@ -7433,7 +7441,7 @@ export function releaseMatchesTargetTitles (releaseTitle, targetTitles, opts = {
         releaseEp > 1 &&
         Number.isFinite(seasonalEp) &&
         releaseEp !== seasonalEp &&
-        bodiesMatchExactly(stripReleaseNoise(releaseTitle), t) &&
+        matchesThisWorkBody(stripReleaseNoise(releaseTitle), t) &&
         (opts.wantedEpisodes || []).some((e) => Number(e) === releaseEp)
       // Cour-native synonym — see `releaseNamesCourNativePart`.
       const courNative = releaseNamesCourNativePart(releaseTitle, targetTitles, wantPart, opts.ownTitles, opts.relatedTitles)

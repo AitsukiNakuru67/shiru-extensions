@@ -1392,6 +1392,14 @@ export function buildBareAltSpellingQuery (target, titles, bare) {
     if (/\b[a-z]{3,}-(?:tachi|san|chan|kun|sama)\b/i.test(t)) {
       variants.push(t.replace(/\b([a-z]{3,})-(tachi|san|chan|kun|sama)\b/gi, '$1$2'))
     }
+    // R419-2: Japanese Romaji compound-kanji space-split alt-spellings (`Yoroi Shinden` <-> `Yoroi Shin Den`,
+    // `Gaiden` <-> `Gai Den`, `Retsuden` <-> `Retsu Den`, `Seiden` <-> `Sei Den`).
+    if (/\b(?:shin|gai|retsu|sei)den\b/i.test(t)) {
+      variants.push(t.replace(/\b(shin|gai|retsu|sei)(den)\b/gi, '$1 $2'))
+    }
+    if (/\b(?:shin|gai|retsu|sei)\s+den\b/i.test(t)) {
+      variants.push(t.replace(/\b(shin|gai|retsu|sei)\s+(den)\b/gi, '$1$2'))
+    }
     for (const v of variants) {
       if (hyphenAdded >= 2) break
       const vk = nyaaPhraseKey(v)
@@ -1505,7 +1513,22 @@ function sequelRunFallbackQueriesOf (target, existingSpecs) {
       addHead(name)
     }
   }
-  const quoted = heads.slice(0, 2).map(quoteOrTitle).filter(Boolean)
+  // R419-2: Also include Japanese Romaji compound-kanji space-split variants (`Yoroi Shinden` <-> `Yoroi Shin Den`)
+  // in sequel-run fallback queries, deduped by `nyaaPhraseKey` so Nyaa token boundaries stay distinct.
+  const expandedHeads = []
+  const seenPhraseKey = new Set()
+  for (const h of heads.slice(0, 2)) {
+    const pk = nyaaPhraseKey(h)
+    if (pk && !seenPhraseKey.has(pk)) { seenPhraseKey.add(pk); expandedHeads.push(h) }
+    const variants = []
+    if (/\b(?:shin|gai|retsu|sei)den\b/i.test(h)) variants.push(h.replace(/\b(shin|gai|retsu|sei)(den)\b/gi, '$1 $2'))
+    if (/\b(?:shin|gai|retsu|sei)\s+den\b/i.test(h)) variants.push(h.replace(/\b(shin|gai|retsu|sei)\s+(den)\b/gi, '$1$2'))
+    for (const v of variants) {
+      const vpk = nyaaPhraseKey(v)
+      if (vpk && !seenPhraseKey.has(vpk)) { seenPhraseKey.add(vpk); expandedHeads.push(v) }
+    }
+  }
+  const quoted = expandedHeads.slice(0, 3).map(quoteOrTitle).filter(Boolean)
   if (!quoted.length) return []
   /** @type {Array<{ q: string, role: string }>} */
   const out = []
