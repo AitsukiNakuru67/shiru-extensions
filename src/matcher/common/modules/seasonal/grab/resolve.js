@@ -795,6 +795,25 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R413-2: Main-season pack listing explicit season + bounded extras span (`[Gecko] Cat's Tea - S01 + Specials 1-5 + Extra (E5.5) [BATCH]`):
+  // anitomy lifts the extras' `1-5` as `episodeNumber: ['1', '5']` and appends `+ Specials` to `animeTitle`.
+  // When target is a non-extra serial (`TV`/`TV_SHORT`/`ONA`) and NO main-series episode span exists outside that
+  // `+ Specials/OVAs/SPs/Extras` clause, clear the borrowed extras span so the main season batch proceeds to manifest verification.
+  if (inspectionEra().extraFileProof && !isVideoFilePath(line) && Array.isArray(parsed?.episodeNumber) &&
+      parsed.episodeNumber.length === 2 && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target))) {
+    const spaced413 = String(line || '').replace(/[._]/g, ' ')
+    const m413 = /(?:^|[\s\-–—\[(\/])(?:S0*\d{1,2}(?:\s*[-–—~]\s*S?0*\d{1,2})?|Season\s*0*\d{1,2}(?:\s*[-–—~]\s*0*\d{1,2})?)(?![E\d])\s*[+&]\s*(?:Specials?|OVAs?|OADs?|OAVs?|SPs?|Extras?|OMAs?|Movies?|Films?)\s*0*(\d{1,3})\s*[-~–—]\s*0*(\d{1,3})(?!\d)/i.exec(spaced413)
+    if (m413 && Number(parsed.episodeNumber[0]) === Number(m413[1]) && Number(parsed.episodeNumber[1]) === Number(m413[2])) {
+      const rest413 = spaced413.slice(0, m413.index) + ' ' + spaced413.slice(m413.index + m413[0].length)
+      if (!releaseEpisodeSpan(rest413, ownTitleList(target))) {
+        const cleanTitle413 = String(parsed.animeTitle || '')
+          .replace(/\s*[+&]\s*(?:Specials?|OVAs?|OADs?|OAVs?|SPs?|Extras?|OMAs?|Movies?|Films?)\s*$/i, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+        parsed = { ...parsed, episodeNumber: undefined, ...(cleanTitle413 ? { animeTitle: cleanTitle413 } : {}) }
+      }
+    }
+  }
   const seadex = !!(opts.seadex || opts.host === 'seadex')
   // SeaDex's lookup for this very entry: its rows keep the AniList id they were asked for.
   const seadexPinned = seadex && Number(opts.sourceAnilistId) > 0 && Number(opts.sourceAnilistId) === Number(target?.anilistId)
@@ -2487,6 +2506,32 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     if (y >= 1950 && natives.includes(rawTrim) && new RegExp(`(?<!\\d)${y}(?!\\d)`).test(String(release || ''))) {
       const relFk = foldAlnum(release)
       if (titles.some((tt) => { const fk = foldAlnum(tt); return fk.length >= 6 && relFk.includes(fk) })) titleOk = true
+    }
+  }
+  // R413-4: Standalone 1-ep `OVA`/`SPECIAL`/`ONA` (zero non-CHARACTER relations, no competing aliasOwner sharing the colon-head)
+  // whose non-video bundle names exact `>= 10`-alnum `>= 2`-word colon-head + own kind (`[LonelyChaser] Scramble Wars OVA + Special`):
+  // pass to manifest inspection so the exact full-titled video file verifies identity.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      ['OVA', 'SPECIAL', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) === 1 &&
+      !relatedOf(target).some((r) => r?.relationType && r.relationType !== 'CHARACTER')) {
+    const fmt = formatOf(target)
+    const ownKindRe = fmt === 'OVA' ? /\b(?:ovas?|oads?|oavs?)\b/i : fmt === 'SPECIAL' ? /\b(?:specials?|sps?)\b/i : /\bonas?\b/i
+    const rawTrim413 = String(rawTitle || '').trim()
+    const strippedKind413 = rawTrim413
+      .replace(/\s+(?:(?:OVAs?|OADs?|OAVs?|ONAs?|Specials?|SPs?|Extras?|Bonus)\s*(?:[+&]\s*(?:OVAs?|OADs?|OAVs?|ONAs?|Specials?|SPs?|Extras?|Bonus)\s*)*)$/i, '')
+      .trim()
+    const headFk413 = foldAlnum(strippedKind413)
+    const headWords413 = strippedKind413.toLowerCase().match(/[a-z0-9]+/g) || []
+    if (ownKindRe.test(rawTrim413) && strippedKind413 !== rawTrim413 && headFk413.length >= 10 && headWords413.length >= 2) {
+      const tid413 = Number(target?.anilistId)
+      const rivalOwnsHead = (target?.aliasOwners || []).some((o) => Number(o?.id) !== tid413 && String(o?.key || '').split('|')[0] === headFk413)
+      if (!rivalOwnsHead) {
+        const hasColonHead = ownTitleList(target).some((lt) => {
+          const cm = /^([^:：]+)[:：]\s*\S/.exec(String(lt || '').trim())
+          return Boolean(cm && foldAlnum(cm[1]) === headFk413)
+        })
+        if (hasColonHead) titleOk = true
+      }
     }
   }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a

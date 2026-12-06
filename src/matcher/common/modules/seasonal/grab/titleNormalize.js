@@ -7212,6 +7212,18 @@ export function releaseMatchesTargetTitles (releaseTitle, targetTitles, opts = {
         matched = titlesLooselyMatch(strippedPack, t)
       }
     }
+    // R413-1: Trailing disc-box edition suffix (`Dash! Kappei BD-BOX`, `<Show> DVD-BOX`, `<Show> Blu-ray BOX`,
+    // `<Show> Box Set`) left on `animeTitle` by anitomy: strip only when plain match failed and `t` itself does not end in `Box`.
+    if (!matched && !/\bbox(?:\s*set)?\s*$/i.test(String(t || '').trim()) &&
+        /\s+(?:(?:BD|DVD|LD|Blu-?ray)[-\s]?BOX(?:ES)?|BOX[-\s]?SET)\s*$/i.test(releaseTitle)) {
+      const strippedBox = String(releaseTitle)
+        .replace(/\s+(?:(?:BD|DVD|LD|Blu-?ray)[-\s]?BOX(?:ES)?|BOX[-\s]?SET)\s*$/i, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+      if (strippedBox && strippedBox !== releaseTitle) {
+        matched = titlesLooselyMatch(strippedBox, t)
+      }
+    }
     // R273-1: Mid-title `The Animation` before a colon subtitle (`Anejiru The Animation: Shirakawa Sanshimai ni Omakase`
     // vs `Anejiru: Shirakawa Sanshimai ni Omakase`, or `Nosewasure: Onna Kyoushi...` vs `Nosewasure The Animation: Onna Kyoushi...`):
     // strip `\bthe\s+animation\b` immediately before `:` when a descriptive subtitle (>=6 alnum chars) follows on both sides.
