@@ -828,6 +828,34 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R415-3: Non-video bilingual `/` pack carrying an exact unique `>= 6`-char CJK `nativeTitles` entry with no
+  // episode number on the native side (`Balala The Fairies 5 Enchanted Sea Firefly Castle / 巴啦啦小魔仙之魔法海萤堡 (web) (CHN)`):
+  // anitomy lifts the bare mid-title series ordinal (`5`) before the translated subtitle as `episodeNumber`; clear it
+  // so manifest inspection verifies the exact native episode file.
+  if (inspectionEra().extraFileProof && !isVideoFilePath(line) && Number(target?.episodes) >= 2 &&
+      parsed?.episodeNumber != null && !Array.isArray(parsed.episodeNumber) &&
+      String(line || '').includes('/')) {
+    const epN415 = Number(parsed.episodeNumber)
+    if (Number.isInteger(epN415) && epN415 >= 1 && epN415 <= 12) {
+      const slashParts = String(line || '').split(/\s*\/\s*/)
+      const relNativeSet = new Set(relatedOf(target).flatMap((r) => [...(r?.nativeTitles || []), ...(r?.titles || [])]).map((s) => String(s || '').trim()).filter(Boolean))
+      const ownNatives = (target?.nativeTitles || []).map((s) => String(s || '').trim())
+        .filter((s) => s.length >= 6 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s) && !relNativeSet.has(s))
+      const nativeSegIdx = slashParts.findIndex((seg) => ownNatives.some((nt) => {
+        const idx = seg.indexOf(nt)
+        if (idx < 0) return false
+        const after = seg.slice(idx + nt.length)
+        return !/^\s*(?:[-–—]\s*\d|第?\s*\d+\s*[話话集]|ep\.?\s*\d)/i.test(after)
+      }))
+      if (nativeSegIdx > 0) {
+        const preSlash = slashParts.slice(0, nativeSegIdx).join(' / ')
+        const ordRe = new RegExp(`(?<![\\-–—\\d])\\s0*${epN415}\\s+[A-Za-z]{3,}\\s+[A-Za-z]{3,}`, 'i')
+        if (ordRe.test(preSlash) && !new RegExp(`(?:[-–—]|\\b(?:ep|episode|e)\\.?)\\s*0*${epN415}\\b`, 'i').test(preSlash)) {
+          parsed = { ...parsed, episodeNumber: undefined }
+        }
+      }
+    }
+  }
   const seadex = !!(opts.seadex || opts.host === 'seadex')
   // SeaDex's lookup for this very entry: its rows keep the AniList id they were asked for.
   const seadexPinned = seadex && Number(opts.sourceAnilistId) > 0 && Number(opts.sourceAnilistId) === Number(target?.anilistId)
@@ -2162,8 +2190,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && formatOf(r) === 'ONA' && Number(r?.episodes) >= 10) &&
       relatedOf(target).some((r) => r?.relationType === 'SEQUEL' && formatOf(r) === 'ONA') &&
       !/\b(?:II|III|IV|Part\s*\d+|Season\s*\d+|S0*[1-9])\b/i.test(String(release || '').replace(/[._]+/g, ' '))
-    if (packSpan && packSpan.lo === 1 && packSpan.hi >= continuous &&
-        ((packLine && packSpan.hi <= chain + Number(target.episodes)) ||
+    if (packSpan && (packSpan.lo === 1 || (isExtendedContinuousOna && packSpan.lo === chain + 1)) && packSpan.hi >= continuous &&
+        ((packLine && packSpan.lo === 1 && packSpan.hi <= chain + Number(target.episodes)) ||
           (isExtendedContinuousOna && packSpan.hi >= chain + Number(target.episodes)))) {
       const preqHeads = isExtendedContinuousOna
         ? relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === 'ONA').flatMap(titlesOf)

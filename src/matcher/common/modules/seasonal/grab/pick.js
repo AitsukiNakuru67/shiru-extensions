@@ -851,6 +851,22 @@ export function listingContradiction (item, target) {
             /\bTV\s*[+&]\s*(?:the\s+)?(?:SPs?|Specials?|Extras?|Bonus)\b/i.test(sp)) return null
       }
     }
+    // R415-2: Non-video continuous ONA chain batch starting at exact `chainEpisodes + 1` and running through
+    // `chainEpisodes + episodes` (`Xian Wudi Zun (Legend of Xianwu – Xianwu Emperor) Ep. 27-104`), whose ONLY
+    // listing conflicts are `wrong_sibling:<preqId>` (season-1 franchise head) and/or `wrong_episode_span`:
+    // leave to manifest bijection proof (`prequelChainOffsetContinuousBatchRunFile`).
+    if (String(target?.format || '').toUpperCase() === 'ONA' &&
+        Number(target?.chainEpisodes) >= 10 && Number(target?.episodes) >= 10 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        listing.episodeSpan && listing.episodeSpan.lo === Number(target.chainEpisodes) + 1 &&
+        listing.episodeSpan.hi >= Number(target.chainEpisodes) + Number(target.episodes)) {
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const preqIds = new Set(rels.filter((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === 'ONA' && Number(r?.episodes) >= 10).map((r) => Number(r?.id)))
+      if (preqIds.size > 0 && (listing.conflicts || []).length > 0 &&
+          listing.conflicts.every((c) => c === 'wrong_episode_span' || (/^wrong_sibling:\d+$/.test(c) && preqIds.has(Number(c.slice('wrong_sibling:'.length)))))) {
+        return null
+      }
+    }
     // R232-2: Non-video slash-enumerated multi-work anthology pack (`TOHO animation Music Films (A / B / ... / OwnTitle)`)
     // for a 1-ep work whose only listing conflicts are `wrong_sibling:<id>` for `OTHER` siblings explicitly listed alongside
     // the target's own unique literal title inside `(... / ...)`: leave to manifest/file verification.
