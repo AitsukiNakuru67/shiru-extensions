@@ -918,6 +918,17 @@ export function listingContradiction (item, target) {
         return null
       }
     }
+    // R421-3: Non-video `TV_SHORT` pack carrying exact `target.year` + `shorts` (`[Seigyoku] Kyouryuu Shoujo Gauko (2017 shorts)`)
+    // whose only listing conflict is `work_kind_for_series`: leave to manifest exact-count proof.
+    if (String(target?.format || '').toUpperCase() === 'TV_SHORT' && Number(target?.episodes) >= 2 && Number(target?.year) > 0 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        (listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'work_kind_for_series')) {
+      const rawLine = String(item?.title || '')
+      const yrRe = new RegExp(`\\b${Number(target.year)}\\b`)
+      if (yrRe.test(rawLine) && /\bshorts?\b/i.test(rawLine) && !/\b(?:ovas?|oads?|oavs?|specials?|movies?|films?)\b/i.test(rawLine)) {
+        return null
+      }
+    }
     // R232-2: Non-video slash-enumerated multi-work anthology pack (`TOHO animation Music Films (A / B / ... / OwnTitle)`)
     // for a 1-ep work whose only listing conflicts are `wrong_sibling:<id>` for `OTHER` siblings explicitly listed alongside
     // the target's own unique literal title inside `(... / ...)`: leave to manifest/file verification.
