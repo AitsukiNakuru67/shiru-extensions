@@ -3649,6 +3649,15 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (episodeFieldCoversTarget(seasonEp, allowed, epField)) return accept(epField.lo || 0)
   // A later part's run within its season (`Beastars Final Season - 13 ~ 24`, `seasonPartPriorEpisodes`).
   if (partPrior && Number.isFinite(seasonEp) && fieldCovers(epField, partPrior + seasonEp)) return accept(epField.lo || 0)
+  // R459-1: Non-video series pack declaring `1-N + K Specials/OVAs/Extras` where `N + K === target.episodes`
+  // and `seasonEp` is in `N+1..N+K` (`BeyWarriors Cyborg 1-26 + 2 Specials`, 28 eps): leave to manifest file proof.
+  if (inspectionEra().extraFileProof && !isVideoFilePath(release) && epField.single == null &&
+      epField.lo === 1 && epField.hi >= 4 && Number(target?.episodes) > epField.hi &&
+      Number.isFinite(seasonEp) && seasonEp > epField.hi && seasonEp <= Number(target.episodes) &&
+      ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) {
+    const spM = /(?:[+&]|plus)\s*(\d{1,2})\s*(?:specials?|sps?|ovas?|oads?|extras?)\b/i.exec(String(release || ''))
+    if (spM && epField.hi + Number(spM[1]) === Number(target.episodes)) return accept(epField.lo || 0)
+  }
   if (Number(target.latestAired) <= 1 && abs > 0 && fieldCovers(epField, abs)) return accept()
   return { ok: false, reason: 'wrong_episode' }
 }
