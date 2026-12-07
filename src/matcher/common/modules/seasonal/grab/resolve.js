@@ -562,6 +562,25 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
     const dotted = await resolveReleaseToTarget(await parseReleaseTitle(dotLine), target, { ...opts, releaseTitle: dotLine, dotRead: true })
     return dotted.ok ? dotted : written
   }
+  // R464-2: Spanish/Portuguese/Italian fansubs abbreviate `Temporada <N>` as `T<N>` alongside an explicit
+  // Romance-language tag (`[KnF] Nanami-chan T2 [DVDRip 404p] [Spanish Sub]`). Try as written first; only
+  // when that fails and no target literal title carries `T<N>`, reread standalone `T<N>` as `S<N>`.
+  const romanceSeasonLine = (() => {
+    if (opts.romanceSeasonRead || !asWritten) return asWritten
+    if (!/\b(?:spanish|espa[nñ]ol|castellano|latino|sub[\s._-]*esp|vose|portugu[eê]s|pt[\s._-]*br|sub[\s._-]*pt|italiano|sub[\s._-]*ita)\b/i.test(asWritten)) return asWritten
+    const m = /(?<=[\s._-])T0*([1-9]\d?)(?=$|[\s._\-\[\(])/.exec(asWritten)
+    if (!m) return asWritten
+    const n = Number(m[1])
+    const targetTitles = [target?.title, target?.english, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+    if (targetTitles.some((lt) => new RegExp(`\\bT0*${n}\\b`, 'i').test(String(lt || '')))) return asWritten
+    return asWritten.replace(/(?<=[\s._-])T0*([1-9]\d?)(?=$|[\s._\-\[\(])/, `S${n}`)
+  })()
+  if (romanceSeasonLine && romanceSeasonLine !== asWritten) {
+    const written = await resolveReleaseToTarget(parsed, target, { ...opts, romanceSeasonRead: true })
+    if (written.ok) return written
+    const reread = await resolveReleaseToTarget(await parseReleaseTitle(romanceSeasonLine), target, { ...opts, releaseTitle: romanceSeasonLine, romanceSeasonRead: true })
+    return reread.ok ? reread : written
+  }
   // A pack naming how many extras it holds after its run (`Kobo-chan TV 1-63 & 4 specials`): the parser takes the count for an episode
   // (`["1-63", "4"]`) and a season (`4 specials`); failing as written, a series target's line is read without the count (round 20 case:
   // 19585 Kobo-chan, 59 answers). Not an extras target's: for it the count is what the pack holds (season adjudication corpus: `Angel Beats!
