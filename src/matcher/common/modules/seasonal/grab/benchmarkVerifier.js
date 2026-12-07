@@ -42830,22 +42830,47 @@ export function colonHeadChainExactSumBatchPackFile (paths, target, wantedEpisod
   const fmt = formatOf(target)
   if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(fmt)) return -1
   const count = Number(target?.episodes)
-  const chainEps = Number(target?.chainEpisodes)
   const keys = (wantedEpisodes || []).map(Number)
-  if (!(count >= 3) || !(chainEps >= 3) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  if (!(count >= 3) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
   const tid = Number(target?.anilistId)
   if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return -1
   const prequels = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === fmt)
-  if (prequels.length !== 1) return -1
-  if (relatedOf(target).some((r) => r?.relationType === 'SEQUEL' && formatOf(r) === fmt)) return -1
-  const preqHeads = new Set(titlesOf(prequels[0]).map((t) => String(t || '').split(/[:]/)[0].trim()).map(foldAlnum).filter((k) => k.length >= 12))
+  const sequels = relatedOf(target).filter((r) => r?.relationType === 'SEQUEL' && formatOf(r) === fmt)
+  if (prequels.length > 1 || sequels.length > 1) return -1
+  const prior = prequels.length === 1 ? Number(target?.chainEpisodes) : 0
+  if (prequels.length === 1 && !(prior >= 3)) return -1
+  // R465-1: Generalize from final-season-only to any position (first, middle, or final) in a same-format
+  // colon-head chain (`prior + count + after === total`), summing direct SEQUEL + `target.sequelChain`.
+  const afterEntries = []
+  const afterIds = new Set()
+  if (sequels.length === 1) {
+    if (!(Number(sequels[0]?.episodes) >= 1)) return -1
+    afterEntries.push(sequels[0])
+    if (Number(sequels[0]?.id) > 0) afterIds.add(Number(sequels[0].id))
+  }
+  for (const sc of (target?.sequelChain || [])) {
+    if (formatOf(sc) !== fmt) continue
+    if (!(Number(sc?.episodes) >= 1)) return -1
+    const scId = Number(sc?.id)
+    if (scId > 0 && afterIds.has(scId)) continue
+    if (scId > 0) afterIds.add(scId)
+    afterEntries.push(sc)
+  }
+  const after = afterEntries.reduce((sum, r) => sum + Number(r.episodes), 0)
+  if (!(prior + after >= 3)) return -1
+  const neighbors = [...prequels, ...afterEntries]
+  if (!neighbors.length) return -1
+  const headsOfEntry = (entry) => new Set(
+    titlesOf(entry).map((t) => String(t || '').split(/[:]/)[0].trim()).map(foldAlnum).filter((k) => k.length >= 12)
+  )
+  const neighborHeadSets = neighbors.map(headsOfEntry)
   const candFold = foldAlnum(candidateTitle)
   const sharedHeads = [...new Set([...literalTitles(target), ...(target?.titles || [])]
     .filter((t) => String(t || '').includes(':'))
     .map((t) => foldAlnum(String(t).split(/[:]/)[0].trim()))
-    .filter((k) => k.length >= 12 && preqHeads.has(k) && candFold.includes(k)))]
+    .filter((k) => k.length >= 12 && candFold.includes(k) && neighborHeadSets.every((s) => s.has(k))))]
   if (!sharedHeads.length) return -1
-  const total = chainEps + count
+  const total = prior + count + after
   const dirs = new Set()
   const vids = []
   for (let i = 0; i < paths.length; i++) {
@@ -42867,7 +42892,7 @@ export function colonHeadChainExactSumBatchPackFile (paths, target, wantedEpisod
     if (!(ep >= 1 && ep <= total) || epMap.has(ep)) return -1
     epMap.set(ep, i)
   }
-  return epMap.size === total ? epMap.get(chainEps + keys[0]) : -1
+  return epMap.size === total ? epMap.get(prior + keys[0]) : -1
 }
 
 /**
@@ -65827,6 +65852,9 @@ function verifyManifestFilePath (path, target, infoHash, opts = {}) {
       if (!seg || unownedWorkKind(seg, target)) return false
       const tYear = Number(target?.year)
       if (tYear > 0 && explicitTitleYears(seg).some((y) => y !== tYear)) return false
+      // R465-2: A sole wrapper subfolder repeating the exact torrent package name (`manifestName/manifestName/ep`)
+      // adds no work identity beyond `manifestVerification` when the basename is already verified.
+      if (opts.manifestName && foldAlnum(seg) === foldAlnum(opts.manifestName)) return true
       // R318-5: Allow optional `Eps`/`Ep.`/`Episodes` label before the batch episode range (`Cybot Robotchi (1982) [Nora Inu ''G''] Eps 01-03`).
       const spanM = /^(.*?\S)[\s._-]+(?:(?:[-–—]|(?:eps?|episodes?)\.?)\s*)?0*\d{1,3}[\s._]*[-~–][\s._]*0*\d{1,3}(?:$|[\s._([\-])/i.exec(seg)
       if (!spanM) return false

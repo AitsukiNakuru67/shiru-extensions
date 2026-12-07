@@ -6096,7 +6096,24 @@ export function releaseIsTitleConcatenation (releaseTitle, targetTitles) {
  */
 export function episodeListItemLine (title, episodes) {
   const text = String(title || '')
-  const m = /(?<![\d.,])(\d{1,4}(?:\s*-\s*\d{1,4})?)((?:\s*,\s*\d{1,4}(?:\s*-\s*\d{1,4})?){2,})(?![\d.]|\s*,\s*\d)/.exec(text)
+  let m = /(?<![\d.,])(\d{1,4}(?:\s*-\s*\d{1,4})?)((?:\s*,\s*\d{1,4}(?:\s*-\s*\d{1,4})?){2,})(?![\d.]|\s*,\s*\d)/.exec(text)
+  // R465-2: Also match 2-item comma-separated episode lists when at least one item is an explicit
+  // ascending range (`01-21,25`, `1-5,7-9`), rejecting thousand separators (`1,000`), year spans (`1999-2001,2003`),
+  // and season/volume/part lists (`Seasons 1-2, 4`).
+  if (!m) {
+    const m2 = /(?<![\d.,])(\d{1,4}(?:\s*-\s*\d{1,4})?)(\s*,\s*\d{1,4}(?:\s*-\s*\d{1,4})?)(?![\d.]|\s*,\s*\d)/.exec(text)
+    if (m2 && m2[0].includes('-')) {
+      const before = text.slice(0, m2.index)
+      if (!/\b(?:seasons?|saisons?|stagion[ei]|temporadas?|staffeln?|vol(?:ume)?s?|parts?|cour|discs?|bd|dvd)\s*$/i.test(before)) {
+        const parts = m2[0].split(',').map((item) => item.trim().split('-').map((n) => Number(n.trim())))
+        const [aLo, aHi = aLo] = parts[0]
+        const [bLo, bHi = bLo] = parts[1]
+        if (aLo >= 1 && aLo <= aHi && aHi <= 1900 && bLo > aHi && bLo <= bHi && bHi <= 1900 && (aLo < aHi || bLo < bHi)) {
+          m = m2
+        }
+      }
+    }
+  }
   if (!m) return null
   const wanted = (episodes || []).map(Number).filter((n) => Number.isInteger(n) && n > 0)
   const hit = m[0].split(',').map((item) => item.trim()).find((item) => {
