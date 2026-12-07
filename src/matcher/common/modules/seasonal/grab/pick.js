@@ -1012,7 +1012,8 @@ export function listingContradiction (item, target) {
       const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
       const isFirst = !rels.some((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === fmt) &&
         rels.some((r) => r?.relationType === 'SEQUEL' && String(r?.format || '').toUpperCase() === fmt)
-      if (isFirst && /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(rawT) && /(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT)) {
+      if (isFirst && /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(rawT) &&
+          (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT) || /\b(?:complete|batch)\b/i.test(rawT))) {
         return null
       }
       // R432-4: Non-video sequel bare ampersand multi-season pack (`Growing Up (天天成长记) 1&2 (CHN)`) carrying a CJK

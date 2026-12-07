@@ -3311,13 +3311,13 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     !relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target)) &&
     relatedOf(target).some((r) => r?.relationType === 'SEQUEL' && formatOf(r) === formatOf(target))
   const effWantSeason416 = wantSeason >= 1 ? wantSeason : (firstSeasonWithSequel416 ? 1 : 0)
-  // R416-2: Non-video Roman-mirrored season pair (`Infinity Nado 1&2 (战斗王之飓风战魂Ⅰ&Ⅱ)`): anitomy lifts `1&2` as
-  // episode range `[1, 2]`, causing `wrong_episode`; clear `epField` so manifest subfolders decide.
+  // R416-2 + R461-2: Non-video season pair (`Infinity Nado 1&2 (战斗王之飓风战魂Ⅰ&Ⅱ)`, `Nyuru Nyuru!! Kakusen-kun 1+2 (complete)`):
+  // anitomy lifts `1&2`/`1+2` as episode range `[1, 2]`, causing `wrong_episode`; clear `epField` so manifest subfolders decide.
   if (!isVideoFilePath(release) && epField.single == null && epField.lo === 1 && epField.hi === 2 &&
       (!titleSpan || (titleSpan.lo === 1 && titleSpan.hi === 2)) &&
       (effWantSeason416 === 1 || effWantSeason416 === 2) &&
       /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(String(release || '')) &&
-      /(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(String(release || ''))) {
+      (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(String(release || '')) || (Number(target?.episodes) >= 12 && /\b(?:complete|batch)\b/i.test(String(release || ''))))) {
     epField = parseEpisodeField(undefined)
   }
   let crossSeasonEpSpanPack = false
