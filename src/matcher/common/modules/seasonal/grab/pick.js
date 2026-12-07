@@ -885,6 +885,51 @@ export function listingContradiction (item, target) {
         if (bundleOk) return null
       }
     }
+    // R454-1: Combined `<SharedHead> <SiblingA> + <SiblingB>` bundle (`[QTS] Future GPX Cyber Formula SAGA + SIN ...`):
+    // when the only listing conflict is `wrong_sibling:<relId>` for a direct same-format PREQUEL/SEQUEL whose title
+    // shares a `>=8`-alnum head with an own title and differs only by a short distinct suffix, and the non-video pack
+    // explicitly joins both suffixes with `+`/`&`/`and`, defer to manifest/file verification.
+    if ((listing.conflicts || []).length === 1 && /^wrong_sibling:\d+$/.test(listing.conflicts[0]) && !isDeliveryVideoPath(String(item?.title || ''))) {
+      const rid = Number(listing.conflicts[0].slice('wrong_sibling:'.length))
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const rel = rels.find((r) => Number(r?.id) === rid && (r?.relationType === 'PREQUEL' || r?.relationType === 'SEQUEL') && String(r?.format || '') === String(target?.format || ''))
+      if (rel) {
+        const ownLits = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+        const candClean = String(item?.title || '').replace(/[._]/g, ' ')
+        const tokOf = (s) => String(s || '').trim().split(/[\s:：\-–—]+/).filter(Boolean)
+        let pairedOk = false
+        for (const ot of ownLits) {
+          const otToks = tokOf(ot)
+          if (otToks.length < 2) continue
+          for (const rt of (rel?.titles || [])) {
+            const rtToks = tokOf(rt)
+            if (rtToks.length < 2) continue
+            let common = 0
+            while (common < otToks.length && common < rtToks.length && foldAlnum(otToks[common]) === foldAlnum(rtToks[common])) common++
+            if (common < 1 || common === otToks.length || common === rtToks.length) continue
+            const headStr = otToks.slice(0, common).join(' ')
+            const ownSfx = otToks.slice(common).join(' ')
+            const relSfx = rtToks.slice(common).join(' ')
+            const headFold = foldAlnum(headStr)
+            const ownSfxFold = foldAlnum(ownSfx)
+            const relSfxFold = foldAlnum(relSfx)
+            if (headFold.length < 8 || ownSfxFold.length < 2 || relSfxFold.length < 2 || ownSfxFold === relSfxFold) continue
+            if (ownSfx.length > 24 || relSfx.length > 24 || /^\d+$/.test(ownSfxFold) || /^\d+$/.test(relSfxFold)) continue
+            const escH = headStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s:：-]+')
+            const escO = ownSfx.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s:：-]+')
+            const escR = relSfx.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s:：-]+')
+            const re1 = new RegExp(`${escH}[\\s:：-]+${escR}\\s*(?:\\+|&|\\band\\b)\\s*${escO}(?:$|[^A-Za-z0-9])`, 'i')
+            const re2 = new RegExp(`${escH}[\\s:：-]+${escO}\\s*(?:\\+|&|\\band\\b)\\s*${escR}(?:$|[^A-Za-z0-9])`, 'i')
+            if (re1.test(candClean) || re2.test(candClean)) {
+              pairedOk = true
+              break
+            }
+          }
+          if (pairedOk) break
+        }
+        if (pairedOk) return null
+      }
+    }
     // R224-3: Multi-ep OVA (`episodes >= 2`) whose only listing conflict is `wrong_sibling:<preqId>` for a PREQUEL
     // TV/TV_SHORT (`preqEps >= 6`) when the listing explicitly advertises `+ OVA 1-<episodes>` (`TV 1-12 + OVA 1-3`):
     // leave to manifest/file verification.
