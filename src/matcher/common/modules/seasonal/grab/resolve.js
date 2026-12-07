@@ -4293,17 +4293,19 @@ function namesMoviePrefixedExtra (line, target) {
 function franchiseSeasonSpanPack (line, target) {
   if (!serialFormat(target)) return false
   const want = Number(target?.seasonHint) > 1 ? Number(target.seasonHint) : (Number(target?.mappedSeason) > 1 ? Number(target.mappedSeason) : 0)
-  if (!(want > 1)) return false
   const span = releaseSeasonSpan(line)
-  if (!span || want < span.lo || want > span.hi) return false
+  if (!span) return false
+  const altAnthology = !(want > 1) && span.lo === 1 && span.hi >= 3
+  if (!altAnthology && (want < span.lo || want > span.hi)) return false
   // R449-2: If the pack explicitly enumerates a comma-separated list of seasons (`saison 1, 2, 3, 5`),
   // strictly require `want` to be one of the listed seasons (reject omitted season 4!).
   const commaListMatch = /\b(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)\s*(\d{1,2})((?:\s*,\s*\d{1,2})+)\b/i.exec(String(line || ''))
-  if (commaListMatch) {
+  if (commaListMatch && !altAnthology) {
     const listed = [+commaListMatch[1], ...[...commaListMatch[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
     if (listed.length >= 2 && !listed.includes(want)) return false
   }
-  const prequels = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && (formatOf(r) === formatOf(target) || serialFormat(r)))
+  const relType = altAnthology ? 'ALTERNATIVE' : 'PREQUEL'
+  const prequels = relatedOf(target).filter((r) => r?.relationType === relType && (formatOf(r) === formatOf(target) || serialFormat(r)))
   if (!prequels.length) return false
   const wordsOf = (s) => (String(s || '').normalize('NFKD').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' ')
   const ownWords = ownTitleList(target).map(wordsOf).filter(Boolean)
@@ -4321,9 +4323,9 @@ function franchiseSeasonSpanPack (line, target) {
   ]
   for (const raw of rawCands) {
     const head = wordsOf(raw)
-    if (!head || head.split(' ').length < 2 || head.replace(/ /g, '').length < 6) continue
+    if (!head || head.split(' ').length < 2 || head.replace(/ /g, '').length < (altAnthology ? 10 : 6)) continue
     const prefixesOwn = ownWords.some((ow) => ow.startsWith(`${head} `))
-    const matchesPreq = preqWords.some((pw) => pw === head || pw.startsWith(`${head} `))
+    const matchesPreq = preqWords.some((pw) => pw === head || (!altAnthology && pw.startsWith(`${head} `)))
     if (prefixesOwn && matchesPreq) return true
   }
   return false
