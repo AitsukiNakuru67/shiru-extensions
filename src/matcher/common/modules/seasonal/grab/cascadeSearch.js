@@ -2020,7 +2020,23 @@ export function rawCategoryQueries (target, specs) {
         }
       }
     }
-    push(movieAnthologyRaw || `"${stem.replace(/"/g, '')}"`, 'raw_parent_stem')
+    // R473-2: Multi-ep `Mini Anime` derivative (`TV_SHORT`/`ONA`/`SPECIAL`/`OVA`) whose `parentSearchStems` carries a
+    // second distinct `>=10`-alnum Latin stem (`Yandere Dark Elf` beside `Chotto dake ...`): OR both stems in the
+    // single `raw_parent_stem` query so English-titled raw Mini Anime packs surface without extra HTTP requests.
+    let miniAnimeRawOr = null
+    if (!movieAnthologyRaw && ['TV_SHORT', 'ONA', 'SPECIAL', 'OVA'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) >= 4 &&
+        (target?.titles || []).some((t) => /\bmini\s*anime\b/i.test(String(t || '')))) {
+      const fk = (x) => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+      const stems = parentSearchStems(target?.titles || [])
+      const stemFk = fk(stem)
+      const altStem = stems.slice(1).find((s) => {
+        const sf = fk(s)
+        return sf.length >= 10 && sf !== stemFk && !/[^\u0000-\u024F\u2018\u2019]/.test(String(s || ''))
+      })
+      if (altStem) miniAnimeRawOr = `"${stem.replace(/"/g, '')}"|"${String(altStem).replace(/"/g, '')}"`
+    }
+    push(movieAnthologyRaw || miniAnimeRawOr || `"${stem.replace(/"/g, '')}"`, 'raw_parent_stem')
   } else if (!pushedCross && ['OVA', 'SPECIAL', 'ONA'].includes(String(target?.format || '').toUpperCase())) {
     // R184-2: When an extra has no colon-split stem of its own (`Little Busters! Sekai no Saitou wa Ore ga Mamoru!`),
     // fall back on the last-resort raw query to its sole serial PARENT's Latin title so raw series integration packs surface.

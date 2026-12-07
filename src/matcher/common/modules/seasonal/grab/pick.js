@@ -1080,6 +1080,32 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R473-2: Multi-ep `Mini Anime` derivative (`TV_SHORT`/`ONA`/`SPECIAL`/`OVA`, `episodes >= 4`) whose own title carries
+    // `Mini Anime` and has a sole serial `PARENT` (whose titles do not carry `Mini Anime`), when a non-video pack states
+    // `<ParentTitle> Mini Anime` (`Yandere Dark Elf: She Chased Me All the Way From Another World! Mini Anime (RAW 1080P FULL HD) 1-12`)
+    // and its only listing conflict is `wrong_sibling:<parentId>`: leave proof to manifest inspection.
+    if (['TV_SHORT', 'ONA', 'SPECIAL', 'OVA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 4 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const own473 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+      const fold473 = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+      if (own473.some((t) => fold473(t).includes('minianime'))) {
+        const rels473 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+        const parents473 = rels473.filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' &&
+          ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()))
+        if (parents473.length === 1) {
+          const parId473 = Number(parents473[0]?.id)
+          const pTitles473 = Array.isArray(parents473[0]?.titles) ? parents473[0].titles : []
+          if (parId473 > 0 && (listing.conflicts || []).length > 0 &&
+              listing.conflicts.every((c) => c === `wrong_sibling:${parId473}`) &&
+              !pTitles473.some((pt) => fold473(pt).includes('minianime'))) {
+            const packFold473 = fold473(String(item?.title || ''))
+            if (pTitles473.some((pt) => { const pf = fold473(pt); return pf.length >= 10 && packFold473.includes(`${pf}minianime`) })) {
+              return null
+            }
+          }
+        }
+      }
+    }
     // R421-3: Non-video `TV_SHORT` pack carrying exact `target.year` + `shorts` (`[Seigyoku] Kyouryuu Shoujo Gauko (2017 shorts)`)
     // whose only listing conflict is `work_kind_for_series`: leave to manifest exact-count proof.
     if (String(target?.format || '').toUpperCase() === 'TV_SHORT' && Number(target?.episodes) >= 2 && Number(target?.year) > 0 &&

@@ -254,17 +254,24 @@ export function resolveExtrasParentSeasonHint (media, parentMappings) {
 }
 
 const STREAMED_SERIAL = new Set(['TV', 'ONA'])
+const SHORT_STREAMED_SERIAL = new Set(['ONA', 'TV_SHORT'])
 /**
  * The PREQUEL edges of `node` a prior-part walk (`sumPrequelEpisodes`) of an entry of `format` may follow: those of the entry's own
  * format, and where the node has none, for a TV or streamed (ONA) entry, its TV and ONA prequels (`Baki (2018)`, an ONA after the TV
- * series). The benchmark probe freezes the nodes these reach for the report, which replays the walk over them.
+ * series), or for an ONA/TV_SHORT short-form continuation, its ONA/TV_SHORT prequels (`Yoru wa Neko to Issho Season 2`, an ONA after
+ * a TV_SHORT first season; guarded by the count-comparability check in `sumPrequelEpisodes`). The benchmark probe freezes the nodes
+ * these reach for the report, which replays the walk over them.
  * @param {any} node
  * @param {string} format
  */
 export function prequelWalkEdges (node, format) {
   const prequels = (node?.relations?.edges || []).filter((e) => e?.relationType === 'PREQUEL')
   const own = prequels.filter((e) => String(e?.node?.format || '') === format)
-  return own.length || !STREAMED_SERIAL.has(format) ? own : prequels.filter((e) => STREAMED_SERIAL.has(String(e?.node?.format || '')))
+  if (own.length) return own
+  if (format === 'ONA') return prequels.filter((e) => STREAMED_SERIAL.has(String(e?.node?.format || '')) || String(e?.node?.format || '') === 'TV_SHORT')
+  if (format === 'TV') return prequels.filter((e) => STREAMED_SERIAL.has(String(e?.node?.format || '')))
+  if (format === 'TV_SHORT') return prequels.filter((e) => SHORT_STREAMED_SERIAL.has(String(e?.node?.format || '')))
+  return own
 }
 // Where a title's own sub-series name ends: the first stage / part / season / cour marker, a Roman numeral, an ordinal, a closing number.
 const SUB_SERIES_MARK = new RegExp([
