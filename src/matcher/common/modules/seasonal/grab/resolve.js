@@ -3281,6 +3281,12 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // season the pack covers, not an episode inside it. Clear it so the soft-pack path can accept for the wanted seasonal ep. A real
   // episode range on the title (`01-24`) keeps its own meaning via `releaseEpisodeSpan` and is left alone.
   if (epField.single != null && span && epField.single >= span.lo && epField.single <= span.hi && !titleSpan) epField = parseEpisodeField(undefined)
+  // R450-1: Bracketed `[A of B]` / `(A of B)` batch count (`[50 of 50]`, `[12 of 24]`): anitomy lifts `A` as single episode `A`,
+  // while `releaseEpisodeSpan` proved it is a `1..A` batch span. Promote `epField` to that span so `1..A` accepts and `> A` rejects.
+  if (epField.single != null && titleSpan && titleSpan.lo === 1 && epField.single === titleSpan.hi && !isVideoFilePath(release) &&
+      new RegExp(`[\\[(]\\s*0*${titleSpan.hi}\\s+of\\s+0*\\d{1,4}\\s*[\\])]`, 'i').test(String(release || ''))) {
+    epField = { single: null, lo: titleSpan.lo, hi: titleSpan.hi }
+  }
   // The whole span lifted as a run (`[Seasons 06-09]`, `Seasons 1+2`, `Season 1-4+OVAs` read as episodes 6-9 / 1-2 / 1-4), a span holding
   // the target's season: the seasons the pack covers, no episodes of them. Its files prove the episode. Not for a single-entry work with
   // no season of its own, whose film-index reading of the run stands (`Detective Conan Seasons 1-5 + Movies` for a Conan film).
@@ -4243,12 +4249,15 @@ function franchiseSeasonSpanPack (line, target) {
     const listed = [+commaListMatch[1], ...[...commaListMatch[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
     if (listed.length >= 2 && !listed.includes(want)) return false
   }
-  const prequels = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target))
+  const prequels = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && (formatOf(r) === formatOf(target) || serialFormat(r)))
   if (!prequels.length) return false
   const wordsOf = (s) => (String(s || '').normalize('NFKD').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' ')
   const ownWords = ownTitleList(target).map(wordsOf).filter(Boolean)
   const preqWords = prequels.flatMap((r) => titlesOf(r)).map(wordsOf).filter(Boolean)
-  const stripSeasonListTail = (s) => String(s || '').replace(/\b(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)\s*\d{1,2}(?:\s*(?:,|&|and|et|\+|\/|-|–)\s*\d{1,2})+\b.*$/i, '').trim()
+  const stripSeasonListTail = (s) => String(s || '')
+    .replace(/\b(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)\s*\d{1,2}(?:\s*(?:,|&|and|et|\+|\/|-|–|\bto\b)\s*(?:(?:Seasons?|Saisons?|S)\s*)?\d{1,2})+\b.*$/i, '')
+    .replace(/\bS\s*\d{1,2}\s*(?:[-–]|\bto\b)\s*S\s*\d{1,2}\b.*$/i, '')
+    .trim()
   const rawHeadNoGroup = String(line || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[\(\[]/)[0]
   const prefixNoList = stripSeasonListTail(rawHeadNoGroup)
   const rawCands = [

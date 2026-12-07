@@ -849,6 +849,42 @@ export function listingContradiction (item, target) {
         if (movedMatch) return null
       }
     }
+    // R450-3: Combined `<OwnTitle> + <SequelSuffix>` bundle (`[DATS] Weiss Survive + R [720p Complete 28ep]`):
+    // when the only listing conflict is `wrong_sibling:<seqId>` for a direct same-format `SEQUEL` whose title extends
+    // an own title by a trailing suffix (`<OwnTitle> <Suffix>`) and the non-video pack explicitly joins `<OwnTitle>` and
+    // `<Suffix>` with `+`/`&`/`and`, defer to manifest/file verification (never listing-only NZB).
+    if ((listing.conflicts || []).length === 1 && /^wrong_sibling:\d+$/.test(listing.conflicts[0]) && !isDeliveryVideoPath(String(item?.title || ''))) {
+      const rid = Number(listing.conflicts[0].slice('wrong_sibling:'.length))
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const seq = rels.find((r) => Number(r?.id) === rid && r?.relationType === 'SEQUEL' && String(r?.format || '') === String(target?.format || ''))
+      if (seq) {
+        const ownLits = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+        const candClean = String(item?.title || '').replace(/ß/g, 'ss').replace(/[._]/g, ' ')
+        let bundleOk = false
+        for (const ot of ownLits) {
+          const otClean = String(ot || '').replace(/ß/g, 'ss').trim()
+          const otFold = foldAlnum(otClean)
+          if (otFold.length < 6) continue
+          const escOt = otClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
+          for (const st of (seq?.titles || [])) {
+            const stClean = String(st || '').replace(/ß/g, 'ss').trim()
+            const stFold = foldAlnum(stClean)
+            if (!stFold.startsWith(otFold) || stFold.length <= otFold.length) continue
+            const sm = new RegExp(`^${escOt}[\\s:：-]+(.+)$`, 'i').exec(stClean)
+            if (!sm) continue
+            const sfx = sm[1].trim()
+            if (!sfx || sfx.length > 24) continue
+            const escSfx = sfx.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
+            if (new RegExp(`${escOt}\\s*(?:\\+|&|\\band\\b)\\s*${escSfx}(?:$|[^A-Za-z0-9])`, 'i').test(candClean)) {
+              bundleOk = true
+              break
+            }
+          }
+          if (bundleOk) break
+        }
+        if (bundleOk) return null
+      }
+    }
     // R224-3: Multi-ep OVA (`episodes >= 2`) whose only listing conflict is `wrong_sibling:<preqId>` for a PREQUEL
     // TV/TV_SHORT (`preqEps >= 6`) when the listing explicitly advertises `+ OVA 1-<episodes>` (`TV 1-12 + OVA 1-3`):
     // leave to manifest/file verification.

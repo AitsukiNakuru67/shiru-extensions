@@ -2497,6 +2497,14 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
     if (ownTitles.some((n) => new RegExp(`\\b0*${lo}\\s*&\\s*0*${hi}\\b`, 'i').test(String(n || '')))) continue
     return { lo, hi }
   }
+  // R450-1: Bracketed/parenthesized `[A of B]` / `(A of B)` batch count (`[50 of 50]`, `[12 of 24]`, `A >= 2`, `A <= B`):
+  // means episodes `1..A` of a `B`-episode run (not single episode `A`).
+  const ofTotalBatch = /[\[(]\s*0*([1-9]\d{0,3})\s+of\s+0*([1-9]\d{0,3})\s*[\])]/i.exec(t)
+  if (ofTotalBatch) {
+    const a = Number(ofTotalBatch[1])
+    const b = Number(ofTotalBatch[2])
+    if (a >= 2 && a <= b) return { lo: 1, hi: a }
+  }
   const re = /(?:^|[[(\s_-])(?:(?:E|EP|Ep|ep)\.?|#)?\s?(\d{1,4})(?:v\d{1,2})?(\s*(?:~|-|–|—|to)\s*)((?:E|EP|Ep|ep)\.?|#)?\s?(\d{1,4})(?:v\d{1,2})?(?![\d.])/g
   let best = null
   let headed = null
@@ -6115,9 +6123,11 @@ export function releaseSeasonSpan (title) {
   if (tightPaddedJoinedRun && +tightPaddedJoinedRun[2] > +tightPaddedJoinedRun[1]) {
     return { lo: +tightPaddedJoinedRun[1], hi: +tightPaddedJoinedRun[2] }
   }
-  // "S01-S04" is the same statement as "Seasons 1-4" — both ends carry the S.
-  const sRange = t.match(/\bS\s*(\d{1,2})\s*[-–]\s*S\s*(\d{1,2})\b/i)
-  if (sRange) return { lo: Math.min(+sRange[1], +sRange[2]), hi: Math.max(+sRange[1], +sRange[2]) }
+  // "S01-S04" / "S1 to S5" / "Season 1 to 5" is the same statement as "Seasons 1-4" — both ends carry the season range.
+  const sRange = t.match(/\bS\s*(\d{1,2})\s*(?:[-–]|\bto\b)\s*S\s*(\d{1,2})\b/i)
+  if (sRange && +sRange[2] > +sRange[1]) return { lo: +sRange[1], hi: +sRange[2] }
+  const wordToRange = t.match(/\b(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)\s*(\d{1,2})\s+to\s+(?:(?:Seasons?|Saisons?|S)\s*)?(\d{1,2})\b/i)
+  if (wordToRange && +wordToRange[2] > +wordToRange[1]) return { lo: +wordToRange[1], hi: +wordToRange[2] }
   // R115-3: "S01E001-S04E143" spans multiple seasons when the start and end seasons differ.
   const sxeRange = t.match(/\bS(\d{1,2})E\d{1,4}\s*[-–~]\s*S(\d{1,2})E\d{1,4}\b/i)
   if (sxeRange && +sxeRange[1] !== +sxeRange[2]) return { lo: Math.min(+sxeRange[1], +sxeRange[2]), hi: Math.max(+sxeRange[1], +sxeRange[2]) }
