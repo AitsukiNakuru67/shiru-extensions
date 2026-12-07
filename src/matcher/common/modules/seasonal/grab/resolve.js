@@ -3287,6 +3287,13 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       new RegExp(`[\\[(]\\s*0*${titleSpan.hi}\\s+of\\s+0*\\d{1,4}\\s*[\\])]`, 'i').test(String(release || ''))) {
     epField = { single: null, lo: titleSpan.lo, hi: titleSpan.hi }
   }
+  // R460-2: Korean season marker `시즌 <N>` (`Turning Mecard W Season 1 / 터닝메카드 W 시즌 1 (KOR)`): anitomy lifts
+  // the Korean season digit `N` as single episode `N`. Clear `epField` when no explicit episode marker is stated.
+  if (inspectionEra().extraFileProof && epField.single != null && !titleSpan && !isVideoFilePath(release) &&
+      new RegExp(`시즌\\s*0*${epField.single}(?!\\d)`).test(String(release || '')) &&
+      !/(?:\d+\s*화|\b(?:Episode|Ep\.?|E)\s*0*\d)/i.test(String(release || ''))) {
+    epField = parseEpisodeField(undefined)
+  }
   // The whole span lifted as a run (`[Seasons 06-09]`, `Seasons 1+2`, `Season 1-4+OVAs` read as episodes 6-9 / 1-2 / 1-4), a span holding
   // the target's season: the seasons the pack covers, no episodes of them. Its files prove the episode. Not for a single-entry work with
   // no season of its own, whose film-index reading of the run stands (`Detective Conan Seasons 1-5 + Movies` for a Conan film).
