@@ -2798,6 +2798,27 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       titleOk = true
     }
   }
+  // R478-3: Multi-ep `<ParentTitle>: Side Story` / `Gaiden` ONA/SPECIAL/OVA (`episodes >= 2`) with a direct serial
+  // `PARENT` whose folded title equals `<ParentTitle>` (`>=10` alnum), bundled inside a non-video `<ParentTitle>`
+  // `(Batch|Complete|BD-Box|Collection)` pack (`[Seigyoku] Cap Kakumei Bottleman DX (Batch)`): leave proof to
+  // dedicated own-titled subfolder bijection in manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+      !isVideoFilePath(release) &&
+      /\b(?:batch|complete(?:\s+series)?|collection|bd-?box)\b/i.test(String(release || '')) &&
+      !/\b(?:season\s*[2-9]|s0*[2-9])\b/i.test(String(release || ''))) {
+    const relFold478 = foldAlnum(String(release || ''))
+    const sideStems478 = ownTitleList(target)
+      .map((t) => /^(.+?)(?:\s*[:：\-–—]\s*|\s+)(?:side\s*story|gaiden)$/i.exec(String(t || '').trim()))
+      .filter(Boolean)
+      .map((m) => foldAlnum(m[1]))
+      .filter((fk) => fk.length >= 10)
+    const parents478 = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)))
+    if (sideStems478.some((sf) => relFold478.includes(sf) &&
+        parents478.some((p) => titlesOf(p).some((pt) => foldAlnum(pt) === sf)))) {
+      titleOk = true
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
