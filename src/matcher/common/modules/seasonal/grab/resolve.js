@@ -1598,9 +1598,44 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
 
   // A later part's pack named by its earlier part's own name (`earlierPartPackName`) goes on to its files.
   if (!titleOk && !seadex && packLine && earlierPartPackName(release, target)) titleOk = true
-  // R106-1: A multi-season franchise pack (`Recorder and Randsell (Season 1+2+3)`) whose season span covers the sequel's
-  // own season and whose >=2-word franchise head prefixes both an own title and a direct same-format prequel's title.
-  if (!titleOk && !seadex && packLine && franchiseSeasonSpanPack(release, target)) titleOk = true
+  // R106-1 / R449-2: A multi-season franchise pack (`Recorder and Randsell (Season 1+2+3)`, `Infinity Nado / 战斗王之飓风战魂 saison 1, 2, 3, 5`)
+  // whose season span/list covers the sequel's own season and whose >=2-word franchise head prefixes both an own title and a direct same-format prequel's title.
+  const seasonListCommaPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    !packLine && single != null && (() => {
+      const sp = releaseSeasonSpan(release)
+      return !!(sp && single === sp.hi &&
+        new RegExp(`\\b(?:seasons?|saisons?|stagion[ei]|temporadas?|staffeln?)\\s*\\d{1,2}(?:\\s*,\\s*\\d{1,2})*\\s*,\\s*${single}\\b`, 'i').test(String(release || '')) &&
+        franchiseSeasonSpanPack(release, target))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack)) titleOk = true
+  // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
+  // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
+  const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
+    const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL')
+    if (!preqs.length) return false
+    const rawPref = String(release || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[\(\[]/)[0].replace(/\s+v\d{1,2}\s*$/i, '').trim()
+    const prefFold = foldAlnum(rawPref)
+    if (prefFold.length < 14) return false
+    const relAllFolds = new Set(relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean))
+    for (const lt of [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]) {
+      const m = /^(.+?)\s+([2-9])\s*[:：]\s*(.+)$/.exec(String(lt || '').trim())
+      if (!m) continue
+      const num = Number(m[2])
+      if (single != null && single !== num) continue
+      const headFk = foldAlnum(m[1])
+      const subWords = (String(m[3] || '').toLowerCase().match(/[a-z]{2,}/g) || [])
+      const subFk = foldAlnum(m[3])
+      if (headFk.length < 5 || subWords.length < 2 || subFk.length < 8) continue
+      const baseFk = foldAlnum(`${m[1]} ${m[3]}`)
+      const movedFk = `${baseFk}${num}`
+      if (prefFold !== movedFk || relAllFolds.has(movedFk)) continue
+      if (preqs.some((p) => titlesOf(p).some((pt) => foldAlnum(pt) === baseFk))) {
+        if (!titleSpan || (seasonEp >= titleSpan.lo && seasonEp <= titleSpan.hi)) return true
+      }
+    }
+    return false
+  })()
+  if (movedColonSeasonPack) titleOk = true
   // R114-4: A 2-part same-year theatrical movie pair (`Zenpen`/`Kouhen`, `Part 1`/`Part 2`) packaged together under their
   // shared >=10-char head + `Movie` (`[Erai-raws] Bishoujo Senshi Sailor Moon Eternal - Movie [1080p]`).
   const twoPartMoviePack = !titleOk && !seadex && packLine && twoPartMoviePairPack(release, target)
@@ -2771,7 +2806,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || movedColonSeasonPack) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
@@ -4201,13 +4236,24 @@ function franchiseSeasonSpanPack (line, target) {
   if (!(want > 1)) return false
   const span = releaseSeasonSpan(line)
   if (!span || want < span.lo || want > span.hi) return false
+  // R449-2: If the pack explicitly enumerates a comma-separated list of seasons (`saison 1, 2, 3, 5`),
+  // strictly require `want` to be one of the listed seasons (reject omitted season 4!).
+  const commaListMatch = /\b(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)\s*(\d{1,2})((?:\s*,\s*\d{1,2})+)\b/i.exec(String(line || ''))
+  if (commaListMatch) {
+    const listed = [+commaListMatch[1], ...[...commaListMatch[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
+    if (listed.length >= 2 && !listed.includes(want)) return false
+  }
   const prequels = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target))
   if (!prequels.length) return false
   const wordsOf = (s) => (String(s || '').normalize('NFKD').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' ')
   const ownWords = ownTitleList(target).map(wordsOf).filter(Boolean)
   const preqWords = prequels.flatMap((r) => titlesOf(r)).map(wordsOf).filter(Boolean)
+  const stripSeasonListTail = (s) => String(s || '').replace(/\b(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)\s*\d{1,2}(?:\s*(?:,|&|and|et|\+|\/|-|–)\s*\d{1,2})+\b.*$/i, '').trim()
+  const rawHeadNoGroup = String(line || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[\(\[]/)[0]
+  const prefixNoList = stripSeasonListTail(rawHeadNoGroup)
   const rawCands = [
     stripSeasonWords(releaseTitlePrefix(String(line || ''))).body,
+    ...prefixNoList.split(/\s*\/\s*/).map((seg) => stripSeasonWords(seg).body),
     ...[...String(line || '').matchAll(/\(([^()]+)\)/g)].map((m) => stripSeasonWords(m[1]).body)
   ]
   for (const raw of rawCands) {

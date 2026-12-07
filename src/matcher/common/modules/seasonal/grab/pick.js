@@ -818,6 +818,37 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
+    // when the only listing conflicts are `wrong_sibling:<preqId>` for PREQUEL(s) naming `<Head>: <Subtitle>` (without `<N>`)
+    // and the non-video pack title prefix folds identically to `<Head> <Subtitle> <N>`, defer to manifest/file verification.
+    if ((listing.conflicts || []).length >= 1 && listing.conflicts.every((c) => /^wrong_sibling:\d+$/.test(c)) && !isDeliveryVideoPath(String(item?.title || ''))) {
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const conflictRids = listing.conflicts.map((c) => Number(c.slice('wrong_sibling:'.length)))
+      const conflictPreqs = conflictRids.map((rid) => rels.find((r) => Number(r?.id) === rid && r?.relationType === 'PREQUEL')).filter(Boolean)
+      if (conflictPreqs.length === conflictRids.length) {
+        const rawPref = String(item?.title || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[\(\[]/)[0].replace(/\s+v\d{1,2}\s*$/i, '').trim()
+        const prefFold = foldAlnum(rawPref)
+        const ownLits = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+        const relAllFolds = new Set(rels.flatMap((r) => r?.titles || []).map(foldAlnum).filter(Boolean))
+        let movedMatch = false
+        for (const lt of ownLits) {
+          const m = /^(.+?)\s+([2-9])\s*[:：]\s*(.+)$/.exec(String(lt || '').trim())
+          if (!m) continue
+          const headFk = foldAlnum(m[1])
+          const subWords = (String(m[3] || '').toLowerCase().match(/[a-z]{2,}/g) || [])
+          const subFk = foldAlnum(m[3])
+          if (headFk.length < 5 || subWords.length < 2 || subFk.length < 8) continue
+          const baseFk = foldAlnum(`${m[1]} ${m[3]}`)
+          const movedFk = `${baseFk}${m[2]}`
+          if (prefFold !== movedFk || relAllFolds.has(movedFk)) continue
+          if (conflictPreqs.every((p) => (p?.titles || []).some((pt) => foldAlnum(pt) === baseFk))) {
+            movedMatch = true
+            break
+          }
+        }
+        if (movedMatch) return null
+      }
+    }
     // R224-3: Multi-ep OVA (`episodes >= 2`) whose only listing conflict is `wrong_sibling:<preqId>` for a PREQUEL
     // TV/TV_SHORT (`preqEps >= 6`) when the listing explicitly advertises `+ OVA 1-<episodes>` (`TV 1-12 + OVA 1-3`):
     // leave to manifest/file verification.
