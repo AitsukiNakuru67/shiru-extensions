@@ -2777,6 +2777,27 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentPlusOmake420 = true
     }
   }
+  // R476-1: Multi-ep `<Stem> Omake` SPECIAL (`episodes >= 4`) with a `PARENT` whose title opens with `<Stem>`,
+  // bundled inside a non-video `<Stem> - (The) Complete Series (BD/DVD)` pack (`[DmonHiro] Blue Seed - The Complete Series (BD remux 480i)`):
+  // leave proof to dedicated `Omake` subfolder bijection in manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      formatOf(target) === 'SPECIAL' && Number(target?.episodes) >= 4 &&
+      !isVideoFilePath(release) &&
+      /\b(?:complete(?:\s+series)?|collection|bd-?box)\b/i.test(String(release || '')) &&
+      /\b(?:bd|bdrip|blu-?ray|dvd|dvdrip|remux)\b/i.test(String(release || '')) &&
+      !/\b(?:season\s*[2-9]|s0*[2-9])\b/i.test(String(release || ''))) {
+    const relFold476 = foldAlnum(String(release || ''))
+    const omakeStems476 = ownTitleList(target)
+      .map((t) => /^(.+?)\s+omake$/i.exec(String(t || '').trim()))
+      .filter(Boolean)
+      .map((m) => foldAlnum(m[1]))
+      .filter((fk) => fk.length >= 6)
+    const parents476 = relatedOf(target).filter((r) => r?.relationType === 'PARENT')
+    if (omakeStems476.some((sf) => relFold476.includes(sf) &&
+        parents476.some((p) => titlesOf(p).some((pt) => foldAlnum(pt).startsWith(sf))))) {
+      titleOk = true
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

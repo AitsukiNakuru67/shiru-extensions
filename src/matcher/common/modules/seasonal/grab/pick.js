@@ -883,6 +883,17 @@ export function listingContradiction (item, target) {
           if (bundleOk) break
         }
         if (bundleOk) return null
+        // R476-2: Combined `<OwnTitle> & <FullSequelTitle>` bundle (`Don Chuck Monogatari & Shin Don Chuck Monogatari`):
+        // when the non-video pack explicitly joins an own title (`>=8` alnum) and a distinct direct-sequel title (`>=8` alnum)
+        // across `&`/`+`/`＋`, defer `wrong_sibling:<seqId>` to manifest verification (`firstSeasonAmpersandSequelPairedTitleContinuousKanjiEpExactRun`).
+        const pairSegs476 = String(item?.title || '').split(/[&+＋]/).map((s) => foldAlnum(s)).filter(Boolean)
+        if (pairSegs476.length >= 2) {
+          const ownFolds476 = ownLits.map(foldAlnum).filter((k) => k.length >= 8)
+          const seqFolds476 = (seq?.titles || []).map(foldAlnum).filter((k) => k.length >= 8 && !ownFolds476.includes(k))
+          const hasOwnOnly476 = pairSegs476.some((sf) => ownFolds476.some((ok) => sf.includes(ok)) && !seqFolds476.some((sk) => sf.includes(sk)))
+          const hasSeq476 = pairSegs476.some((sf) => seqFolds476.some((sk) => sf.includes(sk)))
+          if (hasOwnOnly476 && hasSeq476) return null
+        }
       }
     }
     // R454-1: Combined `<SharedHead> <SiblingA> + <SiblingB>` bundle (`[QTS] Future GPX Cyber Formula SAGA + SIN ...`):
