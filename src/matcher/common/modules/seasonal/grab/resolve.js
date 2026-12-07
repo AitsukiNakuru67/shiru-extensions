@@ -1239,6 +1239,44 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R445-3: Multi-work parent franchise pack (`S1+S2+OVAs+Movies ... | Petit | ...`) for a TV_SHORT/ONA/SPECIAL/OVA
+  // (`count >= 4`) with a serial PARENT whose title shares >=3 words with the PARENT title and introduces a unique
+  // >=5-letter distinguishing word `W` (absent from PARENT and all other related titles), when the pack carries both
+  // the PARENT title (>=12 alnum) and a standalone delimited token matching `W`: admit to manifest file-proof.
+  if (!titleOk && !titleVetoed && !seadex && single == null && !isVideoFilePath(release) &&
+      inspectionEra().extraFileProof && ['TV_SHORT', 'ONA', 'SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 4) {
+    const rels = relatedOf(target)
+    const pParents = rels.filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'ONA', 'OVA'].includes(formatOf(r)))
+    if (pParents.length === 1) {
+      const cleanPack = String(release || '').replace(/^(?:\s*\[[^\]]*\])+/, '').trim()
+      const hasMultiPack = /(?:S0*1\s*\+\s*S0*2|\+\s*(?:OVAs?|Specials?|Movies?)|\b(?:Complete|Collection|Anthology)\b)/i.test(cleanPack)
+      if (hasMultiPack) {
+        const packFold = foldAlnum(cleanPack)
+        const parentTitles = titlesOf(pParents[0])
+        if (parentTitles.some((pt) => { const pf = foldAlnum(pt); return pf.length >= 12 && packFold.includes(pf) })) {
+          const relWords = new Set(rels.flatMap((r) => titlesOf(r)).flatMap((t) => String(t || '').toLowerCase().match(/[a-z]{3,}/g) || []))
+          const parentWordSets = parentTitles.map((pt) => new Set(String(pt || '').toLowerCase().match(/[a-z]{3,}/g) || []))
+          const ownTitles = [target?.title, ...(target?.titles || []), ...(target?.rawSearchTitles || [])].filter(Boolean)
+          const uniqueWords = new Set()
+          for (const ot of ownTitles) {
+            const ow = String(ot || '').toLowerCase().match(/[a-z]{3,}/g) || []
+            if (!parentWordSets.some((pws) => ow.filter((w) => pws.has(w)).length >= 3)) continue
+            for (const w of ow) {
+              if (w.length >= 5 && !relWords.has(w) && !/^(?:season|series|special|anime|short|episode|movie|video|edition|version|part|cour)$/.test(w)) {
+                uniqueWords.add(w)
+              }
+            }
+          }
+          if (uniqueWords.size) {
+            const delimitedTokens = new Set(cleanPack.split(/[|/+]/).map((s) => foldAlnum(s.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').trim())).filter(Boolean))
+            if ([...uniqueWords].some((w) => delimitedTokens.has(w))) {
+              titleOk = extrasMatched = true
+            }
+          }
+        }
+      }
+    }
+  }
   // R105-1: A 1-ep movie prologue/special extra whose alias segment prefixes a movie marker (`Gekijouban ` / `Eiga `) onto an
   // exact >=14-char literal title extending a related MOVIE title by a distinctive >=8-char own subtitle.
   if (!titleOk && !seadex && single == null && namesMoviePrefixedExtra(release, target)) {

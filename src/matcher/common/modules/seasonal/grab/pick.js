@@ -927,6 +927,45 @@ export function listingContradiction (item, target) {
         return null
       }
     }
+    // R445-3: Multi-work parent franchise pack (`S1+S2+OVAs+Movies ... | Petit | ...`) for a TV_SHORT/ONA/SPECIAL/OVA
+    // (`episodes >= 4`) with a sole serial PARENT whose title shares >=3 words with PARENT and introduces a unique
+    // >=5-letter distinguishing word `W`, when the pack carries both PARENT title and delimited token `W` and the only
+    // listing conflict is `wrong_sibling:<parentId>`: leave to manifest proof.
+    if (['TV_SHORT', 'ONA', 'SPECIAL', 'OVA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 4 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const rels445 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const pParents445 = rels445.filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'ONA', 'OVA'].includes(String(r?.format || '').toUpperCase()))
+      if (pParents445.length === 1) {
+        const parId445 = Number(pParents445[0]?.id)
+        if (parId445 > 0 && (listing.conflicts || []).length > 0 &&
+            listing.conflicts.every((c) => c === `wrong_sibling:${parId445}`)) {
+          const clean445 = String(item?.title || '').replace(/^(?:\s*\[[^\]]*\])+/, '').trim()
+          const fold445 = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+          const hasMulti445 = /(?:S0*1\s*\+\s*S0*2|\+\s*(?:OVAs?|Specials?|Movies?)|\b(?:Complete|Collection|Anthology)\b)/i.test(clean445)
+          if (hasMulti445) {
+            const pTitles445 = Array.isArray(pParents445[0]?.titles) ? pParents445[0].titles : []
+            const packFold445 = fold445(clean445)
+            if (pTitles445.some((pt) => { const pf = fold445(pt); return pf.length >= 12 && packFold445.includes(pf) })) {
+              const relWords445 = new Set(rels445.flatMap((r) => Array.isArray(r?.titles) ? r.titles : []).flatMap((t) => String(t || '').toLowerCase().match(/[a-z]{3,}/g) || []))
+              const pWordSets445 = pTitles445.map((pt) => new Set(String(pt || '').toLowerCase().match(/[a-z]{3,}/g) || []))
+              const own445 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+              const uWords445 = new Set()
+              for (const ot of own445) {
+                const ow = String(ot || '').toLowerCase().match(/[a-z]{3,}/g) || []
+                if (!pWordSets445.some((pws) => ow.filter((w) => pws.has(w)).length >= 3)) continue
+                for (const w of ow) {
+                  if (w.length >= 5 && !relWords445.has(w) && !/^(?:season|series|special|anime|short|episode|movie|video|edition|version|part|cour)$/.test(w)) uWords445.add(w)
+                }
+              }
+              if (uWords445.size) {
+                const dToks445 = new Set(clean445.split(/[|/+]/).map((s) => fold445(s.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').trim())).filter(Boolean))
+                if ([...uWords445].some((w) => dToks445.has(w))) return null
+              }
+            }
+          }
+        }
+      }
+    }
     // R421-3: Non-video `TV_SHORT` pack carrying exact `target.year` + `shorts` (`[Seigyoku] Kyouryuu Shoujo Gauko (2017 shorts)`)
     // whose only listing conflict is `work_kind_for_series`: leave to manifest exact-count proof.
     if (String(target?.format || '').toUpperCase() === 'TV_SHORT' && Number(target?.episodes) >= 2 && Number(target?.year) > 0 &&
