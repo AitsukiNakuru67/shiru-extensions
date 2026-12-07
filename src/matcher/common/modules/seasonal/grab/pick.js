@@ -3349,7 +3349,18 @@ export function numberingContradictedRows (candidates, target) {
     return Number.isFinite(n) && n > 0 ? n : null
   }
   // `releaseEpisode` is null for a pack, and `Number(null)` is a finite 0.
+  // R453-1: Some batch syntaxes (`01 ~ 13`) are parsed by anitomy with `episode_number = "01"` and
+  // `episode_title = "~ 13"`, giving a finite `releaseEpisode = 1` even though `releaseEpisodeSpan`
+  // recognizes the full batch span `{ lo: 1, hi: 13 }`. Treat any candidate whose declared episode
+  // span strictly spans multiple episodes and covers `ep` as a batch covering `ep`, never as a
+  // contradicted single-episode row.
   const singleOf = (c) => (c?.releaseEpisode == null ? NaN : Number(c.releaseEpisode))
+  const spanOf = (c) => {
+    const title = String(c?.title || c?.item?.title || '')
+    if (!title) return null
+    const span = releaseEpisodeSpan(title)
+    return span && span.hi > span.lo ? span : null
+  }
   /** @type {Map<string, Set<number>>} */
   const ownNumbers = new Map()
   for (const c of candidates) {
@@ -3357,8 +3368,9 @@ export function numberingContradictedRows (candidates, target) {
     const ep = resolvedOf(c)
     if (!key || ep == null) continue
     const single = singleOf(c)
-    const span = Number.isFinite(single) ? null : releaseEpisodeSpan(String(c?.title || ''))
-    const numbersItself = Number.isFinite(single) ? single === ep : !!span && span.lo <= ep && ep <= span.hi
+    const span = spanOf(c)
+    const coversSpan = !!span && span.lo <= ep && ep <= span.hi
+    const numbersItself = coversSpan || (Number.isFinite(single) && single === ep)
     if (!numbersItself) continue
     if (!ownNumbers.has(key)) ownNumbers.set(key, new Set())
     ownNumbers.get(key)?.add(ep)
@@ -3368,6 +3380,8 @@ export function numberingContradictedRows (candidates, target) {
     const single = singleOf(c)
     const ep = resolvedOf(c)
     if (!Number.isFinite(single) || ep == null || single === ep || seasonContinuation(single)) continue
+    const span = spanOf(c)
+    if (span && span.lo <= ep && ep <= span.hi) continue
     const key = lineOf(c)
     if (key && ownNumbers.get(key)?.has(ep)) out.add(c)
   }

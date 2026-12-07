@@ -276,9 +276,17 @@ const SUB_SERIES_MARK = new RegExp([
 ].join('|'), 'i')
 /** A title's sub-series name, folded: `JoJo no Kimyou na Bouken: Steel Ball Run - 2nd & 3rd STAGE` -> `jojo no kimyou na bouken steel ball run`. */
 export function subSeriesStem (title) {
-  const text = String(title || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
-  const mark = SUB_SERIES_MARK.exec(text)
-  return (mark ? text.slice(0, mark.index) : text).trim()
+  // R453-3: Strip stacked markers (`Oshiri Tantei 7 Part 2` -> `oshiri tantei 7` -> `oshiri tantei`)
+  // so `subSeriesPriorEpisodes` walks cleanly across split-cour intermediate seasons.
+  let text = String(title || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+  for (let pass = 0; pass < 3; pass++) {
+    const mark = SUB_SERIES_MARK.exec(text)
+    if (!mark) break
+    const next = text.slice(0, mark.index).trim()
+    if (!next || next === text) break
+    text = next
+  }
+  return text
 }
 
 /**
