@@ -49815,7 +49815,7 @@ export function sequelContinuousMultiSeasonDeclaredLongSpanS01AbsRunFile (paths,
   const candFold = foldLatin(candStr)
   const matchedBase = bases.find((b) => candFold.includes(b))
   if (!matchedBase) return -1
-  const spM = /(?:^|[\s._\-\[\(])0*1\s*[-–—~]\s*0*(\d{2,4})(?:$|[\s._\-\]\)])/i.exec(candStr)
+  const spM = /(?:^|[\s._\-\[\(])(?:S0*1E)?0*1\s*[-–—~]\s*(?:S0*1E|E)?0*(\d{2,4})(?:$|[\s._\-\+\]\)])/i.exec(candStr)
   if (!spM) return -1
   const hi = Number(spM[1])
   const minHi = useSubSeries ? (priorEps + count) : (preqEps + count + seqEps)
@@ -51146,7 +51146,7 @@ export function directPrequelExactSumSpanTightDashNumberedRunFile (paths, target
   if (!preqFolds.length) return -1
   const candStr = String(candidateTitle)
   if (!preqFolds.some((pf) => foldAlnum(candStr).includes(pf))) return -1
-  const spM = /(?:^|[\s._\-\[\(])0*1\s*[-–—~]\s*0*(\d{2,4})(?:$|[\s._\-\]\)])/i.exec(candStr)
+  const spM = /(?:^|[\s._\-\[\(])(?:S0*1E)?0*1\s*[-–—~]\s*(?:S0*1E|E)?0*(\d{2,4})(?:$|[\s._\-\+\]\)])/i.exec(candStr)
   if (!spM || Number(spM[1]) !== total) return -1
   const byDir = new Map()
   for (let i = 0; i < paths.length; i++) {

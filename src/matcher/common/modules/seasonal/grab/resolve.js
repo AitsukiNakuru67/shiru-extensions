@@ -3029,6 +3029,19 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
             return fk.length >= 14 && relFk.includes(fk) && !serialRels.some((rf) => rf.includes(fk)) && !serialOwners.has(fk)
           })
         })()) &&
+      // R462-1: Non-video continuous S01 absolute long-span pack (`S01E001-S01E182`) whose upper bound covers
+      // prequel + own episodes (`hi >= priorEps + count`): leave season/episode mapping to manifest file proof.
+      !(inspectionEra().extraFileProof && !isVideoFilePath(release) && releaseSeason === 1 &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 6 &&
+        (() => {
+          const s01m = /(?:^|[^A-Za-z0-9])S0*1E0*1\s*[-–—~]\s*(?:S0*1)?E0*(\d{2,4})(?=$|[^0-9])/i.exec(String(release || ''))
+          if (!s01m) return false
+          const hi = Number(s01m[1])
+          const preq = relatedOf(target).find((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && formatOf(r) === formatOf(target) && Number(r?.episodes) >= 4)
+          if (!preq) return false
+          const prior = Number(target?.subSeriesEpisodes) >= Number(preq.episodes) ? Number(target.subSeriesEpisodes) : Number(preq.episodes)
+          return hi >= prior + Number(target.episodes) && hi <= 2000
+        })()) &&
       !sharedColonHeadSequelSeason414) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
@@ -3963,7 +3976,11 @@ function namesParentExtraPack (line, target) {
           return rk.length >= (isDeclaredDecimalSpecial ? 8 : 10) && ownTitleList(target).some((ot) => foldAlnum(ot).slice(0, Math.min(10, rk.length)) === rk.slice(0, Math.min(10, rk.length)))
         }))
     : []
-  const parent = serialParents.length === 1 ? serialParents[0] : (movieParents.length === 1 ? movieParents[0] : (altParents.length === 1 ? altParents[0] : null))
+  const directTvParents = serialParents.filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT'].includes(formatOf(r)))
+  const parent = serialParents.length === 1 ? serialParents[0]
+    : (inspectionEra().extraFileProof && directTvParents.length === 1 && serialParents.every((r) => r === directTvParents[0] || (r?.relationType === 'PREQUEL' && formatOf(r) === formatOf(target)))
+        ? directTvParents[0]
+        : (movieParents.length === 1 ? movieParents[0] : (altParents.length === 1 ? altParents[0] : null)))
   if (!parent) return false
   const isMovieParent = formatOf(parent) === 'MOVIE'
   const releaseYears = (spaced.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) || []).map(Number)
