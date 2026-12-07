@@ -895,6 +895,27 @@ export function listingContradiction (item, target) {
           if (hasOwnOnly476 && hasSeq476) return null
         }
       }
+      // R477-2: Prequel-titled `Complete`/`Full`/`Batch` multi-season franchise pack (`[WinxBloom1980] Pocket Monsters
+      // Best Wishes (Black & White) Complete [RAW-1080p]`) without a restrictive `Season 1`/`S01` tag, for a direct
+      // same-format `Season 2+` sequel whose own title extends the prequel's `>=8`-alnum base title: defer
+      // `wrong_sibling:<preqId>` to manifest verification (`prequelCompletePackDualAbsAndSeasonEpExactRun`).
+      const preq477 = rels.find((r) => Number(r?.id) === rid && r?.relationType === 'PREQUEL' &&
+        String(r?.format || '') === String(target?.format || '') &&
+        ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(r?.episodes) >= 6 && Number(target?.episodes) >= 4)
+      if (preq477) {
+        const candStr477 = String(item?.title || '').normalize('NFKC')
+        const ownLits477 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || []), ...(target?.nativeTitles || [])].filter(Boolean)
+        const hasSeason2Plus477 = Number(target?.seasonHint) >= 2 || ownLits477.some((t) => /\b(?:Season|S)\s*0*([2-9]|1[0-2])\b|\b([2-9])(?:nd|rd|th)\s+Season\b|第\s*([2-9]|1[0-2])\s*(?:[季期]|シリーズ)/i.test(String(t || '').normalize('NFKC')))
+        if (hasSeason2Plus477 && /\b(?:complete|full|batch|all)\b/i.test(candStr477) && !/\b(?:season\s*0*1|s0*1|1st\s+season|part\s*0*1)\b/i.test(candStr477)) {
+          const candFold477 = foldAlnum(candStr477)
+          const ownFolds477 = ownLits477.map(foldAlnum).filter((k) => k.length >= 8)
+          const preqFolds477 = (preq477?.titles || []).map(foldAlnum).filter((k) => k.length >= 8)
+          if (preqFolds477.some((pk) => candFold477.includes(pk) && ownFolds477.some((ok) => ok.startsWith(pk) && ok.length > pk.length))) {
+            return null
+          }
+        }
+      }
     }
     // R454-1: Combined `<SharedHead> <SiblingA> + <SiblingB>` bundle (`[QTS] Future GPX Cyber Formula SAGA + SIN ...`):
     // when the only listing conflict is `wrong_sibling:<relId>` for a direct same-format PREQUEL/SEQUEL whose title
