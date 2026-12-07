@@ -6862,7 +6862,9 @@ const CJK_AFTER_TITLE_RE = /^(?:第[\d一二三四五六七八九十百千]|全\
 export function releaseCarriesNativeTitle (releaseTitle, nativeTitles) {
   if (!releaseTitle || !nativeTitles?.length) return false
   // Latin words inside a native title are matched in any case (`制服処女 THE ANIMATION` for `制服処女 the Animation`).
-  const raw = String(releaseTitle || '').toLowerCase()
+  // R457-1: Fold fullwidth `！`/`？` to ASCII `!`/`?` (1-to-1, preserving index alignment and bang-count
+  // distinctions like `けいおん!` vs `けいおん!!`) so fullwidth Japanese archive titles match AniList's ASCII punctuation.
+  const raw = String(releaseTitle || '').toLowerCase().replace(/！/g, '!').replace(/？/g, '?')
   let hay = ''
   const origIdx = []
   for (let i = 0; i < raw.length; i++) {
@@ -6872,7 +6874,7 @@ export function releaseCarriesNativeTitle (releaseTitle, nativeTitles) {
     origIdx.push(i)
   }
   if (!hay) return false
-  const strip = (s) => String(s || '').toLowerCase().replace(/[\s　_.,~・:：\-–—/|[\]()【】「」『』]/g, '')
+  const strip = (s) => String(s || '').toLowerCase().replace(/！/g, '!').replace(/？/g, '?').replace(/[\s　_.,~・:：\-–—/|[\]()【】「」『』]/g, '')
   return nativeTitles.some((t) => {
     const needle = strip(t)
     if (!needle || !CJK_RE.test(needle)) return false
@@ -6895,7 +6897,8 @@ export function releaseCarriesNativeTitle (releaseTitle, nativeTitles) {
       const leftOk = !startsCjk || !prev || !CJK_RE.test(prev)
       const rightOk = !endsCjk || !next || !CJK_RE.test(next) || CJK_AFTER_TITLE_RE.test(raw.slice(end + 1)) ||
         (needle.endsWith('番外') && /^[篇編编](?:(?![぀-ヿ㐀-鿿豈-﫿가-힯])|(?=第[\d一二三四五六七八九十]|全\d))/.test(raw.slice(end + 1)))
-      if (leftOk && rightOk) return true
+      const bangOk = (!needle.endsWith('!') || next !== '!') && (!needle.endsWith('?') || next !== '?')
+      if (leftOk && rightOk && bangOk) return true
       from = idx + 1
     }
     // R354-2: Chinese donghua native titles with inserted season tag (`[枪神记 第3季：血族秘史]` vs `枪神记 血族秘史篇`):
