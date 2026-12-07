@@ -890,6 +890,35 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R472-1: Non-video bilingual `/` Season-1 pack (`Hello Jadoo 1 / 안녕 자두야 1 (KOR)`) where BOTH slash-separated
+  // titles end in bare `1` and match a Season-1 serial target (`episodes >= 12`, has serial `SEQUEL`, no serial `PREQUEL`):
+  // anitomy lifts the trailing `1` as `episodeNumber: '1'`; treat it as Season 1 pack for manifest verification.
+  if (inspectionEra().extraFileProof && !isVideoFilePath(line) && Number(target?.episodes) >= 12 &&
+      parsed?.episodeNumber != null && !Array.isArray(parsed.episodeNumber) &&
+      Number(parsed.episodeNumber) === 1 && String(line || '').includes('/')) {
+    const rels472 = relatedOf(target)
+    const hasSeq472 = rels472.some((r) => String(r?.relationType || '').toUpperCase() === 'SEQUEL' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)))
+    const hasPreq472 = rels472.some((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)))
+    if (hasSeq472 && !hasPreq472) {
+      const parts472 = String(line || '').split(/\s*\/\s*/)
+      if (parts472.length === 2) {
+        const cleanSeg = (s) => String(s || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/(?:\s*(?:\([^)]*\)|\[[^\]]*\]))+\s*$/, '').trim()
+        const mL = /^(.+?)\s+1$/.exec(cleanSeg(parts472[0]))
+        const mR = /^(.+?)\s+1$/.exec(cleanSeg(parts472[1]))
+        if (mL && mR) {
+          const foldLat = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, '')
+          const foldNat = (s) => String(s || '').normalize('NFKC').replace(/[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}0-9]+/gu, '')
+          const lFold = foldLat(mL[1])
+          const rFold = foldNat(mR[1])
+          const ownLat = [...(target?.titles || []), ...(target?.rawSearchTitles || [])].map(foldLat).filter((k) => k.length >= 6)
+          const ownNat = (target?.nativeTitles || []).map(foldNat).filter((k) => k.length >= 4)
+          if (lFold.length >= 6 && rFold.length >= 4 && ownLat.includes(lFold) && ownNat.includes(rFold)) {
+            parsed = { ...parsed, episodeNumber: undefined, animeTitle: mL[1].trim(), animeSeason: '1' }
+          }
+        }
+      }
+    }
+  }
   const seadex = !!(opts.seadex || opts.host === 'seadex')
   // SeaDex's lookup for this very entry: its rows keep the AniList id they were asked for.
   const seadexPinned = seadex && Number(opts.sourceAnilistId) > 0 && Number(opts.sourceAnilistId) === Number(target?.anilistId)
