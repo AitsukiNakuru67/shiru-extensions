@@ -297,8 +297,17 @@ export function subSeriesStem (title) {
  * @param {any} media @returns {string[] | null} the romaji and the English name's stems
  */
 export function runNames (media) {
-  const names = [media?.title?.romaji, media?.title?.english].map((name) => subSeriesStem(name)).filter((name) => name.length >= 3)
-  return names.length ? [...new Set(names)] : null
+  const out = []
+  for (const raw of [media?.title?.romaji, media?.title?.english]) {
+    const stem = subSeriesStem(raw)
+    if (stem.length >= 3) out.push(stem)
+    const dm = /^(.+?)\s+[-–—]\s+.+$/.exec(String(raw || '').trim())
+    if (dm) {
+      const head = subSeriesStem(dm[1])
+      if (head.length >= 12 && head !== stem) out.push(head)
+    }
+  }
+  return out.length ? [...new Set(out)] : null
 }
 
 /**
@@ -313,7 +322,8 @@ export function runNames (media) {
 export function subSeriesPriorEpisodes (media, opts = {}) {
   const resolveMedia = typeof opts.resolveMedia === 'function' ? opts.resolveMedia : null
   const format = String(media?.format || '')
-  const own = subSeriesStem(media?.title?.romaji || media?.title?.english)
+  const ownRaw = String(media?.title?.romaji || media?.title?.english || '').trim()
+  const own = subSeriesStem(ownRaw)
   if (!format || !own || !Array.isArray(media?.relations?.edges)) return null
   let sum = 0
   let current = media
@@ -330,7 +340,39 @@ export function subSeriesPriorEpisodes (media, opts = {}) {
     current = resolveMedia ? resolveMedia(Number(node.id)) : null
     if (!Array.isArray(current?.relations?.edges)) break
   }
-  return sum > 0 ? sum : null
+  if (sum > 0) return sum
+  // R470-1: Subtitled multi-cour sub-series sharing a `>=12`-char pre-dash sub-series head
+  // (`BLEACH: Sennen Kessen-hen - Kashin-tan` -> `- Soukoku-tan` -> `- Ketsubetsu-tan` -> `BLEACH: Sennen Kessen-hen`),
+  // anchored by reaching a root prequel whose full `subSeriesStem` equals that dash head (stopping before `#269 BLEACH`).
+  const dashM = /^(.+?)\s+[-–—]\s+.+$/.exec(ownRaw)
+  const ownDash = dashM ? subSeriesStem(dashM[1]) : ''
+  if (ownDash.length >= 12 && ownDash !== own) {
+    const dashOf = (t) => {
+      const s = String(t || '').trim()
+      const m = /^(.+?)\s+[-–—]\s+.+$/.exec(s)
+      return m ? subSeriesStem(m[1]) : subSeriesStem(s)
+    }
+    let dSum = 0
+    let dCur = media
+    let reachedRoot = false
+    const dSeen = new Set([Number(media?.id)])
+    for (let depth = 0; depth < 40; depth++) {
+      const edges = prequelWalkEdges(dCur, format)
+      if (edges.length !== 1) break
+      const node = edges[0].node
+      const nodeRaw = String(node?.title?.romaji || node?.title?.english || '').trim()
+      const count = Number(node?.episodes)
+      if (dSeen.has(Number(node?.id)) || dashOf(nodeRaw) !== ownDash) break
+      if (!(count > 0)) return null
+      dSeen.add(Number(node.id))
+      dSum += count
+      if (subSeriesStem(nodeRaw) === ownDash) reachedRoot = true
+      dCur = resolveMedia ? resolveMedia(Number(node.id)) : null
+      if (!Array.isArray(dCur?.relations?.edges)) break
+    }
+    if (dSum > 0 && reachedRoot) return dSum
+  }
+  return null
 }
 
 /**
