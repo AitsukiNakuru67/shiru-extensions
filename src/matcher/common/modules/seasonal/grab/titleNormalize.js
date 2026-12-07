@@ -2492,7 +2492,7 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
     const hi = Number(ampM[2])
     if (!(lo >= 1 && hi === lo + 1 && hi <= 999)) continue
     const before = t.slice(0, ampM.index + ampM[0].indexOf(ampM[1]))
-    if (/(?:season|seasons|part|parts|cour|cours|vol\.?|volume|volumes|disc|discs|bd|dvd|ova|ovas|movie|movies|film|films|special|specials|series|s)\s*$/i.test(before)) continue
+    if (/(?:season|seasons|saison|saisons|stagione|stagioni|temporada|temporadas|staffel|staffeln|part|parts|cour|cours|vol\.?|volume|volumes|disc|discs|bd|dvd|ova|ovas|movie|movies|film|films|special|specials|series|s)(?:\s+\d{1,2}\s*,)*\s*$/i.test(before)) continue
     if (/\d\.$/.test(before) || /(?:19|20)\d{2}\s*[-–—]?\s*$/.test(before)) continue
     if (ownTitles.some((n) => new RegExp(`\\b0*${lo}\\s*&\\s*0*${hi}\\b`, 'i').test(String(n || '')))) continue
     return { lo, hi }
@@ -6151,7 +6151,7 @@ export function releaseSeasonSpan (title) {
   // "season 1 & 2" / "Season 1 and 2" / "Saison 1&2" / "Season 1+2+3" / "Season 1, 2 & 3" — read the whole chain when not trailed by `{Part N}`.
   const sw = '(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)'
   const andChain = t.match(
-    new RegExp(`\\b${sw}\\s*(\\d{1,2})((?:\\s*(?:&|and|et|\\+|\\/)\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})+|\\s*(?:,\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})+\\s*(?:&|and|et|\\+)\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})\\b(?!\\s*(?:[+&/,]|and\\b|\\{))`, 'i')
+    new RegExp(`\\b${sw}\\s*(\\d{1,2})((?:\\s*(?:&|and|et|\\+|\\/)\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})+|\\s*(?:,\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})+\\s*(?:&|and|et|\\+)\\s*(?:(?:S|${sw})\\s*)?\\d{1,2})\\b(?!\\s*(?:(?:[+&/,]|and\\b)\\s*(?:(?:S|${sw})\\s*)?\\d|\\{))`, 'i')
   )
   if (andChain) {
     const nums = [+andChain[1], ...[...andChain[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
