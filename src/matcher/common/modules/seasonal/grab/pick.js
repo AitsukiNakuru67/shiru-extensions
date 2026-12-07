@@ -1013,7 +1013,8 @@ export function listingContradiction (item, target) {
       const isFirst = !rels.some((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === fmt) &&
         rels.some((r) => r?.relationType === 'SEQUEL' && String(r?.format || '').toUpperCase() === fmt)
       if (isFirst && /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(rawT) &&
-          (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT) || /\b(?:complete|batch)\b/i.test(rawT))) {
+          (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT) || /\b(?:complete|batch)\b/i.test(rawT) ||
+            (Array.isArray(target?.nativeTitles) && target.nativeTitles.some((nt) => { const k = String(nt || '').replace(/[\s\p{P}\p{S}]+/gu, ''); return k.length >= 3 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(k) && rawT.replace(/[\s\p{P}\p{S}]+/gu, '').includes(k) })))) {
         return null
       }
       // R432-4: Non-video sequel bare ampersand multi-season pack (`Growing Up (天天成长记) 1&2 (CHN)`) carrying a CJK

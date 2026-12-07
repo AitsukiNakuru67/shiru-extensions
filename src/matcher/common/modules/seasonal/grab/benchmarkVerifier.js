@@ -46082,7 +46082,8 @@ export function multiSeasonFirstSeasonUnsuffixedTitleSubfolderExactRunFile (path
   if (!rels.some((r) => r?.relationType === 'SEQUEL' && formatOf(r) === fmt)) return -1
   const hasMultiSeasonCue = Boolean(releaseSeasonSpan(candidateTitle)) ||
     (/(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(candidateTitle) &&
-      (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(candidateTitle) || /\b(?:complete|batch)\b/i.test(candidateTitle)))
+      (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(candidateTitle) || /\b(?:complete|batch)\b/i.test(candidateTitle) ||
+        (target?.nativeTitles || []).some((nt) => { const k = String(nt || '').replace(/[\s\p{P}\p{S}]+/gu, ''); return k.length >= 3 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(k) && String(candidateTitle).replace(/[\s\p{P}\p{S}]+/gu, '').includes(k) })))
   if (!hasMultiSeasonCue) return -1
   const ownLatin = new Set(literalTitles(target).map(foldAlnum).filter((k) => k.length >= 8))
   const ownNative = new Set(
@@ -46129,8 +46130,8 @@ export function multiSeasonFirstSeasonUnsuffixedTitleSubfolderExactRunFile (path
     const ps = String(paths[i] || '')
     if (!isDeliveryVideoPath(ps)) continue
     const segs = foldersOf(ps)
-    if (segs.length !== 1) continue
-    const top = segs[0]
+    if (segs.length < 1 || segs.length > 2) continue
+    const top = segs[segs.length - 1]
     if (!byTop.has(top)) byTop.set(top, [])
     byTop.get(top).push({ i, lf: leafName(ps).replace(/\.[a-z0-9]{2,4}$/i, '') })
   }
@@ -51255,8 +51256,8 @@ export function multiSeasonChainPlusDirectSequelExactSumBracketedEpPackFile (pat
   const rels = relatedOf(target)
   const preqs = rels.filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && formatOf(r) === fmt)
   const seqs = rels.filter((r) => String(r?.relationType || '').toUpperCase() === 'SEQUEL' && formatOf(r) === fmt && Number(r?.episodes) >= 6)
-  if (!preqs.length || seqs.length !== 1) return -1
-  const seqEps = Number(seqs[0].episodes)
+  if (!preqs.length || seqs.length > 1) return -1
+  const seqEps = seqs.length === 1 ? Number(seqs[0].episodes) : 0
   const total = prior + count + seqEps
   const candStr = String(candidateTitle).normalize('NFKC')
   if (/(?:^|[^A-Za-z0-9])(?:S0*[2-9]|Season\s*0*[2-9]|[2-9](?:nd|rd|th)\s*Season|II|III|IV)(?:$|[^A-Za-z0-9])|第\s*[2-9二三四]\s*[季期]/i.test(candStr)) return -1
@@ -51266,15 +51267,15 @@ export function multiSeasonChainPlusDirectSequelExactSumBracketedEpPackFile (pat
   const stripNativeTail = (s) => cjkOnly(String(s || '').replace(/\s*(?:第[0-9一二三四五六七八九十]+[季期]|年番\d*|[0-9]+)\s*$/u, ''))
   const stripLatinTail = (s) => foldAlnum(String(s || '').replace(/(?:\s*(?:[2-9](?:nd|rd|th)\s+Season|Season\s*\d+|S0?\d+|Nian\s*Fan\s*\d*|\d+))+\s*$/i, ''))
   const preqLatins = preqs.flatMap((r) => titlesOf(r)).map(stripLatinTail).filter((k) => k.length >= 10)
-  const seqLatins = titlesOf(seqs[0]).map(stripLatinTail).filter((k) => k.length >= 10)
+  const seqLatins = seqs.length === 1 ? titlesOf(seqs[0]).map(stripLatinTail).filter((k) => k.length >= 10) : []
   const sharedLatins = [...new Set(literalTitles(target)
     .map(stripLatinTail)
-    .filter((k) => k.length >= 10 && preqLatins.some((p) => p.includes(k) || k.includes(p)) && seqLatins.some((s) => s.includes(k) || k.includes(s))))]
+    .filter((k) => k.length >= 10 && preqLatins.some((p) => p.includes(k) || k.includes(p)) && (!seqs.length || seqLatins.some((s) => s.includes(k) || k.includes(s)))))]
   const preqNatives = preqs.flatMap((r) => titlesOf(r)).map(stripNativeTail).filter((k) => k.length >= 4)
-  const seqNatives = titlesOf(seqs[0]).map(stripNativeTail).filter((k) => k.length >= 4)
+  const seqNatives = seqs.length === 1 ? titlesOf(seqs[0]).map(stripNativeTail).filter((k) => k.length >= 4) : []
   const sharedNatives = [...new Set([...(target?.nativeTitles || []), ...literalTitles(target)]
     .map(stripNativeTail)
-    .filter((k) => k.length >= 4 && preqNatives.some((p) => p.includes(k) || k.includes(p)) && (seqNatives.length ? seqNatives.some((s) => s.includes(k) || k.includes(s)) : sharedLatins.length > 0)))]
+    .filter((k) => k.length >= 4 && preqNatives.some((p) => p.includes(k) || k.includes(p)) && (!seqs.length || (seqNatives.length ? seqNatives.some((s) => s.includes(k) || k.includes(s)) : sharedLatins.length > 0))))]
   if (!sharedNatives.length && !sharedLatins.length) return -1
   const candCjk = cjkOnly(candStr)
   const candFold = foldAlnum(candStr)
