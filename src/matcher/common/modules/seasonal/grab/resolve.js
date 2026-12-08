@@ -1678,7 +1678,29 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       return !!(sp && sp.lo === 1 && sp.hi >= 2 && titleSpan && titleSpan.lo === sp.lo && titleSpan.hi === sp.hi &&
         franchiseSeasonSpanPack(release, target))
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack)) titleOk = true
+  // R483-1: Multi-episode (`>=3` ep) work whose colon-head (`>=8` alnum, e.g. `Utsunomiko` in `Utsunomiko: Tenjou-hen`)
+  // is the ONLY multi-episode entry in its franchise (every related entry has `episodes === 1` and no foreign aliasOwner
+  // has `episodes >= 2`), admitting a non-video pack whose colon-head equals it with a translated subtitle (`Utsunomiko: Heaven Chapter`).
+  const soleMultiEpColonHeadPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    packLine && Number(target?.episodes) >= 3 && !/\b(?:movies?|films?|gekijou?ban)\b/i.test(String(release || '')) && (() => {
+      const rels = relatedOf(target)
+      if (!rels.length || !rels.every((r) => Number(r?.episodes) === 1)) return false
+      if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId) && !(Number(o?.episodes) === 1))) return false
+      const ownColonHeads = new Set(
+        [target?.title, target?.english, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+          .filter(Boolean)
+          .flatMap((t) => {
+            const m = /^([^:：]{6,80}?)\s*[:：]\s*\S/.exec(String(t || '').trim())
+            const k = m ? foldAlnum(m[1]) : ''
+            return k.length >= 8 ? [k] : []
+          })
+      )
+      if (!ownColonHeads.size) return false
+      const cleanRel = String(release || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+      const rm = /^([^:：]{6,80}?)\s*[:：]\s*\S/.exec(cleanRel)
+      return !!(rm && ownColonHeads.has(foldAlnum(rm[1])))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -2919,7 +2941,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || movedColonSeasonPack) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || movedColonSeasonPack) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
@@ -3154,6 +3176,26 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
           if (!preq) return false
           const prior = Number(target?.subSeriesEpisodes) >= Number(preq.episodes) ? Number(target.subSeriesEpisodes) : Number(preq.episodes)
           return hi >= prior + Number(target.episodes) && hi <= 2000
+        })()) &&
+      // R483-2: Continuous `S01E<abs>` single-episode release (`S01E95`) whose listing explicitly declares
+      // target's season (`wantSeason >= 2`, e.g. `Chibi Godzilla no Gyakushuu 3rd Season`) with no conflicting
+      // season >= 2, where `<abs> === target.absoluteEpisode` (`chainEpisodes >= 2`).
+      !(inspectionEra().extraFileProof && releaseSeason === 1 && want >= 2 &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) &&
+        Number(target?.chainEpisodes) >= 2 && Number(target?.absoluteEpisode) > seasonEp && Number(target?.absoluteEpisode) > Number(target?.chainEpisodes) &&
+        (() => {
+          const absEp = Number(target.absoluteEpisode)
+          const candNorm = String(release || '').normalize('NFKC')
+          if (!new RegExp(`(?:^|[^A-Za-z0-9])S0?1E0*${absEp}(?![0-9])`, 'i').test(candNorm)) return false
+          const declaredSeasons = new Set()
+          for (const m of candNorm.matchAll(/\b(?:seasons?|saison|stagione|temporada|staffel)\s*0*(\d{1,2})\b/gi)) declaredSeasons.add(Number(m[1]))
+          for (const m of candNorm.matchAll(/\b0*(\d{1,2})(?:st|nd|rd|th)\s*season\b/gi)) declaredSeasons.add(Number(m[1]))
+          for (const m of candNorm.matchAll(/第\s*0*(\d{1,2})\s*[期季部]/gu)) declaredSeasons.add(Number(m[1]))
+          if (!declaredSeasons.has(want) || [...declaredSeasons].some((n) => n >= 2 && n !== want)) return false
+          const ownAll = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+          const heads = new Set(ownAll.map((t) => foldAlnum(stripSeasonWords(String(t)).body)).filter((k) => k.length >= 6))
+          const candFold = foldAlnum(candNorm)
+          return [...heads].some((h) => candFold.includes(h))
         })()) &&
       !sharedColonHeadSequelSeason414) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as

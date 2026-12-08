@@ -742,6 +742,30 @@ export function listingContradiction (item, target) {
         })) return null
       }
     }
+    // R483-2: Continuous `S01E<abs>` single-episode release (`S01E95`) whose listing explicitly declares target's
+    // season (`wantSeason >= 2`, e.g. `Chibi Godzilla no Gyakushuu 3rd Season`) with no conflicting season >= 2,
+    // where `<abs> === target.absoluteEpisode` (`chainEpisodes >= 2`): leave `wrong_season` to manifest/file verification.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_season') &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.seasonHint) >= 2 && Number(target?.nextEpisode) >= 1 &&
+        Number(target?.chainEpisodes) >= 2 && Number(target?.absoluteEpisode) > Number(target?.nextEpisode) &&
+        Number(target?.absoluteEpisode) > Number(target?.chainEpisodes)) {
+      const wantSeason = Number(target.seasonHint)
+      const absEp = Number(target.absoluteEpisode)
+      const candNorm = String(item?.title || '').normalize('NFKC')
+      if (new RegExp(`(?:^|[^A-Za-z0-9])S0?1E0*${absEp}(?![0-9])`, 'i').test(candNorm)) {
+        const declaredSeasons = new Set()
+        for (const m of candNorm.matchAll(/\b(?:seasons?|saison|stagione|temporada|staffel)\s*0*(\d{1,2})\b/gi)) declaredSeasons.add(Number(m[1]))
+        for (const m of candNorm.matchAll(/\b0*(\d{1,2})(?:st|nd|rd|th)\s*season\b/gi)) declaredSeasons.add(Number(m[1]))
+        for (const m of candNorm.matchAll(/第\s*0*(\d{1,2})\s*[期季部]/gu)) declaredSeasons.add(Number(m[1]))
+        if (declaredSeasons.has(wantSeason) && ![...declaredSeasons].some((n) => n >= 2 && n !== wantSeason)) {
+          const ownAll = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+          const heads = new Set(ownAll.map((t) => foldAlnum(stripSeasonWords(String(t)).body)).filter((k) => k.length >= 6))
+          const candFold = foldAlnum(candNorm)
+          if ([...heads].some((h) => candFold.includes(h))) return null
+        }
+      }
+    }
     // R204-1: Franchise Complete Series `+`-joined collection (`Complete Series ... (A + TargetSub + Sibling)`) whose
     // only listing conflicts are `wrong_sibling:<id>` for siblings explicitly enumerated in that `+`-joined parenthetical
     // alongside the target's own distinctive subtitle/title: leave to manifest/file verification.
