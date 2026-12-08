@@ -402,7 +402,7 @@ export function sumPrequelEpisodes (media, opts = {}) {
   let sum = 0
   let depth = 0
   let current = media
-  const seen = new Set()
+  const seen = opts._seen instanceof Set ? new Set(opts._seen) : new Set()
 
   while (current) {
     if (!Array.isArray(current?.relations?.edges)) {
@@ -423,6 +423,58 @@ export function sumPrequelEpisodes (media, opts = {}) {
       return depth > 0
         ? { episodes: sum, complete: true, depth }
         : { episodes: null, complete: false, depth: 0 }
+    }
+
+    // R484-1: Convergent ALTERNATIVE prequel fork (e.g. original S1+Prologue 17+4=21 vs its 21-ep Remaster):
+    // if 2 branches both walk completely to the exact same total episode sum and are linked by ALTERNATIVE,
+    // their episode count is unambiguous.
+    if (edges.length === 2 && resolveMedia) {
+      const walkBranch = (edge) => {
+        const eps0 = Number(edge?.node?.episodes)
+        const nid = Number(edge?.node?.id)
+        if (!(eps0 > 0) || !Number.isFinite(nid) || seen.has(nid)) return null
+        const node = resolveMedia(nid)
+        if (!node) return null
+        const branchIds = new Set([nid])
+        const altIds = new Set(
+          (node?.relations?.edges || [])
+            .filter((r) => r?.relationType === 'ALTERNATIVE')
+            .map((r) => Number(r?.node?.id))
+            .filter(Number.isFinite)
+        )
+        const sub = sumPrequelEpisodes(node, { ...opts, _seen: new Set(seen) })
+        if (sub.episodes == null) {
+          const subEdges = prequelWalkEdges(node, format).filter((e) => String(e?.node?.format || '') === format ||
+            (Number(media?.episodes) > 0 && Number(e?.node?.episodes) * 2 >= Number(media.episodes)))
+          if (subEdges.length !== 0) return null
+          return { total: eps0, depth: 1, branchIds, altIds }
+        }
+        if (!sub.complete) return null
+        let cur = node
+        const walkSeen = new Set([nid])
+        for (let step = 0; step < 12 && cur; step++) {
+          const se = prequelWalkEdges(cur, format).filter((e) => String(e?.node?.format || '') === format ||
+            (Number(media?.episodes) > 0 && Number(e?.node?.episodes) * 2 >= Number(media.episodes)))
+          if (se.length !== 1) break
+          const sid = Number(se[0]?.node?.id)
+          if (!Number.isFinite(sid) || walkSeen.has(sid)) break
+          walkSeen.add(sid)
+          branchIds.add(sid)
+          const sn = resolveMedia(sid)
+          if (!sn) break
+          for (const r of (sn?.relations?.edges || [])) {
+            if (r?.relationType === 'ALTERNATIVE' && Number.isFinite(Number(r?.node?.id))) altIds.add(Number(r.node.id))
+          }
+          cur = sn
+        }
+        return { total: eps0 + sub.episodes, depth: 1 + sub.depth, branchIds, altIds }
+      }
+      const b0 = walkBranch(edges[0])
+      const b1 = walkBranch(edges[1])
+      if (b0 && b1 && b0.total === b1.total &&
+          ([...b0.altIds].some((aid) => b1.branchIds.has(aid)) || [...b1.altIds].some((aid) => b0.branchIds.has(aid)))) {
+        return { episodes: sum + b0.total, complete: true, depth: depth + Math.max(b0.depth, b1.depth) }
+      }
     }
 
     // Equal durations do not disambiguate two different prequels.

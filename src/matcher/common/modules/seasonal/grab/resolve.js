@@ -1700,7 +1700,34 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       const rm = /^([^:：]{6,80}?)\s*[:：]\s*\S/.exec(cleanRel)
       return !!(rm && ownColonHeads.has(foldAlnum(rm[1])))
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack)) titleOk = true
+  // R484-2: `TV` target (`episodes >= 6`, season 1) whose literal title includes `TV` before `: Season 1...`
+  // (`Peeping Life TV: Season 1??`) receiving a non-video pack omitting `TV` while explicitly stating
+  // `<Base> S1` / `<Base> Season 1` AND an exact `1..episodes` span (`[HorribleSubs] Peeping Life S1 (01-12)`),
+  // where no related entry or foreign aliasOwner has `episodes >= target.episodes`.
+  const tvFormatOmittedOwnSeasonExactSpanPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    packLine && formatOf(target) === 'TV' && Number(target?.episodes) >= 6 && !(Number(target?.seasonHint) > 1) &&
+    titleSpan && titleSpan.lo === 1 && titleSpan.hi === Number(target.episodes) && (() => {
+      const count = Number(target.episodes)
+      if (relatedOf(target).some((r) => Number(r?.episodes) >= count)) return false
+      const tid = Number(target?.anilistId)
+      if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid && Number(o?.episodes) >= count)) return false
+      const ownAll = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+      const bases = new Set()
+      for (const t of ownAll) {
+        const m = /^(.+?)\s+TV(?:\s*[:：\-–—]?\s*(?:Season\s*0*1|S0*1|1st\s*Season)\b.*|\s*)$/i.exec(String(t).trim())
+        if (!m) continue
+        const b = m[1].trim()
+        const fk = foldAlnum(b)
+        const words = b.split(/[^A-Za-z0-9]+/).filter((w) => w.length >= 2)
+        if (fk.length >= 8 && words.length >= 2) bases.add(fk)
+      }
+      if (!bases.size) return false
+      const cleanRel = String(release || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+      const sm = /^(.+?)\s+(?:S0*1|Season\s*0*1|1st\s*Season)(?![0-9])/i.exec(cleanRel)
+      if (!sm) return false
+      return bases.has(foldAlnum(sm[1]))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -2941,7 +2968,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || movedColonSeasonPack) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || movedColonSeasonPack) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
