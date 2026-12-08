@@ -1026,10 +1026,24 @@ export function listingContradiction (item, target) {
             .filter((t) => t && !kindWordRe.test(String(t)) && (String(t).match(/[A-Za-z]{2,}/g) || []).length >= 2)
             .map(foldAlnum).filter((f) => f.length >= 10)
         )
+        const outsideFold = foldAlnum(outsideParens)
         const parenHit = [...rawLine.matchAll(/\(([^()]*,[^()]*)\)/g)].some((pm) => {
           const segs = pm[1].split(',').map((s) => s.trim()).filter(Boolean)
           if (segs.length < 3) return false
-          return segs.some((seg) => !kindWordRe.test(seg) && ownFolds.has(foldAlnum(seg)))
+          return segs.some((seg) => {
+            if (kindWordRe.test(seg)) return false
+            const sf = foldAlnum(seg)
+            if (ownFolds.has(sf)) return true
+            if (sf.length >= 7) {
+              for (const ofold of ownFolds) {
+                if (ofold.endsWith(sf)) {
+                  const pref = ofold.slice(0, -sf.length).replace(/s$/, '')
+                  if (pref.length >= 5 && outsideFold.includes(pref)) return true
+                }
+              }
+            }
+            return false
+          })
         })
         if (parenHit) return null
       }
