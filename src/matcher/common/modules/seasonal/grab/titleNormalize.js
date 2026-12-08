@@ -6130,6 +6130,13 @@ export function releaseSeasonSpan (title) {
   // (Season 2, episode 05) — treating it as a span soft-accepted every S2E05 as a pack.
   const range = t.match(/\b(?:Seasons|Saisons|Stagioni|Temporadas|Staffeln)\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\b/i)
   if (range) return { lo: Math.min(+range[1], +range[2]), hi: Math.max(+range[1], +range[2]) }
+  // R482-3: Tight unpadded singular `Season 1-N` (no spaces around `-`, starting at 1, unpadded 2..12)
+  // on a non-video pack release carrying a disc/pack/codec/audio tag (`Gregory Horror Show Season 1-4 DVD-RIP mkv`).
+  if (!/\.(?:mkv|mp4|avi|ogm|m4v|ts|wmv|webm)$/i.test(t.trim()) &&
+      /\b(?:dvd(?:rip)?|bd(?:rip|remux|box)?|blu-?ray|web-?(?:dl|rip)?|complete|batch|collection|1080p|720p|480p|2160p|x264|x265|hevc|av1|dual|multi|audio|sub(?:s|bed)?|dub(?:bed)?)\b/i.test(t)) {
+    const tightS1 = t.match(/\b(?:Season|Saison|Stagione|Temporada|Staffel)\s+1[-–]([2-9]|1[0-2])\b(?![-–]\d)/i)
+    if (tightS1) return { lo: 1, hi: Number(tightS1[1]) }
+  }
   const cjkRange = t.match(/第?\s*(\d{1,2})\s*[-–~～]\s*(\d{1,2})\s*[季期]/u)
   if (cjkRange && +cjkRange[1] > 0 && +cjkRange[2] > +cjkRange[1]) return { lo: +cjkRange[1], hi: +cjkRange[2] }
   // A singular run joined on to what else the package holds (`Season 1-4+OVAs+Movies`, `S1 - 3 + Movies`, `Season 01-05 + Specials`)

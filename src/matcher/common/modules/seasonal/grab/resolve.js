@@ -1655,7 +1655,30 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         new RegExp(`\\b(?:seasons?|saisons?|stagion[ei]|temporadas?|staffeln?)\\s*\\d{1,2}(?:\\s*,\\s*\\d{1,2})*\\s*,\\s*${single}\\b`, 'i').test(String(release || '')) &&
         franchiseSeasonSpanPack(release, target))
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack)) titleOk = true
+  // R482-2: Multi-season `+`/`&`/`and` pack where Anitomy stole the last season digit as `single`
+  // (`[WEB] The Furious Yama - Seasons 1 + 2 [1080P]...` -> `anime_title = "The Furious Yama - Seasons 1 +"`, `single = 2`).
+  const seasonListPlusAndPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    !packLine && single != null && (() => {
+      const sp = releaseSeasonSpan(release)
+      if (!sp || single !== sp.hi) return false
+      const re = new RegExp(`\\b(?:seasons?|saisons?|stagion[ei]|temporadas?|staffeln?)\\s*\\d{1,2}(?:\\s*(?:,|&|\\+|and)\\s*\\d{1,2})*\\s*(?:&|\\+|and)\\s*${single}\\b`, 'i')
+      if (!re.test(String(release || ''))) return false
+      if (franchiseSeasonSpanPack(release, target)) return true
+      const hasPreq = relatedOf(target).some((r) => ['PREQUEL', 'PARENT'].includes(String(r?.relationType || '').toUpperCase()))
+      if (hasPreq || sp.lo !== 1) return false
+      const headRaw = String(release || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\s*[-–—]?\s*\b(?:seasons?|saisons?|stagion[ei]|temporadas?|staffeln?)\s*\d{1,2}.*$/i, '').trim()
+      const headFold = foldAlnum(headRaw)
+      return headFold.length >= 6 && ownTitleList(target).some((ot) => foldAlnum(ot) === headFold)
+    })()
+  // R482-3: Tight singular `Season 1-N` franchise pack (`Gregory Horror Show Season 1-4 DVD-RIP mkv`) where Anitomy
+  // stole `1-4` as `episode_number = ["1","4"]` (`titleSpan = {lo:1, hi:4}` equals `releaseSeasonSpan`).
+  const franchiseTightSeasonRangePack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    packLine && (() => {
+      const sp = releaseSeasonSpan(release)
+      return !!(sp && sp.lo === 1 && sp.hi >= 2 && titleSpan && titleSpan.lo === sp.lo && titleSpan.hi === sp.hi &&
+        franchiseSeasonSpanPack(release, target))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -2896,7 +2919,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || movedColonSeasonPack) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || movedColonSeasonPack) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
@@ -4362,21 +4385,26 @@ function namesMoviePrefixedExtra (line, target) {
  * of both an own title of `target` and a title of a direct same-format `PREQUEL` (or equals the prequel's title).
  */
 function franchiseSeasonSpanPack (line, target) {
-  if (!serialFormat(target)) return false
+  const isExtraChild = ['SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 2
+  if (!serialFormat(target) && !isExtraChild) return false
   const want = Number(target?.seasonHint) > 1 ? Number(target.seasonHint) : (Number(target?.mappedSeason) > 1 ? Number(target.mappedSeason) : 0)
   const span = releaseSeasonSpan(line)
   if (!span) return false
-  const altAnthology = !(want > 1) && span.lo === 1 && span.hi >= 3
-  if (!altAnthology && (want < span.lo || want > span.hi)) return false
+  const altAnthology = !isExtraChild && !(want > 1) && span.lo === 1 && span.hi >= 3
+  const namedSequelSpan = !isExtraChild && !(want > 1) && span.lo === 1 && span.hi >= 2
+  const extraParentSpan = isExtraChild && span.lo === 1 && span.hi >= 2
+  if (!altAnthology && !namedSequelSpan && !extraParentSpan && (want < span.lo || want > span.hi)) return false
   // R449-2: If the pack explicitly enumerates a comma-separated list of seasons (`saison 1, 2, 3, 5`),
   // strictly require `want` to be one of the listed seasons (reject omitted season 4!).
   const commaListMatch = /\b(?:Seasons?|Saisons?|Stagion[ei]|Temporadas?|Staffeln?)\s*(\d{1,2})((?:\s*,\s*\d{1,2})+)\b/i.exec(String(line || ''))
-  if (commaListMatch && !altAnthology) {
+  if (commaListMatch && !altAnthology && !namedSequelSpan && !extraParentSpan) {
     const listed = [+commaListMatch[1], ...[...commaListMatch[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
     if (listed.length >= 2 && !listed.includes(want)) return false
   }
-  const relType = altAnthology ? 'ALTERNATIVE' : 'PREQUEL'
-  const prequels = relatedOf(target).filter((r) => r?.relationType === relType && (formatOf(r) === formatOf(target) || serialFormat(r)))
+  const relTypes = extraParentSpan
+    ? ['PARENT']
+    : (altAnthology ? ['PREQUEL', 'ALTERNATIVE'] : ['PREQUEL'])
+  const prequels = relatedOf(target).filter((r) => relTypes.includes(r?.relationType) && (formatOf(r) === formatOf(target) || serialFormat(r)))
   if (!prequels.length) return false
   const wordsOf = (s) => (String(s || '').normalize('NFKD').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' ')
   const ownWords = ownTitleList(target).map(wordsOf).filter(Boolean)
@@ -4392,11 +4420,12 @@ function franchiseSeasonSpanPack (line, target) {
     ...prefixNoList.split(/\s*\/\s*/).map((seg) => stripSeasonWords(seg).body),
     ...[...String(line || '').matchAll(/\(([^()]+)\)/g)].map((m) => stripSeasonWords(m[1]).body)
   ]
+  const strictHead = !(want > 1)
   for (const raw of rawCands) {
     const head = wordsOf(raw)
-    if (!head || head.split(' ').length < 2 || head.replace(/ /g, '').length < (altAnthology ? 10 : 6)) continue
+    if (!head || head.split(' ').length < 2 || head.replace(/ /g, '').length < (strictHead ? 10 : 6)) continue
     const prefixesOwn = ownWords.some((ow) => ow.startsWith(`${head} `))
-    const matchesPreq = preqWords.some((pw) => pw === head || (!altAnthology && pw.startsWith(`${head} `)))
+    const matchesPreq = preqWords.some((pw) => pw === head || (!strictHead && pw.startsWith(`${head} `)))
     if (prefixesOwn && matchesPreq) return true
   }
   return false
