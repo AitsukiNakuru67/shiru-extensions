@@ -3243,6 +3243,33 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       titleOk = true
     }
   }
+  // R511-1: 1-ep sequel (`ONA`/`OVA`/`SPECIAL`/`MOVIE`) whose own title starts with `<SharedHead> 2` (`>=10` alnum)
+  // and which has a direct 1-ep `PREQUEL` whose title starts with `<SharedHead>`, inside a non-video combined pack
+  // declaring `<SharedHead> 1+2` / `1-2` / `1 & 2` (`[Anime-Releases] Ryuukyuu Timeline 1+2 [raw+hardsubbed]`):
+  // leave strict per-file proof to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL', 'MOVIE'].includes(formatOf(target)) && Number(target?.episodes) === 1 &&
+      !isVideoFilePath(release)) {
+    const relStr511 = String(release || '')
+    const comb511 = /(?:^|[^0-9])0*1\s*(?:\+|[-–—~]|&|and)\s*0*2(?=$|[^0-9])/i.test(relStr511)
+    if (comb511) {
+      const relFold511 = foldAlnum(relStr511)
+      const seqHeads511 = ownTitleList(target)
+        .map((t) => /^(.+?)\s+2(?:\s*[:：\-–—]|\s*$)/.exec(String(t || '').trim()))
+        .filter(Boolean)
+        .map((m) => foldAlnum(m[1]))
+        .filter((fk) => fk.length >= 10)
+      const preqs511 = relatedOf(target).filter((r) =>
+        r?.relationType === 'PREQUEL' && ['ONA', 'OVA', 'SPECIAL', 'MOVIE'].includes(formatOf(r)) && Number(r?.episodes) === 1)
+      if (seqHeads511.some((hf) => relFold511.includes(hf) &&
+          preqs511.some((p) => titlesOf(p).some((pt) => {
+            const pm = /^(.+?)(?:\s*[:：\-–—]|\s*$)/.exec(String(pt || '').trim())
+            return pm && foldAlnum(pm[1]) === hf
+          })))) {
+        titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

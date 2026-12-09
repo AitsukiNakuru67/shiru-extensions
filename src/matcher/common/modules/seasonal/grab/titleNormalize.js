@@ -2979,7 +2979,8 @@ function expandOne (rawInput, opts = {}) {
         if (!v) continue
         // "… Jobless Reincarnation Season" with the number trimmed off is not a title
         // anyone released under; it only spends query budget and match time.
-        if (isDanglingStructuralStem(v)) continue
+        // R511-2: Preserve literal catalog titles that genuinely end in "Season"/"Part" (`Prism Season`).
+        if (isDanglingStructuralStem(v) && foldAlnum(v) !== foldAlnum(raw)) continue
         if (isPartStrippedBare(v)) continue
         // Single-token brands (Keijo) are under 6 chars after "!!!!!!!!" strip
         const toks = String(v).trim().split(/\s+/).filter(Boolean)
@@ -3167,8 +3168,10 @@ function expandOne (rawInput, opts = {}) {
   }
 
   // Filtered once at the exit rather than at each of the ~15 `matchKeys.add` sites: a
-  // trailing bare "Season"/"Part" is never a title, whichever builder produced it.
-  return { matchKeys: [...matchKeys].filter((k) => !isDanglingStructuralStem(k)), queryStems }
+  // trailing bare "Season"/"Part" is never a title, whichever builder produced it —
+  // except when the raw catalog title itself literally ends in that word (`Prism Season`, R511-2).
+  const rawFold = foldAlnum(raw)
+  return { matchKeys: [...matchKeys].filter((k) => !isDanglingStructuralStem(k) || foldAlnum(k) === rawFold), queryStems }
 }
 
 /**
