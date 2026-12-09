@@ -766,6 +766,16 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R487-2: Parent TV episode-range pack explicitly appending `+ Movies` / `Movies&OVAs` (`[Paradise] Hamtaro
+    // Episodes 106-296 + Movies&OVAs`) for a 1-ep `MOVIE` target: leave `wrong_episode_span` to manifest file proof.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_episode_span') &&
+        String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|m2ts|ts|wmv|ogm)$/i.test(String(item?.title || '')) &&
+        /[+&]\s*(?:the\s+)?movies?\b|\bmovies?\s*[+&]\s*ovas?\b/i.test(String(item?.title || '')) &&
+        (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).some((r) =>
+          r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()))) {
+      return null
+    }
     // R204-1: Franchise Complete Series `+`-joined collection (`Complete Series ... (A + TargetSub + Sibling)`) whose
     // only listing conflicts are `wrong_sibling:<id>` for siblings explicitly enumerated in that `+`-joined parenthetical
     // alongside the target's own distinctive subtitle/title: leave to manifest/file verification.

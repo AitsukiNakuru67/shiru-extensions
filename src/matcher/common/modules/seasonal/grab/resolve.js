@@ -3781,6 +3781,16 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     const chain = Number(countsOn(target))
     if (chain > 0 && Number.isFinite(seasonEp) && ep - chain === seasonEp && ep > Number(target.episodes) && Number(target.mappedEpisode) > 0 &&
         !(abs > 0 && abs !== ep)) return { ok: true, episode: seasonEp }
+    // R487-1: Direct subseries Season-2 continuation (`Motto! Majimeni Fumajime Kaiketsu Zorori Episode 48` for S2 ep 23
+    // after 25-ep direct prequel `Motto! Majime ni Fumajime Kaiketsu Zorori`, even when `chainEpisodes` walks back to an
+    // older differently-titled franchise root): when `prequelNameNumbersOn` proves `ep === preq.episodes + seasonEp` past
+    // own episode count and no season is stated, advance to single-video manifest verification.
+    if (inspectionEra().extraFileProof && !releaseStatesSeason && Number.isFinite(seasonEp) &&
+        Number(target.episodes) >= 2 && seasonEp >= 1 && seasonEp <= Number(target.episodes) && ep > Number(target.episodes) &&
+        (Number(target?.seasonHint) === 2 || ownDeclaredSeason(target, 2)) &&
+        prequelNameNumbersOn(rawTitle, target, ep, release, published)) {
+      return { ok: true, episode: seasonEp }
+    }
     // Continuous donghua ONA sequels (`[吞噬星空][第150集]` or `Tunshi Xingkong - 086` for S4 after chain 85):
     // groups number straight from episode 1 under the bare franchise title with no season marker.
     const rawChain = Number(target.chainEpisodes)
@@ -3898,6 +3908,15 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     if (spM && epField.hi + Number(spM[1]) === Number(target.episodes)) return accept(epField.lo || 0)
   }
   if (Number(target.latestAired) <= 1 && abs > 0 && fieldCovers(epField, abs)) return accept()
+  // R487-2: Parent TV episode-range pack explicitly appending `+ Movies` / `Movies&OVAs` (`[Paradise] Hamtaro Episodes
+  // 106-296 + Movies&OVAs`) for a 1-ep numbered `MOVIE` target: leave exact movie-ordinal proof to manifest files.
+  if (inspectionEra().extraFileProof && !isVideoFilePath(release) && epField.single == null &&
+      formatOf(target) === 'MOVIE' && Number(target?.episodes) === 1 &&
+      /[+&]\s*(?:the\s+)?movies?\b|\bmovies?\s*[+&]\s*ovas?\b/i.test(String(release || '')) &&
+      relatedOf(target).some((r) => r?.relationType === 'PARENT' && serialFormat(r)) &&
+      (abs > 0 || ownTitleList(target).some((t) => /\b(?:movie|film)\s*0*\d{1,2}\b/i.test(String(t || ''))))) {
+    return accept(epField.lo || 0)
+  }
   return { ok: false, reason: 'wrong_episode' }
 }
 
