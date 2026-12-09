@@ -1662,7 +1662,15 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   const lineSeason = statedSeasonToken ?? null
   const packLine = single == null && !isVideoFilePath(release)
   const sequelOut = relatedOf(target).some((relation) => serialSequel(relation) && Number(relation.year) > 0 && !premieredAfter(relation, published))
-  if (titleOk && !extrasMatched && !seadex && !packLine && releaseOnlyNamesSharedRelatedAlias(release, target, single, published) &&
+  // R492-2a: Explicit `(TV)` / `[TV]` format tag on a release for a `TV`/`TV_SHORT` target disambiguates it
+  // from related non-TV (`ONA`/`OVA`/`SPECIAL`/`MOVIE`) entries sharing the same title (`Ore, Tsushima (TV)` vs `(ONA)`).
+  const explicitTvDisambiguatesNonTvRels = inspectionEra().extraFileProof &&
+    ['TV', 'TV_SHORT'].includes(formatOf(target)) &&
+    /(?:\(\s*tv\s*\)|\[\s*tv\s*\])/i.test(String(release || '')) &&
+    !/(?:\(\s*(?:ona|ova|oad|special|movie)\s*\)|\[\s*(?:ona|ova|oad|special|movie)\s*\])/i.test(String(release || '')) &&
+    relatedOf(target).length > 0 &&
+    relatedOf(target).every((r) => !['TV', 'TV_SHORT'].includes(formatOf(r)))
+  if (titleOk && !extrasMatched && !seadex && !packLine && !explicitTvDisambiguatesNonTvRels && releaseOnlyNamesSharedRelatedAlias(release, target, single, published) &&
       (single == null || (weeklyAiringDoubt(target, { lines: [release], episode: single, season: lineSeason }, published) != null &&
         ((lineSeason != null && ((lineSeason !== Number(target.mappedSeason) && !catalogOwnSeason(target, lineSeason, single)) || sequelOut)) || releaseStatedPartAnyForm(releaseTitlePrefix(release)) != null || discSourced(release) ||
           verifyBenchmarkCandidate({ title: release, pubDate: opts.pubDate }, target).verdict !== 'verified')))) return { ok: false, reason: 'shared_relation_alias' }
@@ -1866,7 +1874,27 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       const parentKeys = [...new Set(titlesOf(parent).map((t) => foldAlnum(String(t || '').replace(/\s*\([^)]*\)\s*/g, ' '))).filter((k) => k.length >= 6))]
       return parentKeys.some((pk) => foldAlnum(candStr).includes(pk))
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater)) titleOk = true
+  // R492-3a: Multi-season `ONA`/`TV`/`TV_SHORT` sequel (`episodes >= 6`, `chainEpisodes >= 6`, direct serial `PREQUEL`,
+  // own title `<Head> N` with `>=10`-alnum `>=2`-word `<Head>`) packed under the bare franchise `<Head>` with no season tag
+  // (`Ni Yian Jian Shen (The Fabulous Sword God)`) to inspect for an exact `1..(chainEpisodes + episodes)` bijection.
+  const sequelBareFranchiseHeadPack = !titleOk && !seadex && packLine && inspectionEra().extraFileProof &&
+    ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(target)) && Number(target?.episodes) >= 6 && Number(target?.chainEpisodes) >= 6 &&
+    relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && serialFormat(r)) && (() => {
+      const candStr = String(release || '').normalize('NFKC')
+      if (releaseSeasonFromTitle(candStr)) return false
+      const candFold = foldAlnum(candStr)
+      const ownPool = [...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean)
+      for (const t of ownPool) {
+        const m = /^(.*[A-Za-z])\s+([2-9]|\d{2})\s*$/.exec(String(t).trim())
+        if (!m) continue
+        const h = m[1].trim()
+        const words = h.split(/[^A-Za-z0-9]+/).filter((w) => w.length >= 2)
+        const hk = foldAlnum(h)
+        if (words.length >= 2 && hk.length >= 10 && candFold.includes(hk)) return true
+      }
+      return false
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
