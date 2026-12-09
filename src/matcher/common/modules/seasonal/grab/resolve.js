@@ -1974,7 +1974,35 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         !relatedOf(target).some((r) => formatOf(r) === 'MOVIE' && titlesOf(r).some((rt) => foldAlnum(rt).includes(bk))) &&
         !(target?.aliasOwners || []).some((o) => Number(o?.id) !== tid && formatOf(o) === 'MOVIE' && String(o?.key || '').split('|')[0].includes(bk)))
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack || movieGekijouSoushuuhenPack)) titleOk = true
+  // R495-1a: 1-ep `OVA`/`SPECIAL`/`ONA` with unique colon-subtitle `<Head>: <OwnSub>` (`Space Brothers: Apo's Dream`,
+  // `>= 8`-alnum `>= 2`-word `<OwnSub>` absent from all relations & competing `aliasOwners`) related via
+  // `SIDE_STORY`/`PARENT`/`PREQUEL` to a serial whose title matches `<Head>`, packed in a franchise `Complete` / `+ Sp` /
+  // `+ Specials` / `+ OVA` pack (`[B0NES] Space Brothers (2012) Complete S01-S02 + Sp + Movies ...`).
+  const sideStoryCompletePlusSpPack = !titleOk && !seadex && packLine && inspectionEra().extraFileProof &&
+    ['OVA', 'SPECIAL', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) === 1 && (() => {
+      const candStr = String(release || '').normalize('NFKC')
+      if (!/(?:\bcomplete\b|[+&]\s*(?:sp|specials?|ovas?)\b)/i.test(candStr)) return false
+      const rels = relatedOf(target)
+      const serialRels = rels.filter((r) => ['SIDE_STORY', 'PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()) && serialFormat(r))
+      if (!serialRels.length) return false
+      const allRelFolds = new Set(rels.flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean))
+      const tid = Number(target?.anilistId)
+      const rivalKeys = new Set((target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]))
+      const candFold = foldAlnum(candStr)
+      const ownPool = [...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean)
+      for (const t of ownPool) {
+        const cm = /^([^:：]+)[:：]\s*(.+)$/.exec(String(t).trim())
+        if (!cm) continue
+        const hk = foldAlnum(cm[1])
+        const subWords = cm[2].split(/[^A-Za-z0-9]+/).filter((w) => w.length >= 2)
+        const sk = foldAlnum(cm[2])
+        if (hk.length < 6 || subWords.length < 2 || sk.length < 8) continue
+        if ([...allRelFolds].some((rf) => rf.includes(sk)) || [...rivalKeys].some((rk) => rk.includes(sk))) continue
+        if (candFold.includes(hk) && serialRels.some((r) => titlesOf(r).some((rt) => foldAlnum(rt) === hk))) return true
+      }
+      return false
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack || movieGekijouSoushuuhenPack || sideStoryCompletePlusSpPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -3474,7 +3502,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !sharedColonHeadSequelSeason414 &&
       !bareDigitSeasonPrequelConfirmed &&
       !altEarlierSeriesOwnTitleSeasonTwo &&
-      !prequelSeasonArcContinuationPack) {
+      !prequelSeasonArcContinuationPack &&
+      !sideStoryCompletePlusSpPack) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
