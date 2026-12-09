@@ -1447,6 +1447,43 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R510-1: Non-video `<Base> Pilot Films (y1-y2)` pack (`y1 <= target.year <= y2`) for a 1-ep `Pilot` `SPECIAL`/`OVA`
+    // whose sole listing conflict is `release_year_mismatch`: leave proof to manifest file check (`yearRangePilotPackOwnYearSingleVideo`).
+    if ((listing.conflicts || []).length === 1 && listing.conflicts[0] === 'release_year_mismatch' &&
+        ['SPECIAL', 'OVA'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) === 1 && Number(target?.year) >= 1950 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const ym510 = /\(\s*(19\d{2}|20\d{2})\s*[-–—]\s*(19\d{2}|20\d{2})\s*\)/.exec(String(item?.title || ''))
+      if (ym510 && Number(ym510[1]) <= Number(target.year) && Number(target.year) <= Number(ym510[2]) && Number(ym510[2]) > Number(ym510[1])) {
+        const candFold510 = foldAlnum(String(item?.title || ''))
+        const ownPilots510 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+          .filter(Boolean).map((t) => String(t).replace(/\s*\((?:19|20)\d{2}\)\s*$/i, '').trim())
+          .filter((t) => /\bpilot\b/i.test(t) && foldAlnum(t).length >= 8)
+        if (ownPilots510.some((t) => candFold510.includes(foldAlnum(t)))) {
+          return null
+        }
+      }
+    }
+    // R510-2: Standalone 1-ep `SPECIAL`/`ONA` (zero anime relations, zero competing `aliasOwners`) in `<OwnTitle> - Promo Video`
+    // whose sole listing conflict is `work_kind_for_series`: leave proof to single-video verification (`standaloneOneEpSpecialPromoVideoSingleVideo`).
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'work_kind_for_series') &&
+        ['SPECIAL', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1) {
+      const rels510 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const tid510 = Number(target?.anilistId)
+      const hasAnimeRel510 = rels510.some((r) => ['TV', 'TV_SHORT', 'OVA', 'ONA', 'SPECIAL', 'MOVIE'].includes(String(r?.format || '').toUpperCase()))
+      const hasRivalOwner510 = (target?.aliasOwners || []).some((o) => Number(o?.id) !== tid510)
+      const candNorm510 = String(item?.title || '').replace(/[._]/g, ' ')
+      if (!hasAnimeRel510 && !hasRivalOwner510 && /\bpromo(?:tional)?\s+video\b/i.test(candNorm510) &&
+          !/\b(?:ncop|nced|trailer|teaser|preview|opening|ending|menu|creditless)\b/i.test(candNorm510)) {
+        const candFold510 = foldAlnum(String(item?.title || ''))
+        const ownLits510 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+          .filter(Boolean).map((t) => String(t).replace(/\s*\((?:19|20)\d{2}\)\s*$/i, '').trim())
+          .filter((t) => t.split(/\s+/).filter(Boolean).length >= 2 && foldAlnum(t).length >= 10)
+        if (ownLits510.some((t) => candFold510.includes(foldAlnum(t)))) {
+          return null
+        }
+      }
+    }
     // R300-1: Non-video cross-season continuous episode span pack (`S01E001-S11E145`, `S01E01-S03E36`) whose sole
     // listing conflict is `wrong_episode` because the verifier read `S01E001` as a single episode: when the span's
     // season range covers the target's season and `nextEpisode` is within `1..episodes`, leave episode selection to file proof.
