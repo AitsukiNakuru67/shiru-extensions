@@ -458,15 +458,20 @@ function releaseHasUnanchoredSingleWordAlias (identityTitle, target) {
   }
   return !segments.some(segment => {
     const stripped = stripReleaseNoise(segment).trim()
+    // R497-3: Leading parenthesized group tag `(Group) Multi Word Title ...` (before any `[...]`, matching line 478)
+    // is no part of the work's name for multi-word literal title anchoring either.
+    const strippedNoLeadParen = /^\s*\([^)]*\)\s*\S/.test(String(segment))
+      ? stripReleaseNoise(String(segment).replace(/^\s*\([^)]*\)(?:\s*\[[^\]]*\])*\s*(?:[-–—]\s+)?/, '')).trim()
+      : ''
     const line = stripSeasonWords(stripped).body || stripped
     return literalTitles.some(alias => {
       const catalogHead = String(alias).split(/[:：]/)[0].match(/[\p{L}\p{N}]+/gu) || []
       // A multiword catalog head may name a parent package (`Code Geass`), even when a short alternate alias is only its final word
       // (`geass`). Existing installment checks and file proof still determine eligibility of that pack.
-      if (/[:：]/.test(String(alias)) && catalogHead.length > 1 && opensWith(stripped, catalogHead)) return true
+      if (/[:：]/.test(String(alias)) && catalogHead.length > 1 && (opensWith(stripped, catalogHead) || (strippedNoLeadParen && opensWith(strippedNoLeadParen, catalogHead)))) return true
       const literalWords = String(alias).trim().match(/[\p{L}\p{N}]+/gu) || []
       // Preserve catalog-owned Roman numerals and other literal title words.
-      if (literalWords.length > 1 && opensWith(stripped, literalWords)) return true
+      if (literalWords.length > 1 && (opensWith(stripped, literalWords) || (strippedNoLeadParen && opensWith(strippedNoLeadParen, literalWords)))) return true
       const label = stripSeasonWords(stripReleaseNoise(alias)).body || alias
       const words = String(label).trim().match(/[\p{L}\p{N}]+/gu) || []
       if (words.length === 1) {
