@@ -1309,6 +1309,25 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R508-3: Non-video bilingual `PREQUEL`/`PARENT` serial pack declaring CJK total count `全(N+1)話`/`全(N+1)集`
+    // (`Genei wo Kakeru Taiyou ... 全14話`) for a sole 1-ep `OVA`/`SPECIAL`/`ONA` whose only listing conflict is
+    // `wrong_sibling:<preqId>`: leave proof to manifest verification (`prequelPackKanjiPlusOneNativeSubtitle`).
+    if (['OVA', 'SPECIAL', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        (listing.conflicts || []).length === 1 && /^wrong_sibling:\d+$/.test(listing.conflicts[0])) {
+      const preqId508 = Number(listing.conflicts[0].slice('wrong_sibling:'.length))
+      const rels508 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const preq508 = rels508.find((r) => Number(r?.id) === preqId508 && ['PREQUEL', 'PARENT'].includes(String(r?.relationType || '').toUpperCase()) &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 6)
+      if (preq508) {
+        const tid508 = Number(target?.anilistId)
+        const preqPrem508 = Number(preq508?.premiered) || 0
+        const hasRivalExtra508 = Array.isArray(preq508.extras) && preq508.extras.some((e) => Number(e?.id) !== tid508 && !(preqPrem508 > 0 && Number(e?.premiered) > 0 && Number(e.premiered) < preqPrem508))
+        if (!hasRivalExtra508 && new RegExp(`全\\s*0*${Number(preq508.episodes) + 1}\\s*[話话集回]`).test(String(item?.title || '').normalize('NFKC'))) {
+          return null
+        }
+      }
+    }
     // R421-3: Non-video `TV_SHORT` pack carrying exact `target.year` + `shorts` (`[Seigyoku] Kyouryuu Shoujo Gauko (2017 shorts)`)
     // whose only listing conflict is `work_kind_for_series`: leave to manifest exact-count proof.
     if (String(target?.format || '').toUpperCase() === 'TV_SHORT' && Number(target?.episodes) >= 2 && Number(target?.year) > 0 &&
