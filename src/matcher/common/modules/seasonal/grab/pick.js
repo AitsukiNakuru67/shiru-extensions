@@ -830,6 +830,36 @@ export function listingContradiction (item, target) {
         if (earlierRel) return null
       }
     }
+    // R503-1: 1-ep `SPECIAL` declaring `<ParentBase> Special <K>` (`Kochikame Special 9`) in a non-video parent
+    // multi-special collection pack carrying `<ParentBase>`, parent premiere year, and `All <M> [TV] Special [Episodes]`
+    // with `M >= K`: leave `release_year_mismatch` (parent TV year) to manifest/file verification.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'release_year_mismatch') &&
+        String(target?.format || '').toUpperCase() === 'SPECIAL' && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|m2ts|ts|wmv|ogm)$/i.test(String(item?.title || ''))) {
+      const tYear = Number(target?.year)
+      const candStr = String(item?.title || '').normalize('NFKC')
+      const candFold = foldAlnum(candStr)
+      const cntM = /\b(?:all\s+)?(\d{1,3})\s*(?:tv\s+)?special(?:s|\s+episodes?)\b/i.exec(candStr)
+      const packCount = cntM ? Number(cntM[1]) : 0
+      if (packCount >= 2 && tYear > 1950) {
+        const parents = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).filter((r) =>
+          r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()) &&
+          Number(r?.year) > 1950 && tYear > Number(r.year) &&
+          new RegExp(`\\b${Number(r.year)}\\b`).test(candStr) &&
+          (r.titles || []).some((rt) => { const rk = foldAlnum(rt); return rk.length >= 5 && candFold.includes(rk) }))
+        if (parents.length === 1) {
+          const pFolds = new Set((parents[0].titles || []).map(foldAlnum).filter((k) => k.length >= 5))
+          const ownPool = [...(target?.rawSearchTitles || []), ...(target?.titles || []), target?.title, target?.english].filter(Boolean)
+          for (const t of ownPool) {
+            const sm = /^(.+?)\s+(?:tv\s+)?special\s*#?0*(\d{1,3})$/i.exec(String(t).normalize('NFKC').trim())
+            if (!sm) continue
+            const k = Number(sm[2])
+            const bk = foldAlnum(sm[1])
+            if (k >= 1 && k <= packCount && pFolds.has(bk)) return null
+          }
+        }
+      }
+    }
     // R487-2: Parent TV episode-range pack explicitly appending `+ Movies` / `Movies&OVAs` (`[Paradise] Hamtaro
     // Episodes 106-296 + Movies&OVAs`) for a 1-ep `MOVIE` target: leave `wrong_episode_span` to manifest file proof.
     if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_episode_span') &&
