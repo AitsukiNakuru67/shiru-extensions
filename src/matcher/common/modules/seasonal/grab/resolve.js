@@ -1848,7 +1848,25 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       const candidates = [...new Set([parsed?.animeTitle, stripAltOwnParen(parsed?.animeTitle), stripAltOwnParen(release), release].filter(Boolean))]
       return candidates.some((c) => releaseMatchesTargetTitles(c, wordedTargets, { seasonHint: relSeason, partHint: wantPart }))
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed)) titleOk = true
+  // R491-3: Parent TV BD/DVD disc pack of a unique serial PARENT (zero rival extras) for an ONA/SPECIAL mini-anime
+  // (`Puchi/Petit/Mini/Short/Chibi Anime Gekijou/Theater`, `episodes >= 3`) to inspect for a dedicated subfolder.
+  const parentBdPackGekijouTheater = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    ['ONA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) >= 3 && (() => {
+      const tid = Number(target?.anilistId)
+      const parents = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && serialFormat(r))
+      if (parents.length !== 1) return false
+      const parent = parents[0]
+      if (Array.isArray(parent.extras) && parent.extras.some((e) => Number(e?.id) !== tid)) return false
+      const tYear = Number(target?.year)
+      if (tYear > 0 && Number(parent.year) > 0 && Number(parent.year) !== tYear) return false
+      const ownAll = [...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean)
+      if (!ownAll.some((t) => /\b(?:puchi|petit|mini|short|chibi)\s+anime\s+(?:gekijou?|theater|theatre)\b/i.test(String(t)))) return false
+      const candStr = String(release || '').normalize('NFKC')
+      if (!/\b(?:bd|bdrip|bluray|blu-ray|dvd|dvdrip)\b/i.test(candStr)) return false
+      const parentKeys = [...new Set(titlesOf(parent).map((t) => foldAlnum(String(t || '').replace(/\s*\([^)]*\)\s*/g, ' '))).filter((k) => k.length >= 6))]
+      return parentKeys.some((pk) => foldAlnum(candStr).includes(pk))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {

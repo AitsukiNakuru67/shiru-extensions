@@ -1186,6 +1186,35 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R491-3: Non-video parent TV BD/DVD disc pack (`[DmonHiro] Mahoujin Guru Guru (2017) (BD, 720p) v2`) of a unique serial
+    // PARENT (zero rival extras) for an ONA/SPECIAL mini-anime (`Puchi/Petit/Mini/Short/Chibi Anime Gekijou/Theater`, `episodes >= 3`)
+    // whose only listing conflict is `wrong_sibling:<parentId>`: leave proof to dedicated-subfolder manifest inspection.
+    if (['ONA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 3 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        /\b(?:bd|bdrip|bluray|blu-ray|dvd|dvdrip)\b/i.test(String(item?.title || ''))) {
+      const own491 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+      if (own491.some((t) => /\b(?:puchi|petit|mini|short|chibi)\s+anime\s+(?:gekijou?|theater|theatre)\b/i.test(String(t)))) {
+        const rels491 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+        const parents491 = rels491.filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' &&
+          ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()))
+        if (parents491.length === 1) {
+          const par491 = parents491[0]
+          const tid491 = Number(target?.anilistId)
+          const parId491 = Number(par491?.id)
+          const tYear491 = Number(target?.year)
+          const fold491 = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+          const pTitles491 = Array.isArray(par491?.titles) ? par491.titles : []
+          if (parId491 > 0 && !(Array.isArray(par491.extras) && par491.extras.some((e) => Number(e?.id) !== tid491)) &&
+              !(tYear491 > 0 && Number(par491.year) > 0 && Number(par491.year) !== tYear491) &&
+              (listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === `wrong_sibling:${parId491}`)) {
+            const packFold491 = fold491(String(item?.title || ''))
+            if (pTitles491.some((pt) => { const pf = fold491(String(pt || '').replace(/\s*\([^)]*\)\s*/g, ' ')); return pf.length >= 6 && packFold491.includes(pf) })) {
+              return null
+            }
+          }
+        }
+      }
+    }
     // R421-3: Non-video `TV_SHORT` pack carrying exact `target.year` + `shorts` (`[Seigyoku] Kyouryuu Shoujo Gauko (2017 shorts)`)
     // whose only listing conflict is `work_kind_for_series`: leave to manifest exact-count proof.
     if (String(target?.format || '').toUpperCase() === 'TV_SHORT' && Number(target?.episodes) >= 2 && Number(target?.year) > 0 &&

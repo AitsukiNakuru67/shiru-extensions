@@ -2170,14 +2170,16 @@ export function distinctiveTitleTails (title) {
       return upper / letters.length >= 0.5
     }
     const shortPrefix = (w) => alnum(w).length <= 6
-    const structuralLast = /^(?:season|special|movie|series|part|cour|ova|ona|adventure)$/i
+    const structuralLast = /^(?:season|special|movie|series|part|cour|ova|ona|adventure|high-?school|academy|princess|chronicles?|university|revolution|collection|generation|animation|paradise|memories|legends?|kingdom|theater|theatre|stories)$/i
+    const shortHyphenCompound = /-/.test(last) && last.split('-').every((part) => alnum(part).length <= 6)
     if (
       last.length >= 8 &&
       prefix.length >= 1 &&
       prefix.length <= 2 &&
       prefix.some(brandish) &&
       prefix.every(shortPrefix) &&
-      !structuralLast.test(last)
+      !structuralLast.test(last) &&
+      !shortHyphenCompound
     ) {
       push(last)
     }
@@ -5472,6 +5474,10 @@ function matchForms (title) {
             foldRomanization(latin.replace(/\brobots?\b/gi, 'robo')),
             foldLongVowels(latin.replace(/\brobots?\b/gi, 'robo'))
           ] : []),
+      // R491-2: Japanese directional particle `へ` romanized `he` vs `e` alongside Hepburn long-vowel fold
+      // (`Miracle Train: Oedo-sen e Youkoso` ↔ `Miracle Train ~Ooedo-sen he Youkoso~`).
+      ...(/\bhe\b/i.test(latin) && latin.replace(/[^A-Za-z0-9]/g, '').length >= 10 && latin.trim().split(/\s+/).length >= 3
+        ? [foldLongVowels(latin.replace(/\bhe\b/gi, 'e'))] : []),
       compactCompounds(latin).replace(/\s+/g, ''),
       foldAlnum(noTheMovie),
       foldAlnum(noMovieCatalog),
