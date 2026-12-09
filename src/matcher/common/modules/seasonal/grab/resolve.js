@@ -2061,7 +2061,52 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         return !!m && Number(m[2]) === ordNum && foldAlnum(m[1]) === candBaseFold
       })
     })()
-  if (insertedFormatInstallmentOrdinal) titleOk = true
+  // R502-1: 1-ep `MOVIE`/`OVA`/`SPECIAL`/`ONA` with a `PARENT`/`PREQUEL` whose title or pre-colon head (`>=6` alnum)
+  // appears on the line alongside a distinctive `>=12`-alnum `>=3`-word post-`!` own subtitle absent from all
+  // relations & rival `aliasOwners`, anchored by either exact `target.year` (`21 Emon - Uchuu ike! Hadashi no Princess! (1992)`)
+  // or a distinctive `>=6`-char pre-`!` own word (`Crayon Shin-chan - Kureshin Paradise - Made in Saitama`).
+  const relatedHeadDistinctiveExclamSubtitle = !titleOk && !seadex && inspectionEra().extraFileProof &&
+    ['MOVIE', 'OVA', 'SPECIAL', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) === 1 && (() => {
+      const relParents = relatedOf(target).filter((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+      if (!relParents.length) return false
+      const headFolds = [...new Set(relParents.flatMap((r) => titlesOf(r)).flatMap((t) => {
+        const s = String(t || '').trim()
+        const out = [foldAlnum(s)]
+        const cm = /^([^:：]+)\s*[:：]/.exec(s)
+        if (cm) out.push(foldAlnum(cm[1].replace(/^(?:eiga|gekijou?ban)\s+/i, '')))
+        return out
+      }).filter((k) => k.length >= 6))]
+      if (!headFolds.length) return false
+      const candFold = foldAlnum(release)
+      const matchedHeads = headFolds.filter((hk) => candFold.includes(hk))
+      if (!matchedHeads.length) return false
+      const tYear = Number(target?.year) || 0
+      const lineYears = explicitTitleYears(release)
+      if (tYear > 0 && lineYears.some((y) => y !== tYear)) return false
+      const exactYearAnchored = tYear > 0 && lineYears.includes(tYear)
+      const tid = Number(target?.anilistId)
+      const relFolds = relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter((k) => k.length >= 4)
+      const rivalKeys = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter((k) => k.length >= 4)
+      const ownPool = [target?.title, target?.english, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+      for (const lt of ownPool) {
+        const em = /^(.+?)[!！]\s*(.+)$/.exec(String(lt).trim())
+        if (!em) continue
+        const preRaw = em[1].trim()
+        const postRaw = em[2].trim()
+        const postWords = postRaw.split(/[^A-Za-z0-9]+/).filter((w) => w.length >= 2)
+        const postFold = foldAlnum(postRaw)
+        if (postFold.length < 12 || postWords.length < 3) continue
+        if (relFolds.some((rf) => rf.includes(postFold)) || rivalKeys.some((rk) => rk.includes(postFold))) continue
+        if (!candFold.includes(postFold)) continue
+        if (exactYearAnchored) return true
+        const preDistinctWords = preRaw.split(/[^A-Za-z0-9]+/)
+          .map((w) => w.toLowerCase())
+          .filter((w) => w.length >= 6 && !matchedHeads.some((hk) => hk.includes(w)))
+        if (preDistinctWords.some((w) => candFold.includes(w))) return true
+      }
+      return false
+    })()
+  if (insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle) titleOk = true
   if (movedColonSeasonPack) titleOk = true
   // R114-4: A 2-part same-year theatrical movie pair (`Zenpen`/`Kouhen`, `Part 1`/`Part 2`) packaged together under their
   // shared >=10-char head + `Movie` (`[Erai-raws] Bishoujo Senshi Sailor Moon Eternal - Movie [1080p]`).
@@ -3275,7 +3320,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
