@@ -786,6 +786,50 @@ export function listingContradiction (item, target) {
         if (ownFolds.some((ok) => candFold.includes(ok) && relFolds.some((rk) => ok.startsWith(rk) && ok.length >= rk.length + 4))) return null
       }
     }
+    // R494-1: 1-ep theatrical compilation `MOVIE` (`SSSS.GRIDMAN Movie`, native `劇場総集編`) released as `<Base> Gekijou Soushuuhen`:
+    // leave `work_kind_for_series` (triggered by `Soushuuhen`) to manifest/file verification.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'work_kind_for_series') &&
+        String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|m2ts|ts|wmv|ogm)$/i.test(String(item?.title || '')) &&
+        /\bgekijou(?:\s*ban)?\s*soushuu?hen\b/i.test(String(item?.title || '')) &&
+        [...(target?.nativeTitles || []), ...(target?.rawSearchTitles || [])].some((s) => /劇場総集編|総集編/.test(String(s || '')))) {
+      const ownPool = [...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean)
+      const candFold = foldAlnum(item?.title || '')
+      for (const t of ownPool) {
+        const m = /^(.+?)\s+(?:the\s+)?movie\s*$/i.exec(String(t).trim())
+        if (!m) continue
+        const bk = foldAlnum(m[1])
+        if (bk.length >= 6 && candFold.includes(bk)) return null
+      }
+    }
+    // R494-2: 1-ep `OVA`/`SPECIAL`/`ONA`/`MOVIE` with unique colon-head `<OwnHead>: <Rest>` bundled in a non-video
+    // pack listing `<EarlierRelTitle> / <OwnHead> (<EarlierRelYear>)` (`[RCUHC] G-taste / G-Best ... (1999)`):
+    // leave `release_year_mismatch` (caused by the earlier bundled work's premiere year) to manifest/file verification.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'release_year_mismatch') &&
+        ['OVA', 'SPECIAL', 'ONA', 'MOVIE'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|m2ts|ts|wmv|ogm)$/i.test(String(item?.title || ''))) {
+      const tYear = Number(target?.year)
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const candStr = String(item?.title || '').normalize('NFKC')
+      const candFold = foldAlnum(candStr)
+      const allRelFolds = new Set(rels.flatMap((r) => r.titles || []).map(foldAlnum).filter(Boolean))
+      const ownPool = [...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean)
+      const ownHeads = []
+      for (const t of ownPool) {
+        const cm = /^([^:：]+)[:：]\s*\S/.exec(String(t).trim())
+        if (!cm) continue
+        const hk = foldAlnum(cm[1])
+        if (hk.length >= 5 && !allRelFolds.has(hk)) ownHeads.push(hk)
+      }
+      if (ownHeads.some((hk) => candFold.includes(hk))) {
+        const earlierRel = rels.find((r) =>
+          ['ALTERNATIVE', 'PREQUEL', 'PARENT'].includes(String(r?.relationType || '').toUpperCase()) &&
+          Number(r?.episodes) >= 2 && Number(r?.year) > 1950 && tYear > Number(r.year) &&
+          new RegExp(`\\b${Number(r.year)}\\b`).test(candStr) &&
+          (r.titles || []).some((rt) => { const rk = foldAlnum(rt); return rk.length >= 5 && candFold.includes(rk) }))
+        if (earlierRel) return null
+      }
+    }
     // R487-2: Parent TV episode-range pack explicitly appending `+ Movies` / `Movies&OVAs` (`[Paradise] Hamtaro
     // Episodes 106-296 + Movies&OVAs`) for a 1-ep `MOVIE` target: leave `wrong_episode_span` to manifest file proof.
     if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_episode_span') &&

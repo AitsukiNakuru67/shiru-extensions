@@ -1951,7 +1951,30 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
       return false
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack)) titleOk = true
+  // R494-1a: 1-ep theatrical compilation `MOVIE` (`SSSS.GRIDMAN Movie`, native title containing `劇場総集編`/`総集編`,
+  // no competing `MOVIE` sharing `<Base>`) released under `<Base> Gekijou Soushuuhen` (`[IrizaRaws] SSSS.Gridman Gekijou Soushuuhen`).
+  const movieGekijouSoushuuhenPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    formatOf(target) === 'MOVIE' && Number(target?.episodes) === 1 && (() => {
+      const candStr = String(release || '').normalize('NFKC')
+      if (!/\bgekijou(?:\s*ban)?\s*soushuu?hen\b/i.test(candStr)) return false
+      const allNative = [...(target?.nativeTitles || []), ...(target?.rawSearchTitles || [])].map((s) => String(s || ''))
+      if (!allNative.some((s) => /劇場総集編|総集編/.test(s))) return false
+      const ownPool = [...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean)
+      const bases = []
+      for (const t of ownPool) {
+        const m = /^(.+?)\s+(?:the\s+)?movie\s*$/i.exec(String(t).trim())
+        if (!m) continue
+        const bk = foldAlnum(m[1])
+        if (bk.length >= 6) bases.push(bk)
+      }
+      if (!bases.length) return false
+      const tid = Number(target?.anilistId)
+      const candFold = foldAlnum(candStr)
+      return bases.some((bk) => candFold.includes(bk) &&
+        !relatedOf(target).some((r) => formatOf(r) === 'MOVIE' && titlesOf(r).some((rt) => foldAlnum(rt).includes(bk))) &&
+        !(target?.aliasOwners || []).some((o) => Number(o?.id) !== tid && formatOf(o) === 'MOVIE' && String(o?.key || '').split('|')[0].includes(bk)))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack || movieGekijouSoushuuhenPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
