@@ -1810,7 +1810,45 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       const subFk = foldAlnum(cm[2])
       return parentKeys.some((pk) => subFk.startsWith(pk) && subFk.length <= pk.length + 18)
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack)) titleOk = true
+  // R490-2a: Sequel with bare trailing season digit (`<Head> N`, `N >= 2`, confirmed by a direct serial `PREQUEL`
+  // ending in `N - 1`, or bare `<Head>` when `N === 2`) released as `<Head> [(<AltOwnHead>)] S<N> / Season <N>`
+  // (`Spirit Realm (Ling Yu) S06 Ep 01-12 720p Eng sub`).
+  const bareDigitSeasonPrequelConfirmed = !titleOk && !seadex && inspectionEra().extraFileProof &&
+    formatOf(target) !== 'MOVIE' && Number(target?.episodes) !== 1 && (() => {
+      const relSeason = releaseSeasonFromTitle(release) || Number(parsed?.animeSeason)
+      if (!(Number.isFinite(relSeason) && relSeason >= 2)) return false
+      const relPart = releaseStatedPartAnyForm(release)
+      const wantPart = partSplitNumber(target?.title || '') || target?.partHint || null
+      if (Number.isFinite(relPart) && relPart > 1 && relPart !== wantPart) return false
+      const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && serialFormat(r))
+      if (!preqs.length) return false
+      const preqTitles = preqs.flatMap((r) => titlesOf(r))
+      const ownPool = [...(target?.rawSearchTitles || []), ...(target?.titles || []), target?.title, target?.english].filter(Boolean)
+      const heads = new Set()
+      for (const t of ownPool) {
+        const m = /^(.*[A-Za-z])\s+(\d{1,2})\s*$/.exec(String(t).trim())
+        if (!m || Number(m[2]) !== relSeason) continue
+        if (/\b(?:episodes?|eps?|specials?|ovas?|oads?|oavs?)\s+\d{1,2}\s*$/i.test(String(t))) continue
+        const h = m[1].trim()
+        if (foldAlnum(h).length >= 5) heads.add(h)
+      }
+      if (!heads.size) return false
+      const headFolds = new Set([...heads].map(foldAlnum))
+      const preqConfirms = preqTitles.some((pt) => {
+        const s = String(pt || '').trim()
+        if (relSeason === 2 && headFolds.has(foldAlnum(s))) return true
+        const pm = /^(.*[A-Za-z])\s+(\d{1,2})\s*$/.exec(s)
+        return !!(pm && Number(pm[2]) === relSeason - 1 && headFolds.has(foldAlnum(pm[1])))
+      })
+      if (!preqConfirms) return false
+      const stripAltOwnParen = (s) => String(s || '').replace(/\s*\(([^()]{3,60})\)\s*(?=(?:S0*\d{1,2}|Season\s*0*\d{1,2})\b)/i, (full, inner) => {
+        return headFolds.has(foldAlnum(inner)) ? ' ' : full
+      }).replace(/\s+/g, ' ').trim()
+      const wordedTargets = [...heads].flatMap((h) => [`${h} Season ${relSeason}`, `${h} S${relSeason}`])
+      const candidates = [...new Set([parsed?.animeTitle, stripAltOwnParen(parsed?.animeTitle), stripAltOwnParen(release), release].filter(Boolean))]
+      return candidates.some((c) => releaseMatchesTargetTitles(c, wordedTargets, { seasonHint: relSeason, partHint: wantPart }))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -3307,7 +3345,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
           const candFold = foldAlnum(candNorm)
           return [...heads].some((h) => candFold.includes(h))
         })()) &&
-      !sharedColonHeadSequelSeason414) {
+      !sharedColonHeadSequelSeason414 &&
+      !bareDigitSeasonPrequelConfirmed) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
