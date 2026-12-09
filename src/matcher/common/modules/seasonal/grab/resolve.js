@@ -2035,6 +2035,33 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     }
     return false
   })()
+  // R501-1: 1-ep `OVA`/`MOVIE`/`SPECIAL`/`ONA` with own title `<Base> <N>` (`N >= 2`, `foldAlnum(Base) >= 6`, e.g.,
+  // `What's Michael? 2`), released as `<Base> <OwnFormatWord> <N>` (`[Orphan] What's Michael OVA 2 (LD).mkv`).
+  const insertedFormatInstallmentOrdinal = !titleOk && !seadex && inspectionEra().extraFileProof &&
+    ['OVA', 'MOVIE', 'SPECIAL', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) === 1 && (() => {
+      const fmtRe = {
+        OVA: /^(.+?)\s+(?:ova|oav|oad)\s*0*([2-9]|[1-9]\d)\s*$/i,
+        MOVIE: /^(.+?)\s+(?:the\s+movie|movie|film|gekijou?ban)\s*0*([2-9]|[1-9]\d)\s*$/i,
+        SPECIAL: /^(.+?)\s+(?:special|sp)\s*0*([2-9]|[1-9]\d)\s*$/i,
+        ONA: /^(.+?)\s+(?:ona|ova|oav)\s*0*([2-9]|[1-9]\d)\s*$/i
+      }[formatOf(target)]
+      if (!fmtRe) return false
+      const cleanLead = String(release || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[\[(]/)[0].trim()
+      const rm = fmtRe.exec(cleanLead)
+      if (!rm) return false
+      const candBaseFold = foldAlnum(rm[1])
+      const ordNum = Number(rm[2])
+      if (candBaseFold.length < 6 || !(ordNum >= 2 && ordNum <= 99)) return false
+      const tYear = Number(target?.year) || 0
+      const rYear = Number(parsed?.animeYear || parsed?.raw?.anime_year) || 0
+      if (tYear > 0 && rYear > 0 && rYear !== tYear) return false
+      const ownPool = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+      return ownPool.some((lt) => {
+        const m = /^(.+?)\s*0*([2-9]|[1-9]\d)\s*$/.exec(String(lt).trim())
+        return !!m && Number(m[2]) === ordNum && foldAlnum(m[1]) === candBaseFold
+      })
+    })()
+  if (insertedFormatInstallmentOrdinal) titleOk = true
   if (movedColonSeasonPack) titleOk = true
   // R114-4: A 2-part same-year theatrical movie pair (`Zenpen`/`Kouhen`, `Part 1`/`Part 2`) packaged together under their
   // shared >=10-char head + `Movie` (`[Erai-raws] Bishoujo Senshi Sailor Moon Eternal - Movie [1080p]`).
@@ -3248,7 +3275,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
