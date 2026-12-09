@@ -766,6 +766,26 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R493-1: `TV`/`TV_SHORT`/`ONA` series (`episodes >= 4`, no serial `PREQUEL`, no season >= 2 hint) having a single earlier
+    // `ALTERNATIVE` serial relation whose title is a strict prefix of target's own unique title (`Sister Princess` ⊂
+    // `Sister Princess RePure`), packed as `<OwnFullTitle> - Season 2`: leave `wrong_season` to manifest/file verification.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_season') &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 4 &&
+        !(Number(target?.seasonHint) >= 2) && !(Number(target?.mappedSeason) >= 2) &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|m2ts|ts|wmv|ogm)$/i.test(String(item?.title || '')) &&
+        releaseSeasonFromTitle(String(item?.title || '')) === 2) {
+      const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const tYear = Number(target?.year)
+      const hasPreq = rels.some((r) => r?.relationType === 'PREQUEL' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()))
+      const alts = rels.filter((r) => r?.relationType === 'ALTERNATIVE' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 4 && Number(r?.year) > 0 && tYear > Number(r.year))
+      if (!hasPreq && alts.length === 1) {
+        const relFolds = [...new Set((alts[0].titles || []).map(foldAlnum).filter((k) => k.length >= 6))]
+        const allRelFolds = new Set(rels.flatMap((r) => r.titles || []).map(foldAlnum).filter(Boolean))
+        const ownFolds = [...new Set([...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean).map(foldAlnum).filter((k) => k.length >= 10 && !allRelFolds.has(k)))]
+        const candFold = foldAlnum(item?.title || '')
+        if (ownFolds.some((ok) => candFold.includes(ok) && relFolds.some((rk) => ok.startsWith(rk) && ok.length >= rk.length + 4))) return null
+      }
+    }
     // R487-2: Parent TV episode-range pack explicitly appending `+ Movies` / `Movies&OVAs` (`[Paradise] Hamtaro
     // Episodes 106-296 + Movies&OVAs`) for a 1-ep `MOVIE` target: leave `wrong_episode_span` to manifest file proof.
     if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_episode_span') &&

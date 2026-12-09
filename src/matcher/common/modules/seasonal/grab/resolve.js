@@ -1894,7 +1894,64 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
       return false
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack)) titleOk = true
+  // R493-1a: `TV`/`TV_SHORT`/`ONA` series with no serial `PREQUEL` and no season >= 2 hint, having a single earlier
+  // `ALTERNATIVE` serial relation whose title is a strict prefix of target's own unique title (`Sister Princess` ⊂
+  // `Sister Princess RePure`), packed as `<OwnFullTitle> - Season 2` (`Sister Princess Re Pure - Season 2`).
+  const altEarlierSeriesOwnTitleSeasonTwo = !seadex && packLine && inspectionEra().extraFileProof &&
+    ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 4 &&
+    !(Number(target?.seasonHint) >= 2) && !(Number(target?.mappedSeason) >= 2) &&
+    releaseSeasonFromTitle(String(release || '')) === 2 &&
+    !relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && serialFormat(r)) && (() => {
+      const tYear = Number(target?.year)
+      const alts = relatedOf(target).filter((r) => r?.relationType === 'ALTERNATIVE' && serialFormat(r) && Number(r?.episodes) >= 4 && Number(r?.year) > 0 && tYear > Number(r.year))
+      if (alts.length !== 1) return false
+      const rel = alts[0]
+      const relFolds = [...new Set(titlesOf(rel).map(foldAlnum).filter((k) => k.length >= 6))]
+      const allRelFolds = new Set(relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean))
+      const ownFolds = [...new Set([...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean).map(foldAlnum).filter((k) => k.length >= 10 && !allRelFolds.has(k)))]
+      const candFold = foldAlnum(release)
+      return ownFolds.some((ok) => candFold.includes(ok) && relFolds.some((rk) => ok.startsWith(rk) && ok.length >= rk.length + 4))
+    })()
+  // R493-2a: Multi-arc sequel season (`Yi Nian Yongheng: Hezong Pian`, no explicit season digit in own title, colon-head
+  // `>= 10` alnum / `>= 2` words) whose single direct serial `PREQUEL` shares the exact same colon-head AND carries an
+  // explicit season-`S` (`2 <= S <= 9`) alias `<Base> S` (`A Will Eternal 2`, `Yi Nian Yongheng 2`, `chainEpisodes > preq.episodes`),
+  // packed under `<Base> - Season S` (`[WEB] A Will Eternal - Season 2 [...]`).
+  const prequelSeasonArcContinuationPack = !titleOk && !seadex && packLine && inspectionEra().extraFileProof &&
+    ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 4 && (() => {
+      const ownPool = [...(target?.rawSearchTitles || []), target?.title, target?.english].filter(Boolean)
+      if (ownPool.some((t) => /(?:^|\s)(?:season\s*[2-9]|s0*[2-9]|[2-9](?:nd|rd|th)\s+season|[2-9])$/i.test(String(t).trim()))) return false
+      const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && serialFormat(r) && Number(r?.episodes) >= 4)
+      if (preqs.length !== 1) return false
+      const preq = preqs[0]
+      if (!(Number(target?.chainEpisodes) > Number(preq.episodes))) return false
+      const ownHeads = new Set()
+      for (const t of ownPool) {
+        const cm = /^([^:：]+)[:：]\s*\S/.exec(String(t).trim())
+        if (!cm) continue
+        const h = cm[1].trim()
+        const words = h.split(/[^A-Za-z0-9]+/).filter((w) => w.length >= 2)
+        const hk = foldAlnum(h)
+        if (words.length >= 2 && hk.length >= 10) ownHeads.add(hk)
+      }
+      if (!ownHeads.size) return false
+      const preqTitles = titlesOf(preq)
+      const sharesHead = preqTitles.some((pt) => {
+        const cm = /^([^:：]+)[:：]\s*\S/.exec(String(pt).trim())
+        return !!cm && ownHeads.has(foldAlnum(cm[1]))
+      })
+      if (!sharesHead) return false
+      const relSeason = releaseSeasonFromTitle(String(release || ''))
+      if (!(relSeason >= 2 && relSeason <= 9)) return false
+      const candFold = foldAlnum(release)
+      for (const pt of preqTitles) {
+        const sm = /^(.*[A-Za-z])\s+([2-9])\s*$/.exec(String(pt).trim())
+        if (!sm || Number(sm[2]) !== relSeason) continue
+        const bk = foldAlnum(sm[1])
+        if (bk.length >= 8 && candFold.includes(bk)) return true
+      }
+      return false
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -3392,7 +3449,9 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
           return [...heads].some((h) => candFold.includes(h))
         })()) &&
       !sharedColonHeadSequelSeason414 &&
-      !bareDigitSeasonPrequelConfirmed) {
+      !bareDigitSeasonPrequelConfirmed &&
+      !altEarlierSeriesOwnTitleSeasonTwo &&
+      !prequelSeasonArcContinuationPack) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
