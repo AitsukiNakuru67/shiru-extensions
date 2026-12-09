@@ -1489,6 +1489,29 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       prequelNameNumbersOn(rawTitle, target, single, release, published) ||
       (!titleVetoed && franchiseNameWithOwnSeason(release, rawTitle, target, single, published))
   }
+  // R489-1: Bilingual dash/slash-joined franchise head with exact continuous chain absolute episode
+  // (`[VipapkStudios] Douluo Dalu - Soul Land | 154v1 |` for `Douluo Dalu: Haishen Zhi Guang`, `chain=143, abs=154`):
+  // both halves fold to distinct stripped franchise head bases of `target` (`>=6` alnum chars each).
+  if (!titleOk && !seadex && inspectionEra().extraFileProof && single != null &&
+      Number(target?.chainEpisodes) > 0 && Number(target?.absoluteEpisode) === single &&
+      !(Number(target?.episodes) > 0 && single <= Number(target.episodes))) {
+    const cleanLead = String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split('|')[0]
+      .replace(/\s*[-–—]\s*0*\d{1,4}(?:v\d+)?\s*(?:[\[(]|$).*$/, '').trim()
+    const pairM = /^(.{4,80}?)\s+(?:[-–—]|\/)\s+(.{4,80}?)$/.exec(cleanLead)
+    if (pairM) {
+      const f1 = foldAlnum(pairM[1].trim())
+      const f2 = foldAlnum(pairM[2].trim())
+      if (f1.length >= 6 && f2.length >= 6 && f1 !== f2) {
+        const ownHeads = new Set()
+        for (const t of [...(target?.rawSearchTitles || []), ...(target?.titles || []), target?.title, target?.english].filter(Boolean)) {
+          const base = String(t).replace(/[:：].*$/, '').replace(/\b(?:part|cour|season)\s*\d+\b/gi, '').trim()
+          const fk = foldAlnum(stripSeasonWords(base).body || base)
+          if (fk.length >= 6) ownHeads.add(fk)
+        }
+        if (ownHeads.has(f1) && ownHeads.has(f2)) titleOk = true
+      }
+    }
+  }
   // A line the identity verifier proves is the target's, out while the key aired (a head its airing week places: `[HorribleSubs]
   // Magi - 05`) or a film's own title its film word splits (`Show Movie 20 - Subtitle`), passes the title gate as well; every
   // gate below still runs, and delivery verifies again. A season stated in `SxxEyy` must be the one TVDB files the key under,
@@ -1763,7 +1786,31 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       return !!(am && cores.has(foldAlnum(am[1])))
     })()
   const pairedRelatedBundle = !titleOk && !seadex && !isVideoFilePath(release) && pairedRelatedTitleBundle(release, target)
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle)) titleOk = true
+  // R489-2: Spin-off/companion series (`episodes >= 3`, unique `PARENT` serial, zero `SEQUEL`/`PREQUEL`) packed as
+  // `<OwnTitle> - <ParentTitle> <ShortTag> (01-N)` (`[BlueLobster] Room Mate - One Room Side M (01-12)`).
+  const ownTitleDashParentSpanPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 3 &&
+    !relatedOf(target).some((r) => ['SEQUEL', 'PREQUEL'].includes(r?.relationType)) && (() => {
+      const parents = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && serialFormat(r))
+      if (parents.length !== 1) return false
+      const ownKeys = new Set([...(target?.rawSearchTitles || []), target?.title, target?.english].filter((t) => {
+        const words = String(t || '').trim().split(/[^A-Za-z0-9]+/).filter((w) => w.length >= 2)
+        return words.length >= 2 && foldAlnum(t).length >= 6
+      }).map(foldAlnum))
+      if (!ownKeys.size) return false
+      const tid = Number(target?.anilistId)
+      if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid && ownKeys.has(String(o?.key || '').split('|')[0]))) return false
+      const parentKeys = [...new Set(titlesOf(parents[0]).map(foldAlnum).filter((k) => k.length >= 5))]
+      const cleanRel = String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+      const sp = releaseEpisodeSpan(cleanRel)
+      if (!sp || sp.lo !== 1 || sp.hi !== Number(target.episodes)) return false
+      const headPart = cleanRel.replace(/\s*[\[(]?\s*0*1\s*[-~–]\s*0*\d{1,3}\s*[\])]?.*$/, '').trim()
+      const cm = /^(.+?)\s+[-–—]\s+(.+)$/.exec(headPart)
+      if (!cm || !ownKeys.has(foldAlnum(cm[1]))) return false
+      const subFk = foldAlnum(cm[2])
+      return parentKeys.some((pk) => subFk.startsWith(pk) && subFk.length <= pk.length + 18)
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
