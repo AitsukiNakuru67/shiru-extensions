@@ -433,6 +433,11 @@ function releaseHasUnanchoredSingleWordAlias (identityTitle, target) {
   // start with the folded words and reach their end on one of its own word boundaries.
   // A word is read without a particle's or a plural's spelling (`Sekai o` / `Sekai wo`, `Twintails` / `Twintail`).
   const wordKey = (word) => { const key = identityKey(word); return key === 'wo' ? 'o' : key.length >= 5 ? key.replace(/s$/, '') : key }
+  // R485-1: Multi-word literal title opening with Hepburn long-vowel drift (`Chou`↔`Cho`) or `Robo`↔`Robot`.
+  const hepburnRoboKey = (word) => {
+    const key = identityKey(word).replace(/ou|oo/g, 'o').replace(/uu/g, 'u').replace(/^robots?$/, 'robo')
+    return key === 'wo' ? 'o' : key.length >= 5 ? key.replace(/s$/, '') : key
+  }
   const opensBy = (text, words, keyOf) => {
     const want = words.map(keyOf).join('')
     let seen = ''
@@ -443,7 +448,7 @@ function releaseHasUnanchoredSingleWordAlias (identityTitle, target) {
     }
     return false
   }
-  const opensWith = (text, words) => opensBy(text, words, identityKey) || opensBy(text, words, wordKey)
+  const opensWith = (text, words) => opensBy(text, words, identityKey) || opensBy(text, words, wordKey) || (words.length >= 2 && opensBy(text, words, hepburnRoboKey))
   const relatedKeys = new Set(relatedOf(target).flatMap((relation) => relation?.titles || []).map(identityKey))
   // A phrase a dash opens whose words are mostly the target's own (`Ebiten - Koritsu Ebisugawa Koukou Tenmon-Bu`, the own subtitle respelled).
   const ownWords = new Set(literalTitles.flatMap((title) => String(title).match(/\p{L}+/gu) || []).map(identityKey))
@@ -1727,7 +1732,37 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       if (!sm) return false
       return bases.has(foldAlnum(sm[1]))
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack)) titleOk = true
+  // R485-3: Standalone multi-ep (`>=3` ep) anime with ZERO anime relations and ZERO foreign aliasOwners
+  // whose colon-head (or colon-head minus 1 leading qualifier like `Bessatsu`) has `>=3` words & `>=12` alnum
+  // (`Kamen Rider Saber` in `Bessatsu Kamen Rider Saber: Tanpen Katsudou Mangashuu`), packed as
+  // `<CoreTitle> Anime 01-N` with exact `1..episodes` span.
+  const standaloneCoreTitleAnimeTagExactSpanPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    packLine && ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 3 && (() => {
+      const dotSpan = titleSpan || releaseEpisodeSpan(String(release || '').replace(/[._]+/g, ' '))
+      if (!dotSpan || dotSpan.lo !== 1 || dotSpan.hi !== Number(target.episodes)) return false
+      if (relatedOf(target).some((r) => !['MANGA', 'NOVEL', 'ONE_SHOT'].includes(formatOf(r)))) return false
+      const tid = Number(target?.anilistId)
+      if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return false
+      const ownAll = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+      const cores = new Set()
+      for (const t of ownAll) {
+        const cm = /^([^:：]{8,100}?)\s*[:：]\s*\S/.exec(String(t).trim())
+        if (!cm) continue
+        const head = cm[1].trim()
+        const toks = head.split(/[^A-Za-z0-9]+/).filter(Boolean)
+        for (const slice of [toks, toks.slice(1)]) {
+          if (slice.length >= 3 && slice.every((w) => w.length >= 2)) {
+            const fk = foldAlnum(slice.join(' '))
+            if (fk.length >= 12) cores.add(fk)
+          }
+        }
+      }
+      if (!cores.size) return false
+      const cleanRel = String(release || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/[._]+/g, ' ').trim()
+      const am = /^(.+?)\s+Anime\b/i.exec(cleanRel)
+      return !!(am && cores.has(foldAlnum(am[1])))
+    })()
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -2968,7 +3003,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || movedColonSeasonPack) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || movedColonSeasonPack) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry

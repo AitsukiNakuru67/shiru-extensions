@@ -5464,6 +5464,13 @@ function matchForms (title) {
       foldAlnum(foldZhuanChuan(latin)),
       // Capcom OVA typo seen on scene rows (`Darkstlakers` ↔ `Darkstalkers`).
       foldAlnum(latin.replace(/\bdarkstlakers?\b/gi, 'darkstalkers')),
+      // R485-1: Japanese katakana loanword `ロボ` romanized `Robo` vs English `Robot`
+      // (`Chou-Gattai Majutsu Robo Ginguiser` ↔ `Chogattai Majutsu Robot Ginguiser`).
+      ...(latin.replace(/\brobots?\b/gi, '').replace(/[^A-Za-z0-9]/g, '').length >= 8
+        ? [
+            foldRomanization(latin.replace(/\brobots?\b/gi, 'robo')),
+            foldLongVowels(latin.replace(/\brobots?\b/gi, 'robo'))
+          ] : []),
       compactCompounds(latin).replace(/\s+/g, ''),
       foldAlnum(noTheMovie),
       foldAlnum(noMovieCatalog),
