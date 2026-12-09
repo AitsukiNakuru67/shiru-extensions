@@ -2483,20 +2483,6 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
     const tail = t.slice(bothMarkedRun.index + bothMarkedRun[0].length)
     if (lo >= 1 && hi > lo && !/^\.\d(?!\d{2,3}p\b)/i.test(tail)) return { lo, hi }
   }
-  // R351-2: Consecutive unmarked two-episode ampersand pair (`Show 09 & 10.mkv`, `Show - 01 & 02 [720p]`, `Show 1&2`):
-  // bounded to consecutive integers (`hi === lo + 1`) not preceded by season/part/vol/disc/work-kind labels or part of an own title.
-  const ampPairRe = /(?:^|[[(\s_.-])0*(\d{1,3})(?:v\d{1,2})?\s*&\s*0*(\d{1,3})(?:v\d{1,2})?(?=$|\.(?:mkv|mp4|avi|ogm|m4v|webm|ts)\b|[\s\]\[()_])/gi
-  let ampM
-  while ((ampM = ampPairRe.exec(t)) !== null) {
-    const lo = Number(ampM[1])
-    const hi = Number(ampM[2])
-    if (!(lo >= 1 && hi === lo + 1 && hi <= 999)) continue
-    const before = t.slice(0, ampM.index + ampM[0].indexOf(ampM[1]))
-    if (/(?:season|seasons|saison|saisons|stagione|stagioni|temporada|temporadas|staffel|staffeln|part|parts|cour|cours|vol\.?|volume|volumes|disc|discs|bd|dvd|ova|ovas|movie|movies|film|films|special|specials|series|s)(?:\s+\d{1,2}\s*,)*\s*$/i.test(before)) continue
-    if (/\d\.$/.test(before) || /(?:19|20)\d{2}\s*[-–—]?\s*$/.test(before)) continue
-    if (ownTitles.some((n) => new RegExp(`\\b0*${lo}\\s*&\\s*0*${hi}\\b`, 'i').test(String(n || '')))) continue
-    return { lo, hi }
-  }
   // R450-1: Bracketed/parenthesized `[A of B]` / `(A of B)` batch count (`[50 of 50]`, `[12 of 24]`, `A >= 2`, `A <= B`):
   // means episodes `1..A` of a `B`-episode run (not single episode `A`).
   const ofTotalBatch = /[\[(]\s*0*([1-9]\d{0,3})\s+of\s+0*([1-9]\d{0,3})\s*[\])]/i.exec(t)
@@ -2572,7 +2558,22 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
     }
     if (!best || hi - lo > best.hi - best.lo) best = { lo, hi }
   }
-  return best || headed
+  if (best || headed) return best || headed
+  // R351-2 / R488-2: Consecutive unmarked two-episode ampersand pair (`Show 09 & 10.mkv`, `Show - 01 & 02 [720p]`, `Show 1&2`),
+  // evaluated after explicit dash ranges so packs like `Show 01 - 11 + [Group] 12 & 13` keep their primary `01 - 11` span.
+  const ampPairRe = /(?:^|[[(\s_.-])0*(\d{1,3})(?:v\d{1,2})?\s*&\s*0*(\d{1,3})(?:v\d{1,2})?(?=$|\.(?:mkv|mp4|avi|ogm|m4v|webm|ts)\b|[\s\]\[()_])/gi
+  let ampM
+  while ((ampM = ampPairRe.exec(t)) !== null) {
+    const lo = Number(ampM[1])
+    const hi = Number(ampM[2])
+    if (!(lo >= 1 && hi === lo + 1 && hi <= 999)) continue
+    const before = t.slice(0, ampM.index + ampM[0].indexOf(ampM[1]))
+    if (/(?:season|seasons|saison|saisons|stagione|stagioni|temporada|temporadas|staffel|staffeln|part|parts|cour|cours|vol\.?|volume|volumes|disc|discs|bd|dvd|ova|ovas|movie|movies|film|films|special|specials|series|s)(?:\s+\d{1,2}\s*,)*\s*$/i.test(before)) continue
+    if (/\d\.$/.test(before) || /(?:19|20)\d{2}\s*[-–—]?\s*$/.test(before)) continue
+    if (ownTitles.some((n) => new RegExp(`\\b0*${lo}\\s*&\\s*0*${hi}\\b`, 'i').test(String(n || '')))) continue
+    return { lo, hi }
+  }
+  return null
 }
 
 /**
