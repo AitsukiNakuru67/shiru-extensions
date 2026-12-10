@@ -3461,6 +3461,55 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R518-1: 1-ep `SPECIAL` titled `<BaseTitle> Pilot Film` (`>=10`-alnum base) with a related multi-ep `TV` series
+  // (`ALTERNATIVE`/`PARENT`/`PREQUEL`, `episodes >= 12`, `year >= 1950`, `year < target.year`, zero rival Pilot extras)
+  // matching `<BaseTitle>`, inside a non-video pack naming `<BaseTitle> (<related.year>)` (`Glass no Kamen (1984)`):
+  // leave exact `<BaseTitle> - Pilot Film` file proof to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      formatOf(target) === 'SPECIAL' && Number(target?.episodes) === 1 && !isVideoFilePath(release)) {
+    const tYear518 = Number(target?.year) || 0
+    const pilotBases518 = [...new Set(ownTitleList(target)
+      .map((t) => /^(.+?)(?:\s*[:：\-–—]\s*|\s+)pilot\s+film$/i.exec(String(t || '').trim())?.[1] || '')
+      .map(foldAlnum).filter((f) => f.length >= 10))]
+    if (pilotBases518.length && tYear518 >= 1950) {
+      const relFold518 = foldAlnum(String(release || ''))
+      const matchedTv518 = relatedOf(target).some((r) => {
+        const ry = Number(r?.year) || 0
+        if (!['ALTERNATIVE', 'PARENT', 'PREQUEL'].includes(r?.relationType) || formatOf(r) !== 'TV' || !(Number(r?.episodes) >= 12)) return false
+        if (!(ry >= 1950 && ry < tYear518)) return false
+        if (!new RegExp(`(?:^|[^0-9])${ry}(?=$|[^0-9])`).test(String(release || ''))) return false
+        return titlesOf(r).some((rt) => { const rf = foldAlnum(rt); return rf.length >= 10 && pilotBases518.includes(rf) && relFold518.includes(rf) })
+      })
+      if (matchedTv518) titleOk = true
+    }
+  }
+  // R518-3: 1-ep `ONA`/`OVA`/`SPECIAL` with a `PARENT`/`PREQUEL` multi-ep serial (`episodes >= 12`) whose own literal
+  // colon title `<Head>: <Subtitle>` (`foldAlnum(Head) >= 8`, `foldAlnum(Subtitle) >= 12`) shares `<Head>` as a prefix
+  // of a `PARENT`/`PREQUEL` title (`Qin's Moon` -> `Qin's Moon 4: The Great Wall`), inside a non-video multi-season
+  // franchise pack naming `<Head> S1 to S5` / `<Head> S01-S05` / `<Head> Season 1-5`: leave exact `Specials/` full-title
+  // proof to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1 && !isVideoFilePath(release)) {
+    const relStr518 = String(release || '')
+    if (/(?:^|[^A-Za-z0-9])(?:S0*1|Season\s*0*1)\s*(?:to|[-–—~])\s*(?:S|Season\s*)?0*[2-9]\d*(?=$|[^0-9])/i.test(relStr518)) {
+      const relFold518 = foldAlnum(relStr518)
+      const parentFolds518 = relatedOf(target)
+        .filter((r) => ['PARENT', 'PREQUEL'].includes(r?.relationType) && ['TV', 'TV_SHORT', 'OVA', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 12)
+        .flatMap((r) => titlesOf(r)).map(foldAlnum).filter((f) => f.length >= 8)
+      if (parentFolds518.length) {
+        const matchedMulti518 = ownTitleList(target).some((lt) => {
+          const m = /^([^:：]+?)\s*[:：]\s*(.+)$/.exec(String(lt || '').trim())
+          if (!m) return false
+          const hf = foldAlnum(m[1])
+          const sf = foldAlnum(m[2])
+          return hf.length >= 8 && sf.length >= 12 &&
+            parentFolds518.some((pf) => pf.startsWith(hf)) &&
+            relFold518.includes(hf)
+        })
+        if (matchedMulti518) titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

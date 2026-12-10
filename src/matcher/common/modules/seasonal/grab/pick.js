@@ -1544,6 +1544,35 @@ export function listingContradiction (item, target) {
         if (matched517) return null
       }
     }
+    // R518-1: 1-ep `SPECIAL` titled `<BaseTitle> Pilot Film` inside `<BaseTitle> (<relatedTv.year>)` pack whose only
+    // listing conflicts are `release_year_mismatch` (or `wrong_sibling:<tvId>`): leave exact Pilot Film file proof to manifest verification.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        String(target?.format || '').toUpperCase() === 'SPECIAL' && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const tYear518 = Number(target?.year) || 0
+      const pilotBases518 = [...new Set([target?.title, target?.english, ...(target?.titles || [])]
+        .filter(Boolean).map((t) => /^(.+?)(?:\s*[:：\-–—]\s*|\s+)pilot\s+film$/i.exec(String(t).trim())?.[1] || '')
+        .map(foldAlnum).filter((f) => f.length >= 10))]
+      if (pilotBases518.length && tYear518 >= 1950) {
+        const relTvs518 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).filter((r) => {
+          const ry = Number(r?.year) || 0
+          return ['ALTERNATIVE', 'PARENT', 'PREQUEL'].includes(r?.relationType) &&
+            String(r?.format || '').toUpperCase() === 'TV' && Number(r?.episodes) >= 12 && ry >= 1950 && ry < tYear518
+        })
+        const tvKeys518 = new Set(relTvs518.map((r) => `wrong_sibling:${Number(r?.id)}`))
+        if (relTvs518.length && listing.conflicts.every((c) => c === 'release_year_mismatch' || tvKeys518.has(c))) {
+          const candStr518 = String(item?.title || '')
+          const candFold518 = foldAlnum(candStr518)
+          const matched518 = relTvs518.some((r) =>
+            new RegExp(`(?:^|[^0-9])${Number(r.year)}(?=$|[^0-9])`).test(candStr518) &&
+            [r?.title, ...(r?.titles || [])].filter(Boolean).some((rt) => {
+              const rf = foldAlnum(rt)
+              return rf.length >= 10 && pilotBases518.includes(rf) && candFold518.includes(rf)
+            }))
+          if (matched518) return null
+        }
+      }
+    }
     // R300-1: Non-video cross-season continuous episode span pack (`S01E001-S11E145`, `S01E01-S03E36`) whose sole
     // listing conflict is `wrong_episode` because the verifier read `S01E001` as a single episode: when the span's
     // season range covers the target's season and `nextEpisode` is within `1..episodes`, leave episode selection to file proof.
