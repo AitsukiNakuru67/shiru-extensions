@@ -3510,6 +3510,26 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R519-1: 1-ep `SPECIAL`/`OVA` with a sole multi-ep `PARENT` `TV` series (`episodes >= 6`, zero rival extras on
+  // `parent.extras` and zero other related `SPECIAL`/`OVA`) inside a non-video pack whose folded title contains an
+  // exact `>=18`-alnum folded `PARENT` title (bridging spacing variants like `Dai Shashin` <-> `Daishashin`): leave
+  // exact `1..parent.episodes` + sole own-synonym special proof to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) === 1 && !isVideoFilePath(release)) {
+    const tid519 = Number(target?.anilistId)
+    const rels519 = relatedOf(target)
+    const parents519 = rels519.filter((r) => r?.relationType === 'PARENT' && formatOf(r) === 'TV' && Number(r?.episodes) >= 6)
+    const hasRivalExtra519 = parents519.some((p) => (p.extras || []).some((e) => Number(e?.id) !== tid519)) ||
+      rels519.some((r) => !parents519.includes(r) && ['SPECIAL', 'OVA'].includes(formatOf(r)))
+    if (parents519.length === 1 && !hasRivalExtra519) {
+      const relFold519 = foldAlnum(String(release || ''))
+      const matchedPar519 = titlesOf(parents519[0]).some((pt) => {
+        const pf = foldAlnum(pt)
+        return pf.length >= 18 && relFold519.includes(pf)
+      })
+      if (matchedPar519) titleOk = true
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
