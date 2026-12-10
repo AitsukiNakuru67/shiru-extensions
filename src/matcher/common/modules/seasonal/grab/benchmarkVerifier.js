@@ -62699,6 +62699,203 @@ export function franchiseHeadMovieExactYearUniqueSingleVideoFile (paths, target,
 }
 
 /**
+ * R538-1: 1-ep `ONA`/`SPECIAL`/`OVA` (`Lee Shi Zhentan Shiwusuo: Liang Xiaoshi Jiaqi`) whose sole direct
+ * `PREQUEL`/`PARENT` serial (`TV`/`TV_SHORT`/`ONA`, `episodes >= 4`) has `>= 1` sibling 1-ep extras in `parent.extras`
+ * with strictly distinct `YYYYMMDD` `premiered` dates alongside `target`'s own `premiered`/`startAirDate`, inside a
+ * non-video parent batch pack (`Lee's Detective Agency (960p) [Batch]`) whose non-junk delivery videos partition
+ * exhaustively into the exact `1..parentEps` main run plus exact `SP1..SPK` (`K = 1 + sibExtras.length`) specials,
+ * selecting `SP<rank>` by chronological 1-based rank.
+ */
+export function prequelOrParentPackExactMainRunPlusChronologicalSpSlotFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (!['ONA', 'SPECIAL', 'OVA'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const parents = relatedOf(target).filter((r) => ['PREQUEL', 'PARENT'].includes(r?.relationType) &&
+    ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 4)
+  if (parents.length !== 1) return -1
+  const parent = parents[0]
+  const parentEps = Number(parent.episodes)
+  const tid = Number(target?.anilistId)
+  const sibExtras = (Array.isArray(parent.extras) ? parent.extras : []).filter((e) => Number(e?.id) !== tid)
+  if (sibExtras.length < 1 || sibExtras.some((e) => Number(e?.episodes) !== 1 || !(Number(e?.premiered) >= 19500101))) return -1
+  const extraIds = new Set([tid, Number(parent.id), ...sibExtras.map((e) => Number(e.id))])
+  if (relatedOf(target).some((r) => ['SPECIAL', 'OVA', 'ONA'].includes(formatOf(r)) && !extraIds.has(Number(r?.id)))) return -1
+  const ownDateNum = (() => {
+    if (Number(target?.premiered) >= 19500101) return Number(target.premiered)
+    if (target?.startAirDate) {
+      const d = new Date(target.startAirDate)
+      if (!Number.isNaN(d.getTime())) {
+        const jst = new Date(d.getTime() + 9 * 3600 * 1000)
+        return jst.getUTCFullYear() * 10000 + (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate()
+      }
+    }
+    return 0
+  })()
+  if (!(ownDateNum >= 19500101)) return -1
+  const allDates = [{ id: tid, d: ownDateNum }, ...sibExtras.map((e) => ({ id: Number(e.id), d: Number(e.premiered) }))]
+  if (new Set(allDates.map((x) => x.d)).size !== allDates.length) return -1
+  allDates.sort((a, b) => a.d - b.d)
+  const rank = allDates.findIndex((x) => x.id === tid) + 1
+  const totalN = allDates.length
+  if (!(rank >= 1 && rank <= totalN)) return -1
+  const candFold = foldAlnum(candidateTitle)
+  const activeTitles = titlesOf(parent).filter((pt) => {
+    const pf = foldAlnum(pt)
+    return pf.length >= 8 && candFold.includes(pf)
+  })
+  if (!activeTitles.length) return -1
+  const resRe = /\b(?:360|480|540|576|720|960|1080|1440|2160)p\b/gi
+  const epMap = new Map()
+  const spMap = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).normalize('NFKC')
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    const lfFold = foldAlnum(lf)
+    const matchedTitle = activeTitles.find((pt) => lfFold.includes(foldAlnum(pt)))
+    if (!matchedTitle) return -1
+    const stem = lf.replace(/\.[^.]+$/, '').replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(resRe, ' ').replace(/\s+/g, ' ').trim()
+    const esc = String(matchedTitle).normalize('NFKC').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s._-]+/g, '[\\s._-]+')
+    const spm = new RegExp(`${esc}[\\s._-]+sp[\\s._-]*0*(\\d{1,2})(?=$|[\\s._-])`, 'i').exec(stem)
+    if (spm) {
+      const n = Number(spm[1])
+      if (!(n >= 1 && n <= totalN) || spMap.has(n)) return -1
+      spMap.set(n, i)
+      continue
+    }
+    if (/\b(?:sp|ova|oad|special|movie|bonus|extra)\b/i.test(stem)) return -1
+    const epm = new RegExp(`${esc}[\\s._-]*(?:ep\\.?|episode|#)?[\\s._-]*0*(\\d{1,3})(?=$|[\\s._-])`, 'i').exec(stem)
+    if (!epm) return -1
+    const e = Number(epm[1])
+    if (!(e >= 1 && e <= parentEps) || epMap.has(e)) return -1
+    epMap.set(e, i)
+  }
+  return epMap.size === parentEps && spMap.size === totalN ? (spMap.get(rank) ?? -1) : -1
+}
+
+/**
+ * R538-2: Standalone 1-ep work (`ONA`/`OVA`/`SPECIAL`/`MOVIE`, `>= 14`-alnum own literal title, unique across all
+ * `relatedTitles`, `aliasOwners`, and `sharedNameIndex`) inside an exact 2-video `{raw}` / `{hardsubbed}` pair pack
+ * whose clean title equals an own literal title up to a **SINGLE** Japanese romaji `l↔r` swap (`Harinezumi no Luchika`
+ * ↔ `Harinezumi no Ruchika`), selecting the subbed copy.
+ */
+export function rawAndHardsubbedPairRomajiLrOwnTitleSingleVideoFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (!['ONA', 'OVA', 'SPECIAL', 'MOVIE'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const tid = Number(target?.anilistId)
+  const isSingleLrSwap = (a, b) => {
+    if (!a || !b || a.length !== b.length || a === b) return false
+    let diffs = 0
+    for (let k = 0; k < a.length; k++) {
+      if (a[k] === b[k]) continue
+      if ((a[k] === 'l' && b[k] === 'r') || (a[k] === 'r' && b[k] === 'l')) {
+        diffs++
+        if (diffs > 1) return false
+      } else {
+        return false
+      }
+    }
+    return diffs === 1
+  }
+  const cleanTitleFold = (raw) => {
+    const s = String(raw || '').normalize('NFKC').replace(/\.[^.\s/\\]{2,4}$/, '').replace(/_/g, ' ')
+    const clean = dropGroupTags(s, target).replace(/\s*(?:\[[^\]]*\]|\([^)]*\)|\{[^}]*\})\s*/g, ' ').replace(/\s+/g, ' ').trim()
+    return foldAlnum(clean)
+  }
+  const candCleanFold = cleanTitleFold(candidateTitle)
+  if (candCleanFold.length < 14) return -1
+  const relFolds = relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean)
+  const rivalKeys = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
+  const ownFolds = [...new Set([...literalTitles(target), ...(target?.rawSearchTitles || [])].filter(Boolean)
+    .map(foldAlnum).filter((f) => f.length >= 14 && isSingleLrSwap(f, candCleanFold)))]
+  if (!ownFolds.length) return -1
+  if (relFolds.some((rf) => rf === candCleanFold || ownFolds.some((f) => rf === f || isSingleLrSwap(rf, f)))) return -1
+  if (rivalKeys.some((rk) => rk === candCleanFold || ownFolds.some((f) => rk === f))) return -1
+  const idxOwners = sharedNameIndex().get(ownershipKey(candCleanFold)) || []
+  if (idxOwners.some((row) => Number(row?.id) !== tid)) return -1
+  const rawTagRe = /[(\[{]\s*raw\s*[)\]}]/i
+  const subTagRe = /[(\[{]\s*(?:hardsub(?:bed)?|softsub(?:bed)?|subbed|eng[\s._-]*sub(?:bed)?)\s*[)\]}]/i
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).normalize('NFKC')
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\](){}]/g, ' '))) continue
+    vids.push({ index: i, lf, fold: cleanTitleFold(lf) })
+  }
+  if (vids.length !== 2 || !vids.every((v) => v.fold === candCleanFold)) return -1
+  const rawFiles = vids.filter((m) => rawTagRe.test(m.lf) && !subTagRe.test(m.lf))
+  const subFiles = vids.filter((m) => subTagRe.test(m.lf) && !rawTagRe.test(m.lf))
+  return rawFiles.length === 1 && subFiles.length === 1 ? subFiles[0].index : -1
+}
+
+/**
+ * R538-3: Single-video release (`[A-Destiny] Konjiki no Gash Bell!! OVA 2 [0627C1EC].mp4`) for a 1-ep `OVA` whose
+ * sole direct serial `PARENT`/`PREQUEL` (`episodes >= 12`) has `>= 1` sibling 1-ep extras in `parent.extras` with
+ * strictly totally ordered dates (`premiered` or strictly distinct `year`), giving `target` an unambiguous 1-based
+ * chronological rank `R >= 2`, and both candidate and file clean stems literally equal `<ParentTitle> OVA <R>` / `OAD <R>`.
+ */
+export function singleVideoParentHeadChronologicalOvaOrdinalFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths)) return -1
+  if (formatOf(target) !== 'OVA' || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const parents = relatedOf(target).filter((r) => ['PARENT', 'PREQUEL'].includes(r?.relationType) && serialFormat(r) && Number(r?.episodes) >= 12)
+  if (parents.length !== 1) return -1
+  const parent = parents[0]
+  const tid = Number(target?.anilistId)
+  const sibExtras = (Array.isArray(parent.extras) ? parent.extras : []).filter((e) => Number(e?.id) !== tid)
+  if (sibExtras.length < 1 || sibExtras.some((e) => Number(e?.episodes) !== 1)) return -1
+  const extraIds = new Set([tid, Number(parent.id), ...sibExtras.map((e) => Number(e.id))])
+  if (relatedOf(target).some((r) => ['OVA', 'SPECIAL'].includes(formatOf(r)) && !extraIds.has(Number(r?.id)))) return -1
+  const ownDateNum = (() => {
+    if (Number(target?.premiered) >= 19500101) return Number(target.premiered)
+    if (target?.startAirDate) {
+      const d = new Date(target.startAirDate)
+      if (!Number.isNaN(d.getTime())) {
+        const jst = new Date(d.getTime() + 9 * 3600 * 1000)
+        return jst.getUTCFullYear() * 10000 + (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate()
+      }
+    }
+    return 0
+  })()
+  const ownYear = Number(target?.year) || 0
+  let ranked = null
+  if (ownDateNum >= 19500101 && sibExtras.every((e) => Number(e?.premiered) >= 19500101)) {
+    const all = [{ id: tid, k: ownDateNum }, ...sibExtras.map((e) => ({ id: Number(e.id), k: Number(e.premiered) }))]
+    if (new Set(all.map((x) => x.k)).size === all.length) ranked = all.sort((a, b) => a.k - b.k)
+  } else if (ownYear >= 1950 && sibExtras.every((e) => Number(e?.year) >= 1950)) {
+    const all = [{ id: tid, k: ownYear }, ...sibExtras.map((e) => ({ id: Number(e.id), k: Number(e.year) }))]
+    if (new Set(all.map((x) => x.k)).size === all.length) ranked = all.sort((a, b) => a.k - b.k)
+  }
+  if (!ranked) return -1
+  const rank = ranked.findIndex((x) => x.id === tid) + 1
+  if (!(rank >= 2 && rank <= ranked.length)) return -1
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (isDeliveryVideoPath(p)) vids.push({ index: i, lf: leafName(p) })
+  }
+  if (vids.length !== 1) return -1
+  const parentFolds = [...new Set(titlesOf(parent).map(foldAlnum).filter((f) => f.length >= 8))]
+  if (!parentFolds.length) return -1
+  const matchesParentOvaRank = (raw) => {
+    const s = String(raw || '').normalize('NFKC').replace(/\.[^.\s/\\]{2,4}$/, '').replace(/_/g, ' ')
+    const clean = dropGroupTags(s, target).replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').replace(/\s+/g, ' ').trim()
+    if (/\b(?:s\d+e\d+|ep\.?\s*\d+|episode\s*\d+)\b/i.test(clean)) return false
+    if (!new RegExp(`\\b(?:ova|oad)[\\s._-]*0*${rank}(?=$|[\\s._-])`, 'i').test(clean)) return false
+    const cf = foldAlnum(clean)
+    const rPad = String(rank).padStart(2, '0')
+    return parentFolds.some((pf) => cf === `${pf}ova${rank}` || cf === `${pf}ova${rPad}` || cf === `${pf}oad${rank}` || cf === `${pf}oad${rPad}`)
+  }
+  return matchesParentOvaRank(candidateTitle) && matchesParentOvaRank(vids[0].lf) ? vids[0].index : -1
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -83071,6 +83268,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
         franchiseHeadMovieExactYearUniqueSingleVideoFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], franchiseHeadMovieExactYearUniqueSingleVideo: true }
+    }
+    // R538-1: Prequel/parent pack with exact `1..N` main run + exact `SP1..SPK` matching chronological 1-ep extras (`Lee's Detective Agency SP2`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        prequelOrParentPackExactMainRunPlusChronologicalSpSlotFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], prequelOrParentPackExactMainRunPlusChronologicalSpSlot: true }
+    }
+    // R538-2: Standalone 1-ep `{raw}`+`{hardsubbed}` pair matching own title up to single Japanese romaji `l↔r` swap (`Harinezumi no Luchika`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        rawAndHardsubbedPairRomajiLrOwnTitleSingleVideoFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], rawAndHardsubbedPairRomajiLrOwnTitleSingleVideo: true }
+    }
+    // R538-3: Single-video `<ParentTitle> OVA <R>` for 1-ep OVA at strict chronological rank `R >= 2` (`Konjiki no Gash Bell!! OVA 2`).
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        singleVideoParentHeadChronologicalOvaOrdinalFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoParentHeadChronologicalOvaOrdinal: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
