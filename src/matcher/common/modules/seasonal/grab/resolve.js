@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -3678,6 +3678,21 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R533-2: Multi-special parent bundle (`Please Save My Earth - From Alice to Rin & Music Image Video`) for 1-ep extra with unique colon-subtitle.
   if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
       parentBundledSpecialsExactColonSubtitleCandidate(release, target)) {
+    titleOk = true
+  }
+  // R534-1: Sole-parent TV pack matching parent's exact title (`[DmonHiro] Maze TV (LD, 480p)`) for 1-ep special with zero rival specials.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      parentTvPackSoleSpecialMatchingParentHeadCandidate(release, target)) {
+    titleOk = true
+  }
+  // R534-2: Prequel/parent serial batch pack (`[DeadFish] Kiss Dum: Engage Planet - Batch`) for 1-ep extra with unique own literal title.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      prequelPackExactOwnTitleExtraCandidate(release, target)) {
+    titleOk = true
+  }
+  // R534-3: Related series pack (`[polished] Hanamaru Youchien`) for 1-ep Preview special with zero rival Preview entries.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      relatedSeriesPackSpecialsSubfolderSolePreviewCandidate(release, target)) {
     titleOk = true
   }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a

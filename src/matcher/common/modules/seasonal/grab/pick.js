@@ -26,7 +26,7 @@ import { scrapeSeederCounts } from './hydrateSeeders.js'
 import { PUBLIC_SCRAPE_MAX_HASHES } from './seederScrape.js'
 import { allowedSearchEpisodes, isMultiEpisode } from './episodeMapping.js'
 import { detectReleaseLanguage } from '@/modules/anime/releaseLanguage.js'
-import { alternativeNamesLeftToFiles, episodeTitleProof, episodeTitleProofIndexes, isDeliveryVideoPath, multiSeasonPackCoversTarget, onlySiblingConflicts, parentBundledSpecialsExactColonSubtitleCandidate, seadexProvenRow, statedEpisode, verifyBenchmarkCandidate } from './benchmarkVerifier.js'
+import { alternativeNamesLeftToFiles, episodeTitleProof, episodeTitleProofIndexes, isDeliveryVideoPath, multiSeasonPackCoversTarget, onlySiblingConflicts, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, seadexProvenRow, statedEpisode, verifyBenchmarkCandidate } from './benchmarkVerifier.js'
 import { hashProvenRow } from './releaseIndexProof.js'
 import { shareMeasuredSeeders } from './releaseIndexSearch.js'
 import { listedFilesVerdict } from './candidateInspection.js'
@@ -884,6 +884,17 @@ export function listingContradiction (item, target) {
     // leave `wrong_sibling:<id>` on the listing to manifest file proof (which requires a conflict-free unique-subtitle file leaf).
     if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => /^wrong_sibling:\d+$/.test(c)) &&
         parentBundledSpecialsExactColonSubtitleCandidate(item?.title, target)) {
+      return null
+    }
+    // R534-1/2/3: Parent/prequel/related series pack for a 1-ep special/extra: leave `wrong_sibling:<id>` (and `wrong_episode_span`
+    // for R534-2) on the pack listing to strict manifest file proof.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => /^wrong_sibling:\d+$/.test(c)) &&
+        (parentTvPackSoleSpecialMatchingParentHeadCandidate(item?.title, target) ||
+          relatedSeriesPackSpecialsSubfolderSolePreviewCandidate(item?.title, target))) {
+      return null
+    }
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => /^wrong_sibling:\d+$/.test(c) || c === 'wrong_episode_span') &&
+        prequelPackExactOwnTitleExtraCandidate(item?.title, target)) {
       return null
     }
     // R204-1: Franchise Complete Series `+`-joined collection (`Complete Series ... (A + TargetSub + Sibling)`) whose
