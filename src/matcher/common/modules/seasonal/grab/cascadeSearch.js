@@ -2036,7 +2036,17 @@ export function rawCategoryQueries (target, specs) {
       })
       if (altStem) miniAnimeRawOr = `"${stem.replace(/"/g, '')}"|"${String(altStem).replace(/"/g, '')}"`
     }
-    push(movieAnthologyRaw || miniAnimeRawOr || `"${stem.replace(/"/g, '')}"`, 'raw_parent_stem')
+    // R541-3: 1-ep MOVIE with a direct TV/TV_SHORT PARENT series (`Doraemon`, `Crayon Shin-chan`, `Detective Conan`):
+    // anchor `raw_parent_stem` to movie-pack keywords so raw category returns multi-movie boxes (`Doraemon Movie 01-25`)
+    // instead of 75 unrelated weekly TV raws.
+    let parentMovieRaw = null
+    if (!movieAnthologyRaw && !miniAnimeRawOr && String(target?.format || '').toUpperCase() === 'MOVIE' &&
+        Number(target?.episodes) === 1 &&
+        (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).some((r) =>
+          r?.relationType === 'PARENT' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))) {
+      parentMovieRaw = `("${stem.replace(/"/g, '')}") (Movie|Movies|劇場版|映画)`
+    }
+    push(movieAnthologyRaw || miniAnimeRawOr || parentMovieRaw || `"${stem.replace(/"/g, '')}"`, 'raw_parent_stem')
   } else if (!pushedCross && ['OVA', 'SPECIAL', 'ONA'].includes(String(target?.format || '').toUpperCase())) {
     // R184-2: When an extra has no colon-split stem of its own (`Little Busters! Sekai no Saitou wa Ore ga Mamoru!`),
     // fall back on the last-resort raw query to its sole serial PARENT's Latin title so raw series integration packs surface.
@@ -2502,8 +2512,12 @@ async function fetchTracker (target, ctx, trackerOpts) {
     const allRelsForPack = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
     const isChainedMovie = fmtUpper === 'MOVIE' && Number(target?.episodes) === 1 &&
       allRelsForPack.some((r) => ['PREQUEL', 'SEQUEL'].includes(r?.relationType) && String(r?.format || '').toUpperCase() === 'MOVIE')
+    // R541-3: 1-ep MOVIE with a direct TV/TV_SHORT PARENT series (e.g. Doraemon, Crayon Shin-chan, Detective Conan)
+    // whose theatrical releases are archived inside numbered multi-movie franchise packs (`<Parent> Movie 01-25`).
+    const isParentSerialMovie = fmtUpper === 'MOVIE' && Number(target?.episodes) === 1 &&
+      allRelsForPack.some((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))
     if (ctx.answerDriven === true && !halted() &&
-        (['SPECIAL', 'OVA', 'ONA'].includes(fmtUpper) || isChainedMovie) &&
+        (['SPECIAL', 'OVA', 'ONA'].includes(fmtUpper) || isChainedMovie || isParentSerialMovie) &&
         !(await hasAcceptableRelease(seededMerged, target, ladderProbeSettings, ledgerOpts))) {
       const fkOf = (x) => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
       const asciiOf = (x) => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -2559,7 +2573,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
         const fk = fkOf(clean)
         const rawKey = clean.toLowerCase()
         if (!clean || fk.length < minFk || seenFranRaw.has(rawKey)) return
-        if (preserveVulgarFraction ? askedRawStems.has(rawKey) : (askedStems.has(fk) || seenFran.has(fk))) return
+        if (preserveVulgarFraction ? askedRawStems.has(rawKey) : ((!isParentSerialMovie && askedStems.has(fk)) || seenFran.has(fk))) return
         if (!allowSingle && clean.split(/\s+/).length < 2 && fk.length < 10 && !ownLeadWords.has(fk)) return
         seenFran.add(fk)
         seenFranRaw.add(rawKey)
@@ -2617,7 +2631,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
             .replace(/\s*\((?:19|20)\d{2}\)\s*$/, '')
             .replace(/\s+(?:\d+(?:st|nd|rd|th)\s+season|season\s+\d+|dai\s+(?:ni|san|yon)\s+ki|\+\s*plus|\d{1,2})\s*$/i, '')
             .trim()
-          addFranStem(base, false)
+          addFranStem(base, isParentSerialMovie)
           // R175-2: Preserve distinct Unicode vulgar fraction parent stems (`Ranma ½` vs `Ranma 1/2`), which Nyaa indexes separately.
           if (/[½¼¾]/.test(base)) addFranStem(base, false, true)
           if (/\b1\/2\b/.test(base)) addFranStem(base.replace(/\b1\/2\b/g, '½'), false, true)
@@ -2648,7 +2662,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
       const isShortParentTvExtra = ['ONA', 'OVA', 'SPECIAL'].includes(fmtUpper) && Number(target?.episodes) >= 2 &&
         Number(target?.duration) > 0 && Number(target?.duration) <= 5 &&
         directParents.length === 1 && ['TV', 'TV_SHORT'].includes(String(directParents[0]?.format || '').toUpperCase())
-      const packClause = isChainedMovie ? '(Movies|Movie|Trilogy|Complete|Collection|Batch)'
+      const packClause = (isChainedMovie || isParentSerialMovie) ? '(Movies|Movie|Trilogy|Complete|Collection|Batch)'
         : isDeclaredDecimalSpecial ? '(BD|BDRip|S1|S01|Season|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
           : (targetHasCodedEx || isSolePrequelTvOva) ? '(DVD|BD|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
             : (hasSequelTvParent || isSequelMultiEpOna || isParentOnaExtra || isShortParentTvExtra) ? '(BD|Season|S01|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
