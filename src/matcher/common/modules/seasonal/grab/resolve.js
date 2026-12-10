@@ -3270,6 +3270,47 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R512-1: Single inline word-level slash-gloss (`The Idolm@ster/Idolmaster SideM: PASSION of the PASSION`)
+  // where expanding `wordA/wordB` to either branch yields an exact `>=14`-alnum own literal title match:
+  // leave strict per-file proof to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['OVA', 'SPECIAL', 'ONA', 'MOVIE'].includes(formatOf(target)) && Number(target?.episodes) === 1) {
+    const rawRel512 = String(release || '')
+    const slashWord512 = /([A-Za-z0-9@'-]{3,})\/([A-Za-z0-9@'-]{3,})/.exec(rawRel512)
+    if (slashWord512) {
+      const altA = foldAlnum(rawRel512.replace(slashWord512[0], slashWord512[1]))
+      const altB = foldAlnum(rawRel512.replace(slashWord512[0], slashWord512[2]))
+      const ownFolds512 = ownTitleList(target).map(foldAlnum).filter((f) => f.length >= 14)
+      if (ownFolds512.some((f) => altA.includes(f) || altB.includes(f))) {
+        titleOk = true
+      }
+    }
+  }
+  // R512-2: 1-ep `OVA`/`SPECIAL` whose own title designates `<PrequelTitle> Gaiden` (`>=10`-alnum head) with a sole
+  // direct multi-ep serial `PREQUEL`/`PARENT` (`episodes >= 6`, zero competing non-earlier extras), bundled inside a
+  // non-video pack naming `<PrequelTitle>` (`[DmonHiro] Kishin Douji Zenki (DVD Remux)`): leave proof to dedicated
+  // `Gaiden` subfolder verification in manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1 &&
+      !isVideoFilePath(release)) {
+    const gaidenHeads512 = ownTitleList(target)
+      .map((t) => /^(.+?)\s+gaiden(?:\s*[:：\-–—]|\s*$)/i.exec(String(t || '').trim()))
+      .filter(Boolean)
+      .map((m) => foldAlnum(m[1]))
+      .filter((fk) => fk.length >= 10)
+    if (gaidenHeads512.length) {
+      const tid512 = Number(target?.anilistId)
+      const preqs512 = relatedOf(target).filter((r) =>
+        ['PREQUEL', 'PARENT'].includes(r?.relationType) &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 6 &&
+        !(Array.isArray(r.extras) && r.extras.some((e) => Number(e?.id) !== tid512 && !(Number(r?.premiered) > 0 && Number(e?.premiered) > 0 && Number(e.premiered) < Number(r.premiered)))))
+      const relFold512 = foldAlnum(String(release || ''))
+      if (preqs512.length === 1 && gaidenHeads512.some((hf) => relFold512.includes(hf) &&
+          titlesOf(preqs512[0]).some((pt) => foldAlnum(pt) === hf))) {
+        titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
