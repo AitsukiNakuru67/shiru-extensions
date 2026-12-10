@@ -3361,6 +3361,56 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R514-2: 1-ep `MOVIE`/`OVA`/`SPECIAL` whose own title `<ParentTitle>[ Movie| OVA| Special]: <Subtitle>` carries a
+  // Japanese honorific (`-kun`/`-chan`/`-san`/`-sama`) in `<Subtitle>` (`Please Save My Earth Movie: From Alice to Rin-kun`),
+  // where stripping the honorific yields a unique `>=12`-alnum `>=2`-word subtitle that appears alongside `<ParentTitle>`
+  // in the release title (`Please Save My Earth - From Alice to Rin & Music Image Video`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['MOVIE', 'OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1) {
+    const relFold514 = foldAlnum(String(release || ''))
+    const relAllFolds514 = relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean)
+    const tid514 = Number(target?.anilistId)
+    const rivalKeys514 = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid514).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
+    for (const lt of ownTitleList(target)) {
+      const m514 = /^([^:：]+?)\s*[:：]\s*(.+)$/.exec(String(lt || '').trim())
+      if (!m514 || !/-(?:kun|chan|san|sama)\b/i.test(m514[2])) continue
+      const headClean = foldAlnum(m514[1].replace(/\s+(?:movie|ova|special|film)\s*$/i, '').trim())
+      const subCleanStr = m514[2].replace(/-(?:kun|chan|san|sama)\b/gi, '').replace(/\s+/g, ' ').trim()
+      const subClean = foldAlnum(subCleanStr)
+      if (headClean.length >= 10 && subClean.length >= 12 && subCleanStr.split(/\s+/).filter(Boolean).length >= 2 &&
+          !relAllFolds514.some((rf) => rf.includes(subClean)) && !rivalKeys514.some((rk) => rk.includes(subClean)) &&
+          relFold514.includes(headClean) && relFold514.includes(subClean)) {
+        titleOk = true
+        break
+      }
+    }
+  }
+  // R514-3: 1-ep `ONA`/`SPECIAL` titled `<Nth> Anniversary Short Animation: <FranchiseHead> ...` whose `PARENT`
+  // relations share `<FranchiseHead>` (`>=10` alnum, `>=2` words), matching `<FranchiseHead> <Nth> Anniversary Short Anim(e|ation)`
+  // (`[ShomenToppa] Battle Spirits 15th Anniversary Short Anime`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1) {
+    const relNorm514 = String(release || '').replace(/[._]/g, ' ')
+    const relFold514 = foldAlnum(relNorm514)
+    if (/\bshort\s+anim(?:e|ation)\b/i.test(relNorm514)) {
+      const parents514 = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(r)))
+      const parentHeads514 = [...new Set(parents514.flatMap((r) => titlesOf(r))
+        .map((t) => /^([^:：]+?)\s*[:：]/.exec(String(t || '').trim())?.[1] || '')
+        .filter((h) => h.split(/\s+/).filter(Boolean).length >= 2 && foldAlnum(h).length >= 10)
+        .map(foldAlnum))]
+      for (const lt of ownTitleList(target)) {
+        const am514 = /^(\d{1,2}(?:st|nd|rd|th))\s+anniversary\s+short\s+anim(?:ation|e)\s*[:：]\s*(.+)$/i.exec(String(lt || '').trim())
+        if (!am514) continue
+        const ord514 = am514[1].toLowerCase()
+        const tailFold514 = foldAlnum(am514[2])
+        if (new RegExp(`\\b${ord514}\\s+anniversary\\b`, 'i').test(relNorm514) &&
+            parentHeads514.some((ph) => tailFold514.startsWith(ph) && relFold514.includes(ph))) {
+          titleOk = true
+          break
+        }
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
