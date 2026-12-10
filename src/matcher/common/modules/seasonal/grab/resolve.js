@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -4435,7 +4435,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         })()
       return twoPartMoviePack || isFranchiseCompleteMoviePack(packTitle) || releaseNamesInstallmentFilm(packTitle, target.titles, abs) ||
         releaseCarriesNativeInstallmentTitle(packTitle, target.nativeTitles, abs) || releaseSeason === abs || uniquelyNamedFilm(packTitle, titles) ||
-        namesVersionedInstallment || namesMovieParentExtraPack || namesStandaloneSingPlurMovie
+        namesVersionedInstallment || namesMovieParentExtraPack || namesStandaloneSingPlurMovie ||
+        (inspectionEra().extraFileProof && standaloneMovieSingleVideoExactTitleOvaTaggedCandidate(packTitle, target))
         ? accept() : { ok: false, reason: 'wrong_episode' }
     }
     // A pack stating no episode is left to its files (the listing verifier and the manifest's), the whole extra's unlabeled disc
@@ -4510,7 +4511,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       return { ok: false, reason: 'movie_for_extra_target' }
     }
     if (Number(target.latestAired) <= 1 && abs > 0) {
-      if (inspectionEra().extraFileProof && franchiseNumberedInstallmentListPackCandidate(release, target)) return accept()
+      if (inspectionEra().extraFileProof && (franchiseNumberedInstallmentListPackCandidate(release, target) || standaloneMovieSingleVideoExactTitleOvaTaggedCandidate(release, target))) return accept()
       const mov = movieInstallmentFromRelease(release)
       if (mov.single != null) return mov.single === abs ? accept() : { ok: false, reason: 'wrong_episode' }
       if (ep === abs) return accept(ep)

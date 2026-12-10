@@ -275,8 +275,38 @@ export function acceptCandidate (item, parsed, target, settings, ledgerFlags = {
         return hFk.length >= 6 && aFk.length >= 10 && fullFold.includes(hFk) && parenItems.includes(aFk)
       })
     })()
+  // R535-2: Standalone 1-ep MOVIE with zero OVA relations casually tagged `OVA` (`Genbanojou OVA sub [MovingLines][Ceyda] [720p] v2.mkv`)
+  // whose cleaned stem literally equals its unique `>=8`-alnum own title (disjoint from all related works and competing aliasOwners).
+  const exactTitleMovieOvaTag = String(target?.format || '').toUpperCase() === 'MOVIE' &&
+    Number(target?.episodes) === 1 &&
+    !(Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).some((r) => String(r?.format || '').toUpperCase() === 'OVA') &&
+    /\b(?:OAV|OVA|OAD)\b/i.test(extraMarkerTitle) && (() => {
+      const tid = Number(target?.anilistId)
+      const cf = foldAlnum(
+        String(releaseTitle || '').normalize('NFKC')
+          .replace(/\.[^.\s/\\]{2,4}$/, '')
+          .replace(/_/g, ' ')
+          .replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
+          .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ')
+          .replace(/\bv\d+\b/gi, ' ')
+          .replace(/\b(?:ova|oad|oav|sub|dub|raw|softsub|hardsub|eng|jpn|bd|dvd|web|hd)\b/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+      )
+      if (cf.length < 8) return false
+      const rivalFolds = [
+        ...(Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).flatMap((r) => (r?.titles || []).map(foldAlnum)),
+        ...(target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])].map(foldAlnum))
+      ].filter((f) => f && f.length >= 6)
+      const aliases = [target?.title, target?.english, target?.displayTitle, ...(target?.titles || []), ...(target?.rawSearchTitles || [])]
+      return aliases.some((t) => {
+        const f = foldAlnum(t)
+        return f.length >= 8 && f === cf && !rivalFolds.some((rf) => rf === f)
+      })
+    })()
   if (String(target?.format || '').toUpperCase() === 'MOVIE' &&
       !completeArcCollection &&
+      !exactTitleMovieOvaTag &&
       /\b(?:OAV|OVA|OAD)\b/i.test(extraMarkerTitle) &&
       !/\b(?:movies?|films?)\b/i.test(extraMarkerTitle) &&
       ![...(target?.titles || []), ...(target?.rawSearchTitles || []), target?.title]
@@ -289,6 +319,7 @@ export function acceptCandidate (item, parsed, target, settings, ledgerFlags = {
   // TV episode grabs: OVA1 / Bonus Stage must not count as ep 01 — but only when the target
   // is something an OVA line could be lying about. See MARKER_IS_TARGET_IDENTITY_RE.
   if (
+    !exactTitleMovieOvaTag &&
     !MARKER_IS_TARGET_IDENTITY_RE.test(String(target?.format || '')) &&
     isOvaOrSpecialReleaseTitle(target?.format === 'TV'
       ? maskLiteralTargetTitles(item?.title || item?.name || '', target)
