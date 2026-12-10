@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -3660,6 +3660,16 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       commaListedMoviePackOwnSubtitleCandidate(release, target)) {
     titleOk = true
   }
+  // R531-1: Standalone 1-ep work with glued `<Kind>v2` (`[CMS] Yumekuri OVAv2 [DVD].mkv`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      standaloneSingleVideoGluedKindVersionCandidate(release, target)) {
+    titleOk = true
+  }
+  // R531-2: Single-video bilingual slash `<OwnTitle> (<Kind>) / <TranslatedAlias>` (`Kaze no Matasaburou (OVA) / Matasaburou of the Wind`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate(release, target)) {
+    titleOk = true
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
@@ -4475,6 +4485,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       return { ok: false, reason: 'movie_for_extra_target' }
     }
     if (Number(target.latestAired) <= 1 && abs > 0) {
+      if (inspectionEra().extraFileProof && franchiseNumberedInstallmentListPackCandidate(release, target)) return accept()
       const mov = movieInstallmentFromRelease(release)
       if (mov.single != null) return mov.single === abs ? accept() : { ok: false, reason: 'wrong_episode' }
       if (ep === abs) return accept(ep)
@@ -4642,6 +4653,10 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       })) {
         return { ok: true, episode: seasonEp > 0 ? seasonEp : 1 }
       }
+    }
+    // R531-3: Multi-installment pack listing `<Base> 1 2 3 ...` where Anitomy parsed the trailing installment numeral as `ep`.
+    if (inspectionEra().extraFileProof && franchiseNumberedInstallmentListPackCandidate(release, target)) {
+      return { ok: true, episode: seasonEp > 0 ? seasonEp : 1 }
     }
     return { ok: false, reason: 'wrong_episode' }
   }
