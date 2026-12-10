@@ -2533,7 +2533,18 @@ async function pickRelease (items, target, settings, ledger, seederScrapes) {
     }
   }
   accepted.length = 0
-  accepted.push(...live)
+  // R534 zero-starvation: parent/prequel-pack extra fallbacks carrying `wrong_sibling` on their listing only run
+  // after every direct (non-wrong-sibling) candidate in the current pass has been tried.
+  const directLive534 = live.filter((c) => {
+    const t = c.item?.title
+    if (!t) return true
+    if (!(prequelPackExactOwnTitleExtraCandidate(t, target) ||
+          parentTvPackSoleSpecialMatchingParentHeadCandidate(t, target) ||
+          relatedSeriesPackSpecialsSubfolderSolePreviewCandidate(t, target))) return true
+    const confs = verifyBenchmarkCandidate(c.item, target)?.conflicts || []
+    return !confs.some((k) => /^wrong_sibling:\d+$/.test(k))
+  })
+  accepted.push(...(directLive534.length ? directLive534 : live))
 
   /**
    * The one gate AutoGrab applies and the modal does not: the size ceiling, as two tiers.

@@ -62087,9 +62087,11 @@ export function parentTvPackSoleSpecialMatchingParentHeadFile (paths, target, wa
  */
 function prequelPackExactOwnTitleExtraData (candidateTitle, target) {
   if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle)) return null
-  if (!['SPECIAL', 'OVA', 'ONA', 'MOVIE'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return null
+  if (!['SPECIAL', 'OVA'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return null
   const candStr = String(candidateTitle).normalize('NFKC')
   if (/\s[-–—]\s*\d{1,3}(?:v\d)?\s*(?:\[|\(|$)/.test(candStr) || /\bS\d{1,2}E\d{1,3}\b/i.test(candStr)) return null
+  if (!/\b(?:bd|bdrip|bluray|blu-ray|dvd|dvdrip|batch|complete|box)\b/i.test(candStr) ||
+      /\b(?:web-?dl|webrip|amzn|hidive|crunchyroll)\b/i.test(candStr)) return null
   const tid = Number(target?.anilistId)
   const prequels = relatedOf(target).filter((r) => ['PREQUEL', 'PARENT'].includes(r?.relationType) && serialFormat(r) && Number(r?.episodes) >= 4)
   if (!prequels.length) return null
