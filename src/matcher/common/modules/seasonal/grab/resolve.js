@@ -659,7 +659,7 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
   if (result.ok && !opts.seadex && opts.host !== 'seadex' &&
       releaseHasUnanchoredSingleWordAlias(rawLine629, target) &&
       !namesAnthologyProjectMainTitle(rawLine629, target) &&
-      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target)))) {
+      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || isCreatorWorksDashCommaAnthology(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target)))) {
     result = { ok: false, reason: 'no_match' }
   }
   if (cacheKey) {
@@ -708,6 +708,32 @@ function isCreatorCommaAnthologyYearRange (release, target) {
   const items = tail.split(/\s*,\s*/).map((x) => foldAlnum(x)).filter((f) => f.length >= 4)
   if (items.length < 3) return false
   const ownFks = ownTitleList(target).map(foldAlnum).filter((f) => f.length >= 7)
+  return ownFks.some((fk) => items.includes(fk))
+}
+
+/**
+ * R513-1: Unparenthesized `<Creator> Works <y1>-<y2> - item1, item2, ..., itemK` anthology
+ * (`[Abystoma] Mirai Mizue Works 2003-2010 - Minamo, ..., Modern, Fantastic Cell (DVD 480p)`)
+ * where `y1 <= target.year <= y2`, target is a 1-ep `MOVIE`/`ONA`/`OVA` with no serial relations,
+ * and a `>=5`-alnum own literal title (with no rival `aliasOwners` owning it) appears as an exact
+ * comma-delimited item (`creatorWorksYearRangeCommaListSingleVideoFile` proves the exact file).
+ */
+function isCreatorWorksDashCommaAnthology (release, target) {
+  if (!inspectionEra().extraFileProof || !release || isVideoFilePath(release)) return false
+  if (!['MOVIE', 'ONA', 'OVA'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return false
+  const tYear = Number(target?.year) || 0
+  if (!(tYear >= 1950 && tYear <= 2099)) return false
+  if (relatedOf(target).some((r) => ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 2)) return false
+  const cm = /\bworks\b[^-–—]*\b(19\d{2}|20\d{2})\s*[-–—]\s*(19\d{2}|20\d{2})\b[^-–—]*[-–—]\s*(.+)$/i.exec(String(release))
+  if (!cm) return false
+  const y1 = Number(cm[1]); const y2 = Number(cm[2])
+  if (!(tYear >= y1 && tYear <= y2 && y2 >= y1)) return false
+  const listRaw = cm[3].replace(/\s*\([^)]*\)\s*$/g, '').replace(/\s*\[[^\]]*\]\s*$/g, '')
+  const items = listRaw.split(/\s*,\s*/).map((s) => foldAlnum(s)).filter((f) => f.length >= 4)
+  if (items.length < 3) return false
+  const tid = Number(target?.anilistId)
+  const rivalKeys = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
+  const ownFks = ownTitleList(target).map(foldAlnum).filter((f) => f.length >= 5 && !rivalKeys.includes(f))
   return ownFks.some((fk) => items.includes(fk))
 }
 
@@ -2684,7 +2710,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R225-2: Creator year-range comma-enumerated anthology (`Masamune Shirow's OVAs (1987-2006): Black Magic M-66, ..., Gundress, ...`):
   // standalone 1-ep MOVIE/OVA/SPECIAL (`year > 1950`, zero anime relations, zero rival aliasOwners) whose >= 7-char own literal
   // title appears as an exact comma-delimited item after `:` while `(y1-y2)` covers `target.year`.
-  const creatorCommaAnthologyYearRange = !seadex && isCreatorCommaAnthologyYearRange(release, target)
+  const creatorCommaAnthologyYearRange = !seadex && (isCreatorCommaAnthologyYearRange(release, target) || isCreatorWorksDashCommaAnthology(release, target))
   if (!titleOk && creatorCommaAnthologyYearRange) titleOk = true
   // R226-2: Multi-ep sequel ONA/TV (`episodes >= 6`, unsuffixed `seasonHint < 2`, has PREQUEL serial `preqEps >= 6`,
   // no SEQUEL whose own title states Season 2) packed as `<FranchiseStem> Season 2` (`A Record of a Mortal's Journey
@@ -3307,6 +3333,30 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       const relFold512 = foldAlnum(String(release || ''))
       if (preqs512.length === 1 && gaidenHeads512.some((hf) => relFold512.includes(hf) &&
           titlesOf(preqs512[0]).some((pt) => foldAlnum(pt) === hf))) {
+        titleOk = true
+      }
+    }
+  }
+  // R513-3: 1-ep `SPECIAL`/`OVA` whose sole direct multi-ep `PREQUEL`/`PARENT` (`ONA`/`TV`/`TV_SHORT`, `episodes >= 6`,
+  // zero competing non-earlier extras) has title `<Head>: <Sub>` / `<Head> Mini Anime` (`>=10`-alnum head), inside a
+  // non-video pack naming `<Head>` + `SP`/`Special`/`Specials` (`[kmplx] Talentless Nana｜Munou na Nana｜S01, SP｜...`):
+  // leave strict per-subfolder `1..(N+1)` bijection proof to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) === 1 &&
+      !isVideoFilePath(release) && /\b(?:sp|specials?|extras?)\b/i.test(String(release || ''))) {
+    const tid513 = Number(target?.anilistId)
+    const preqs513 = relatedOf(target).filter((r) =>
+      ['PREQUEL', 'PARENT'].includes(r?.relationType) &&
+      ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(r)) && Number(r?.episodes) >= 6 &&
+      !(Array.isArray(r.extras) && r.extras.some((e) => Number(e?.id) !== tid513 && !(Number(r?.premiered) > 0 && Number(e?.premiered) > 0 && Number(e.premiered) < Number(r.premiered)))))
+    if (preqs513.length === 1) {
+      const relFold513 = foldAlnum(String(release || ''))
+      const preqHeads513 = titlesOf(preqs513[0])
+        .map((pt) => /^(.+?)(?:\s*[:：\-–—]\s*|\s+mini\s+anime\b)/i.exec(String(pt || '').trim()))
+        .filter(Boolean)
+        .map((m) => foldAlnum(m[1]))
+        .filter((fk) => fk.length >= 10)
+      if (preqHeads513.some((hf) => relFold513.includes(hf))) {
         titleOk = true
       }
     }
