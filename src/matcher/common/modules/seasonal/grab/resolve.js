@@ -4253,9 +4253,23 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       const namesMovieParentExtraPack = inspectionEra().extraFileProof && targetAllowsExtrasParent &&
         !isVideoFilePath(packTitle) && relatedOf(target).some((r) => r?.relationType === 'PARENT' && formatOf(r) === 'MOVIE') &&
         /\b(?:movies?|films?)\s*[+&]\s*(?:the\s+)?(?:SPs?|Specials?|OVAs?|OADs?|Extras?)\b/i.test(packTitle.replace(/[._]/g, ' '))
+      // R524-3: Standalone 1-ep MOVIE (no non-CHARACTER anime relations) with a >=14-alnum multi-word non-numbered
+      // own title (`Space Transformers`) matched by an unnumbered release differing only by trailing singular/plural `s`.
+      const namesStandaloneSingPlurMovie = inspectionEra().extraFileProof && formatOf(target) === 'MOVIE' && Number(target?.episodes) === 1 &&
+        !relatedOf(target).some((r) => r?.relationType !== 'CHARACTER' && ['TV', 'TV_SHORT', 'OVA', 'ONA', 'SPECIAL', 'MOVIE'].includes(formatOf(r))) &&
+        (() => {
+          const cleanStem = foldAlnum(String(packTitle || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' '))
+          return cleanStem.length >= 13 && (target.titles || []).some((lt) => {
+            const s = String(lt || '').trim()
+            if (/\d\s*$/.test(s) || s.split(/\s+/).filter(Boolean).length < 2) return false
+            const f = foldAlnum(s)
+            if (f.length < 14) return false
+            return cleanStem === (f.endsWith('s') ? f.slice(0, -1) : f) || cleanStem === (f.endsWith('s') ? f : `${f}s`)
+          })
+        })()
       return twoPartMoviePack || isFranchiseCompleteMoviePack(packTitle) || releaseNamesInstallmentFilm(packTitle, target.titles, abs) ||
         releaseCarriesNativeInstallmentTitle(packTitle, target.nativeTitles, abs) || releaseSeason === abs || uniquelyNamedFilm(packTitle, titles) ||
-        namesVersionedInstallment || namesMovieParentExtraPack
+        namesVersionedInstallment || namesMovieParentExtraPack || namesStandaloneSingPlurMovie
         ? accept() : { ok: false, reason: 'wrong_episode' }
     }
     // A pack stating no episode is left to its files (the listing verifier and the manifest's), the whole extra's unlabeled disc
