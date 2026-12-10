@@ -118,7 +118,7 @@ function judgeMemoKey (item, opts) {
 /** `judgeRelease`'s judgement itself. */
 async function judgeReleaseNow (item, target, parsed, opts = {}) {
   const listing = opts.listing || 'refusal'
-  const resolved = await resolveReleaseToTarget(parsed, target, resolveOptionsFor(item))
+  const resolved = await resolveReleaseToTarget(parsed, target, { ...resolveOptionsFor(item), filesPending: opts.filesPending === true })
   const refusal = !resolved.ok
     ? resolved.reason
     : listing === 'contradiction'

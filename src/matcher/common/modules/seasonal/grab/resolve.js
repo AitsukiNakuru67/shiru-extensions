@@ -648,7 +648,7 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
     ? null
     // `episodeAddressed` belongs in the key: the same release can arrive both from the
     // episode endpoint and from the series one, and the two get different answers.
-    : `${opts.host || ''}|${opts.seadex ? 1 : 0}|${Number(opts.sourceAnilistId) || ''}|${opts.episodeAddressed ? 1 : 0}|${opts.pubDate || ''}|${parsed?.animeTitle || ''}|${opts.releaseTitle || parsed?.raw?.file_name || ''}`
+    : `${opts.host || ''}|${opts.seadex ? 1 : 0}|${opts.filesPending ? 1 : 0}|${Number(opts.sourceAnilistId) || ''}|${opts.episodeAddressed ? 1 : 0}|${opts.pubDate || ''}|${parsed?.animeTitle || ''}|${opts.releaseTitle || parsed?.raw?.file_name || ''}`
   if (cacheKey) {
     const perTarget = RESOLVE_CACHE.get(target)
     const hit = perTarget?.get(cacheKey)
@@ -1188,6 +1188,23 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     // the head as a token is enough — the pack marker already says it holds every installment.
     const hay = foldAlnum(`${stripFranchisePackMarkers(fileName || '') || ''} ${stripFranchisePackMarkers(rawTitle) || ''}`)
     titleOk = strippedMatches(stripFranchisePackMarkers, packTitles) || packTitles.some((t) => foldAlnum(t).length >= 8 && hay.includes(foldAlnum(t)))
+  }
+  // R540-1: When manifest verification is pending (`options.filesPending === true`), allow a 1-ep MOVIE target
+  // whose `PARENT` is a franchise series (`Doraemon`, etc.) to admit a numbered multi-movie franchise pack
+  // (`isFranchiseCompleteMoviePack(release)`) naming that parent head so manifest inspection
+  // (`moviePackNativeSubtitleAndYearMatchFile`) can prove the exact native subtitle + premiere year on the file.
+  // Never admitted without `filesPending: true` so listing-only gates cannot accept unverified movie boxes.
+  if (!titleOk && !titleVetoed && opts?.filesPending === true && inspectionEra().extraFileProof &&
+      formatOf(target) === 'MOVIE' && Number(target?.episodes) === 1 && isFranchiseCompleteMoviePack(release)) {
+    const parentHeads = relatedOf(target)
+      .filter((r) => r?.relationType === 'PARENT')
+      .flatMap((r) => titlesOf(r))
+      .map((t) => String(t || '').replace(/\s*\(\d{4}\)\s*$/, '').trim())
+      .filter((t) => foldAlnum(t).length >= 6)
+    if (parentHeads.length) {
+      const hay = foldAlnum(`${stripFranchisePackMarkers(fileName || '') || ''} ${stripFranchisePackMarkers(rawTitle) || ''}`)
+      if (parentHeads.some((h) => hay.includes(foldAlnum(h)))) titleOk = true
+    }
   }
   // Chapter/Movie installment tokens left on the parsed title (`Kara no Kyoukai Chapter` after anitomy takes the digit) likewise block
   // franchise-head match. Only for numbered installment films — TV must keep "Chapter" as real title text.
