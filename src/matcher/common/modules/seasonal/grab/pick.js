@@ -1484,6 +1484,43 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R516-2: 1-ep `SPECIAL`/`OVA`/`ONA` with a related multi-ep serial/OVA work (zero rival extras) whose own literal title
+    // has `<Head>: <Subtitle>` released as `<ParentAlias> Extras (<ParentTitle> special: <ExactSubtitlePrefix>)` whose
+    // listing conflicts are only `work_kind_for_series` or `wrong_sibling:<parentId>`: leave proof to single-video verification (`parentExtrasSingleVideoParentheticalSpecialColonPrefix`).
+    if ((listing.conflicts || []).length > 0 &&
+        ['SPECIAL', 'OVA', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1) {
+      const tid516 = Number(target?.anilistId)
+      const rels516 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const parents516 = rels516.filter((r) => ['PARENT', 'PREQUEL', 'ALTERNATIVE', 'SIDE_STORY'].includes(r?.relationType) &&
+        ['TV', 'TV_SHORT', 'OVA', 'ONA'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 2)
+      const parentConflictKeys516 = new Set(parents516.map((p) => `wrong_sibling:${Number(p?.id)}`))
+      const hasRivalExtra516 = parents516.some((p) => (p.extras || []).some((e) => Number(e?.id) !== tid516)) ||
+        rels516.some((r) => !parents516.includes(r) && ['SPECIAL', 'OVA'].includes(String(r?.format || '').toUpperCase()))
+      if (parents516.length && !hasRivalExtra516 &&
+          listing.conflicts.every((c) => c === 'work_kind_for_series' || parentConflictKeys516.has(c))) {
+        const parentFolds516 = [...new Set(parents516.flatMap((p) => [p?.title, ...(p?.titles || [])]).filter(Boolean).map(foldAlnum).filter((f) => f.length >= 8))]
+        const relFolds516 = rels516.flatMap((r) => [r?.title, ...(r?.titles || [])]).filter(Boolean).map(foldAlnum).filter(Boolean)
+        const rivalKeys516 = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid516).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
+        const ownColon516 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+          .filter(Boolean).map((t) => /^([^:：]+?)\s*[:：]\s*(.+)$/.exec(String(t).trim())).filter(Boolean)
+          .map((m) => ({ hf: foldAlnum(m[1]), subNorm: m[2].normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), sf: foldAlnum(m[2]) }))
+          .filter((x) => x.hf.length >= 8 && x.sf.length >= 8)
+        const parens516 = [...String(item?.title || '').matchAll(/\(([^()]+)\)/g)].map((m) => m[1].trim())
+        const matched516 = parens516.some((inner) => {
+          const pm = /^(.+?)\s+(?:special|ova|ona|extra)s?\s*[:：\-–—]\s*(.+)$/i.exec(inner)
+          if (!pm) return false
+          const pFold = foldAlnum(pm[1])
+          const sNorm = pm[2].normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+          const sFold = foldAlnum(pm[2])
+          if (pFold.length < 8 || sFold.length < 8 || sNorm.split(/\s+/).filter(Boolean).length < 2) return false
+          if (relFolds516.some((rf) => rf.includes(sFold)) || rivalKeys516.some((rk) => rk.includes(sFold))) return false
+          return ownColon516.some(({ hf, subNorm }) =>
+            (pFold === hf || parentFolds516.some((pf) => pFold === pf || pFold.includes(pf) || pf.includes(pFold))) &&
+            (subNorm === sNorm || subNorm.startsWith(`${sNorm} `)))
+        })
+        if (matched516) return null
+      }
+    }
     // R300-1: Non-video cross-season continuous episode span pack (`S01E001-S11E145`, `S01E01-S03E36`) whose sole
     // listing conflict is `wrong_episode` because the verifier read `S01E001` as a single episode: when the span's
     // season range covers the target's season and `nextEpisode` is within `1..episodes`, leave episode selection to file proof.
