@@ -3530,6 +3530,57 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       if (matchedPar519) titleOk = true
     }
   }
+  // R527-2: 1-ep `ONA`/`OVA`/`SPECIAL` (`chainEpisodes >= 8`) with a direct `PREQUEL` serial sharing a
+  // `>=12`-alnum franchise prefix (`Ling Long: Incarnation` / `Spirit Cage: Incarnation`) leaving a `>=10`-alnum
+  // trailing own subtitle (`Special Chapter`): admit non-video pack carrying that shared prefix for manifest proof.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1 &&
+      Number(target?.chainEpisodes) >= 8 && !isVideoFilePath(release)) {
+    const preqs527 = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(r)))
+    if (preqs527.length >= 1) {
+      const relFold527 = foldAlnum(String(release || ''))
+      const preqFolds527 = preqs527.flatMap((r) => titlesOf(r).map(foldAlnum).filter((f) => f.length >= 12))
+      const ownFolds527 = ownTitleList(target).map(foldAlnum).filter((f) => f.length >= 22)
+      let matchedPrefix527 = false
+      for (const of527 of ownFolds527) {
+        for (const pf527 of preqFolds527) {
+          let lcp = 0
+          while (lcp < of527.length && lcp < pf527.length && of527[lcp] === pf527[lcp]) lcp++
+          if (lcp >= 12 && of527.length - lcp >= 10 && relFold527.includes(of527.slice(0, lcp))) {
+            matchedPrefix527 = true
+            break
+          }
+        }
+        if (matchedPrefix527) break
+      }
+      if (matchedPrefix527) titleOk = true
+    }
+  }
+  // R527-3: Standalone 1-ep work (zero anime relations, zero competing `aliasOwners`) in a release carrying a
+  // parenthesized `(<Prefix>: <ExactOwnTitle>)` gloss whose text after `:` literally equals a `>=16`-alnum,
+  // `>=3`-word own literal title (`[TardS] Eievui to Colorful Friends (Pokemon: Eevee and Colorful Friends)`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL', 'MOVIE'].includes(formatOf(target)) && Number(target?.episodes) === 1 &&
+      !relatedOf(target).some((r) => ['TV', 'TV_SHORT', 'OVA', 'ONA', 'SPECIAL', 'MOVIE'].includes(formatOf(r)))) {
+    const tid527 = Number(target?.anilistId)
+    const rivalKeys527 = new Set((target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid527).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean))
+    const ownLong527 = new Set(ownTitleList(target)
+      .filter((t) => String(t || '').trim().split(/\s+/).filter(Boolean).length >= 3)
+      .map(foldAlnum)
+      .filter((f) => f.length >= 16 && !rivalKeys527.has(f)))
+    if (ownLong527.size) {
+      const parenRe527 = /\(([^()]{18,120})\)/g
+      let pm527
+      while ((pm527 = parenRe527.exec(String(release || ''))) !== null) {
+        const inner = pm527[1]
+        const colonIdx = inner.indexOf(':')
+        if (colonIdx > 0 && ownLong527.has(foldAlnum(inner.slice(colonIdx + 1)))) {
+          titleOk = true
+          break
+        }
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
