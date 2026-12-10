@@ -62896,6 +62896,190 @@ export function singleVideoParentHeadChronologicalOvaOrdinalFile (paths, target,
 }
 
 /**
+ * R539-1: 1-ep `MOVIE` belonging to a linear sequential `MOVIE` chain (`K = 2` or `K = 3`: e.g. `Dead Dead Demon's
+ * Dededededestruction Zenshou`/`Koushou` or `Ajin: Shoudou`/`Shoutotsu`/`Shougeki`) with ZERO branching `MOVIE`
+ * relations, inside a non-video `<Head> Movies` pack whose non-junk delivery videos partition exhaustively into an
+ * exact `Movie 01..0K` run (optionally beside explicitly tagged `OAD`/`OVA`/`Special` videos). Assigns the unique
+ * graph-theoretic slot (`1` when 0 prequel movies + 1 sequel movie; `2` when `K === 3` + 1 prequel + 1 sequel; `K`
+ * when 1 prequel + 0 sequel).
+ */
+export function sequentialMovieChainPackMovieOrdinalFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (formatOf(target) !== 'MOVIE' || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const tid = Number(target?.anilistId)
+  const relMovies = relatedOf(target).filter((r) => formatOf(r) === 'MOVIE' && Number(r?.id) !== tid)
+  const preqMovies = relMovies.filter((r) => r?.relationType === 'PREQUEL' && Number(r?.episodes) === 1)
+  const seqMovies = relMovies.filter((r) => r?.relationType === 'SEQUEL' && Number(r?.episodes) === 1)
+  if (preqMovies.length > 1 || seqMovies.length > 1) return -1
+  if (preqMovies.length + seqMovies.length === 0) return -1
+  if (relMovies.length !== preqMovies.length + seqMovies.length) return -1
+  const chainRels = [...preqMovies, ...seqMovies]
+  const extractHeads = (titles) => {
+    const out = new Map()
+    for (const raw of titles) {
+      const s = String(raw || '').normalize('NFKC').trim()
+      if (!s) continue
+      const cm = /^([^:：]+?)\s*[:：]\s*.+$/.exec(s)
+      if (cm) {
+        const h = cm[1].trim()
+        const f = foldAlnum(h)
+        if (f.length >= 4) out.set(f, h)
+      }
+      const sm = /^(.+?)\s+(?:zenshou|koushou|zenpen|kouhen|part\s*[123]|movie\s*[123]|film\s*[123]|chapter\s*[123])$/i.exec(s)
+      if (sm) {
+        const h = sm[1].replace(/[:：-]+\s*$/, '').trim()
+        const f = foldAlnum(h)
+        if (f.length >= 8) out.set(f, h)
+      }
+    }
+    return out
+  }
+  const ownHeads = extractHeads([...literalTitles(target), ...(target?.rawSearchTitles || [])])
+  if (!ownHeads.size) return -1
+  const relIdSet = new Set([tid, ...relatedOf(target).map((r) => Number(r?.id))])
+  const candSpaced = String(candidateTitle).normalize('NFKC').replace(/[_.[\]()]/g, ' ')
+  const candFold = foldAlnum(candidateTitle)
+  if (!/\bmovies?\b/i.test(candSpaced)) return -1
+  const sharedHeads = []
+  for (const [hf, rawH] of ownHeads) {
+    if (!chainRels.every((r) => extractHeads(titlesOf(r)).has(hf))) continue
+    if (!candFold.includes(hf)) continue
+    if (hf.length < 10) {
+      const esc = rawH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s._-]+')
+      if (!new RegExp(`(^|[^a-z0-9])${esc}(?=$|[^a-z0-9])`, 'i').test(candSpaced)) continue
+      const idxOwners = sharedNameIndex().get(ownershipKey(hf)) || []
+      if (idxOwners.some((row) => formatOf(row) === 'MOVIE' && !relIdSet.has(Number(row?.id)))) continue
+    }
+    sharedHeads.push({ fold: hf, raw: rawH })
+  }
+  if (!sharedHeads.length) return -1
+  const nonMovieExtraRe = /\b(?:oad|ova|special|sp|bonus|extra|ncop|nced|pv|cm|menu|trailer|teaser)\b/i
+  const movieMap = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).normalize('NFKC')
+    const lfSpaced = lf.replace(/\.[^.]+$/, '').replace(/[_.[\]()]/g, ' ')
+    if (PACK_EXTRA_JUNK.test(lfSpaced)) continue
+    const lfFold = foldAlnum(lf)
+    const matchedHead = sharedHeads.find((h) => {
+      if (!lfFold.includes(h.fold)) return false
+      if (h.fold.length < 10) {
+        const esc = h.raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s._-]+')
+        return new RegExp(`(^|[^a-z0-9])${esc}(?=$|[^a-z0-9])`, 'i').test(lfSpaced)
+      }
+      return true
+    })
+    if (!matchedHead) return -1
+    if (nonMovieExtraRe.test(lfSpaced) && !/\bmovie\b/i.test(lfSpaced)) continue
+    if (nonMovieExtraRe.test(lfSpaced)) return -1
+    const mm = /\bmovie[\s._-]*0*(\d{1,2})(?=$|[\s._-])/i.exec(lfSpaced)
+    if (!mm) return -1
+    const n = Number(mm[1])
+    if (!(n >= 1 && n <= 3) || movieMap.has(n)) return -1
+    movieMap.set(n, i)
+  }
+  const K = movieMap.size
+  if (!(K === 2 || K === 3)) return -1
+  for (let n = 1; n <= K; n++) if (!movieMap.has(n)) return -1
+  let slot = -1
+  if (preqMovies.length === 0 && seqMovies.length === 1) slot = 1
+  else if (K === 3 && preqMovies.length === 1 && seqMovies.length === 1) slot = 2
+  else if (preqMovies.length === 1 && seqMovies.length === 0) slot = K
+  return slot >= 1 ? (movieMap.get(slot) ?? -1) : -1
+}
+
+/**
+ * R539-2: Single-video release (`[Yaha-Sub] Ajin Part1 - Shoudou (BD.720p.10bit.AC3)[BA72578C].mkv`) for a 1-ep
+ * `MOVIE` titled `<Head>: <Subtitle>` (with unique `>= 6`-alnum `<Subtitle>` absent from every related work and
+ * competing `aliasOwners`) where the release inserts `Part <R>` / `Part<R>` / `Movie <R>` matching the target's
+ * movie-chain position between `<Head>` and `<Subtitle>`.
+ */
+export function singleVideoPartNumberedColonSubtitleMovieFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths)) return -1
+  if (formatOf(target) !== 'MOVIE' || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const tid = Number(target?.anilistId)
+  const relMovies = relatedOf(target).filter((r) => formatOf(r) === 'MOVIE' && Number(r?.id) !== tid)
+  const preqCount = relMovies.filter((r) => r?.relationType === 'PREQUEL').length
+  const seqCount = relMovies.filter((r) => r?.relationType === 'SEQUEL').length
+  if (preqCount + seqCount === 0) return -1
+  const allowedParts = preqCount === 0 ? [1] : seqCount >= 1 ? [2] : [2, 3]
+  const relFolds = relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean)
+  const rivalKeys = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
+  const pairs = []
+  for (const lt of literalTitles(target)) {
+    const cm = /^([^:：]+?)\s*[:：]\s*(.+?)\s*$/.exec(String(lt || '').normalize('NFKC').trim())
+    if (!cm) continue
+    const hf = foldAlnum(cm[1])
+    const sf = foldAlnum(cm[2])
+    if (hf.length < 4 || sf.length < 6) continue
+    if (relFolds.some((rf) => rf.includes(sf)) || rivalKeys.some((rk) => rk.includes(sf))) continue
+    pairs.push({ hf, sf })
+  }
+  if (!pairs.length) return -1
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (isDeliveryVideoPath(p)) vids.push({ index: i, lf: leafName(p) })
+  }
+  if (vids.length !== 1) return -1
+  const matchesPartSub = (raw) => {
+    const s = String(raw || '').normalize('NFKC').replace(/\.[^.\s/\\]{2,4}$/, '').replace(/_/g, ' ')
+    const clean = dropGroupTags(s, target).replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').replace(/\s+/g, ' ').trim()
+    const cf = foldAlnum(clean)
+    return pairs.some(({ hf, sf }) => allowedParts.some((r) =>
+      cf === `${hf}part${r}${sf}` || cf === `${hf}part0${r}${sf}` || cf === `${hf}movie${r}${sf}` || cf === `${hf}movie0${r}${sf}`
+    ))
+  }
+  return matchesPartSub(candidateTitle) && matchesPartSub(vids[0].lf) ? vids[0].index : -1
+}
+
+/**
+ * R539-3: 1-ep `MOVIE` ending in `Zenshou`/`Zenpen` (Part 1) or `Koushou`/`Kouhen` (Part 2) with its exact partner
+ * movie as direct `SEQUEL`/`PREQUEL` inside a multi-work franchise pack (`Ep00-17 Fin+2Movies+SP`) containing
+ * **EXACTLY TWO** movie-tagged videos: `MOVIE01` carrying native `前章`/`前編` and `MOVIE02` carrying `後章`/`後編`,
+ * selecting the matching part.
+ */
+export function franchisePackNativeZenshouKoushouMovieSlotFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (formatOf(target) !== 'MOVIE' || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const ownAll = [...literalTitles(target), ...(target?.rawSearchTitles || []), ...(target?.nativeTitles || [])].map((s) => String(s || '').normalize('NFKC'))
+  const isPart1 = ownAll.some((s) => /\b(?:zenshou|zenpen)\b/i.test(s) || /[前後]章|前編/.test(s) && /前[章編]/.test(s))
+  const isPart2 = ownAll.some((s) => /\b(?:koushou|kouhen)\b/i.test(s) || /後[章編]/.test(s))
+  if (isPart1 === isPart2) return -1
+  const partnerRelType = isPart1 ? 'SEQUEL' : 'PREQUEL'
+  const partners = relatedOf(target).filter((r) => r?.relationType === partnerRelType && formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1)
+  if (partners.length !== 1) return -1
+  const stripPart = (s) => String(s || '').normalize('NFKC').replace(/\s+(?:zenshou|koushou|zenpen|kouhen)$/i, '').replace(/[前後][章編]$/, '').trim()
+  const ownHeads = [...new Set(literalTitles(target).map((s) => foldAlnum(stripPart(s))).filter((f) => f.length >= 10))]
+  const partnerHeads = new Set(titlesOf(partners[0]).map((s) => foldAlnum(stripPart(s))).filter((f) => f.length >= 10))
+  const candFold = foldAlnum(candidateTitle)
+  const shared = ownHeads.filter((h) => partnerHeads.has(h) && candFold.includes(h))
+  if (!shared.length) return -1
+  if (!/\b(?:2\s*movies?|movies?|moviex2)\b|劇場版|剧场版/i.test(String(candidateTitle))) return -1
+  const part1Files = []
+  const part2Files = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).normalize('NFKC')
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    if (!/\bmovie[\s._-]*0*[12]\b/i.test(lf)) continue
+    if (/前[章編]/.test(lf) && /\bmovie[\s._-]*0*1\b/i.test(lf)) part1Files.push(i)
+    else if (/後[章編]/.test(lf) && /\bmovie[\s._-]*0*2\b/i.test(lf)) part2Files.push(i)
+    else return -1
+  }
+  if (part1Files.length !== 1 || part2Files.length !== 1) return -1
+  return isPart1 ? part1Files[0] : part2Files[0]
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -83292,6 +83476,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
         singleVideoParentHeadChronologicalOvaOrdinalFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoParentHeadChronologicalOvaOrdinal: true }
+    }
+    // R539-1: Sequential 2- or 3-movie chain inside `<Head> Movies` pack with exact `Movie 01..0K` (`DDDD Zenshou`/`Koushou`, `Ajin Movies 1-3`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        sequentialMovieChainPackMovieOrdinalFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], sequentialMovieChainPackMovieOrdinal: true }
+    }
+    // R539-2: Single-video `<Head> Part<R> - <UniqueOwnSubtitle>` movie (`Ajin Part1 - Shoudou`).
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        singleVideoPartNumberedColonSubtitleMovieFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoPartNumberedColonSubtitleMovie: true }
+    }
+    // R539-3: Multi-work franchise pack holding exact `MOVIE01 前章` / `MOVIE02 後章` for `Zenshou`/`Koushou` movie pair.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        franchisePackNativeZenshouKoushouMovieSlotFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], franchisePackNativeZenshouKoushouMovieSlot: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
