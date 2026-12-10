@@ -26,7 +26,7 @@ import { scrapeSeederCounts } from './hydrateSeeders.js'
 import { PUBLIC_SCRAPE_MAX_HASHES } from './seederScrape.js'
 import { allowedSearchEpisodes, isMultiEpisode } from './episodeMapping.js'
 import { detectReleaseLanguage } from '@/modules/anime/releaseLanguage.js'
-import { alternativeNamesLeftToFiles, episodeTitleProof, episodeTitleProofIndexes, isDeliveryVideoPath, multiSeasonPackCoversTarget, onlySiblingConflicts, seadexProvenRow, statedEpisode, verifyBenchmarkCandidate } from './benchmarkVerifier.js'
+import { alternativeNamesLeftToFiles, episodeTitleProof, episodeTitleProofIndexes, isDeliveryVideoPath, multiSeasonPackCoversTarget, onlySiblingConflicts, parentBundledSpecialsExactColonSubtitleCandidate, seadexProvenRow, statedEpisode, verifyBenchmarkCandidate } from './benchmarkVerifier.js'
 import { hashProvenRow } from './releaseIndexProof.js'
 import { shareMeasuredSeeders } from './releaseIndexSearch.js'
 import { listedFilesVerdict } from './candidateInspection.js'
@@ -868,6 +868,22 @@ export function listingContradiction (item, target) {
         /[+&]\s*(?:the\s+)?movies?\b|\bmovies?\s*[+&]\s*ovas?\b/i.test(String(item?.title || '')) &&
         (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).some((r) =>
           r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()))) {
+      return null
+    }
+    // R533-3: Parent TV episode-range pack explicitly appending `+ OVAs` / `Movies&OVAs` (`[Paradise] Hamtaro
+    // Episodes 106-296 + Movies&OVAs`) for a 1-ep `OVA` target: leave `wrong_episode_span` to manifest file proof.
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_episode_span') &&
+        String(target?.format || '').toUpperCase() === 'OVA' && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|m2ts|ts|wmv|ogm)$/i.test(String(item?.title || '')) &&
+        /[+&]\s*(?:the\s+)?ovas?\b|\bmovies?\s*[+&]\s*ovas?\b/i.test(String(item?.title || '')) &&
+        (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).some((r) =>
+          r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()))) {
+      return null
+    }
+    // R533-2: Multi-special parent bundle naming a co-bundled sibling alongside `&`/`+` (`From Alice to Rin & Music Image Video`):
+    // leave `wrong_sibling:<id>` on the listing to manifest file proof (which requires a conflict-free unique-subtitle file leaf).
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => /^wrong_sibling:\d+$/.test(c)) &&
+        parentBundledSpecialsExactColonSubtitleCandidate(item?.title, target)) {
       return null
     }
     // R204-1: Franchise Complete Series `+`-joined collection (`Complete Series ... (A + TargetSub + Sibling)`) whose

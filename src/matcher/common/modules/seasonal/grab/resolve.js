@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -3675,6 +3675,11 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       crossoverDashNormalizedSingleVideoCandidate(release, target)) {
     titleOk = true
   }
+  // R533-2: Multi-special parent bundle (`Please Save My Earth - From Alice to Rin & Music Image Video`) for 1-ep extra with unique colon-subtitle.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      parentBundledSpecialsExactColonSubtitleCandidate(release, target)) {
+    titleOk = true
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
@@ -4688,6 +4693,14 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       /[+&]\s*(?:the\s+)?movies?\b|\bmovies?\s*[+&]\s*ovas?\b/i.test(String(release || '')) &&
       relatedOf(target).some((r) => r?.relationType === 'PARENT' && serialFormat(r)) &&
       (abs > 0 || ownTitleList(target).some((t) => /\b(?:movie|film)\s*0*\d{1,2}\b/i.test(String(t || ''))))) {
+    return accept(epField.lo || 0)
+  }
+  // R533-3: Parent TV episode-range pack explicitly appending `+ OVAs` / `Movies&OVAs` for a 1-ep numbered `OVA` target: leave exact OVA-ordinal proof to manifest files.
+  if (inspectionEra().extraFileProof && !isVideoFilePath(release) && epField.single == null &&
+      formatOf(target) === 'OVA' && Number(target?.episodes) === 1 &&
+      /[+&]\s*(?:the\s+)?ovas?\b|\bmovies?\s*[+&]\s*ovas?\b/i.test(String(release || '')) &&
+      relatedOf(target).some((r) => r?.relationType === 'PARENT' && serialFormat(r)) &&
+      ownTitleList(target).some((t) => /\b(?:ova|oad)\s*0*\d{1,2}\b/i.test(String(t || '')))) {
     return accept(epField.lo || 0)
   }
   return { ok: false, reason: 'wrong_episode' }
