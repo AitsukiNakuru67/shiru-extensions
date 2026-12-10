@@ -3411,6 +3411,56 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R517-1: Multi-ep `ONA`/`OVA`/`SPECIAL` (`episodes >= 2`) with a direct `SEQUEL` multi-ep `TV` series
+  // (`episodes >= 12`) sharing a `>=10`-alnum colon/title head (`Inazuma Eleven`), bundled as extras inside a
+  // non-video batch pack of that direct `SEQUEL` TV (`[Rose02] Inazuma Eleven Ares no Tenbin 01-26 ...`): leave
+  // strict `Extra/` subfolder exact `1..target.episodes` own-title run proof to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+      !isVideoFilePath(release)) {
+    const relFold517 = foldAlnum(String(release || ''))
+    const ownHeads517 = [...new Set(ownTitleList(target)
+      .map((t) => /^([^:：]+?)\s*[:：]/.exec(String(t || '').trim())?.[1] || '')
+      .map(foldAlnum).filter((h) => h.length >= 10))]
+    if (ownHeads517.length) {
+      const seqTvs517 = relatedOf(target).filter((r) =>
+        r?.relationType === 'SEQUEL' && formatOf(r) === 'TV' && Number(r?.episodes) >= 12)
+      const matchedSeq517 = seqTvs517.some((seq) => {
+        const sc = Number(seq.episodes)
+        const hasSpan = new RegExp(`(?:^|[^0-9])0*1\\s*[-–—~]\\s*0*${sc}(?=$|[^0-9])`).test(String(release || '')) ||
+          /\b(?:batch|complete|bdrip|bd|box|s0*1)\b/i.test(String(release || ''))
+        if (!hasSpan) return false
+        return titlesOf(seq).some((st) => {
+          const sf = foldAlnum(st)
+          return sf.length >= 14 && ownHeads517.some((oh) => sf.startsWith(oh)) && relFold517.includes(sf)
+        })
+      })
+      if (matchedSeq517) titleOk = true
+    }
+  }
+  // R517-3: 1-ep `MOVIE` with a multi-ep `PARENT` TV series (`episodes >= 12`) inside a non-video pack whose
+  // stripped base title (`>=12` alnum, e.g. `Kinnikuman II Sei`) is a word-boundary leading prefix of the target's
+  // own literal title (`Kinnikuman II Sei Muscle: ...`) AND shares a `>=10`-alnum leading prefix with a `PARENT`
+  // title (`Kinnikuman II`): leave exact full-title proof inside a `Movies` subfolder to manifest verification.
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      formatOf(target) === 'MOVIE' && Number(target?.episodes) === 1 && !isVideoFilePath(release)) {
+    const parents517 = relatedOf(target).filter((r) => r?.relationType === 'PARENT' &&
+      ['TV', 'TV_SHORT', 'OVA', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 12)
+    if (parents517.length) {
+      const base517 = String(release || '').replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()
+      const baseNorm517 = base517.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+      const baseFold517 = foldAlnum(base517)
+      if (baseFold517.length >= 12 && baseNorm517.split(/\s+/).filter(Boolean).length >= 2) {
+        const parentFolds517 = parents517.flatMap((p) => titlesOf(p)).map(foldAlnum).filter((f) => f.length >= 10)
+        const sharesParent517 = parentFolds517.some((pf) => baseFold517.startsWith(pf) || pf.startsWith(baseFold517))
+        const isOwnPrefix517 = ownTitleList(target).some((lt) => {
+          const ln = String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+          return ln.startsWith(`${baseNorm517} `) && foldAlnum(lt).length >= baseFold517.length + 10
+        })
+        if (sharesParent517 && isOwnPrefix517) titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

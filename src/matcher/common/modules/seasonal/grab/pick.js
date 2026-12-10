@@ -1521,6 +1521,29 @@ export function listingContradiction (item, target) {
         if (matched516) return null
       }
     }
+    // R517-1: Multi-ep `ONA`/`OVA`/`SPECIAL` (`episodes >= 2`) bundled in an `Extra/` subfolder of its direct `SEQUEL`
+    // multi-ep `TV` pack (`[Rose02] Inazuma Eleven Ares no Tenbin 01-26 ...`): defer `wrong_sibling:<sequelId>` (and
+    // pack span conflicts) to manifest exact `1..target.episodes` own-title run verification (`sequelTvPackExtraSubfolderOwnExactRun`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['ONA', 'OVA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 2 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const seqTvs517 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).filter((r) =>
+        r?.relationType === 'SEQUEL' && String(r?.format || '').toUpperCase() === 'TV' && Number(r?.episodes) >= 12)
+      const seqConflictKeys517 = new Set(seqTvs517.map((s) => `wrong_sibling:${Number(s?.id)}`))
+      if (seqConflictKeys517.size > 0 &&
+          listing.conflicts.every((c) => seqConflictKeys517.has(c) || c === 'wrong_episode_span' || c === 'episode_beyond_series_count')) {
+        const candFold517 = foldAlnum(String(item?.title || ''))
+        const ownHeads517 = [...new Set([target?.title, target?.english, ...(target?.titles || [])]
+          .filter(Boolean).map((t) => /^([^:：]+?)\s*[:：]/.exec(String(t).trim())?.[1] || '')
+          .map(foldAlnum).filter((h) => h.length >= 10))]
+        const matched517 = seqTvs517.some((seq) =>
+          [seq?.title, ...(seq?.titles || [])].filter(Boolean).some((st) => {
+            const sf = foldAlnum(st)
+            return sf.length >= 14 && ownHeads517.some((oh) => sf.startsWith(oh)) && candFold517.includes(sf)
+          }))
+        if (matched517) return null
+      }
+    }
     // R300-1: Non-video cross-season continuous episode span pack (`S01E001-S11E145`, `S01E01-S03E36`) whose sole
     // listing conflict is `wrong_episode` because the verifier read `S01E001` as a single episode: when the span's
     // season range covers the target's season and `nextEpisode` is within `1..episodes`, leave episode selection to file proof.
