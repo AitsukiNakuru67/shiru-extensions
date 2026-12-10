@@ -3618,6 +3618,43 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R529-3: 1-ep `SPECIAL` with a sole direct `PARENT` TV serial (zero rival `parent.extras`), whose colon-subtitle
+  // carries a distinctive `>=6`-letter word (`Akechi`, absent from `parent`), inside a non-video pack carrying exact
+  // `target.year`, `\bspecials?\b`, that distinctive subtitle word, AND `>=3` content words of `parent` including a
+  // `>=8`-letter distinctive word (`Kindaichi`) — bridging minor article/word additions (`The File of` <-> `The Case File of`).
+  let parentSpecialDistinctiveSubPack529 = false
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      formatOf(target) === 'SPECIAL' && Number(target?.episodes) === 1 && !isVideoFilePath(release)) {
+    const tid529 = Number(target?.anilistId)
+    const tYear529 = Number(target?.year) || 0
+    const rels529 = relatedOf(target)
+    const parents529 = rels529.filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT'].includes(formatOf(r)))
+    const hasRival529 = parents529.some((p) => (p.extras || []).some((e) => Number(e?.id) !== tid529)) ||
+      rels529.some((r) => !parents529.includes(r) && ['SPECIAL', 'OVA'].includes(formatOf(r)))
+    if (parents529.length === 1 && !hasRival529 && tYear529 >= 1960) {
+      const relStr529 = String(release || '')
+      if (/\bspecials?\b/i.test(relStr529) && relStr529.includes(String(tYear529))) {
+        const stop529 = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'special', 'specials', 'episode', 'movie', 'anime', 'series', 'season', 'returns', 'part', 'story', 'chronicle', 'volume', 'chapter', 'edition', 'complete'])
+        const wordsOf529 = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter((w) => w.length >= 3 && !stop529.has(w))
+        const relWords529 = new Set(wordsOf529(relStr529))
+        const parAllWords529 = new Set(titlesOf(parents529[0]).flatMap(wordsOf529))
+        const parMatched529 = titlesOf(parents529[0]).some((pt) => {
+          const pw = [...new Set(wordsOf529(pt))]
+          const hits = pw.filter((w) => relWords529.has(w))
+          return hits.length >= 3 && hits.some((w) => w.length >= 8)
+        })
+        const subWordMatched529 = ownTitleList(target).some((lt) => {
+          const ci = String(lt || '').indexOf(':')
+          if (ci < 0) return false
+          return wordsOf529(String(lt).slice(ci + 1)).some((w) => w.length >= 6 && !parAllWords529.has(w) && relWords529.has(w))
+        })
+        if (parMatched529 && subWordMatched529) {
+          titleOk = true
+          parentSpecialDistinctiveSubPack529 = true
+        }
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
@@ -3955,7 +3992,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !bareDigitSeasonPrequelConfirmed &&
       !altEarlierSeriesOwnTitleSeasonTwo &&
       !prequelSeasonArcContinuationPack &&
-      !sideStoryCompletePlusSpPack) {
+      !sideStoryCompletePlusSpPack &&
+      !parentSpecialDistinctiveSubPack529) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
