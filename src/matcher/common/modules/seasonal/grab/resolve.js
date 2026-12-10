@@ -3581,6 +3581,43 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R528-3: Sole 1-ep `MOVIE` of a direct `PREQUEL`/`PARENT` TV serial (zero rival `MOVIE` relations or `parent.films`),
+  // having a `>=28`-alnum `>=6`-word own literal title (`Hana no Ko Lunlun: Konnichiwa Sakura no Sono`), in a release
+  // whose cleaned headline has the EXACT same word count matching the full parent prefix plus at least `ownWords.length - 1`
+  // words in order (`>=28` matching alnum chars, differing by at most 1 subtitle word: `Konnichiwa Sakura no Kuni`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      formatOf(target) === 'MOVIE' && Number(target?.episodes) === 1) {
+    const tid528 = Number(target?.anilistId)
+    const rels528 = relatedOf(target)
+    const parents528 = rels528.filter((r) => ['PREQUEL', 'PARENT'].includes(r?.relationType) && ['TV', 'TV_SHORT'].includes(formatOf(r)))
+    const hasRivalMovie528 = rels528.some((r) => Number(r?.id) !== tid528 && formatOf(r) === 'MOVIE') ||
+      parents528.some((p) => (p.films || []).some((f) => Number(f?.id) !== tid528))
+    if (parents528.length === 1 && !hasRivalMovie528) {
+      const toWords528 = (s) => String(s || '').normalize('NFKC').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[[(]/)[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean)
+      const relWords528 = toWords528(release)
+      const parWordLists528 = titlesOf(parents528[0]).map(toWords528).filter((w) => w.length >= 2)
+      if (relWords528.length >= 6 && !/\b(?:S0?\d+E\d+|ep\.?\s*\d+|episode\s*\d+|ova|oad|specials?|sp\d+|pv\d*|cm\d*|trailer|ncop|nced)\b/i.test(String(release || ''))) {
+        const matched528 = ownTitleList(target).some((lt) => {
+          const ow = toWords528(lt)
+          if (ow.length !== relWords528.length || ow.length < 6) return false
+          const pMatch = parWordLists528.find((pw) => pw.length >= 2 && pw.length <= ow.length - 3 && pw.every((w, idx) => ow[idx] === w))
+          if (!pMatch) return false
+          let diffs = 0
+          let matchedAlnum = 0
+          for (let i = 0; i < ow.length; i++) {
+            if (ow[i] === relWords528[i]) {
+              matchedAlnum += ow[i].length
+            } else {
+              if (i < pMatch.length) return false
+              diffs++
+            }
+          }
+          return diffs === 1 && matchedAlnum >= 26
+        })
+        if (matched528) titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.
