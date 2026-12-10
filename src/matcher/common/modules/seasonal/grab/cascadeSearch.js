@@ -2037,8 +2037,9 @@ export function rawCategoryQueries (target, specs) {
       if (altStem) miniAnimeRawOr = `"${stem.replace(/"/g, '')}"|"${String(altStem).replace(/"/g, '')}"`
     }
     // R541-3: 1-ep MOVIE with a direct TV/TV_SHORT PARENT series (`Doraemon`, `Crayon Shin-chan`, `Detective Conan`):
-    // anchor `raw_parent_stem` to movie-pack keywords so raw category returns multi-movie boxes (`Doraemon Movie 01-25`)
-    // instead of 75 unrelated weekly TV raws.
+    // keep the bare `raw_parent_stem` query (for un-marked franchise packs like `Sore Ike! Anpanman`) AND add a
+    // movie-pack-anchored raw query so `1_4` also surfaces numbered multi-movie boxes (`Doraemon Movie 01-25`)
+    // even when >75 weekly TV raws crowd out the bare stem.
     let parentMovieRaw = null
     if (!movieAnthologyRaw && !miniAnimeRawOr && String(target?.format || '').toUpperCase() === 'MOVIE' &&
         Number(target?.episodes) === 1 &&
@@ -2046,7 +2047,8 @@ export function rawCategoryQueries (target, specs) {
           r?.relationType === 'PARENT' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))) {
       parentMovieRaw = `("${stem.replace(/"/g, '')}") (Movie|Movies|劇場版|映画)`
     }
-    push(movieAnthologyRaw || miniAnimeRawOr || parentMovieRaw || `"${stem.replace(/"/g, '')}"`, 'raw_parent_stem')
+    push(movieAnthologyRaw || miniAnimeRawOr || `"${stem.replace(/"/g, '')}"`, 'raw_parent_stem')
+    if (parentMovieRaw) push(parentMovieRaw, 'raw_parent_movie_pack')
   } else if (!pushedCross && ['OVA', 'SPECIAL', 'ONA'].includes(String(target?.format || '').toUpperCase())) {
     // R184-2: When an extra has no colon-split stem of its own (`Little Busters! Sekai no Saitou wa Ore ga Mamoru!`),
     // fall back on the last-resort raw query to its sole serial PARENT's Latin title so raw series integration packs surface.
@@ -2059,7 +2061,7 @@ export function rawCategoryQueries (target, specs) {
       if (pStem) push(`"${pStem.replace(/"/g, '')}"`, 'raw_parent_stem')
     }
   }
-  return out.slice(0, 3)
+  return out.slice(0, out.some((x) => x.role === 'raw_parent_movie_pack') ? 4 : 3)
 }
 
 /**
