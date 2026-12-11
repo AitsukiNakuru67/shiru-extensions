@@ -4365,6 +4365,14 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R544-2: Long-running TV/TV_SHORT (`>=50` eps) `N Memories/Episodes/Best/Selected/Classic Collections` non-video pack
+  // where Anitomy falsely lifts the item-count `N` before `Memories Collections` as `episode_number`; when `filesPending`
+  // is true, clear `epField` so manifest proof can select the exact file (`[NanakoRaws] Doraemon 30 Memories Collections`).
+  if (!isVideoFilePath(release) && epField.single != null &&
+      ['TV', 'TV_SHORT'].includes(formatOf(target)) && Number(target?.episodes) >= 50 &&
+      new RegExp(`(?:^|\\s)0*${epField.single}\\s+(?:memories|episodes?|best|selected|classic|ep)\\s+collections?\\b`, 'i').test(String(release || ''))) {
+    epField = parseEpisodeField(undefined)
+  }
 
   // R115-6 / R116-2 / R116-5 / R117-3 / R118-3 / R119: Collection packs, theatrical shorts, compiled extras/2-part movies,
   // anthology main-title releases, unaired next-ep own-titled extras, and parent OVA `+ SP` / `Series + Movie` packs leave

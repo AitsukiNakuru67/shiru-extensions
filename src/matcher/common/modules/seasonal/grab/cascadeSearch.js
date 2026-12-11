@@ -2061,7 +2061,20 @@ export function rawCategoryQueries (target, specs) {
       if (pStem) push(`"${pStem.replace(/"/g, '')}"`, 'raw_parent_stem')
     }
   }
-  return out.slice(0, out.some((x) => x.role === 'raw_parent_movie_pack') ? 4 : 3)
+  // R544-2: Long-running TV/TV_SHORT (`>=200` eps) searching `ep >= 100` on last-resort raw fallback:
+  // add an additive collection-pack query (`("Doraemon") (Collection|Collections|Memories|Complete|Batch)`)
+  // so curated anthology boxes (`[NanakoRaws] Doraemon 30 Memories Collections`) surface even when >75 weekly raws crowd out the bare stem.
+  if (['TV', 'TV_SHORT'].includes(String(target?.format || '').toUpperCase()) &&
+      Number(target?.episodes) >= 200 && Number(target?.nextEpisode) >= 100) {
+    const rawHeads = [...(Array.isArray(target?.rawSearchTitles) ? target.rawSearchTitles : []), ...(Array.isArray(target?.titles) ? target.titles : [])]
+      .map((t) => String(t || '').replace(/\(\s*(?:19|20)\d{2}\s*\)/g, '').trim())
+      .filter((t) => t.length >= 6 && t.length <= 40 && !/[^\u0000-\u024F\u2018\u2019]/.test(t))
+    if (rawHeads.length) {
+      const bareStem = rawHeads.sort((a, b) => a.length - b.length)[0]
+      push(`("${bareStem.replace(/"/g, '')}") (Collection|Collections|Memories|Complete|Batch)`, 'raw_long_series_collection')
+    }
+  }
+  return out.slice(0, out.some((x) => x.role === 'raw_parent_movie_pack' || x.role === 'raw_long_series_collection') ? 4 : 3)
 }
 
 /**
