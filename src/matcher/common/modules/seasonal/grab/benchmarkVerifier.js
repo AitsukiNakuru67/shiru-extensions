@@ -72672,6 +72672,181 @@ export function ovaPlusPrequelMoviePackExactOvaRunFile (paths, target, wantedEpi
 }
 
 /**
+ * R604-1: Parent pack carrying main episodes `1..parent.episodes` plus an `Extras`/`Specials` subfolder where
+ * a multi-ep (`2..6`) extra target's literal own title extending the parent stem (e.g. `Moldiver EX` vs `Moldiver`)
+ * matches exactly `target.episodes` non-junk videos: one unnumbered ep-1 file (`Moldiver EX Go Go! Doll-chan.mp4`)
+ * beside uniquely numbered `2..count` files (`Moldiver EX2 - Project F.mp4`).
+ */
+export function parentPackExtraSubfolderOwnTitleUnnumberedOneBesideNumberedFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 3) return -1
+  if (!['OVA', 'SPECIAL', 'ONA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2 && count <= 6) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const parents = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && Number(r?.episodes) >= 2)
+  if (parents.length !== 1) return -1
+  const par = parents[0]
+  const parEps = Number(par.episodes)
+  const parentFolds = [...new Set(titlesOf(par).map(foldAlnum).filter((f) => f.length >= 5))]
+  if (!parentFolds.length) return -1
+  const candFold = foldAlnum(candidateTitle)
+  if (!parentFolds.some((pf) => candFold.includes(pf))) return -1
+  const tid = Number(target?.anilistId)
+  const rivalFolds = [
+    ...relatedOf(target).filter((r) => Number(r?.id) !== tid && Number(r?.id) !== Number(par?.id)).flatMap((r) => titlesOf(r)),
+    ...(target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid && Number(o?.id) !== Number(par?.id)).flatMap((o) => titlesOf(o))
+  ].map(foldAlnum).filter(Boolean)
+  const ownTitles = [...new Set(literalTitles(target).map((t) => String(t || '').trim()).filter((t) => {
+    const tf = foldAlnum(t)
+    return tf.length >= 7 && parentFolds.some((pf) => tf.startsWith(pf) && tf.length > pf.length) && !rivalFolds.some((rf) => rf === tf || rf.includes(tf))
+  }))]
+  if (!ownTitles.length) return -1
+  const ownPatterns = ownTitles.map((t) => {
+    const toks = t.normalize('NFKC').split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    return toks.length >= 2 ? new RegExp(`^${toks.join('[\\s._:-]+')}(?=$|[\\s._:-]|\\d)(.*)$`, 'i') : null
+  }).filter(Boolean)
+  if (!ownPatterns.length) return -1
+  const mainEps = new Set()
+  const extraByEp = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const dirs = foldersOf(p)
+    const inExtraDir = dirs.some((d) => /^(?:extras?|specials?|bonus|omake)$/i.test(String(d || '').trim()))
+    const lf = leafName(p).replace(/\.[^./\\]+$/, '')
+    const lfNoGroup = lf.replace(/^\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, '').trim()
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    if (!inExtraDir) {
+      const lfFold = foldAlnum(lf)
+      if (!parentFolds.some((pf) => lfFold.includes(pf))) continue
+      const noTags = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ')
+      const em = /(?:\b(?:ep(?:isode)?|e)\s*0*(\d{1,3})\b|\s-\s*0*(\d{1,3})\b|\s0*(\d{1,3})\s*$)/i.exec(noTags)
+      if (em) {
+        const ep = Number(em[1] || em[2] || em[3])
+        if (ep >= 1 && ep <= parEps) mainEps.add(ep)
+      }
+      continue
+    }
+    let matchedRest = null
+    for (const rx of ownPatterns) {
+      const m = rx.exec(lfNoGroup)
+      if (m) { matchedRest = m[1] || ''; break }
+    }
+    if (matchedRest == null) continue
+    const numM = /^\s*[-_.\s]*0*([2-9])(?=$|[\s._:-])/.exec(matchedRest)
+    if (numM) {
+      const ep = Number(numM[1])
+      if (!(ep >= 2 && ep <= count) || extraByEp.has(ep)) return -1
+      extraByEp.set(ep, i)
+    } else if (/^\s*(?:$|[-_.\s]+[^\d])/.test(matchedRest)) {
+      if (extraByEp.has(1)) return -1
+      extraByEp.set(1, i)
+    } else {
+      return -1
+    }
+  }
+  if (mainEps.size === parEps && extraByEp.size === count && extraByEp.has(wanted)) return extraByEp.get(wanted)
+  return -1
+}
+
+/**
+ * R604-2: Single-video release for a 1-ep `<SeriesStem> Pilot Film` / `<SeriesStem> Pilot` target where
+ * candidate title (and root folder, if present) state `<SeriesStem> Pilot ... (<exact target.year>)` and the
+ * sole video leaf carries `<SeriesStem>` + explicit episode-zero marker (`Ep00` / `Episode 00` / `00`) with
+ * zero non-zero episode markers (e.g. `PoPoLoCrois Monogatari Pilot Animation (1993)` → `... - Ep00.avi`).
+ */
+export function singleVideoPilotFilmEpZeroLeafFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['SPECIAL', 'OVA', 'ONA', 'MOVIE'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return -1
+  const yr = Number(target?.year)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(yr >= 1950) || keys.length !== 1 || keys[0] !== 1) return -1
+  const relFolds = relatedOf(target)
+    .filter((r) => ['PARENT', 'ALTERNATIVE', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+    .flatMap((r) => titlesOf(r))
+    .map(foldAlnum)
+    .filter((f) => f.length >= 8)
+  if (!relFolds.length) return -1
+  const stemFolds = [...new Set(literalTitles(target).flatMap((lt) => {
+    const m = /^(.+?)\s+pilot(?:\s+film)?$/i.exec(String(lt || '').trim())
+    if (!m) return []
+    const sf = foldAlnum(m[1])
+    return sf.length >= 8 && relFolds.includes(sf) ? [sf] : []
+  }))]
+  if (!stemFolds.length) return -1
+  const vidIdxs = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [i] : [])
+  if (vidIdxs.length !== 1) return -1
+  const idx = vidIdxs[0]
+  const p = String(paths[idx] || '')
+  const yrRx = new RegExp(`(?:^|\\D)${yr}(?:\\D|$)`)
+  const checkHeader = (s) => {
+    const sf = foldAlnum(s)
+    return stemFolds.some((k) => sf.includes(k)) && /\bpilot\b/i.test(s) && yrRx.test(s)
+  }
+  if (!checkHeader(candidateTitle)) return -1
+  const dirs = foldersOf(p)
+  if (dirs.length && !checkHeader(dirs[0])) return -1
+  const lf = leafName(p).replace(/\.[^./\\]+$/, '')
+  if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) return -1
+  const lfFold = foldAlnum(lf)
+  if (!stemFolds.some((k) => lfFold.includes(k))) return -1
+  const noTags = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ')
+  if (!/\b(?:ep(?:isode)?|e)\s*0+\b|(?:^|[\s._-])00(?=$|[\s._-])/i.test(noTags)) return -1
+  if (/\b(?:ep(?:isode)?|e)\s*0*[1-9]\d*\b|\bS\d+E0*[1-9]\d*\b/i.test(noTags)) return -1
+  return idx
+}
+
+/**
+ * R604-3: Parent pack whose candidate title declares `<ParentTitle> + Music Image Video` and whose non-junk
+ * videos partition cleanly into `1..parent.episodes` main episodes plus a single `Music Image Video` file,
+ * matching a 1-ep `SPECIAL`/`OVA`/`ONA` child whose own/native title explicitly names `Music Image Video` /
+ * `ミュージック・イメージ・ビデオ` (e.g. `Boku no Chikyuu wo Mamotte (Please Save My Earth) + Music Image Video`).
+ */
+export function parentPackExactMainRunPlusSoleDeclaredMusicImageVideoFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 3) return -1
+  if (!['SPECIAL', 'OVA', 'ONA'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const mivRx = /\bmusic\s+image\s+video\b|ミュージック[・\s]*イメージ[・\s]*ビデオ/i
+  const ownAll = [...titlesOf(target), ...(Array.isArray(target?.nativeTitles) ? target.nativeTitles : [])]
+  if (!ownAll.some((t) => mivRx.test(String(t || '')))) return -1
+  const parents = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && Number(r?.episodes) >= 2)
+  if (parents.length !== 1) return -1
+  const par = parents[0]
+  const parEps = Number(par.episodes)
+  const tid = Number(target?.anilistId)
+  if (relatedOf(target).some((r) => Number(r?.id) !== tid && titlesOf(r).some((t) => mivRx.test(String(t || ''))))) return -1
+  const normWo = (s) => foldAlnum(String(s || '').replace(/\bwo\b/gi, 'o'))
+  const parentFolds = [...new Set(titlesOf(par).map(normWo).filter((f) => f.length >= 8))]
+  if (!parentFolds.length) return -1
+  if (!parentFolds.some((pf) => normWo(candidateTitle).includes(pf))) return -1
+  if (!/\bmusic\s+image\s+video\b/i.test(candidateTitle)) return -1
+  const mainEps = new Set()
+  let mivIdx = -1
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).replace(/\.[^./\\]+$/, '')
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    if (!parentFolds.some((pf) => normWo(lf).includes(pf))) return -1
+    if (/\bmusic\s+image\s+video\b/i.test(lf)) {
+      if (mivIdx >= 0) return -1
+      mivIdx = i
+      continue
+    }
+    const noTags = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').trim()
+    const em = /(?:\b(?:ep(?:isode)?|e)\s*0*(\d{1,3})\b|\s-\s*0*(\d{1,3})\b|\s0*(\d{1,3})$)/i.exec(noTags)
+    if (!em) return -1
+    const ep = Number(em[1] || em[2] || em[3])
+    if (!(ep >= 1 && ep <= parEps) || mainEps.has(ep)) return -1
+    mainEps.add(ep)
+  }
+  if (mivIdx >= 0 && mainEps.size === parEps) return mivIdx
+  return -1
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -94725,6 +94900,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
           (manifestVerification.uncertainties || []).every((d) => ['unproven_unqualified_head', 'unproven_alias_ownership', 'unproven_work_context_identity', 'unproven_extra_identity'].includes(d)))) &&
         ovaPlusPrequelMoviePackExactOvaRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], ovaPlusPrequelMoviePackExactOvaRun: true }
+    }
+    // R604-1: Parent pack Extras subfolder holding unnumbered ep-1 `<OwnTitle>` beside uniquely numbered `2..N`.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        parentPackExtraSubfolderOwnTitleUnnumberedOneBesideNumberedFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackExtraSubfolderOwnTitleUnnumberedOneBesideNumbered: true }
+    }
+    // R604-2: Single-video `<SeriesStem> Pilot ... (<year>)` release whose sole leaf carries `<SeriesStem>` + `Ep00`.
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        singleVideoPilotFilmEpZeroLeafFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoPilotFilmEpZeroLeaf: true }
+    }
+    // R604-3: Parent pack `+ Music Image Video` partitioning into exact `1..parentEps` + sole `Music Image Video` file.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        parentPackExactMainRunPlusSoleDeclaredMusicImageVideoFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackExactMainRunPlusSoleDeclaredMusicImageVideo: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
