@@ -68420,6 +68420,137 @@ export function ownTitleAmpersandEnumeratedMultiEpPartitionFile (paths, target, 
 }
 
 /**
+ * R575-1: Full-span pack (`releaseEpisodeSpan(candidateTitle)` equals `1..count`, `count >= 2`, `candidateTitle`
+ * matching an own `>= 10`-alnum title and, when a rival serial relation exists with another year, carrying
+ * `target.year`) whose direct-root non-junk videos are bare leading episode numbers with bracketed episode titles
+ * (`01 [Title].mp4` .. `12 [Title] END.mp4`) forming an exact `1..count` contiguous run.
+ */
+export function verifiedFullSpanPackBareLeadingNumberBracketedEpTitleFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 2) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA', 'SPECIAL'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ep = keys[0]
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  const span = releaseEpisodeSpan(candNorm)
+  if (!span || span.lo !== 1 || span.hi !== count) return -1
+  const ownFolds = [...new Set(literalTitles(target).map(foldAlnum).filter((f) => f.length >= 10))]
+  if (!ownFolds.some((of) => foldAlnum(candNorm).includes(of))) return -1
+  const ty = Number(target?.year)
+  const hasRivalSerial = relatedOf(target).some((r) => serialFormat(r) && Number(r?.year) !== ty)
+  if (hasRivalSerial && (!(ty >= 1950) || !explicitTitleYears(candNorm).includes(ty))) return -1
+  const rootF = torrentRootFolder(paths) || ''
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop\d*|nced\d*|op\d+|ed\d+|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview)(?:$|[\s._\-\]\)])/i
+  const byEp = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const relPath = rootF && p.startsWith(`${rootF}/`) ? p.slice(rootF.length + 1) : p
+    if (relPath.includes('/')) return -1
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '').trim()
+    if (junkRe.test(lf)) continue
+    const m = /^0*([1-9]\d{0,2})\s*[\[「『(（].+[\]」』)）](?:\s*(?:end|fin|final|完|終))?$/i.exec(lf)
+    if (!m) return -1
+    const n = Number(m[1])
+    if (n < 1 || n > count || byEp.has(n)) return -1
+    byEp.set(n, i)
+  }
+  if (byEp.size !== count) return -1
+  for (let k = 1; k <= count; k++) if (!byEp.has(k)) return -1
+  return byEp.get(ep) ?? -1
+}
+
+/**
+ * R575-2: Dedicated pack for a multi-ep work (`episodes >= 4`, `target.year >= 1950`) whose listing AND root folder
+ * carry an own `>= 10`-alnum title plus `target.year` (or a year range starting at `target.year`), where every
+ * direct-root non-junk video carries a Bilibili-style `(P<n>. 第<n>話 ...)` / `第<n>話` marker forming an exact
+ * contiguous `1..count` run.
+ */
+export function ownTitleYearRangeFolderBilibiliPartKanjiEpisodeRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 4) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const ty = Number(target?.year)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 4) || !(ty >= 1950) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ep = keys[0]
+  const rootF = torrentRootFolder(paths) || ''
+  if (!rootF) return -1
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  const rootNorm = rootF.normalize('NFKC')
+  const ownFolds = [...new Set(literalTitles(target).map(foldAlnum).filter((f) => f.length >= 10))]
+  if (!ownFolds.some((of) => foldAlnum(candNorm).includes(of) && foldAlnum(rootNorm).includes(of))) return -1
+  if (!explicitTitleYears(candNorm).includes(ty) || !explicitTitleYears(rootNorm).includes(ty)) return -1
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop\d*|nced\d*|op\d+|ed\d+|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview)(?:$|[\s._\-\]\)])/i
+  const byEp = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    if (!p.startsWith(`${rootF}/`) || p.slice(rootF.length + 1).includes('/')) return -1
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (junkRe.test(lf)) continue
+    const pm = /\(\s*P0*([1-9]\d{0,2})\.\s*第0*([1-9]\d{0,2})[話话]/i.exec(lf)
+    if (!pm || Number(pm[1]) !== Number(pm[2])) return -1
+    const n = Number(pm[2])
+    if (n < 1 || n > count || byEp.has(n)) return -1
+    byEp.set(n, i)
+  }
+  if (byEp.size !== count) return -1
+  for (let k = 1; k <= count; k++) if (!byEp.has(k)) return -1
+  return byEp.get(ep) ?? -1
+}
+
+/**
+ * R575-3: Standalone zero-relation full-span pack (`episodes >= 4`, `releaseEpisodeSpan(candidateTitle)` equals
+ * `1..count`, no `relatedTitles`, no rival `aliasOwners`) whose own `>= 10`-alnum title matches `candidateTitle`,
+ * `rootF` (when present), and every main episode leaf, where after ignoring theme/special/bonus videos (`Special`,
+ * `OVA`, `NCOP`, `NCED`, etc.) all direct-root episode videos form an exact contiguous `1..count` run (settling
+ * benign folder codec qualifiers such as `(h.264 version)`).
+ */
+export function standaloneVerifiedSpanPackOwnTitleExactEpisodeRunBesideSpecialFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 4) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 4) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ep = keys[0]
+  const tid = Number(target?.anilistId)
+  if (relatedOf(target).length > 0) return -1
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return -1
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  const span = releaseEpisodeSpan(candNorm)
+  if (!span || span.lo !== 1 || span.hi !== count) return -1
+  const ownFolds = [...new Set(literalTitles(target).map(foldAlnum).filter((f) => f.length >= 10))]
+  if (!ownFolds.some((of) => foldAlnum(candNorm).includes(of))) return -1
+  const extraOrJunkRe = /(?:^|[\s._\-\[\(])(?:specials?|ova\d*|oad\d*|omake|bonus|ncop\d*|nced\d*|op\d+|ed\d+|pv\d*|cm\d*|menu\d*|trailer|creditless)(?:$|[\s._\-\]\)])/i
+  const byEp = new Map()
+  let commonDir = null
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const dirs = foldersOf(p)
+    if (dirs.length > 2) return -1
+    if (dirs.some((d) => !ownFolds.some((of) => foldAlnum(d).includes(of)))) return -1
+    const dirKey = dirs.join('/')
+    if (commonDir == null) commonDir = dirKey
+    else if (commonDir !== dirKey) return -1
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (extraOrJunkRe.test(lf)) continue
+    if (!ownFolds.some((of) => foldAlnum(lf).includes(of))) return -1
+    const stripped = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/_/g, ' ').trim()
+    const m = /(?:^|[\s.-])(?:episode\s*|ep\.?\s*|-\s*)0*([1-9]\d{0,2})(?:v\d+)?(?:\s|$)/i.exec(stripped)
+    if (!m) return -1
+    const n = Number(m[1])
+    if (n < 1 || n > count || byEp.has(n)) return -1
+    byEp.set(n, i)
+  }
+  if (byEp.size !== count) return -1
+  for (let k = 1; k <= count; k++) if (!byEp.has(k)) return -1
+  return byEp.get(ep) ?? -1
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -89652,6 +89783,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
         ownTitleAmpersandEnumeratedMultiEpPartitionFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], ownTitleAmpersandEnumeratedMultiEpPartition: true }
+    }
+    // R575-1: Full-span `1..count` verified pack whose direct-root videos are bare leading numbers with bracketed episode titles (`01 [Title].mp4` .. `count [Title] END.mp4`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedFullSpanPackBareLeadingNumberBracketedEpTitleFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedFullSpanPackBareLeadingNumberBracketedEpTitle: true }
+    }
+    // R575-2: Dedicated own-title + exact-year root folder pack whose direct-root videos form an exact `1..count` Bilibili `(P<n>. 第<n>話 ...)` run.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        ownTitleYearRangeFolderBilibiliPartKanjiEpisodeRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], ownTitleYearRangeFolderBilibiliPartKanjiEpisodeRun: true }
+    }
+    // R575-3: Standalone zero-relation full-span `1..count` pack holding exact own-title `1..count` episode run beside benign special/codec-version folder qualifier.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        standaloneVerifiedSpanPackOwnTitleExactEpisodeRunBesideSpecialFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], standaloneVerifiedSpanPackOwnTitleExactEpisodeRunBesideSpecial: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
