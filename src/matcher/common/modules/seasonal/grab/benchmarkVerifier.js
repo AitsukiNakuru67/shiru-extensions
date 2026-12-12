@@ -68068,6 +68068,184 @@ export function prequelTvVolumeSoleCountedOnSpecialEpisodeFile (paths, target, w
 }
 
 /**
+ * R573-1: Parent `TV`/`ONA` pack (`parent.episodes >= 6`, zero competing extras on `parent`) whose listing names
+ * `parent` (`>= 10` alnum) + specials/SP, whose root non-junk videos form the exact `1..parent.episodes` run, and
+ * whose `Special`/`Specials` subfolder holds an exact contiguous `1..(count + 1)` numbered run (`2 <= count <= 15`)
+ * of files naming `parent` + `Special(s)`/`SP`, mapping `ep` (`1..count`) 1-to-1 to its numbered special file.
+ */
+export function parentPackExactMainRunAndSpecialSubfolderCountPlusOneRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 2) return -1
+  if (formatOf(target) !== 'SPECIAL') return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2 && count <= 15) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ep = keys[0]
+  const tid = Number(target?.anilistId)
+  const pars = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 6)
+  if (pars.length !== 1) return -1
+  const par = pars[0]
+  const parEps = Number(par.episodes)
+  if (Array.isArray(par.extras) && par.extras.some((ex) => Number(ex?.id) !== tid)) return -1
+  const parFolds = [...new Set(titlesOf(par).map(foldAlnum).filter((f) => f.length >= 10))]
+  if (!parFolds.length) return -1
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  if (!parFolds.some((pf) => foldAlnum(candNorm).includes(pf))) return -1
+  if (!/(?:^|[\s._\-\[\(+&])(?:specials?|sp)(?:$|[\s._\-\]\)])/i.test(candNorm)) return -1
+  const rootF = torrentRootFolder(paths) || ''
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop\d*|nced\d*|op\d+|ed\d+|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview|ova\d*)(?:$|[\s._\-\]\)])/i
+  const mainNums = new Set()
+  const spMap = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const relPath = rootF && p.startsWith(`${rootF}/`) ? p.slice(rootF.length + 1) : p
+    const parts = relPath.split('/').filter(Boolean)
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (parts.length === 1) {
+      if (junkRe.test(lf)) continue
+      if (!parFolds.some((pf) => foldAlnum(lf).includes(pf))) return -1
+      const stripped = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/_/g, ' ').trim()
+      const em = /(?:^|[\s.-])(?:ep\.?\s*|-\s*)0*([1-9]\d{0,2})(?:v\d+)?(?:\s|$)/i.exec(stripped)
+      if (!em) return -1
+      const n = Number(em[1])
+      if (n < 1 || n > parEps || mainNums.has(n)) return -1
+      mainNums.add(n)
+    } else if (parts.length === 2 && /^specials?$/i.test(parts[0].trim())) {
+      if (junkRe.test(lf)) continue
+      if (!parFolds.some((pf) => foldAlnum(lf).includes(pf))) return -1
+      if (!/(?:^|[\s._\-\[\(])(?:specials?|sp)(?:$|[\s._\-\]\)0-9])/i.test(lf)) return -1
+      const stripped = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/_/g, ' ').trim()
+      const em = /(?:^|[\s.-])(?:specials?|sp|ep\.?|-)\s*0*([1-9]\d?)(?:v\d+)?(?:\s|$)/i.exec(stripped)
+      if (!em) return -1
+      const n = Number(em[1])
+      if (n < 1 || n > count + 1 || spMap.has(n)) return -1
+      spMap.set(n, i)
+    }
+  }
+  if (mainNums.size !== parEps || spMap.size !== count + 1) return -1
+  for (let k = 1; k <= parEps; k++) if (!mainNums.has(k)) return -1
+  for (let k = 1; k <= count + 1; k++) if (!spMap.has(k)) return -1
+  return spMap.get(ep) ?? -1
+}
+
+/**
+ * R573-2: Prequel/Parent `TV` pack (`rel.episodes >= 12`, zero competing `<= 2`-ep extras on `rel`) whose root holds
+ * the exact `1..rel.episodes` main run and whose `Extra`/`Extras`/`Special`/`Specials` subfolder holds exactly 2
+ * unnumbered extra videos (matching `target.episodes === 2`), both naming `rel` + `Extra(s)`/`Special(s)`, where
+ * exactly one carries a finale cue (`\bfinal\b`) proving `ep 1` (non-final) vs `ep 2` (final).
+ */
+export function prequelPackExactMainRunAndExtraSubfolderNamedTwoEpSpecialsFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 3) return -1
+  if (formatOf(target) !== 'SPECIAL' || Number(target?.episodes) !== 2) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || (keys[0] !== 1 && keys[0] !== 2)) return -1
+  const ep = keys[0]
+  const tid = Number(target?.anilistId)
+  const rels = relatedOf(target).filter((r) => ['PREQUEL', 'PARENT'].includes(r?.relationType) && formatOf(r) === 'TV' && Number(r?.episodes) >= 12)
+  if (rels.length !== 1) return -1
+  const rel = rels[0]
+  const relEps = Number(rel.episodes)
+  if (Array.isArray(rel.extras) && rel.extras.some((ex) => Number(ex?.id) !== tid && Number(ex?.episodes || 0) <= 2)) return -1
+  const relFolds = [...new Set(titlesOf(rel).map(foldAlnum).filter((f) => f.length >= 10))]
+  if (!relFolds.length) return -1
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  if (!relFolds.some((rf) => foldAlnum(candNorm).includes(rf))) return -1
+  const rootF = torrentRootFolder(paths) || ''
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop\d*|nced\d*|op\d+|ed\d+|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview)(?:$|[\s._\-\]\)])/i
+  const mainNums = new Set()
+  const extraVids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const relPath = rootF && p.startsWith(`${rootF}/`) ? p.slice(rootF.length + 1) : p
+    const parts = relPath.split('/').filter(Boolean)
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (parts.length === 1) {
+      if (junkRe.test(lf)) continue
+      if (!relFolds.some((rf) => foldAlnum(lf).includes(rf))) return -1
+      const stripped = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/_/g, ' ').trim()
+      const em = /(?:^|[\s.-])(?:ep\.?\s*|-\s*)0*([1-9]\d{0,2})(?:v\d+)?(?:\s|$)/i.exec(stripped)
+      if (!em) return -1
+      const n = Number(em[1])
+      if (n < 1 || n > relEps || mainNums.has(n)) return -1
+      mainNums.add(n)
+    } else if (parts.length === 2 && /^(?:extras?|specials?)$/i.test(parts[0].trim())) {
+      if (junkRe.test(lf)) continue
+      if (!relFolds.some((rf) => foldAlnum(lf).includes(rf))) return -1
+      const spaced = lf.replace(/[_.]/g, ' ')
+      if (!/\b(?:extras?|specials?)\b/i.test(spaced)) return -1
+      if (/\b(?:ep\.?\s*0*\d+|-\s*0*\d+)\b/i.test(spaced)) return -1
+      extraVids.push({ i, isFinal: /\bfinal\b/i.test(spaced) })
+    } else {
+      return -1
+    }
+  }
+  if (mainNums.size !== relEps || extraVids.length !== 2) return -1
+  for (let k = 1; k <= relEps; k++) if (!mainNums.has(k)) return -1
+  const finals = extraVids.filter((v) => v.isFinal)
+  const nonFinals = extraVids.filter((v) => !v.isFinal)
+  if (finals.length !== 1 || nonFinals.length !== 1) return -1
+  return ep === 1 ? nonFinals[0].i : finals[0].i
+}
+
+/**
+ * R573-3: Parent `TV`/`ONA` pack (`parent.episodes >= 4`) for a 1-ep omake/chibi/bonus `SPECIAL` (explicitly carrying
+ * `omake`/`chibi`/`mini`/`puchitto`/`short`/`bonus` in its own titles/synonyms), where `parent` has at most 1
+ * competing 1-ep extra, the root holds the exact contiguous run `1..(parent.episodes + otherExtras.length)` (accounting
+ * for all TV episodes plus any counted-on extra), and a `Bonus`/`Omake`/`Extras` subfolder holds the SOLE remaining
+ * non-junk video file naming `parent`.
+ */
+export function parentPackCountedOnPlusOneRunAndSoleBonusSubfolderOmakeFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 2) return -1
+  if (formatOf(target) !== 'SPECIAL' || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  if (!literalTitles(target).some((t) => /\b(?:omake|chibi|mini|puchitto|puchi|short|bonus)\b/i.test(String(t || '')))) return -1
+  const tid = Number(target?.anilistId)
+  const pars = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 4)
+  if (pars.length !== 1) return -1
+  const par = pars[0]
+  const parEps = Number(par.episodes)
+  const otherExtras = Array.isArray(par.extras) ? par.extras.filter((ex) => Number(ex?.id) !== tid) : []
+  if (otherExtras.length > 1 || otherExtras.some((ex) => Number(ex?.episodes) !== 1)) return -1
+  const maxMain = parEps + otherExtras.length
+  const parFolds = [...new Set(titlesOf(par).map(foldAlnum).filter((f) => f.length >= 10))]
+  if (!parFolds.length) return -1
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  if (!parFolds.some((pf) => foldAlnum(candNorm).includes(pf))) return -1
+  const rootF = torrentRootFolder(paths) || ''
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop\d*|nced\d*|op\d+|ed\d+|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview)(?:$|[\s._\-\]\)])/i
+  const mainNums = new Set()
+  const bonusVids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const relPath = rootF && p.startsWith(`${rootF}/`) ? p.slice(rootF.length + 1) : p
+    const parts = relPath.split('/').filter(Boolean)
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (parts.length === 1) {
+      if (junkRe.test(lf)) continue
+      if (!parFolds.some((pf) => foldAlnum(lf).includes(pf))) return -1
+      const stripped = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/_/g, ' ').trim()
+      const em = /(?:^|[\s.-])(?:ep\.?\s*|-\s*)0*([1-9]\d{0,2})(?:v\d+)?(?:\s|raw|$)/i.exec(stripped)
+      if (!em) return -1
+      const n = Number(em[1])
+      if (n < 1 || n > maxMain || mainNums.has(n)) return -1
+      mainNums.add(n)
+    } else if (parts.length === 2 && /^(?:bonus|omake|extras?)$/i.test(parts[0].trim())) {
+      if (junkRe.test(lf)) continue
+      if (!parFolds.some((pf) => foldAlnum(lf).includes(pf))) return -1
+      bonusVids.push(i)
+    } else {
+      return -1
+    }
+  }
+  if (mainNums.size !== maxMain || bonusVids.length !== 1) return -1
+  for (let k = 1; k <= maxMain; k++) if (!mainNums.has(k)) return -1
+  return bonusVids[0]
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -89252,6 +89430,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
         prequelTvVolumeSoleCountedOnSpecialEpisodeFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], prequelTvVolumeSoleCountedOnSpecialEpisode: true }
+    }
+    // R573-1: Parent TV/ONA pack holding exact `1..parent.episodes` main run + `Special(s)/` exact `1..(count + 1)` run with zero competing extras.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        parentPackExactMainRunAndSpecialSubfolderCountPlusOneRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackExactMainRunAndSpecialSubfolderCountPlusOneRun: true }
+    }
+    // R573-2: Prequel/Parent TV pack holding exact `1..rel.episodes` main run + `Extra(s)/Special(s)` subfolder with exactly 2 unnumbered extras disambiguated by finale cue.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        prequelPackExactMainRunAndExtraSubfolderNamedTwoEpSpecialsFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], prequelPackExactMainRunAndExtraSubfolderNamedTwoEpSpecials: true }
+    }
+    // R573-3: Parent TV/ONA pack holding exact `1..(parent.episodes + otherExtras.length)` root run + sole `Bonus`/`Omake` subfolder video for a 1-ep omake/chibi special.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        parentPackCountedOnPlusOneRunAndSoleBonusSubfolderOmakeFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackCountedOnPlusOneRunAndSoleBonusSubfolderOmake: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
