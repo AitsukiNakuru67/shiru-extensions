@@ -69434,6 +69434,173 @@ export function dubMultipackSlashPairedOwnAliasesOriginalJapaneseFile (paths, ta
 }
 
 /**
+ * R582-1: Parent-series Japanese anthology pack (`<ParentNative>` + `全<parentEps>話` or parent Latin title,
+ * clean `candidateVerification` & `manifestVerification`) for a 1-ep `MOVIE`/`OVA`/`SPECIAL` whose native title
+ * splits as `<ParentNative> <OwnNativeSubtitle>` (`>=4` CJK/kana chars each, subtitle absent from competing siblings),
+ * selecting the sole video carrying `<ParentNative>` + format marker (`劇場版` / `OVA|映像特典|特別編`) +
+ * guillemeted `「<OwnNativeSubtitle>」` (e.g. `花の魔法使いマリーベル 劇場版 「フェニックスのかぎ」`).
+ */
+export function parentPackJapaneseMovieGuillemetOwnNativeSubtitleFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  const fmt = formatOf(target)
+  if (!['MOVIE', 'OVA', 'SPECIAL'].includes(fmt) || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const parents = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && serialFormat(r) && Number(r?.episodes) >= 6)
+  if (parents.length !== 1) return -1
+  const parent = parents[0]
+  if (target?.year && parent?.year && Number(target.year) < Number(parent.year)) return -1
+  const normJp = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, '')
+  const candNorm = normJp(candidateTitle)
+  const candAlnum = foldAlnum(candidateTitle)
+  const parentLatinFolds = titlesOf(parent).map(foldAlnum).filter((f) => f.length >= 8)
+  const parentHasCount = new RegExp(`全\\s*0*${Number(parent.episodes)}\\s*話`).test(String(candidateTitle || '').normalize('NFKC'))
+  const parentLatinHit = parentLatinFolds.some((f) => candAlnum.includes(f))
+  if (!parentHasCount && !parentLatinHit) return -1
+  const nativePairs = []
+  for (const nt of (target?.nativeTitles || [])) {
+    const m = /^([^\s:：・\-–—]{4,})[\s:：・\-–—]+(.{4,})$/.exec(String(nt || '').normalize('NFKC').trim())
+    if (!m) continue
+    const head = normJp(m[1])
+    const sub = normJp(m[2])
+    if (head.length >= 4 && sub.length >= 4 && /[\u3040-\u30ff\u4e00-\u9fff]/.test(head) && /[\u3040-\u30ff\u4e00-\u9fff]/.test(sub) && candNorm.includes(head)) {
+      nativePairs.push({ head, sub })
+    }
+  }
+  if (!nativePairs.length) return -1
+  const kindRe = fmt === 'MOVIE' ? /劇場版|劇場公開作品|映画/ : /OVA|OAD|映像特典|特別編|特典/i
+  const hits = []
+  for (let i = 0; i < paths.length; i++) {
+    if (!isDeliveryVideoPath(paths[i])) continue
+    const leaf = leafName(paths[i]).normalize('NFKC')
+    if (PACK_EXTRA_JUNK.test(leaf.replace(/[_.[\]()]/g, ' '))) continue
+    if (!kindRe.test(leaf)) continue
+    const leafNorm = normJp(leaf)
+    for (const { head, sub } of nativePairs) {
+      if (!leafNorm.includes(head)) continue
+      const gm = /[「『]([^」』]+)[」』]/g
+      let matchedSub = false
+      let match
+      while ((match = gm.exec(leaf)) !== null) {
+        if (normJp(match[1]) === sub) { matchedSub = true; break }
+      }
+      if (matchedSub) { hits.push(i); break }
+    }
+  }
+  return hits.length === 1 ? hits[0] : -1
+}
+
+/**
+ * R582-2: 2-ep `OVA`/`SPECIAL` whose sole direct serial `PARENT` (`episodes >= 6`) has ZERO competing extras,
+ * when a parent-series pack holds a folder with the parent's exact `1..parent.episodes` main run PLUS strictly TWO
+ * non-junk Japanese unaired/OVA files tagged `前編` (Part 1) and `後編` (Part 2)
+ * (e.g. `特殊な/[Shimazu] バーチャルさんはみている 「TV未放送話 (前編)」` / `(後編)`).
+ */
+export function parentPackSoleTwoEpUnairedZenpenKouhenExtraFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['OVA', 'SPECIAL'].includes(formatOf(target)) || Number(target?.episodes) !== 2) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || !(keys[0] === 1 || keys[0] === 2)) return -1
+  const wanted = keys[0]
+  const rels = relatedOf(target)
+  const parents = rels.filter((r) => r?.relationType === 'PARENT' && serialFormat(r) && Number(r?.episodes) >= 6)
+  if (parents.length !== 1) return -1
+  const parent = parents[0]
+  if ((parent?.extras || []).length > 0) return -1
+  if (rels.some((r) => Number(r?.id) !== Number(parent?.id) && ['OVA', 'SPECIAL'].includes(formatOf(r)))) return -1
+  if (target?.year && parent?.year && Number(target.year) < Number(parent.year)) return -1
+  const parentEps = Number(parent.episodes)
+  const candAlnum = foldAlnum(candidateTitle)
+  const parentFolds = titlesOf(parent).map(foldAlnum).filter((f) => f.length >= 8)
+  if (!parentFolds.some((f) => candAlnum.includes(f))) return -1
+  const byDir = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    if (!isDeliveryVideoPath(paths[i])) continue
+    const dir = foldersOf(paths[i]).join('/')
+    if (!byDir.has(dir)) byDir.set(dir, [])
+    byDir.get(dir).push(leafName(paths[i]).normalize('NFKC'))
+  }
+  let hasExactMainRun = false
+  for (const leaves of byDir.values()) {
+    if (leaves.length !== parentEps) continue
+    const seen = new Set()
+    let ok = true
+    for (const lf of leaves) {
+      const m = /第\s*0*(\d{1,3})\s*話|(?:^|[\s_-])(?:S0?1E|EP?\.?\s*|-\s*)0*(\d{1,3})(?=$|[\s_.\-–—[(「])/i.exec(lf)
+      const n = m ? Number(m[1] || m[2]) : NaN
+      if (!Number.isInteger(n) || n < 1 || n > parentEps || seen.has(n)) { ok = false; break }
+      seen.add(n)
+    }
+    if (ok && seen.size === parentEps) { hasExactMainRun = true; break }
+  }
+  if (!hasExactMainRun) return -1
+  const unairedRe = /TV未放送|未放送話|未放送|番外編|特別編|\bOVA\b/i
+  const part1 = []
+  const part2 = []
+  for (let i = 0; i < paths.length; i++) {
+    if (!isDeliveryVideoPath(paths[i])) continue
+    const lf = leafName(paths[i]).normalize('NFKC')
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    if (!unairedRe.test(lf)) continue
+    const has1 = /前編/.test(lf)
+    const has2 = /後編/.test(lf)
+    if (has1 && !has2) part1.push(i)
+    else if (has2 && !has1) part2.push(i)
+  }
+  if (part1.length !== 1 || part2.length !== 1) return -1
+  return wanted === 1 ? part1[0] : part2[0]
+}
+
+/**
+ * R582-3: 1-ep `SPECIAL` whose sole direct `PARENT` (`OVA`/`TV`/`ONA`, `episodes >= 2`) has ZERO competing extras,
+ * when a parent-series pack holds the parent's exact `1..parent.episodes` run PLUS strictly ONE non-junk extra video
+ * carrying the parent title and an explicit extra/cut/bonus-scene label
+ * (e.g. `[QTS & EROBEAT] Angel Blade` holding `01..03` + `[EROBEAT] Angel Blade - Extra Scene [480p].mkv`).
+ */
+export function parentOvaPackExactMainRunPlusSoleExtraSceneSpecialFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (formatOf(target) !== 'SPECIAL' || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const rels = relatedOf(target)
+  const parents = rels.filter((r) => r?.relationType === 'PARENT' && ['OVA', 'TV', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 2)
+  if (parents.length !== 1) return -1
+  const parent = parents[0]
+  if ((parent?.extras || []).length > 0) return -1
+  if (rels.some((r) => Number(r?.id) !== Number(parent?.id) && ['OVA', 'SPECIAL'].includes(formatOf(r)))) return -1
+  if (target?.year && parent?.year && Number(target.year) < Number(parent.year)) return -1
+  const parentEps = Number(parent.episodes)
+  const candAlnum = foldAlnum(candidateTitle)
+  const parentFolds = titlesOf(parent).map(foldAlnum).filter((f) => f.length >= 8)
+  const matchedParentFolds = parentFolds.filter((f) => candAlnum.includes(f))
+  if (!matchedParentFolds.length) return -1
+  const vidIdxs = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [i] : [])
+  if (vidIdxs.length < parentEps + 1) return -1
+  const mainEps = new Set()
+  const extraHits = []
+  const extraSceneRe = /\b(?:extra\s*scene|cut\s*scene|bonus\s*scene|deleted\s*scene|special|omake|bonus)\b/i
+  for (const i of vidIdxs) {
+    const lf = leafName(paths[i]).normalize('NFKC')
+    const lfSpace = lf.replace(/[_.[\]()]/g, ' ')
+    if (PACK_EXTRA_JUNK.test(lfSpace)) continue
+    const lfFold = foldAlnum(lf)
+    if (!matchedParentFolds.some((f) => lfFold.includes(f))) return -1
+    const epM = /(?:\s-\s*|\bS0?1E|\bEp\.?\s*)0*(\d{1,3})(?=$|[\s_.\-–—[(])/i.exec(lf)
+    const n = epM ? Number(epM[1]) : NaN
+    if (Number.isInteger(n) && n >= 1 && n <= parentEps && !extraSceneRe.test(lfSpace)) {
+      if (mainEps.has(n)) return -1
+      mainEps.add(n)
+    } else if (extraSceneRe.test(lfSpace)) {
+      extraHits.push(i)
+    } else {
+      return -1
+    }
+  }
+  if (mainEps.size !== parentEps || extraHits.length !== 1) return -1
+  return extraHits[0]
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -90849,6 +91016,34 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
         dubMultipackSlashPairedOwnAliasesOriginalJapaneseFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], dubMultipackSlashPairedOwnAliasesOriginalJapanese: true }
+    }
+    // R582-1: Parent Japanese anthology pack holding `<ParentNative> 劇場版 「<OwnNativeSubtitle>」`.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        parentPackJapaneseMovieGuillemetOwnNativeSubtitleFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackJapaneseMovieGuillemetOwnNativeSubtitle: true }
+    }
+    // R582-2: Sole 2-ep OVA/SPECIAL of parent with zero competing extras matching `TV未放送話 (前編)/(後編)`.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (candidateVerification.uncertainties || []).every((d) => ['unproven_alias_ownership', 'unproven_extra_identity'].includes(d)) &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length &&
+          (manifestVerification.uncertainties || []).every((d) => ['unproven_alias_ownership', 'unproven_extra_identity'].includes(d)))) &&
+        parentPackSoleTwoEpUnairedZenpenKouhenExtraFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackSoleTwoEpUnairedZenpenKouhenExtra: true }
+    }
+    // R582-3: Sole 1-ep SPECIAL of parent OVA/TV with zero competing extras matching exact `1..N` run + sole Extra Scene file.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (candidateVerification.uncertainties || []).every((d) => ['unproven_alias_ownership', 'unproven_extra_identity'].includes(d)) &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length &&
+          (manifestVerification.uncertainties || []).every((d) => ['unproven_alias_ownership', 'unproven_extra_identity'].includes(d)))) &&
+        parentOvaPackExactMainRunPlusSoleExtraSceneSpecialFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentOvaPackExactMainRunPlusSoleExtraSceneSpecial: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
