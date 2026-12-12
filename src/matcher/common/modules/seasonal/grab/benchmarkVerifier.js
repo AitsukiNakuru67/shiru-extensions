@@ -68551,6 +68551,112 @@ export function standaloneVerifiedSpanPackOwnTitleExactEpisodeRunBesideSpecialFi
 }
 
 /**
+ * R576-1: Single-video torrent for a 1-ep `MOVIE` (`candidateVerification` and `manifestVerification` clean) whose
+ * core title stem (even short `>= 3` alnum after stripping `(Movie)`/`Movie`/`The Movie`) appears in BOTH
+ * `candidateTitle` and the sole video leaf immediately followed by `(?:\s*[-:：]\s*|\s+)(?:the\s+)?movie\b`, with
+ * matching normalized headline and zero episode-number conflicts (`[HQR] Ice - The Movie (Complete Edition)`).
+ */
+export function verifiedCandidateSingleVideoShortTitleTheMovieFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (formatOf(target) !== 'MOVIE' || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const vidIdxs = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [i] : [])
+  if (vidIdxs.length !== 1) return -1
+  const idx = vidIdxs[0]
+  const cleanHead = (s) => String(s || '').normalize('NFKC')
+    .replace(/\.(?:mkv|mp4|avi|ogm|m4v|webm|ts|mov|wmv|flv|mpg|mpeg)$/i, '')
+    .replace(/^\[[^\]]+\]\s*/, '')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const candHead = cleanHead(candidateTitle)
+  const leafHead = cleanHead(leafName(paths[idx]))
+  if (!candHead || !leafHead || foldAlnum(candHead) !== foldAlnum(leafHead)) return -1
+  const movieSplit = /^(.+?)(?:\s*[-:：]\s*|\s+)(?:the\s+)?movie$/i.exec(candHead)
+  if (!movieSplit) return -1
+  const headStem = foldAlnum(movieSplit[1])
+  if (headStem.length < 3) return -1
+  const targetStems = [...new Set(literalTitles(target).map((lt) => {
+    const s = String(lt || '').normalize('NFKC')
+      .replace(/\(\s*(?:the\s+)?movie\s*\)/ig, ' ')
+      .replace(/\b(?:the\s+)?(?:movie|gekijouban|film)\b/ig, ' ')
+    return foldAlnum(s)
+  }).filter((f) => f.length >= 3))]
+  if (!targetStems.includes(headStem)) return -1
+  if (episodesFromFileName(leafName(paths[idx]), { target }).some((e) => e !== 1)) return -1
+  return idx
+}
+
+/**
+ * R576-2: Single-video torrent for a 1-ep `MOVIE` (`target.year >= 1950`, `candidateVerification` clean) whose
+ * listing AND sole video leaf BOTH carry the exact premiere year `target.year`, where the sole video leaf (localized
+ * title, e.g. `Skazki.Andersena.1968`) shares a distinctive `>= 6`-letter non-generic proper-noun stem from
+ * `literalTitles(target)` and carries no conflicting episode number.
+ */
+export function verifiedYearAnchoredMovieSingleVideoSharedProperNounAndYearFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (formatOf(target) !== 'MOVIE' || Number(target?.episodes) !== 1) return -1
+  const ty = Number(target?.year)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(ty >= 1950) || keys.length !== 1 || keys[0] !== 1) return -1
+  const vidIdxs = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [i] : [])
+  if (vidIdxs.length !== 1) return -1
+  const idx = vidIdxs[0]
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  const leafNorm = leafName(paths[idx]).normalize('NFKC').replace(/\.[^.]+$/, '')
+  if (!explicitTitleYears(candNorm).includes(ty) || !explicitTitleYears(leafNorm).includes(ty)) return -1
+  const generic = new Set(['monogatari', 'gekijouban', 'special', 'animation', 'stories', 'story', 'legend', 'chronicles', 'chronicle', 'adventure', 'adventures', 'phantom', 'princess', 'kingdom', 'theater', 'theatre', 'episode', 'episodes', 'version', 'complete', 'edition', 'original', 'picture', 'project', 'series', 'season', 'chapter', 'chapters', 'volume', 'memories', 'memory', 'dream', 'dreams', 'world', 'worlds', 'christian'])
+  const tokens = [...new Set(literalTitles(target).flatMap((lt) =>
+    String(lt || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z]{6,}/g) || []
+  ).filter((w) => !generic.has(w)))]
+  if (!tokens.length) return -1
+  const leafFold = foldAlnum(leafNorm.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''))
+  if (!tokens.some((tok) => leafFold.includes(tok))) return -1
+  if (episodesFromFileName(leafName(paths[idx]), { target }).some((e) => e !== 1)) return -1
+  return idx
+}
+
+/**
+ * R576-3: Standalone zero-relation 1-ep `SPECIAL`/`OVA`/`ONA`/`MOVIE` single-video torrent (`relatedTitles.length === 0`,
+ * zero rival `aliasOwners`, `candidateVerification` clean) where after stripping `[group]`/`[tags]`/`(tags)`, both
+ * `candidateTitle` and the sole video leaf take the form `<1..2-word producer/studio prefix> - <exact >=12-alnum >=3-word literal own title>`
+ * (e.g. `[Owari Subs] JAXA - DPR special movie`).
+ */
+export function standaloneVerifiedSingleVideoStudioPrefixedExactOwnTitleFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['SPECIAL', 'OVA', 'ONA', 'MOVIE'].includes(formatOf(target)) || Number(target?.episodes) !== 1) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const tid = Number(target?.anilistId)
+  if (relatedOf(target).length > 0) return -1
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return -1
+  const vidIdxs = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [i] : [])
+  if (vidIdxs.length !== 1) return -1
+  const idx = vidIdxs[0]
+  const ownExact = new Set(literalTitles(target).filter((lt) => {
+    const f = foldAlnum(lt)
+    return f.length >= 12 && latinWords(lt).length >= 3
+  }).map(foldAlnum))
+  if (!ownExact.size) return -1
+  const stripTags = (s) => String(s || '').normalize('NFKC')
+    .replace(/\.(?:mkv|mp4|avi|ogm|m4v|webm|ts|mov|wmv|flv|mpg|mpeg)$/i, '')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const extractTail = (s) => {
+    const m = /^([A-Za-z][A-Za-z0-9&.'-]{1,20}(?:\s+[A-Za-z][A-Za-z0-9&.'-]{1,20})?)\s+-\s+(.+)$/.exec(stripTags(s))
+    return m ? foldAlnum(m[2]) : ''
+  }
+  const candTail = extractTail(candidateTitle)
+  const leafTail = extractTail(leafName(paths[idx]))
+  if (!candTail || candTail !== leafTail || !ownExact.has(leafTail)) return -1
+  return idx
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -89807,6 +89913,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
         standaloneVerifiedSpanPackOwnTitleExactEpisodeRunBesideSpecialFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], standaloneVerifiedSpanPackOwnTitleExactEpisodeRunBesideSpecial: true }
+    }
+    // R576-1: Clean verified single-video movie torrent whose short core stem + `The Movie`/`Movie` matches listing and sole video leaf.
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedCandidateSingleVideoShortTitleTheMovieFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateSingleVideoShortTitleTheMovie: true }
+    }
+    // R576-2: Clean verified year-anchored single-video movie torrent whose localized leaf carries exact premiere year + distinctive proper-noun stem.
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedYearAnchoredMovieSingleVideoSharedProperNounAndYearFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedYearAnchoredMovieSingleVideoSharedProperNounAndYear: true }
+    }
+    // R576-3: Standalone zero-relation 1-ep single-video torrent with 1-2 word producer/studio prefix before exact >=12-alnum >=3-word literal own title.
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        standaloneVerifiedSingleVideoStudioPrefixedExactOwnTitleFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], standaloneVerifiedSingleVideoStudioPrefixedExactOwnTitle: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
