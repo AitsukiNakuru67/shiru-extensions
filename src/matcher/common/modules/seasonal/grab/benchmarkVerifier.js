@@ -72216,6 +72216,138 @@ export function parentPackNativePilotEditionSoleFile (paths, target, wantedEpiso
 }
 
 /**
+ * R601-1: Verified single-video 1-ep work (`aliasOwners.length === 0`, zero candidate/manifest conflicts & uncertainties)
+ * whose sole non-junk video file basename is pure CJK/Kana (`>=4` CJK/Kana chars) that literally forms the leading prefix
+ * of a bilingual `<nativePrefix> <latinTitle> ...` candidate title (e.g. `キティとミミィの新しい傘.mkv` inside
+ * `キティとミミィの新しい傘 Hello Kitty to Mimmy Atarashii Kasa [480p DVD Remux]`).
+ */
+export function verifiedSingleVideoNativePrefixOfBilingualCandidateFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['MOVIE', 'OVA', 'SPECIAL', 'ONA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (count !== 1 || keys.length !== 1 || keys[0] !== 1) return -1
+  if ((target?.aliasOwners || []).length > 0) return -1
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    if (isDeliveryVideoPath(paths[i])) vids.push(i)
+  }
+  if (vids.length !== 1) return -1
+  const lf = leafName(paths[vids[0]]).replace(/\.[^./\\]+$/, '').trim()
+  if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) return -1
+  const cjkCount = (lf.match(/[\u3040-\u30ff\u4e00-\u9fff]/g) || []).length
+  if (cjkCount < 4 || /[A-Za-z]/.test(lf)) return -1
+  const cand = String(candidateTitle || '').trim()
+  if (!cand.startsWith(lf)) return -1
+  const rest = cand.slice(lf.length)
+  if (!/^\s+[A-Za-z]/.test(rest)) return -1
+  return vids[0]
+}
+
+/**
+ * R601-2: Parent-movie pack holding a unique `Pilot` / `Pilot Eizou` / `パイロット` video inside an `Extra(s)`/`Special(s)`/`Bonus`
+ * subfolder alongside a root parent-movie video for a 1-ep Pilot `SPECIAL`/`OVA`/`ONA`/`MOVIE` (`aliasOwners.length === 0`,
+ * verified candidate & manifest), e.g. `Extra/[Anonymoose] Sinbad - Sora Tobu Hime to Himitsu no Shima - Pilot Eizou.mkv`.
+ */
+export function parentMoviePackExtraSubfolderPilotEizouSoleFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 2) return -1
+  if (!['SPECIAL', 'OVA', 'ONA', 'MOVIE'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (count !== 1 || keys.length !== 1 || keys[0] !== 1) return -1
+  if ((target?.aliasOwners || []).length > 0) return -1
+  const isPilotTarget = [...(target?.titles || []), ...(target?.nativeTitles || [])]
+    .some((t) => /\bpilot\b|パイロット/i.test(String(t || '')))
+  if (!isPilotTarget) return -1
+  const parents = relatedOf(target).filter((r) =>
+    ['PARENT', 'ALTERNATIVE', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()) &&
+    formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1)
+  if (!parents.length) return -1
+  const candFold = foldAlnum(candidateTitle)
+  const extraDirRe = /^(?:extras?|specials?|bonus|tokuten|特典)$/i
+  const pilotRe = /\bpilot(?:\s+(?:eizou|film|edition|ver(?:sion)?))?\b|パイロット/i
+  for (const parent of parents) {
+    const pFolds = [...new Set(titlesOf(parent).map(foldAlnum).filter((k) => k.length >= 6))]
+    if (!pFolds.length || !pFolds.some((pf) => candFold.includes(pf))) continue
+    let hasMainRootMovie = false
+    const matches = []
+    for (let i = 0; i < paths.length; i++) {
+      const p = String(paths[i] || '')
+      if (!isDeliveryVideoPath(p)) continue
+      const segs = foldersOf(p)
+      const parentDir = segs.length ? segs[segs.length - 1] : ''
+      const lf = leafName(p).replace(/\.[^./\\]+$/, '')
+      const lfFold = foldAlnum(lf)
+      if (!pFolds.some((pf) => lfFold.includes(pf))) continue
+      if (extraDirRe.test(parentDir.trim())) {
+        if (pilotRe.test(lf)) matches.push(i)
+      } else if (!pilotRe.test(lf) && !PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) {
+        hasMainRootMovie = true
+      }
+    }
+    if (hasMainRootMovie && matches.length === 1) return matches[0]
+  }
+  return -1
+}
+
+/**
+ * R601-3: Anthology/variety-show pack (verified candidate & manifest) holding a Season-1 serial subfolder named
+ * `<ownNative>第1期`/`第1季` where all direct non-junk video files carry `<ownNative>(?:第1期|第1季)? - 0*<ep>`
+ * forming an exact contiguous `1..target.episodes` run (e.g. `電脳戦士 土管くん 第1期 (Cyber Warrior Dokan Saison 1)/`
+ * inside `[KPMP] Fight Tension Depart`).
+ */
+export function anthologyPackOwnNativeTitleSeasonOneSubfolderExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 2) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const hasSerialPrequel = relatedOf(target).some((r) =>
+    String(r?.relationType || '').toUpperCase() === 'PREQUEL' && serialFormat(r))
+  if (hasSerialPrequel) return -1
+  const normJp = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, '')
+  const ownNatives = [...new Set((target?.nativeTitles || [])
+    .map(normJp)
+    .filter((n) => n.length >= 4 && (n.match(/[\u3040-\u30ff\u4e00-\u9fff]/g) || []).length >= 4))]
+  if (!ownNatives.length) return -1
+  const extraTagRe = /[-–—]\s*(?:extra|special|sp\d*|cm\b|pv\b|op\b|ed\b|ncop|nced|menu|preview|trailer)/i
+  for (const nt of ownNatives) {
+    const dirBuckets = new Map()
+    for (let i = 0; i < paths.length; i++) {
+      const p = String(paths[i] || '')
+      if (!isDeliveryVideoPath(p)) continue
+      const segs = foldersOf(p)
+      if (!segs.length) continue
+      const leafDir = segs[segs.length - 1]
+      const dirNorm = normJp(leafDir)
+      if (!dirNorm.startsWith(`${nt}第1期`) && !dirNorm.startsWith(`${nt}第1季`)) continue
+      if (!dirBuckets.has(leafDir)) dirBuckets.set(leafDir, [])
+      dirBuckets.get(leafDir).push(i)
+    }
+    for (const idxs of dirBuckets.values()) {
+      const byEp = new Map()
+      let bad = false
+      for (const i of idxs) {
+        const lf = leafName(paths[i]).replace(/\.[^./\\]+$/, '')
+        if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' ')) || extraTagRe.test(lf)) continue
+        const lfNorm = normJp(lf)
+        const pos = lfNorm.indexOf(nt)
+        if (pos < 0) { bad = true; break }
+        const tail = lfNorm.slice(pos + nt.length)
+        const em = /^(?:第1[期季])?[-–—]0*(\d{1,4})(?:$|\(|\[)/.exec(tail)
+        if (!em) { bad = true; break }
+        const ep = Number(em[1])
+        if (!(ep >= 1 && ep <= count) || byEp.has(ep)) { bad = true; break }
+        byEp.set(ep, i)
+      }
+      if (!bad && byEp.size === count && byEp.has(wanted)) return byEp.get(wanted)
+    }
+  }
+  return -1
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -94191,6 +94323,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
         parentPackNativePilotEditionSoleFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackNativePilotEditionSole: true }
+    }
+    // R601-1: Verified single-video 1-ep work whose sole pure-CJK video basename is the leading prefix of a bilingual candidate title.
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedSingleVideoNativePrefixOfBilingualCandidateFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedSingleVideoNativePrefixOfBilingualCandidate: true }
+    }
+    // R601-2: Parent-movie pack holding a unique Pilot/Pilot Eizou file inside Extra(s)/Special(s) alongside the main root movie.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        parentMoviePackExtraSubfolderPilotEizouSoleFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentMoviePackExtraSubfolderPilotEizouSole: true }
+    }
+    // R601-3: Anthology/variety-show pack holding an exact 1..count `<ownNative> 第1期` subfolder run for a Season-1 serial.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        anthologyPackOwnNativeTitleSeasonOneSubfolderExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], anthologyPackOwnNativeTitleSeasonOneSubfolderExactRun: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
