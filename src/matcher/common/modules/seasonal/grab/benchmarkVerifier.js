@@ -67928,6 +67928,146 @@ export function singleVideoMultiPartOvaOrderedEpisodeSynonymFile (paths, target,
 }
 
 /**
+ * R572-1: Dedicated `TV`/`TV_SHORT`/`ONA` pack (`episodes >= 4`, no `SEQUEL` serial sibling, has a 1-ep `PREQUEL`
+ * such as Episode 0) whose listing matches a uniquely-owned `>= 10`-alnum target title and whose `count + 1`
+ * non-junk video files carry that same title + exact `S01E00` plus `S01E01..S01E<count>` (resolving `ani.zip`
+ * Episode-0 off-by-one shifts like `Zenonzard: THE ANIMATION` `S01E00 + S01E01..S01E09`).
+ */
+export function prequelEpisodeZeroPlusOwnExactS01RunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 4 && count <= 100) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ep = keys[0]
+  if (relatedOf(target).some((r) => r?.relationType === 'SEQUEL' && serialFormat(r))) return -1
+  if (!relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && Number(r?.episodes) === 1)) return -1
+  const tid = Number(target?.anilistId)
+  const rivalKeys = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
+  const ownFolds = [...new Set(titlesOf(target).map(foldAlnum).filter((f) =>
+    f.length >= 10 && !rivalKeys.some((rk) => rk === f)
+  ))]
+  if (!ownFolds.length) return -1
+  const candFold = foldAlnum(String(candidateTitle).normalize('NFKC'))
+  if (!ownFolds.some((of) => candFold.includes(of))) return -1
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop|nced|op\d*|ed\d*|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview)(?:$|[\s._\-\]\)])/i
+  const byEp = new Map()
+  let vidCount = 0
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (junkRe.test(lf)) continue
+    vidCount++
+    if (!ownFolds.some((of) => foldAlnum(lf).includes(of))) return -1
+    const m = /(?:^|[\s._\-\[\(])S0?1E0*(\d{1,3})(?:v\d+)?(?:$|[\s._\-\]\)])/i.exec(lf)
+    if (!m) return -1
+    const n = Number(m[1])
+    if (n < 0 || n > count || byEp.has(n)) return -1
+    byEp.set(n, i)
+  }
+  if (vidCount !== count + 1 || byEp.size !== count + 1) return -1
+  for (let n = 0; n <= count; n++) {
+    if (!byEp.has(n)) return -1
+  }
+  return byEp.get(ep) ?? -1
+}
+
+/**
+ * R572-2: Dedicated `TV_SHORT`/`SPECIAL`/`ONA` DVD compilation pack (`episodes = count >= 8`, `\bDVD\b` in
+ * listing) whose candidate title and all `k` (`2 <= k <= 10`, `count % k === 0`, `count / k >= 2`) non-junk
+ * video files carry a uniquely-owned `>= 14`-alnum target title (absent from all related titles & competing
+ * `aliasOwners`) + exact `1..k` numbering (`Episode 1..k`), mapping wanted `ep` to `Math.ceil(ep / (count / k))`.
+ */
+export function ownUniqueTitleDvdEqualPartitionShortSeriesFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['TV_SHORT', 'SPECIAL', 'ONA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 8 && count <= 100) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ep = keys[0]
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  if (!/\bdvd\b/i.test(candNorm)) return -1
+  const tid = Number(target?.anilistId)
+  const allRelFolds = relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean)
+  const rivalKeys = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
+  const ownFolds = [...new Set(titlesOf(target).map(foldAlnum).filter((f) =>
+    f.length >= 14 && !allRelFolds.some((rf) => rf === f || rf.includes(f)) && !rivalKeys.some((rk) => rk === f)
+  ))]
+  if (!ownFolds.length) return -1
+  if (!ownFolds.some((of) => foldAlnum(candNorm).includes(of))) return -1
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop|nced|op\d*|ed\d*|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview)(?:$|[\s._\-\]\)])/i
+  const byVol = new Map()
+  let vidCount = 0
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (junkRe.test(lf)) continue
+    vidCount++
+    if (!ownFolds.some((of) => foldAlnum(lf).includes(of))) return -1
+    const m = /(?:\bEpisode\s*0*([1-9]\d?)\b|\bEp\.?\s*0*([1-9]\d?)\b|\s-\s*0*([1-9]\d?)(?:\s|$|\())/i.exec(lf)
+    if (!m) return -1
+    const v = Number(m[1] || m[2] || m[3])
+    if (v < 1 || v > 10 || byVol.has(v)) return -1
+    byVol.set(v, i)
+  }
+  if (vidCount < 2 || vidCount > 10 || byVol.size !== vidCount) return -1
+  if (count % vidCount !== 0 || count / vidCount < 2) return -1
+  for (let v = 1; v <= vidCount; v++) {
+    if (!byVol.has(v)) return -1
+  }
+  const perVol = count / vidCount
+  const wantedVol = Math.ceil(ep / perVol)
+  return byVol.get(wantedVol) ?? -1
+}
+
+/**
+ * R572-3: Disc-volume torrent (`\bVol\.?\s*0*\d+\b` in listing) for a `SPECIAL`/`OVA` (`2 <= episodes <= 12`)
+ * continuing directly past a `PREQUEL` `TV` series (`preq.episodes >= 4`, zero earlier/same-year multi-ep rival
+ * extras on `preq`), where after excluding theme/creditless videos (`OP`/`ED`/`NCOP`/`NCED`) the volume holds
+ * exactly ONE episode video naming `preq`'s `>= 12`-alnum title + counted-on episode `preq.episodes + ep`.
+ */
+export function prequelTvVolumeSoleCountedOnSpecialEpisodeFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || !paths.length) return -1
+  if (!['SPECIAL', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2 && count <= 12) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const ep = keys[0]
+  const candNorm = String(candidateTitle).normalize('NFKC')
+  if (!/\bvol\.?\s*0*\d+\b/i.test(candNorm)) return -1
+  const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL' && formatOf(r) === 'TV' && Number(r?.episodes) >= 4)
+  if (preqs.length !== 1) return -1
+  const preq = preqs[0]
+  const preqEps = Number(preq.episodes)
+  const targetYear = Number(target?.year) || 9999
+  if (Array.isArray(preq.extras) && preq.extras.some((ex) => Number(ex?.id) !== Number(target?.anilistId) && Number(ex?.episodes || 0) >= 2 && (Number(ex?.year) || 0) <= targetYear)) {
+    return -1
+  }
+  const preqFolds = [...new Set(titlesOf(preq).map(foldAlnum).filter((f) => f.length >= 12))]
+  if (!preqFolds.length) return -1
+  if (!preqFolds.some((pf) => foldAlnum(candNorm).includes(pf))) return -1
+  const wantedNum = preqEps + ep
+  const junkRe = /(?:^|[\s._\-\[\(])(?:ncop\d*|nced\d*|op\d+|ed\d+|pv\d*|cm\d*|menu\d*|trailer|teaser|creditless|preview)(?:$|[\s._\-\]\)])/i
+  const mainVids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const lf = leafName(p).normalize('NFKC').replace(/\.[^.]+$/, '')
+    if (junkRe.test(lf)) continue
+    mainVids.push({ i, lf })
+  }
+  if (mainVids.length !== 1) return -1
+  const { i, lf } = mainVids[0]
+  if (!preqFolds.some((pf) => foldAlnum(lf).includes(pf))) return -1
+  const stripped = lf.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').trim()
+  const em = /(?:^|[\s._-])-\s*0*([1-9]\d{0,2})(?:v\d+)?(?:\s|$)/i.exec(stripped)
+  if (!em || Number(em[1]) !== wantedNum) return -1
+  return i
+}
+
+/**
  * R317-6: Multi-season franchise pack holding a titled subfolder (`2. Angelique- Kagayaki No Ashita/`) whose
  * folder name AND every episode file carry the target's unique `>=14`-alnum colon-subtitle (`Kagayaki no Ashita`,
  * absent from `relatedTitleList` & competing `aliasOwners`), forming an exact `1..count` episode run after
@@ -89088,6 +89228,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
         singleVideoMultiPartOvaOrderedEpisodeSynonymFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoMultiPartOvaOrderedEpisodeSynonym: true }
+    }
+    // R572-1: Dedicated prequel-Ep0 + exact `S01E01..count` run (resolving `ani.zip` Episode-0 off-by-one shifts).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        prequelEpisodeZeroPlusOwnExactS01RunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], prequelEpisodeZeroPlusOwnExactS01Run: true }
+    }
+    // R572-2: Dedicated `TV_SHORT`/`SPECIAL`/`ONA` DVD compilation pack partitioning `count` episodes equally across `k` volumes.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        ownUniqueTitleDvdEqualPartitionShortSeriesFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], ownUniqueTitleDvdEqualPartitionShortSeries: true }
+    }
+    // R572-3: Disc-volume torrent holding sole counted-on episode `preq.episodes + ep` for a `SPECIAL`/`OVA` continuing a `PREQUEL` TV series.
+    if (inspectionEra().extraFileProof && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        prequelTvVolumeSoleCountedOnSpecialEpisodeFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], prequelTvVolumeSoleCountedOnSpecialEpisode: true }
     }
     selectedFiles.push({ index, path: file.path, length: file.length, video, verification, ...(baseNamed ? { baseNamed: true } : {}), ...(nameRunWhole ? { ownNameRun: true } : {}),
       ...(parentPackExtra || slotProven || postSlotExtra ? { parentPackExtra: true } : {}), ...(slotProven ? { parentSlot: true } : {}),
