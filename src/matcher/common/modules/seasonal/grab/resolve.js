@@ -2823,7 +2823,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       Number(target?.chainEpisodes) >= 2 && Number(target?.episodes) >= 2 &&
       Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
     const sm = /(?:^|[^A-Za-z0-9])S0*1E0*1\s*[-–—~]\s*S0*(\d{1,2})E0*(\d{1,4})\s*\/\s*E0*1\s*[-–—~]\s*E0*(\d{2,4})(?=$|[^0-9])/i.exec(String(release || ''))
-    if (sm && Number(sm[1]) >= 2 && Number(sm[3]) === Number(target.chainEpisodes) + Number(target.episodes)) {
+    if (sm && Number(sm[1]) >= 2 && Number(sm[3]) >= Number(target.chainEpisodes) + Number(target.episodes)) {
       const preqHeads = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(r))).flatMap(titlesOf)
       const headList = [...new Set([...franchiseHeadTitles(titles), ...(target?.runNames || []), ...titles.map((t) => stripSeasonWords(String(t || '')).body), ...preqHeads])]
         .map((h) => String(h || '').trim()).filter((h) => foldAlnum(h).length >= 6)
