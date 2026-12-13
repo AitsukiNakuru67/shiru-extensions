@@ -3057,6 +3057,33 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R632-3: First-season serial (`TV`/`TV_SHORT`/`ONA`/`OVA`, no `PREQUEL`, no rival `aliasOwners`) with a direct
+  // `SEQUEL` serial (`sequelEps >= 2`) matched by `<ExactOwnTitle> Season 1&2` (or `S1&2` / `Season 1+2`).
+  let firstSeasonAmpersandS12Pack632 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const tid632c = Number(target?.anilistId)
+    const rels632c = relatedOf(target)
+    const hasPreq632c = rels632c.some((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL')
+    const seqs632c = rels632c.filter((r) => String(r?.relationType || '').toUpperCase() === 'SEQUEL' && ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(r)) && Number(r?.episodes) >= 2)
+    const seqIds632c = new Set(seqs632c.map((r) => Number(r.id)))
+    const hasRival632c = (target?.aliasOwners || []).some((o) => Number(o?.id) !== tid632c && !seqIds632c.has(Number(o?.id)))
+    if (!hasPreq632c && seqs632c.length && !hasRival632c) {
+      const clean632c = String(release || '').normalize('NFKC')
+        .replace(/^(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*/, '')
+        .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '').trim()
+      const sm632c = /^(.+?)\s+(?:Season|S)\s*1\s*(?:&|\+|and|-|~|–)\s*(?:(?:Season|S)\s*)?2\s*$/i.exec(clean632c)
+      if (sm632c) {
+        const headFold = foldAlnum(sm632c[1])
+        const ownFolds = [target?.title, ...titles].map((t) => foldAlnum(String(t || '').normalize('NFKC'))).filter((f) => f.length >= 8)
+        if (headFold.length >= 8 && ownFolds.includes(headFold)) {
+          titleOk = true
+          firstSeasonAmpersandS12Pack632 = true
+        }
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4312,7 +4339,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !parentMoviePlusOwn628 &&
       !charPrefixOwnShort629 &&
       !franParenInstBundle629 &&
-      !romanInstPair629) {
+      !romanInstPair629 &&
+      !firstSeasonAmpersandS12Pack632) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4638,7 +4666,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
