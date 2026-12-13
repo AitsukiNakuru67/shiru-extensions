@@ -2920,6 +2920,34 @@ async function fetchTracker (target, ctx, trackerOpts) {
           break
         }
       }
+      // R648-2: 1-ep SPECIAL/MOVIE/OVA with a possessive creator title (`<Creator>'s <ShortTitle>`, e.g. `Osamu Tezuka's Self-Portrait`)
+      // when still without any seeded acceptable release: query `"<Creator>"` across all anime categories so creator anthology packs
+      // (`Osamu Tezuka Experimental Films BDRip (..., Selfportrait, ...)`) surface for exact manifest proof.
+      if (!halted() && ['SPECIAL', 'MOVIE', 'OVA'].includes(fmtUpper) && Number(target?.episodes) === 1 &&
+          !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+        for (const raw of [target?.title, target?.english, ...(target?.titles || []), ...(target?.rawSearchTitles || [])].filter(Boolean)) {
+          const pm = /^([A-Za-z][A-Za-z.\- ]+?)'s\s+(.+)$/.exec(String(raw || '').normalize('NFKC').trim())
+          if (!pm) continue
+          const creator = pm[1].replace(/"/g, '').trim()
+          const words = creator.split(/\s+/).filter((w) => /[A-Za-z]{2,}/.test(w))
+          if (words.length < 2 || fkOf(creator).length < 8) continue
+          if (gap) await pacingOf(ctx).sleep(gap)
+          if (halted()) break
+          try {
+            const q = `"${creator}" (Films|Works|Shorts|Anthology|Collection)`
+            const rows = await ask('searchNyaa', q, { ...rssOpts, category: rssOpts?.category === '1_1' ? '1_1' : '1_0' }, 'or_parent_franchise_pack')
+            if (rows?.length) {
+              console.log(`[cascade] nyaa creator-possessive-anthology "${creator}" → ${rows.length} row(s)`)
+              queryHits.push({ q, role: 'or_parent_franchise_pack', count: rows.length })
+              merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+              break
+            }
+          } catch (e) {
+            debug('creator-possessive-anthology fallback failed', creator, e)
+          }
+          break
+        }
+      }
       // R284-1a: 1-ep SPECIAL crossover whose ONLY relations are CHARACTER serials (>= 2, e.g. Rumic World 50th
       // Anniversary Weekly Shonen Sunday 2008) is often bundled on one featured franchise's OVA/Special BD pack
       // spanning the target year (`Urusei Yatsura OVAs 01-12 (1985-2008)`). When still without any seeded acceptable
