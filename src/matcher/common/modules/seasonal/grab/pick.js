@@ -1480,6 +1480,25 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R635-1: Unparenthesized `<Creator> Works <y1>-<y2> - item1, item2, ...` anthology (`Mirai Mizue Works 2003-2010 - ..., Lost Utopia, ...`):
+    // when the sole listing conflict is `release_year_mismatch` and `y1 <= target.year <= y2`, leave proof to `creatorWorksYearRangeCommaListSingleVideoFile`.
+    if ((listing.conflicts || []).length === 1 && listing.conflicts[0] === 'release_year_mismatch' &&
+        ['MOVIE', 'ONA', 'OVA'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) === 1 && Number(target?.year) >= 1950 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const rels635 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      if (!rels635.some((r) => ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 2)) {
+        const cm635 = /\bworks\b[^-–—]*\b(19\d{2}|20\d{2})\s*[-–—]\s*(19\d{2}|20\d{2})\b[^-–—]*[-–—]\s*(.+)$/i.exec(String(item?.title || ''))
+        if (cm635 && Number(cm635[1]) <= Number(target.year) && Number(target.year) <= Number(cm635[2]) && Number(cm635[2]) >= Number(cm635[1])) {
+          const listRaw635 = cm635[3].replace(/\s*\([^)]*\)\s*$/g, '').replace(/\s*\[[^\]]*\]\s*$/g, '')
+          const items635 = listRaw635.split(/\s*,\s*/).map((x) => foldAlnum(x)).filter((f) => f.length >= 3)
+          const ownLits635 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+          if (items635.length >= 3 && ownLits635.some((lt) => { const fk = foldAlnum(lt); return fk.length >= 3 && items635.includes(fk) })) {
+            return null
+          }
+        }
+      }
+    }
     // R510-1: Non-video `<Base> Pilot Films (y1-y2)` pack (`y1 <= target.year <= y2`) for a 1-ep `Pilot` `SPECIAL`/`OVA`
     // whose sole listing conflict is `release_year_mismatch`: leave proof to manifest file check (`yearRangePilotPackOwnYearSingleVideo`).
     if ((listing.conflicts || []).length === 1 && listing.conflicts[0] === 'release_year_mismatch' &&

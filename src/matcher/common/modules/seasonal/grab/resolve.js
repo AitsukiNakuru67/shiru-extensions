@@ -729,11 +729,11 @@ function isCreatorWorksDashCommaAnthology (release, target) {
   const y1 = Number(cm[1]); const y2 = Number(cm[2])
   if (!(tYear >= y1 && tYear <= y2 && y2 >= y1)) return false
   const listRaw = cm[3].replace(/\s*\([^)]*\)\s*$/g, '').replace(/\s*\[[^\]]*\]\s*$/g, '')
-  const items = listRaw.split(/\s*,\s*/).map((s) => foldAlnum(s)).filter((f) => f.length >= 4)
+  const items = listRaw.split(/\s*,\s*/).map((s) => foldAlnum(s)).filter((f) => f.length >= 3)
   if (items.length < 3) return false
   const tid = Number(target?.anilistId)
   const rivalKeys = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean)
-  const ownFks = ownTitleList(target).map(foldAlnum).filter((f) => f.length >= 5 && !rivalKeys.includes(f))
+  const ownFks = ownTitleList(target).map(foldAlnum).filter((f) => f.length >= 3 && !rivalKeys.includes(f))
   return ownFks.some((fk) => items.includes(fk))
 }
 
@@ -3084,6 +3084,61 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R635-2: Multi-ep ONA/TV/OVA with `<Title> Remastered/Remake Edition` own literal title matched by article-normalized
+  // `<Title> Remastered - 1-<count>` pack (`standaloneArticleRemasteredEditionExactSpanNativeSubtitleRunFile` proves exact native-subtitle files).
+  let articleRemasteredEditionSpanPack635 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['ONA', 'TV', 'OVA'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const cnt635b = Number(target.episodes)
+    const normNoArt635b = (s) => foldAlnum(String(s || '').normalize('NFKC').replace(/\b(?:a|an|the)\b/gi, ' '))
+    const remHeads635b = [...new Set([target?.title, ...titles, ...(target?.rawSearchTitles || [])].filter(Boolean).flatMap((t) => {
+      const m = /^(.+?)\s+(remastered|remake)(?:\s+edition)?\s*$/i.exec(String(t || '').normalize('NFKC').trim())
+      if (!m) return []
+      const f = normNoArt635b(`${m[1]} ${m[2]}`)
+      return f.length >= 16 ? [f] : []
+    }))]
+    if (remHeads635b.length) {
+      const sm635b = new RegExp(`^(.+?)\\s*[-–—:]\\s*0*1\\s*[-–—~]\\s*0*${cnt635b}(?!\\d)`, 'i').exec(String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, ''))
+      if (sm635b && remHeads635b.includes(normNoArt635b(sm635b[1]))) {
+        titleOk = true
+        articleRemasteredEditionSpanPack635 = true
+      }
+    }
+  }
+  // R635-3: Multi-ep SPECIAL whose sole PARENT (season >= 2) has ZERO competing SPECIAL extras, matched by a franchise
+  // multi-season `with specials` / `+ specials` pack covering parent's season (`Maria-sama ga Miteru season 1-4 with specials`).
+  let multiSeasonWithSpecialsParentSubPack635 = false
+  if (!seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      formatOf(target) === 'SPECIAL' && Number(target?.episodes) >= 2 &&
+      Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const tid635c = Number(target?.anilistId)
+    const parents635c = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['OVA', 'TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 2)
+    if (parents635c.length === 1 && !relatedOf(target).some((r) => Number(r?.id) !== Number(parents635c[0].id) && formatOf(r) === 'SPECIAL') &&
+        !(Array.isArray(parents635c[0].extras) && parents635c[0].extras.some((e) => Number(e?.id) !== tid635c && formatOf(e) === 'SPECIAL'))) {
+      let pSeason635c = 0
+      const baseHeads635c = new Set()
+      for (const pt of titlesOf(parents635c[0])) {
+        const m = /^(.+?)(?:\s*[:：-]\s*|\s+)(?:(\d)(?:st|nd|rd|th)\s+Season|Season\s*(\d)|S0*(\d))\b/i.exec(String(pt || '').normalize('NFKC').trim())
+        if (m) {
+          const n = Number(m[2] || m[3] || m[4])
+          if (n >= 2 && n <= 9) {
+            if (!pSeason635c) pSeason635c = n
+            const bf = foldAlnum(m[1])
+            if (bf.length >= 8) baseHeads635c.add(bf)
+          }
+        }
+      }
+      const relNorm635c = String(release || '').normalize('NFKC')
+      const span635c = /\b(?:seasons?|s)\s*0*(\d)\s*[-–—~]\s*(?:s)?0*(\d)\b/i.exec(relNorm635c)
+      if (pSeason635c >= 2 && baseHeads635c.size && /(?:\bwith|\+|&)\s+specials?\b/i.test(relNorm635c) && span635c &&
+          Number(span635c[2]) > Number(span635c[1]) && pSeason635c >= Number(span635c[1]) && pSeason635c <= Number(span635c[2]) &&
+          [...baseHeads635c].some((h) => foldAlnum(relNorm635c).includes(h))) {
+        titleOk = extrasMatched = true
+        multiSeasonWithSpecialsParentSubPack635 = true
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4340,7 +4395,9 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !charPrefixOwnShort629 &&
       !franParenInstBundle629 &&
       !romanInstPair629 &&
-      !firstSeasonAmpersandS12Pack632) {
+      !firstSeasonAmpersandS12Pack632 &&
+      !articleRemasteredEditionSpanPack635 &&
+      !multiSeasonWithSpecialsParentSubPack635) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4666,7 +4723,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
