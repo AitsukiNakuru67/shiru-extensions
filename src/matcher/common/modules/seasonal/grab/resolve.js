@@ -2966,6 +2966,94 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R629-1: 1-ep ONA/OVA/SPECIAL/MOVIE with a CHARACTER/PARENT franchise relation matched by `<FranchiseTitle> - <ExactOwnTitle>`
+  // (`[TardS] Pokemon - A Ripple in Time (WEB 1080p)`), where `<ExactOwnTitle>` is >=12 alnum and >=3 words.
+  let charPrefixOwnShort629 = false
+  if (!titleOk && !seadex && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL', 'MOVIE'].includes(formatOf(target)) &&
+      Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const tid629a = Number(target?.anilistId)
+    const hasRivalOwner629a = (target?.aliasOwners || []).some((o) => Number(o?.id) !== tid629a)
+    if (!hasRivalOwner629a) {
+      const relStr629a = String(release || '').normalize('NFKC').replace(/\.[^./\\]+$/, '')
+      const clean629a = relStr629a.replace(/^(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*/, '').replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '').trim()
+      const split629a = /^(.+?)\s*(?:-|–|—|:)\s+(.+)$/.exec(clean629a)
+      if (split629a) {
+        const preFold = foldAlnum(split629a[1])
+        const ownFold = foldAlnum(split629a[2])
+        const rels629a = relatedOf(target)
+        const allRelFolds = new Set(rels629a.flatMap(titlesOf).map((t) => foldAlnum(String(t || '').normalize('NFKC'))).filter(Boolean))
+        const charParFolds = new Set(rels629a
+          .filter((r) => ['CHARACTER', 'PARENT'].includes(String(r?.relationType || '').toUpperCase()))
+          .flatMap(titlesOf)
+          .map((t) => foldAlnum(String(t || '').normalize('NFKC')))
+          .filter((f) => f.length >= 6))
+        const ownExact = [target?.title, ...titles]
+          .filter((t) => (String(t || '').normalize('NFKC').match(/[A-Za-z0-9]+/g) || []).length >= 3)
+          .map((t) => foldAlnum(String(t || '').normalize('NFKC')))
+          .filter((f) => f.length >= 12 && !allRelFolds.has(f))
+        if (charParFolds.has(preFold) && ownExact.includes(ownFold)) {
+          titleOk = extrasMatched = true
+          charPrefixOwnShort629 = true
+        }
+      }
+    }
+  }
+  // R629-2: 1-ep OVA/ONA/SPECIAL with a PREQUEL/PARENT sharing a >=8-alnum base stem (`Yurumates`), matched by a
+  // multi-installment parenthesized-tag bundle (`Yurumates (wa?) (3D) (3D Plus)`) listing the own-title suffix (`wa?`).
+  let franParenInstBundle629 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['OVA', 'ONA', 'SPECIAL'].includes(formatOf(target)) &&
+      Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const relStr629b = String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+    const headM629b = /^([^(\[]+?)\s*(\([^)]+\)(?:\s*\([^)]+\))+)/.exec(relStr629b)
+    if (headM629b) {
+      const baseFold = foldAlnum(headM629b[1])
+      const parenTags = [...headM629b[2].matchAll(/\(([^)]+)\)/g)].map((m) => foldAlnum(m[1])).filter((f) => f.length >= 2)
+      if (baseFold.length >= 8 && parenTags.length >= 2) {
+        const preqParFolds = new Set(relatedOf(target)
+          .filter((r) => ['PREQUEL', 'PARENT'].includes(String(r?.relationType || '').toUpperCase()))
+          .flatMap(titlesOf)
+          .map((t) => foldAlnum(String(t || '').normalize('NFKC')))
+          .filter((f) => f.length >= 8))
+        if (preqParFolds.has(baseFold)) {
+          const ownMatch = [target?.title, ...titles]
+            .map((t) => foldAlnum(String(t || '').normalize('NFKC')))
+            .some((of) => of.startsWith(baseFold) && of.length >= baseFold.length + 2 && parenTags.includes(of.slice(baseFold.length)))
+          if (ownMatch) {
+            titleOk = extrasMatched = true
+            franParenInstBundle629 = true
+          }
+        }
+      }
+    }
+  }
+  // R629-3: Standalone multi-ep OVA/ONA/SPECIAL/MOVIE (2..6 eps, zero anime relations, zero competing aliasOwners)
+  // matched by a Roman installment range pack (`[Orphan] Bavi Stock I & II`).
+  let romanInstPair629 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['OVA', 'ONA', 'SPECIAL', 'MOVIE'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.episodes) <= 6 &&
+      Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const tid629c = Number(target?.anilistId)
+    const hasAnimeRel629c = relatedOf(target).some((r) => ['TV', 'TV_SHORT', 'OVA', 'ONA', 'SPECIAL', 'MOVIE'].includes(formatOf(r)))
+    const hasRivalOwner629c = (target?.aliasOwners || []).some((o) => Number(o?.id) !== tid629c)
+    if (!hasAnimeRel629c && !hasRivalOwner629c) {
+      const clean629c = String(release || '').normalize('NFKC')
+        .replace(/^(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*/, '')
+        .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '').trim()
+      const rm629c = /^(.+?)\s+(I)\s*(?:&|and|-|~|–)\s*(II|III|IV|V|VI)\s*$/.exec(clean629c)
+      const romMap629c = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }
+      if (rm629c && romMap629c[rm629c[3]] === Number(target.episodes)) {
+        const headFold = foldAlnum(rm629c[1])
+        const ownFolds = [target?.title, ...titles].map((t) => foldAlnum(String(t || '').normalize('NFKC'))).filter((f) => f.length >= 8)
+        if (headFold.length >= 8 && ownFolds.includes(headFold)) {
+          titleOk = extrasMatched = true
+          romanInstPair629 = true
+        }
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4218,7 +4306,10 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !anthologyPlusBundle626 &&
       !parentBdExtraSub628 &&
       !parentQuotedSubSpan628 &&
-      !parentMoviePlusOwn628) {
+      !parentMoviePlusOwn628 &&
+      !charPrefixOwnShort629 &&
+      !franParenInstBundle629 &&
+      !romanInstPair629) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4544,7 +4635,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
