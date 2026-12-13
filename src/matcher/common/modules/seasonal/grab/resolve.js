@@ -3139,6 +3139,21 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R636-1: 1-ep MOVIE with a PARENT/PREQUEL serial matched by a CJK multi-season `+劇場版` franchise box
+  // (`KIDDY GRADE&KIDDY GiRL-AND 全51話(1期+2期+劇場版)`), left to `cjkFranchiseMultiSeasonPlusMovieBoxExactGekijoubanOwnSubtitleFile`.
+  let cjkMultiSeasonPlusMovieBox636 = false
+  if (!seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      formatOf(target) === 'MOVIE' && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const parents636a = relatedOf(target).filter((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()) && ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(r)) && Number(r?.episodes) >= 6)
+    const relNorm636a = String(release || '').normalize('NFKC')
+    if (parents636a.length && /(?:\+|＋|&)\s*劇場版/.test(relNorm636a)) {
+      const pFolds636a = parents636a.flatMap((p) => titlesOf(p)).map((t) => foldAlnum(String(t || '').normalize('NFKC'))).filter((f) => f.length >= 6)
+      if (pFolds636a.some((pf) => foldAlnum(relNorm636a).includes(pf))) {
+        titleOk = extrasMatched = true
+        cjkMultiSeasonPlusMovieBox636 = true
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4397,7 +4412,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !romanInstPair629 &&
       !firstSeasonAmpersandS12Pack632 &&
       !articleRemasteredEditionSpanPack635 &&
-      !multiSeasonWithSpecialsParentSubPack635) {
+      !multiSeasonWithSpecialsParentSubPack635 &&
+      !cjkMultiSeasonPlusMovieBox636) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4723,7 +4739,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
