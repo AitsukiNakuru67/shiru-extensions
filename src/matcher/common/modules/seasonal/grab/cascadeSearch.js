@@ -3920,6 +3920,53 @@ async function fetchTracker (target, ctx, trackerOpts) {
             }
           }
         }
+        // R639-2: When initial `or_bare` found 0 rows and target starts with a PARENT/PREQUEL Romaji title prefix
+        // (`Kidou Senshi Gundam <Suffix>`), search Nyaa with the parent's alternate English title substituted
+        // (`Mobile Suit Gundam Battlefield Record`) so translated franchise spinoffs are reachable.
+        if (!halted() && !queryHits.some((h) => (h.role === 'or_bare' || h.role === 'or_bare_alt') && h.count > 0)) {
+          const parents639 = (target?.relatedTitles || []).filter((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+          const swapQs = []
+          const seenSwap = new Set()
+          const normStr = (s) => String(s || '').normalize('NFKC').replace(/[^A-Za-z0-9]+/g, '').toLowerCase()
+          for (const par of parents639) {
+            const pTitles = [...new Set((par?.titles || []).map((t) => String(t || '').normalize('NFKC').trim()).filter((t) => /^[A-Za-z0-9\s:'"!?&.,-]+$/.test(t) && normStr(t).length >= 8))]
+            if (pTitles.length < 2) continue
+            for (const lt of (target?.rawSearchTitles || target?.titles || []).slice(0, 4)) {
+              const s = String(lt || '').normalize('NFKC').trim()
+              const sFold = normStr(s)
+              for (const pA of pTitles) {
+                const pAFold = normStr(pA)
+                if (pAFold.length < 10 || !sFold.startsWith(pAFold) || !s.toLowerCase().startsWith(pA.toLowerCase())) continue
+                const rest = s.slice(pA.length).replace(/^[\s:：–—-]+/, '').trim()
+                if (normStr(rest).length < 10) continue
+                const restHead = rest.split(/[:：]/)[0].trim().split(/\s+/).slice(0, 4).join(' ')
+                if (normStr(restHead).length < 8) continue
+                for (const pB of pTitles) {
+                  if (normStr(pB) === pAFold) continue
+                  const q = `${pB} ${restHead}`.replace(/\s+/g, ' ').trim()
+                  const qk = q.toLowerCase()
+                  if (!seenSwap.has(qk)) { seenSwap.add(qk); swapQs.push(q) }
+                }
+              }
+            }
+          }
+          for (const sq of swapQs.slice(0, 2)) {
+            if (halted()) break
+            if (gap) await pacingOf(ctx).sleep(gap)
+            if (halted()) break
+            const sRows = await ask('searchNyaa', sq, { ...rssOpts, category: sukebei ? '1_1' : '1_2' }, 'or_parent_prefix_swap')
+            promotePageOne(sRows)
+            const seenS = new Set(merged.map((it) => it.infoHash || it.guid || it.title))
+            const freshS = tagSourceBucket((sRows || []).filter((it) => !seenS.has(it.infoHash || it.guid || it.title)))
+              .map((it) => sukebei ? { ...it, host: 'sukebei' } : it)
+            queryHits.push({ q: sq, role: 'or_parent_prefix_swap', count: freshS.length })
+            if (freshS.length) {
+              console.log(`[cascade] nyaa parent-prefix-swap "${sq}" → ${freshS.length} row(s)`)
+              merged = mergeByHash(merged, freshS)
+              publishPartial()
+            }
+          }
+        }
         // R226-1: When native-title search saturates page 1 (>= 50 rows, typically later seasons/episodes of a
         // multi-season franchise flooding newer uploads) and yields no seeded English acceptable release, ask one
         // targeted season-qualified native query (`("雪鹰领主") ("Season 1"|"S01")` or `("Season N"|"S0N")`).
