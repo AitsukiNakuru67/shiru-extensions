@@ -3154,6 +3154,61 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R637-2: Multi-ep SPECIAL/OVA whose native title is `<Prefix> <FranchiseNativeHead> <Suffix>` matched by a CJK
+  // franchise `+特典` box carrying `<FranchiseNativeHead>` (`cjkFranchiseBoxBonusCompiledExactRangeNativeTokensSpecialFile` proves exact file).
+  let cjkBoxBonusCompiled637 = false
+  if (!seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+      Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const relNorm637b = String(release || '').normalize('NFKC')
+    if (/(?:\+|＋|&)\s*特典/.test(relNorm637b)) {
+      const ok637b = (target?.nativeTitles || []).some((nt) => {
+        const parts = String(nt || '').normalize('NFKC').trim().split(/\s+/).filter(Boolean)
+        if (parts.length !== 3) return false
+        const [p, h, s] = parts
+        return (p.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 4 &&
+          (h.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 4 &&
+          (s.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 3 &&
+          relNorm637b.includes(h)
+      })
+      if (ok637b) {
+        titleOk = extrasMatched = true
+        cjkBoxBonusCompiled637 = true
+      }
+    }
+  }
+  // R637-3: Single-video 1-ep OVA/SPECIAL/ONA with bracketed native subtitle (`影技 (1999) [邪技 ぢゃどうすぎる]`)
+  // matched by release carrying parent Latin title + explicit kind + every CJK token in order.
+  let singleVideoNativeBracketOva637 = false
+  if (!titleOk && !seadex && isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['OVA', 'SPECIAL', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const tid637c = Number(target?.anilistId)
+    const parents637c = relatedOf(target).filter((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+    if (parents637c.length && !(target?.aliasOwners || []).some((o) => Number(o?.id) !== tid637c)) {
+      const fmt637c = formatOf(target)
+      const kindRe637c = fmt637c === 'OVA' ? /\b(?:ova|oad|oav)\b/i : fmt637c === 'SPECIAL' ? /\b(?:special|sp)\b/i : /\b(?:ona|web)\b/i
+      const relNorm637c = String(release || '').normalize('NFKC')
+      const pLatin637c = parents637c.flatMap((p) => titlesOf(p)).flatMap((t) => {
+        const s = String(t || '').normalize('NFKC')
+        return [foldAlnum(s), ...s.split(/[:：]/).map((x) => foldAlnum(x.trim()))].filter((f) => f.length >= 6)
+      })
+      if (kindRe637c.test(relNorm637c.replace(/[_.-]/g, ' ')) && pLatin637c.some((pl) => foldAlnum(relNorm637c).includes(pl))) {
+        const ok637c = (target?.nativeTitles || []).some((nt) => {
+          const s = String(nt || '').normalize('NFKC').trim()
+          if (!/\[[^\]]+\]/.test(s)) return false
+          const toks = s.replace(/\((?:19|20)\d{2}\)/g, ' ').replace(/[[\]]/g, ' ').match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,}/gu) || []
+          if (toks.length < 2 || toks.reduce((a, b) => a + b.length, 0) < 8) return false
+          let pos = 0
+          for (const tk of toks) { const idx = relNorm637c.indexOf(tk, pos); if (idx < 0) return false; pos = idx + tk.length }
+          return true
+        })
+        if (ok637c) {
+          titleOk = extrasMatched = true
+          singleVideoNativeBracketOva637 = true
+        }
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4413,7 +4468,9 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !firstSeasonAmpersandS12Pack632 &&
       !articleRemasteredEditionSpanPack635 &&
       !multiSeasonWithSpecialsParentSubPack635 &&
-      !cjkMultiSeasonPlusMovieBox636) {
+      !cjkMultiSeasonPlusMovieBox636 &&
+      !cjkBoxBonusCompiled637 &&
+      !singleVideoNativeBracketOva637) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4739,7 +4796,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636 || cjkBoxBonusCompiled637 || singleVideoNativeBracketOva637) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 

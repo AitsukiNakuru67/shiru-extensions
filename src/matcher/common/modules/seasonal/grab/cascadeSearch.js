@@ -3875,6 +3875,51 @@ async function fetchTracker (target, ctx, trackerOpts) {
           merged = mergeByHash(merged, fresh)
           publishPartial()
         }
+        // R637: When the exact full native-title phrase returns 0 rows (`ウサビッチ: 労働の時間（裏）`,
+        // `帰ってきた トップをねらえ! 科学講座`, `影技 (1999) [邪技 ぢゃどうすぎる]`), ask ONE targeted structured native-head query.
+        if (!(rows || []).length && !halted() &&
+            ['SPECIAL', 'OVA', 'ONA'].includes(String(target?.format || '').toUpperCase())) {
+          const headQs = []
+          for (const nt of (target?.nativeTitles || [])) {
+            const s = String(nt || '').normalize('NFKC').trim()
+            const cm = /^([^:：]+)[:：]\s*(.+)$/.exec(s)
+            if (cm) {
+              const hd = cm[1].trim()
+              if ((hd.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 3) headQs.push(`"${hd}"`)
+            }
+            const parts = s.split(/\s+/).filter(Boolean)
+            if (parts.length === 3 &&
+                (parts[0].match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 4 &&
+                (parts[1].match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 4 &&
+                (parts[2].match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 3) {
+              headQs.push(`"${parts[1]}" 特典`)
+            }
+            const bm = /\[([^\]]+)\]/.exec(s)
+            if (bm) {
+              const bToks = bm[1].match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,}/gu) || []
+              if (bToks.length >= 2 && bToks.reduce((a, b) => a + b.length, 0) >= 6) {
+                headQs.push(bToks.map((t) => `"${t}"`).join(' '))
+              }
+            }
+          }
+          const hq = headQs[0]
+          if (hq) {
+            if (gap) await pacingOf(ctx).sleep(gap)
+            if (!halted()) {
+              const hRows = await ask('searchNyaa', hq, { ...rssOpts, category: sukebei ? '1_1' : '1_0' }, 'or_native_head')
+              promotePageOne(hRows)
+              const seenH = new Set(merged.map((it) => it.infoHash || it.guid || it.title))
+              const freshH = tagSourceBucket((hRows || []).filter((it) => !seenH.has(it.infoHash || it.guid || it.title)))
+                .map((it) => sukebei ? { ...it, host: 'sukebei' } : it)
+              queryHits.push({ q: hq, role: 'or_native_head', count: freshH.length })
+              if (freshH.length) {
+                console.log(`[cascade] native-title head search → ${freshH.length} row(s)`)
+                merged = mergeByHash(merged, freshH)
+                publishPartial()
+              }
+            }
+          }
+        }
         // R226-1: When native-title search saturates page 1 (>= 50 rows, typically later seasons/episodes of a
         // multi-season franchise flooding newer uploads) and yields no seeded English acceptable release, ask one
         // targeted season-qualified native query (`("雪鹰领主") ("Season 1"|"S01")` or `("Season N"|"S0N")`).
