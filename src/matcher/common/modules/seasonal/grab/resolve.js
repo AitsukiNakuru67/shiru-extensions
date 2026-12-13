@@ -3459,6 +3459,49 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R645-1 / R645-2: Franchise `TV+Movie(+SP)` bundle matching a PREQUEL's >=12-alnum title that is a prefix of
+  // `target.title` (or whose CJK base matches `target.nativeTitles`), admitting `Glass no Kamen Desu ga Z` & `Z OVA`.
+  let prequelTvPlusMovieSpBundle645 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['TV', 'TV_SHORT', 'ONA', 'OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+      Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const relNorm645a = String(release || '').normalize('NFKC')
+    if (/\bTV\s*\+\s*Movie(?:\s*\+\s*SPs?)?\b/i.test(relNorm645a)) {
+      const relFold645a = foldAlnum(relNorm645a)
+      const ownF645a = (target?.titles || []).map(foldAlnum).filter((f) => f.length >= 12)
+      const preqs645a = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && serialFormat(r))
+      const ok645a = preqs645a.some((pr) =>
+        titlesOf(pr).some((pt) => {
+          const pf = foldAlnum(pt)
+          return pf.length >= 12 && relFold645a.includes(pf) && ownF645a.some((of) => of.startsWith(pf))
+        }) ||
+        (target?.nativeTitles || []).some((nt) => {
+          const cjk = (String(nt || '').normalize('NFKC').match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{5,}/gu) || [])[0] || ''
+          return cjk.length >= 6 && relNorm645a.includes(cjk)
+        })
+      )
+      if (ok645a) {
+        titleOk = extrasMatched = true
+        prequelTvPlusMovieSpBundle645 = true
+      }
+    }
+  }
+  // R645-3: `<SeriesHead> + <Companion>` anthology bundle matching a numbered own-series alias (`Scrap Diary 3` -> `Scrap Diary + Animactions!!`).
+  let anthologyPlusNumberedAlias645 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['MOVIE', 'OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const relCore645c = String(release || '').normalize('NFKC').replace(/^(?:\[[^\]]+\]\s*)+/, '').replace(/(?:\s*(?:\[[^\]]+\]|\([^)]+\)))+\s*$/, '').trim()
+    if (/\s+\+\s+/.test(relCore645c)) {
+      const parts645c = relCore645c.split(/\s+\+\s+/).map((x) => foldAlnum(x)).filter((f) => f.length >= 8)
+      if (parts645c.length >= 2 && (target?.titles || []).some((lt) => {
+        const m = /^(.+?)\s+(?:Vol\.?\s*)?([2-9]|\d{2})$/i.exec(String(lt || '').normalize('NFKC').trim())
+        return m && parts645c.includes(foldAlnum(m[1]))
+      })) {
+        titleOk = extrasMatched = true
+        anthologyPlusNumberedAlias645 = true
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4730,7 +4773,9 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !ownTitleMultiSeasonSpanS01Pack642 &&
       !exactAmpDashSubtitleExactYearMovie642 &&
       !exactFullNativeTitleExactYearMovie642 &&
-      !parentCompletePackSideMovie643) {
+      !parentCompletePackSideMovie643 &&
+      !prequelTvPlusMovieSpBundle645 &&
+      !anthologyPlusNumberedAlias645) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -5056,7 +5101,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636 || cjkBoxBonusCompiled637 || singleVideoNativeBracketOva637 || headKindMidSub639 || parentPrefixSwapUniqueSuffix639 || franchiseHeadUniqueOvaSuffix639 || franchiseSeasonRangeHead640 || franchiseCompleteYearSpan641 || parentOvaPlusOne641 || ownTitleMultiSeasonSpanS01Pack642 || exactAmpDashSubtitleExactYearMovie642 || exactFullNativeTitleExactYearMovie642 || parentCompletePackSideMovie643) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636 || cjkBoxBonusCompiled637 || singleVideoNativeBracketOva637 || headKindMidSub639 || parentPrefixSwapUniqueSuffix639 || franchiseHeadUniqueOvaSuffix639 || franchiseSeasonRangeHead640 || franchiseCompleteYearSpan641 || parentOvaPlusOne641 || ownTitleMultiSeasonSpanS01Pack642 || exactAmpDashSubtitleExactYearMovie642 || exactFullNativeTitleExactYearMovie642 || parentCompletePackSideMovie643 || prequelTvPlusMovieSpBundle645 || anthologyPlusNumberedAlias645) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
