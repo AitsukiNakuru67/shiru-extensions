@@ -2863,6 +2863,26 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R626-2: 1-ep MOVIE/OVA/SPECIAL/ONA with a numbered anthology synonym (`<Stem> Vol.N` / `<Stem> N`, stem >= 8 chars)
+  // matched by a `+`-bundled multi-work disc anthology (`[Group] <Stem> + <Other> (DVD, ...)`), delegating exact own-title
+  // video identification to the manifest verifier (`anthologyPlusBundleOwnPrimaryTitleSingleVideoFile`).
+  let anthologyPlusBundle626 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['MOVIE', 'OVA', 'SPECIAL', 'ONA'].includes(formatOf(target)) &&
+      Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const relNorm = String(release || '').normalize('NFKC')
+    if (/\s\+\s/.test(relNorm) && /\b(?:dvd|bd|bluray|blu-ray|bdrip|dvdrip)\b/i.test(relNorm)) {
+      const relFold = foldAlnum(relNorm)
+      const stems = [...new Set(titles.map((t) => {
+        const m = /^(.+?)\s+(?:(?:vol(?:ume)?\.?\s*)|#\s*)?(\d{1,2})\s*$/i.exec(String(t || '').normalize('NFKC').trim())
+        return m ? m[1].trim() : ''
+      }).filter((s) => (s.match(/[A-Za-z0-9]+/g) || []).length >= 2 && foldAlnum(s).length >= 8))]
+      if (stems.some((s) => relFold.includes(foldAlnum(s)))) {
+        titleOk = true
+        anthologyPlusBundle626 = true
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4111,7 +4131,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !sideStoryCompletePlusSpPack &&
       !parentSpecialDistinctiveSubPack529 &&
       !slashDeclaredAbsChainPack625 &&
-      !directSequelPreqSeriesTwoPack625) {
+      !directSequelPreqSeriesTwoPack625 &&
+      !anthologyPlusBundle626) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4437,7 +4458,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
