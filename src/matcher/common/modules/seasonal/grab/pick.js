@@ -1619,6 +1619,55 @@ export function listingContradiction (item, target) {
         if (s1 >= 1 && s2 > s1 && wantS >= s1 && wantS <= s2) return null
       }
     }
+    // R628-1 / R628-2 / R628-3: Multi-ep ONA/SPECIAL/OVA (`episodes >= 2`) bundled in a PARENT serial BD/DVD pack,
+    // a `<Parent> <OwnSubtitle> (1-N)` exact-span batch, or a `<ParentMovie> + <ExactOwnTitle>` bundle: defer
+    // `wrong_sibling:<parentId>` (and `movie_for_extra_target` for the movie bundle) to exact manifest verification.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['ONA', 'SPECIAL', 'OVA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 2 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const relStr628 = String(item?.title || '').normalize('NFKC')
+      const relFold628 = foldAlnum(relStr628)
+      const parents628 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).filter((r) => r?.relationType === 'PARENT')
+      const parentKeys628 = new Set(parents628.map((p) => `wrong_sibling:${Number(p?.id)}`))
+      if (parentKeys628.size > 0) {
+        // R628-1: Parent serial BD/DVD pack (no single-episode token)
+        if (listing.conflicts.every((c) => parentKeys628.has(c)) &&
+            /\b(?:bd|bdrip|bluray|blu-ray|dvd|dvdrip)\b/i.test(relStr628) &&
+            !/\b(?:ep(?:isode)?\s*\d+|s\d{1,2}e\d{1,3})\b/i.test(relStr628)) {
+          const matchedP1 = parents628.some((p) => ['TV', 'ONA', 'OVA'].includes(String(p?.format || '').toUpperCase()) &&
+            [p?.title, ...(p?.titles || [])].filter(Boolean).some((pt) => { const f = foldAlnum(pt); return f.length >= 8 && relFold628.includes(f) }))
+          if (matchedP1) return null
+        }
+        // R628-2: `<Parent> <DistinctiveOwnSubtitle> (1-<episodes>)` exact-span pack
+        const span628 = /(?:\(|\[|\s)0*1\s*[-~–]\s*0*(\d{1,3})(?:\)|\]|\s|$)/.exec(relStr628)
+        if (span628 && Number(span628[1]) === Number(target.episodes) && listing.conflicts.every((c) => parentKeys628.has(c))) {
+          const pTitles628 = parents628.filter((p) => ['TV', 'ONA', 'OVA'].includes(String(p?.format || '').toUpperCase()))
+            .flatMap((p) => [p?.title, ...(p?.titles || [])]).filter(Boolean).map((t) => String(t).normalize('NFKC'))
+          const pFoldSet628 = new Set(pTitles628.map(foldAlnum).filter(Boolean))
+          const subFolds628 = [...new Set([target?.title, target?.english, ...(target?.titles || [])].filter(Boolean).flatMap((t) => {
+            const s = String(t).normalize('NFKC')
+            const out = []
+            for (const qm of s.matchAll(/[""「『]([^""「『」』]{8,})[""」』]/g)) out.push(qm[1])
+            const dm = /\s[-–—:]\s*([^-–—:]{8,})$/.exec(s)
+            if (dm) out.push(dm[1])
+            return out
+          }).map(foldAlnum).filter((f) => f.length >= 10 && !pFoldSet628.has(f)))]
+          if (subFolds628.some((sf) => relFold628.includes(sf))) return null
+        }
+        // R628-3: `<ParentMovie> + <ExactOwnTitle>` bundle
+        const plusIdx628 = relStr628.indexOf(' + ')
+        if (plusIdx628 > 4 && listing.conflicts.every((c) => parentKeys628.has(c) || c === 'movie_for_extra_target')) {
+          const beforeFold628 = foldAlnum(relStr628.slice(0, plusIdx628))
+          const afterFold628 = foldAlnum(relStr628.slice(plusIdx628 + 3).replace(/(?:\[[^\]]*\]|\([^)]*\)).*$/, '').trim())
+          const pMovTitles628 = parents628.filter((p) => String(p?.format || '').toUpperCase() === 'MOVIE')
+            .flatMap((p) => [p?.title, ...(p?.titles || [])]).filter(Boolean)
+          const pMovSet628 = new Set(pMovTitles628.map(foldAlnum).filter(Boolean))
+          const ownFolds628 = [...new Set([target?.title, target?.english, ...(target?.titles || [])].filter(Boolean).map(foldAlnum).filter((f) => f.length >= 6 && !pMovSet628.has(f)))]
+          const pWord628 = pMovTitles628.some((pt) => (String(pt).match(/[A-Za-z]{6,}/g) || []).some((w) => beforeFold628.includes(w.toLowerCase())))
+          if (pWord628 && ownFolds628.some((of) => afterFold628 === of || afterFold628.startsWith(of))) return null
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null

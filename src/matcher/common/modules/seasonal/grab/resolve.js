@@ -2883,6 +2883,85 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R628-1: Multi-ep ONA/SPECIAL/OVA with a PARENT serial admitted on the parent's BD/DVD pack (`[Group] <Parent> [BD ...]`)
+  // so manifest inspection can match an `Extra/<SubDir>/` exact-count run with shared >=3-word own prefix (e.g. katakana loanword).
+  let parentBdExtraSub628 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['ONA', 'SPECIAL', 'OVA'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const relNorm = String(release || '').normalize('NFKC')
+    if (/\b(?:bd|bdrip|bluray|blu-ray|dvd|dvdrip)\b/i.test(relNorm) && !/\b(?:ep(?:isode)?\s*\d+|s\d{1,2}e\d{1,3})\b/i.test(relNorm)) {
+      const relFold = foldAlnum(relNorm)
+      const parentFolds = relatedOf(target)
+        .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'ONA', 'OVA'].includes(formatOf(r)))
+        .flatMap(titlesOf)
+        .map((t) => foldAlnum(String(t || '').normalize('NFKC')))
+        .filter((f) => f.length >= 8)
+      if (parentFolds.some((pf) => relFold.includes(pf))) {
+        titleOk = extrasMatched = true
+        parentBdExtraSub628 = true
+      }
+    }
+  }
+  // R628-2: Multi-ep SPECIAL/OVA/ONA with a PARENT serial matched by `<Parent> <DistinctiveOwnSubtitle> (1-<episodes>)`
+  // span batch (allowing dotted acronym expansion like `S.A.C.` <-> `Stand Alone Complex`).
+  let parentQuotedSubSpan628 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['SPECIAL', 'OVA', 'ONA'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const relNorm = String(release || '').normalize('NFKC')
+    const count = Number(target.episodes)
+    const spanM = /(?:\(|\[|\s)0*1\s*[-~–]\s*0*(\d{1,3})(?:\)|\]|\s|$)/.exec(relNorm)
+    if (spanM && Number(spanM[1]) === count) {
+      const relFold = foldAlnum(relNorm)
+      const parentTitles = relatedOf(target)
+        .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'ONA', 'OVA'].includes(formatOf(r)))
+        .flatMap(titlesOf)
+        .map((t) => String(t || '').normalize('NFKC'))
+      const parentFoldSet = new Set(parentTitles.map(foldAlnum).filter(Boolean))
+      const subFolds = [...new Set([target?.title, ...titles].flatMap((t) => {
+        const s = String(t || '').normalize('NFKC')
+        const out = []
+        for (const qm of s.matchAll(/[""「『]([^""「『」』]{8,})[""」』]/g)) out.push(qm[1])
+        const dm = /\s[-–—:]\s*([^-–—:]{8,})$/.exec(s)
+        if (dm) out.push(dm[1])
+        return out
+      }).map(foldAlnum).filter((f) => f.length >= 10 && !parentFoldSet.has(f)))]
+      const parentHeadOk = parentTitles.some((pt) => {
+        const words = pt.match(/[A-Za-z0-9]+/g) || []
+        const head = words.slice(0, 3).join('').toLowerCase()
+        const tail2 = /\b(2nd\s*gig|2nd\s*season|season\s*2)\b/i.exec(pt)
+        return head.length >= 8 && relFold.includes(head) && (!tail2 || relFold.includes(foldAlnum(tail2[1])))
+      })
+      if (parentHeadOk && subFolds.some((sf) => relFold.includes(sf))) {
+        titleOk = extrasMatched = true
+        parentQuotedSubSpan628 = true
+      }
+    }
+  }
+  // R628-3: Multi-ep OVA/SPECIAL/ONA with a PARENT MOVIE matched by a `+`-bundled `<ParentMovie> + <ExactOwnTitle>` pack.
+  let parentMoviePlusOwn628 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['OVA', 'SPECIAL', 'ONA'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const relNorm = String(release || '').normalize('NFKC')
+    const plusIdx = relNorm.indexOf(' + ')
+    if (plusIdx > 4) {
+      const beforeFold = foldAlnum(relNorm.slice(0, plusIdx))
+      const afterClean = relNorm.slice(plusIdx + 3).replace(/(?:\[[^\]]*\]|\([^)]*\)).*$/, '').trim()
+      const afterFold = foldAlnum(afterClean)
+      const parentMovTitles = relatedOf(target)
+        .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && formatOf(r) === 'MOVIE')
+        .flatMap(titlesOf)
+      const parentFoldSet = new Set(parentMovTitles.map(foldAlnum).filter(Boolean))
+      const ownFolds = [...new Set([target?.title, ...titles].map(foldAlnum).filter((f) => f.length >= 6 && !parentFoldSet.has(f)))]
+      const parentWordMatch = parentMovTitles.some((pt) => (String(pt || '').match(/[A-Za-z]{6,}/g) || []).some((w) => beforeFold.includes(w.toLowerCase())))
+      if (parentWordMatch && ownFolds.some((of) => afterFold === of || afterFold.startsWith(of))) {
+        titleOk = extrasMatched = true
+        parentMoviePlusOwn628 = true
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4132,7 +4211,10 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !parentSpecialDistinctiveSubPack529 &&
       !slashDeclaredAbsChainPack625 &&
       !directSequelPreqSeriesTwoPack625 &&
-      !anthologyPlusBundle626) {
+      !anthologyPlusBundle626 &&
+      !parentBdExtraSub628 &&
+      !parentQuotedSubSpan628 &&
+      !parentMoviePlusOwn628) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4458,7 +4540,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
