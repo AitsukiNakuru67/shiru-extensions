@@ -1630,12 +1630,17 @@ export function listingContradiction (item, target) {
       const parents628 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).filter((r) => r?.relationType === 'PARENT')
       const parentKeys628 = new Set(parents628.map((p) => `wrong_sibling:${Number(p?.id)}`))
       if (parentKeys628.size > 0) {
-        // R628-1: Parent serial BD/DVD pack (no single-episode token)
+        // R628-1: Parent serial BD/DVD pack (exact parent headline core; no single-episode token)
         if (listing.conflicts.every((c) => parentKeys628.has(c)) &&
             /\b(?:bd|bdrip|bluray|blu-ray|dvd|dvdrip)\b/i.test(relStr628) &&
             !/\b(?:ep(?:isode)?\s*\d+|s\d{1,2}e\d{1,3})\b/i.test(relStr628)) {
-          const matchedP1 = parents628.some((p) => ['TV', 'ONA', 'OVA'].includes(String(p?.format || '').toUpperCase()) &&
-            [p?.title, ...(p?.titles || [])].filter(Boolean).some((pt) => { const f = foldAlnum(pt); return f.length >= 8 && relFold628.includes(f) }))
+          const relCoreFold628 = foldAlnum(relStr628
+            .replace(/^(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*/, '')
+            .split(/[\[(]/)[0]
+            .replace(/\b(?:complete(?:\s+(?:series|collection|tv|bd|ova))?|batch|bd(?:rip)?|blu-?ray|dvd(?:rip)?|1080p|720p|480p|remux)\b/gi, ' ')
+            .trim())
+          const matchedP1 = relCoreFold628.length >= 8 && parents628.some((p) => ['TV', 'ONA', 'OVA'].includes(String(p?.format || '').toUpperCase()) &&
+            [p?.title, ...(p?.titles || [])].filter(Boolean).some((pt) => { const f = foldAlnum(pt); return f.length >= 8 && relCoreFold628 === f }))
           if (matchedP1) return null
         }
         // R628-2: `<Parent> <DistinctiveOwnSubtitle> (1-<episodes>)` exact-span pack

@@ -2891,13 +2891,17 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       Number(target?.episodes) >= 2 && Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
     const relNorm = String(release || '').normalize('NFKC')
     if (/\b(?:bd|bdrip|bluray|blu-ray|dvd|dvdrip)\b/i.test(relNorm) && !/\b(?:ep(?:isode)?\s*\d+|s\d{1,2}e\d{1,3})\b/i.test(relNorm)) {
-      const relFold = foldAlnum(relNorm)
+      const relCoreFold = foldAlnum(relNorm
+        .replace(/^(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*/, '')
+        .split(/[\[(]/)[0]
+        .replace(/\b(?:complete(?:\s+(?:series|collection|tv|bd|ova))?|batch|bd(?:rip)?|blu-?ray|dvd(?:rip)?|1080p|720p|480p|remux)\b/gi, ' ')
+        .trim())
       const parentFolds = relatedOf(target)
         .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'ONA', 'OVA'].includes(formatOf(r)))
         .flatMap(titlesOf)
         .map((t) => foldAlnum(String(t || '').normalize('NFKC')))
         .filter((f) => f.length >= 8)
-      if (parentFolds.some((pf) => relFold.includes(pf))) {
+      if (relCoreFold.length >= 8 && parentFolds.some((pf) => relCoreFold === pf)) {
         titleOk = extrasMatched = true
         parentBdExtraSub628 = true
       }
