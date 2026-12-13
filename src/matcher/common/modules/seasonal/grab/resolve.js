@@ -3334,6 +3334,55 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R641-1: Franchise complete year-range pack (`SPACE Adventure COBRA - COMPLETE 1982-2010 Pack`) covering `target.year`
+  // whose franchise anchor word matches the leading word of `target.title` and a related franchise work.
+  let franchiseCompleteYearSpan641 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && Number(target?.year) >= 1960) {
+    const relNorm641a = String(release || '').normalize('NFKC')
+    const yrM641a = /\bCOMPLETE\b[^0-9]*((?:19|20)\d{2})\s*[-–—~]\s*((?:19|20)\d{2})\b/i.exec(relNorm641a)
+    if (yrM641a) {
+      const y1 = Number(yrM641a[1]); const y2 = Number(yrM641a[2]); const ty = Number(target.year)
+      if (y2 > y1 && (y2 - y1) <= 40 && ty >= y1 && ty <= y2) {
+        const leadWord = String(target?.title || '').normalize('NFKC').trim().split(/[\s:：–—-]+/)[0] || ''
+        const lw = leadWord.toLowerCase().replace(/[^a-z0-9]/g, '')
+        const stopW = new Set(['the','new','shin','super','hyper','ultra','anime','movie','special','project','mobile','space'])
+        if (lw.length >= 5 && !stopW.has(lw) && new RegExp(`\\b${lw}\\b`, 'i').test(relNorm641a.slice(0, yrM641a.index)) &&
+            relatedOf(target).some((r) => titlesOf(r).some((rt) => new RegExp(`\\b${lw}\\b`, 'i').test(String(rt || ''))))) {
+          titleOk = extrasMatched = true
+          franchiseCompleteYearSpan641 = true
+        }
+      }
+    }
+  }
+  // R641-2: 1-ep OVA/SPECIAL extending a sole multi-ep PARENT/PREQUEL OVA, matched by parent OVA pack carrying parent head + subtitle + OVA.
+  let parentOvaPlusOne641 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const tid641b = Number(target?.anilistId)
+    const relNorm641b = String(release || '').normalize('NFKC')
+    if (/\b(?:OVA|OAD|OAV)\b/i.test(relNorm641b)) {
+      const relFold641b = foldAlnum(relNorm641b)
+      const pars641b = relatedOf(target).filter((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()) && formatOf(r) === 'OVA' && Number(r?.episodes) >= 2)
+      if (pars641b.length === 1 && !(pars641b[0].extras || []).some((e) => Number(e?.id) !== tid641b)) {
+        const ownF641b = (target?.titles || []).map(foldAlnum).filter((f) => f.length >= 12)
+        const ok641b = titlesOf(pars641b[0]).some((pt) => {
+          const s = String(pt || '').normalize('NFKC').trim()
+          const pf = foldAlnum(s)
+          if (pf.length < 18 || !ownF641b.some((of) => of.startsWith(pf))) return false
+          const sm = /^(.+?[!?:：])\s*(.+)$/.exec(s)
+          if (sm) {
+            const hf = foldAlnum(sm[1]); const sf = foldAlnum(sm[2])
+            return hf.length >= 8 && sf.length >= 8 && relFold641b.includes(hf) && relFold641b.includes(sf)
+          }
+          return relFold641b.includes(pf)
+        })
+        if (ok641b) {
+          titleOk = extrasMatched = true
+          parentOvaPlusOne641 = true
+        }
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4599,7 +4648,9 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !headKindMidSub639 &&
       !parentPrefixSwapUniqueSuffix639 &&
       !franchiseHeadUniqueOvaSuffix639 &&
-      !franchiseSeasonRangeHead640) {
+      !franchiseSeasonRangeHead640 &&
+      !franchiseCompleteYearSpan641 &&
+      !parentOvaPlusOne641) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4925,7 +4976,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636 || cjkBoxBonusCompiled637 || singleVideoNativeBracketOva637 || headKindMidSub639 || parentPrefixSwapUniqueSuffix639 || franchiseHeadUniqueOvaSuffix639 || franchiseSeasonRangeHead640) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636 || cjkBoxBonusCompiled637 || singleVideoNativeBracketOva637 || headKindMidSub639 || parentPrefixSwapUniqueSuffix639 || franchiseHeadUniqueOvaSuffix639 || franchiseSeasonRangeHead640 || franchiseCompleteYearSpan641 || parentOvaPlusOne641) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 

@@ -2891,6 +2891,35 @@ async function fetchTracker (target, ctx, trackerOpts) {
           break
         }
       }
+      // R641-2: When a 1-ep OVA has a sole multi-ep OVA PARENT whose title splits on `!` / `:` (`Mahou Sensei Negima! Mou Hitotsu no Sekai`)
+      // and no seeded acceptable release was found, query `"<Head>" "<Sub>" OVA` so packs inserting `OVA-N` between head and subtitle surface.
+      if (!halted() && fmtUpper === 'OVA' && Number(target?.episodes) === 1 && directParents.length === 1 &&
+          String(directParents[0]?.format || '').toUpperCase() === 'OVA' && Number(directParents[0]?.episodes) >= 2 &&
+          !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+        for (const raw of directParents[0]?.titles || []) {
+          const clean = asciiOf(raw).replace(/[☆★♪♫♥♡∽]/g, ' ').replace(/\s+/g, ' ').trim()
+          const sm = /^(.+?)[!?:：]\s*(.+)$/.exec(clean)
+          if (!sm) continue
+          const head = sm[1].replace(/"/g, '').trim()
+          const sub = sm[2].replace(/"/g, '').trim()
+          if (fkOf(head).length < 8 || fkOf(sub).length < 8) continue
+          if (gap) await pacingOf(ctx).sleep(gap)
+          if (halted()) break
+          try {
+            const q = `"${head}" "${sub}" OVA`
+            const rows = await ask('searchNyaa', q, { ...rssOpts, category: rssOpts?.category === '1_1' ? '1_1' : '1_0' }, 'or_parent_franchise_pack')
+            if (rows?.length) {
+              console.log(`[cascade] nyaa parent-ova-split "${head}" "${sub}" → ${rows.length} row(s)`)
+              queryHits.push({ q, role: 'or_parent_franchise_pack', count: rows.length })
+              merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+              break
+            }
+          } catch (e) {
+            debug('parent-ova-split fallback failed', clean, e)
+          }
+          break
+        }
+      }
       // R284-1a: 1-ep SPECIAL crossover whose ONLY relations are CHARACTER serials (>= 2, e.g. Rumic World 50th
       // Anniversary Weekly Shonen Sunday 2008) is often bundled on one featured franchise's OVA/Special BD pack
       // spanning the target year (`Urusei Yatsura OVAs 01-12 (1985-2008)`). When still without any seeded acceptable
