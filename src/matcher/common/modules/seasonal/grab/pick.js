@@ -1693,6 +1693,39 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R647-1: Paired `OVA I` + `OVA II` bundle (`<OwnTitle> (+ II | (II)) ... (OVA)`) for a multi-ep OVA with a direct
+    // `SEQUEL` OVA (`II`/`2`): defer `wrong_sibling:<seqId>` on the non-video pack listing to exact manifest verification.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length === 1 &&
+        String(target?.format || '').toUpperCase() === 'OVA' && Number(target?.episodes) >= 2 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const relStr647a = String(item?.title || '').normalize('NFKC')
+      if (/(?:\+\s*II|\(II\))(?=$|\s|\()/i.test(relStr647a) && /\bOVA\b/i.test(relStr647a)) {
+        const seq647a = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).find((r) => r?.relationType === 'SEQUEL' && String(r?.format || '').toUpperCase() === 'OVA' && Number(r?.episodes) >= 2 &&
+          [r?.title, ...(r?.titles || [])].filter(Boolean).some((t) => /(?:^|\s)(?:II|2)$/.test(String(t).normalize('NFKC').trim())))
+        const relFold647a = foldAlnum(relStr647a)
+        if (seq647a && listing.conflicts[0] === `wrong_sibling:${Number(seq647a.id)}` &&
+            [target?.title, target?.english, ...(target?.titles || [])].filter(Boolean).some((t) => { const f = foldAlnum(String(t).normalize('NFKC')); return f.length >= 10 && relFold647a.includes(f) })) {
+          return null
+        }
+      }
+    }
+    // R647-3 (completing R636-1): CJK multi-season `+劇場版` franchise box (`全51話(1期+2期+劇場版)`) for a 1-ep MOVIE
+    // with a PARENT/PREQUEL serial (`episodes >= 6`): defer `wrong_season` on the non-video box listing to exact `劇場版`
+    // Latin+native subtitle file proof (`cjkFranchiseMultiSeasonPlusMovieBoxExactGekijoubanOwnSubtitleFile`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length === 1 && listing.conflicts[0] === 'wrong_season' &&
+        String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const relStr647c = String(item?.title || '').normalize('NFKC')
+      if (/(?:\+|＋|&)\s*劇場版/.test(relStr647c)) {
+        const relFold647c = foldAlnum(relStr647c)
+        const parents647c = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).filter((r) =>
+          ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()) &&
+          ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 6)
+        if (parents647c.some((p) => [p?.title, ...(p?.titles || [])].filter(Boolean).some((pt) => { const f = foldAlnum(String(pt).normalize('NFKC')); return f.length >= 6 && relFold647c.includes(f) }))) {
+          return null
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null
