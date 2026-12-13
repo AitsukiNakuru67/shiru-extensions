@@ -2814,6 +2814,55 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R625-1: Multi-season continuous pack explicitly declaring both season range AND slash-paired total absolute range
+  // (`S01E01-S02E48/E01-E144`) where the declared absolute upper bound equals `chainEpisodes + episodes` exactly and the
+  // release carries a >=2-word franchise head (`Fei Ren Zai`), leaving exact `SxxExx` mapping to manifest subfolders.
+  let slashDeclaredAbsChainPack625 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(target)) &&
+      Number(target?.chainEpisodes) >= 2 && Number(target?.episodes) >= 2 &&
+      Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const sm = /(?:^|[^A-Za-z0-9])S0*1E0*1\s*[-–—~]\s*S0*(\d{1,2})E0*(\d{1,4})\s*\/\s*E0*1\s*[-–—~]\s*E0*(\d{2,4})(?=$|[^0-9])/i.exec(String(release || ''))
+    if (sm && Number(sm[1]) >= 2 && Number(sm[3]) === Number(target.chainEpisodes) + Number(target.episodes)) {
+      const preqHeads = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(r))).flatMap(titlesOf)
+      const headList = [...new Set([...franchiseHeadTitles(titles), ...(target?.runNames || []), ...titles.map((t) => stripSeasonWords(String(t || '')).body), ...preqHeads])]
+        .map((h) => String(h || '').trim()).filter((h) => foldAlnum(h).length >= 6)
+      const spacedRel = String(release || '').replace(/[._]+/g, ' ')
+      if (headList.some((h) => {
+        const words = h.match(/[\p{L}\p{N}]+/gu)
+        return words && words.length >= 2 && new RegExp(String.raw`(?:^|[^\p{L}\p{N}])${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(String.raw`[^\p{L}\p{N}]+`)}(?=$|[^\p{L}\p{N}])`, 'iu').test(spacedRel)
+      })) {
+        titleOk = true
+        slashDeclaredAbsChainPack625 = true
+      }
+    }
+  }
+  // R625-2: Direct season-2 serial sequel (`<Lead> <Preq>`, where direct serial PREQUEL `<Preq>` has `episodes === chainEpisodes`)
+  // matched by a `<Preq> Series 2 / Season 2` partial episode-span batch (`Kaiketsu Zorori Series 2 Episodes 21-30`) covering `nextEpisode`.
+  let directSequelPreqSeriesTwoPack625 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['TV', 'ONA', 'TV_SHORT'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.chainEpisodes) > 0 &&
+      Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes)) {
+    const preqs = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' &&
+      ['TV', 'ONA', 'TV_SHORT'].includes(formatOf(r)) && Number(r?.episodes) === Number(target.chainEpisodes))
+    const relNorm = String(release || '').normalize('NFKC')
+    const spanM = /\b(?:episodes?|eps?)\s*0*(\d{1,3})\s*[-–—~]\s*0*(\d{1,3})\b/i.exec(relNorm)
+    const wantEp = Number(target.nextEpisode)
+    if (preqs.length && spanM && Number(spanM[1]) >= 1 && Number(spanM[1]) <= wantEp && wantEp <= Number(spanM[2]) && Number(spanM[2]) <= Number(target.episodes) &&
+        /\b(?:series|season)\s*0*2\b/i.test(relNorm) && !/\b(?:series|season)\s*0*[3-9]\b/i.test(relNorm)) {
+      const relFold = foldAlnum(relNorm)
+      const preqFolds = [...new Set(preqs.flatMap(titlesOf).map((t) => String(t || '').normalize('NFKC').trim()).filter((t) => (t.match(/[A-Za-z0-9]+/g) || []).length >= 2 && foldAlnum(t).length >= 8).map(foldAlnum))]
+      const ownMatchesPreqSuffix = preqFolds.some((pf) => relFold.includes(pf) && titles.some((ot) => {
+        const of = foldAlnum(String(ot || '').normalize('NFKC'))
+        return of.endsWith(pf) && of.length >= pf.length + 6
+      }))
+      if (ownMatchesPreqSuffix) {
+        titleOk = true
+        directSequelPreqSeriesTwoPack625 = true
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4060,7 +4109,9 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !altEarlierSeriesOwnTitleSeasonTwo &&
       !prequelSeasonArcContinuationPack &&
       !sideStoryCompletePlusSpPack &&
-      !parentSpecialDistinctiveSubPack529) {
+      !parentSpecialDistinctiveSubPack529 &&
+      !slashDeclaredAbsChainPack625 &&
+      !directSequelPreqSeriesTwoPack625) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4386,7 +4437,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
