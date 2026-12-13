@@ -1648,6 +1648,7 @@ export function listingContradiction (item, target) {
         if (span628 && Number(span628[1]) === Number(target.episodes) && listing.conflicts.every((c) => parentKeys628.has(c))) {
           const pTitles628 = parents628.filter((p) => ['TV', 'ONA', 'OVA'].includes(String(p?.format || '').toUpperCase()))
             .flatMap((p) => [p?.title, ...(p?.titles || [])]).filter(Boolean).map((t) => String(t).normalize('NFKC'))
+          const seqMark628 = /\b(?:2nd\s*gig|2nd\s*season|3rd\s*season|season\s*[2-9]|s0?[2-9])\b/i
           const pFoldSet628 = new Set(pTitles628.map(foldAlnum).filter(Boolean))
           const subFolds628 = [...new Set([target?.title, target?.english, ...(target?.titles || [])].filter(Boolean).flatMap((t) => {
             const s = String(t).normalize('NFKC')
@@ -1657,7 +1658,7 @@ export function listingContradiction (item, target) {
             if (dm) out.push(dm[1])
             return out
           }).map(foldAlnum).filter((f) => f.length >= 10 && !pFoldSet628.has(f)))]
-          if (subFolds628.some((sf) => relFold628.includes(sf))) return null
+          if (seqMark628.test(relStr628) === pTitles628.some((pt) => seqMark628.test(pt)) && subFolds628.some((sf) => relFold628.includes(sf))) return null
         }
         // R628-3: `<ParentMovie> + <ExactOwnTitle>` bundle
         const plusIdx628 = relStr628.indexOf(' + ')

@@ -76495,11 +76495,14 @@ export function parentPrefixedOwnQuotedSubtitleSpanPackOwnSubtitleRunFile (paths
   const parents = (target.relatedTitles || []).filter((r) => r?.relationType === 'PARENT' && ['TV', 'ONA', 'OVA'].includes(formatOf(r)))
   const parentTitles = parents.flatMap((r) => r.titles || []).map((t) => String(t || '').normalize('NFKC'))
   const parentFoldSet = new Set(parentTitles.map(foldAlnum).filter(Boolean))
-  const parentHeadOk = parentTitles.some((pt) => {
+  const seqMark628 = /\b(?:2nd\s*gig|2nd\s*season|3rd\s*season|season\s*[2-9]|s0?[2-9])\b/i
+  const candHasSeq628 = seqMark628.test(candStr)
+  const parentHasSeq628 = parentTitles.some((pt) => seqMark628.test(pt))
+  const parentHeadOk = (candHasSeq628 === parentHasSeq628) && parentTitles.some((pt) => {
     const words = pt.match(/[A-Za-z0-9]+/g) || []
     const head = words.slice(0, 3).join('').toLowerCase()
-    const tail2 = /\b(2nd\s*gig|2nd\s*season|season\s*2)\b/i.exec(pt)
-    return head.length >= 8 && candFold.includes(head) && (!tail2 || candFold.includes(foldAlnum(tail2[1])))
+    const tail2 = seqMark628.exec(pt)
+    return head.length >= 8 && candFold.includes(head) && (!tail2 || candFold.includes(foldAlnum(tail2[0])))
   })
   if (!parentHeadOk) return -1
   const subFolds = [...new Set([target.title, ...(target.titles || [])].flatMap((t) => {
@@ -76520,7 +76523,9 @@ export function parentPrefixedOwnQuotedSubtitleSpanPackOwnSubtitleRunFile (paths
     const clean = dropGroupTags(lf, target).replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '').trim()
     const m = /^(.+?)\s*(?:(?:e|ep(?:isode)?\.?)\s*|-\s*)0*(\d{1,3})\s*$/i.exec(clean)
     if (!m) return -1
-    const headFold = foldAlnum(m[1].replace(/\s+[2-9]$/, ''))
+    const fileSeqM = /\s+([2-9])$/.exec(m[1])
+    if (fileSeqM && !parentHasSeq628) return -1
+    const headFold = foldAlnum(fileSeqM ? m[1].replace(/\s+[2-9]$/, '') : m[1])
     if (!subFolds.some((sf) => headFold === sf)) return -1
     const ep = Number(m[2])
     if (!(ep >= 1 && ep <= count) || byEp.has(ep)) return -1

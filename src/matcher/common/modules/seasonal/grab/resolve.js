@@ -2931,11 +2931,14 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         if (dm) out.push(dm[1])
         return out
       }).map(foldAlnum).filter((f) => f.length >= 10 && !parentFoldSet.has(f)))]
-      const parentHeadOk = parentTitles.some((pt) => {
+      const seqMark628 = /\b(?:2nd\s*gig|2nd\s*season|3rd\s*season|season\s*[2-9]|s0?[2-9])\b/i
+      const candHasSeq628 = seqMark628.test(relNorm)
+      const parentHasSeq628 = parentTitles.some((pt) => seqMark628.test(pt))
+      const parentHeadOk = (candHasSeq628 === parentHasSeq628) && parentTitles.some((pt) => {
         const words = pt.match(/[A-Za-z0-9]+/g) || []
         const head = words.slice(0, 3).join('').toLowerCase()
-        const tail2 = /\b(2nd\s*gig|2nd\s*season|season\s*2)\b/i.exec(pt)
-        return head.length >= 8 && relFold.includes(head) && (!tail2 || relFold.includes(foldAlnum(tail2[1])))
+        const tail2 = seqMark628.exec(pt)
+        return head.length >= 8 && relFold.includes(head) && (!tail2 || relFold.includes(foldAlnum(tail2[0])))
       })
       if (parentHeadOk && subFolds.some((sf) => relFold.includes(sf))) {
         titleOk = extrasMatched = true
