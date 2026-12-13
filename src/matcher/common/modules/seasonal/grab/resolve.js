@@ -3383,6 +3383,67 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R642-1: Multi-ep first-season TV/TV_SHORT/ONA (no PREQUEL serial, has direct SEQUEL serial) matched by
+  // `<ExactOwnTitle> - S01-S0<N>` multi-season batch pack (`My Lord and Me - S01-S02`).
+  let ownTitleMultiSeasonSpanS01Pack642 = false
+  if (!titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+      ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 &&
+      Number(target?.nextEpisode) >= 1 && Number(target?.nextEpisode) <= Number(target?.episodes) &&
+      !relatedOf(target).some((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && serialFormat(r)) &&
+      relatedOf(target).some((r) => String(r?.relationType || '').toUpperCase() === 'SEQUEL' && serialFormat(r))) {
+    const relBody642a = String(release || '').normalize('NFKC').replace(/^(?:\[[^\]]+\]\s*)+/, '').trim()
+    const sSpanM642a = /^(.+?)\s*[-–—]\s*S0*1\s*[-–—~]\s*S0*(\d+)\b/i.exec(relBody642a)
+    if (sSpanM642a && Number(sSpanM642a[2]) >= 2) {
+      const leadFold642a = foldAlnum(sSpanM642a[1])
+      if (leadFold642a.length >= 10 && (target?.titles || []).some((t) => foldAlnum(t) === leadFold642a)) {
+        titleOk = extrasMatched = true
+        ownTitleMultiSeasonSpanS01Pack642 = true
+      }
+    }
+  }
+  // R642-2: 1-ep MOVIE carrying exact `target.year` and matching a unique >=12-alnum own title after normalizing
+  // `&`/`and` <-> `-`/space (`Old Master Q & "San-T"` vs `Old Master Q - San-T (1983)`), bypassing `Part N` installment mismatch.
+  let exactAmpDashSubtitleExactYearMovie642 = false
+  if (!seadex && inspectionEra().extraFileProof && formatOf(target) === 'MOVIE' &&
+      Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1 && Number(target?.year) >= 1950) {
+    const ty642b = Number(target.year)
+    const relNorm642b = String(release || '').normalize('NFKC').trim()
+    if (new RegExp(`(?:^|[^0-9])${ty642b}(?:[^0-9]|$)`).test(relNorm642b)) {
+      const stripAmp642 = (s) => String(s || '').normalize('NFKC').replace(/&/g, ' ').replace(/\band\b/gi, ' ').replace(/[^A-Za-z0-9]+/g, '').toLowerCase()
+      const relPreYr642b = relNorm642b.replace(/\.[^./\\]+$/, '').replace(/^(?:\[[^\]]+\]\s*)+/, '').split(new RegExp(`[([]?${ty642b}[)\\]]?`))[0].trim()
+      const relKey642b = stripAmp642(relPreYr642b)
+      const tid642b = Number(target?.anilistId)
+      const relKeys642b = relatedOf(target).filter((r) => Number(r?.id) !== tid642b).flatMap((r) => titlesOf(r)).map(stripAmp642).filter(Boolean)
+      const rivalKeys642b = (target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid642b).map((o) => stripAmp642(String(o?.key || '').split('|')[0])).filter(Boolean)
+      if (relKey642b.length >= 12 &&
+          (target?.titles || []).some((t) => stripAmp642(t) === relKey642b) &&
+          !relKeys642b.includes(relKey642b) && !rivalKeys642b.includes(relKey642b)) {
+        titleOk = extrasMatched = true
+        exactAmpDashSubtitleExactYearMovie642 = true
+      }
+    }
+  }
+  // R642-3: 1-ep MOVIE carrying exact `target.year` and an exact unique >=10-CJK/kana native title (`天才バカヴォン ~蘇るフランダースの犬~`)
+  // even if the Romaji lead has a minor typo (`Iru` vs `Inu`).
+  let exactFullNativeTitleExactYearMovie642 = false
+  if (!titleOk && !seadex && inspectionEra().extraFileProof && formatOf(target) === 'MOVIE' &&
+      Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1 && Number(target?.year) >= 1950) {
+    const ty642c = Number(target.year)
+    const relNorm642c = String(release || '').normalize('NFKC')
+    if (new RegExp(`(?:^|[^0-9])${ty642c}(?:[^0-9]|$)`).test(relNorm642c)) {
+      const cjkOf = (s) => (String(s || '').normalize('NFKC').match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).join('')
+      const relCjk642c = cjkOf(relNorm642c)
+      const tid642c = Number(target?.anilistId)
+      const relCjkList642c = relatedOf(target).filter((r) => Number(r?.id) !== tid642c).flatMap((r) => [...(r?.nativeTitles || []), ...titlesOf(r)]).map(cjkOf).filter((x) => x.length >= 6)
+      if (relCjk642c.length >= 10 && (target?.nativeTitles || []).some((nt) => {
+        const nc = cjkOf(nt)
+        return nc.length >= 10 && relCjk642c.includes(nc) && !relCjkList642c.some((rc) => rc.includes(nc))
+      })) {
+        titleOk = extrasMatched = true
+        exactFullNativeTitleExactYearMovie642 = true
+      }
+    }
+  }
   // R188-2a: Short-film / duanpian ONA whose sole relation is a season-2+ serial PREQUEL, released under
   // `<PrequelTitleWithSeason> OVA` / `EPOVA<N>` (`Heaven Officials Blessing Season 2 OVA ...`).
   const preqSeasonOvaShort = !seadex && !isVideoFilePath(release) && prequelSeasonOvaShortFilmOnaMatch(release, target)
@@ -4650,7 +4711,10 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !franchiseHeadUniqueOvaSuffix639 &&
       !franchiseSeasonRangeHead640 &&
       !franchiseCompleteYearSpan641 &&
-      !parentOvaPlusOne641) {
+      !parentOvaPlusOne641 &&
+      !ownTitleMultiSeasonSpanS01Pack642 &&
+      !exactAmpDashSubtitleExactYearMovie642 &&
+      !exactFullNativeTitleExactYearMovie642) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
@@ -4976,7 +5040,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parentMovOwnSingle || numFranMovSubSingle || ovaChainSeasonPack || parentPlusBonusPack || shinNewExtraPack ||
       parentFranOwnSubPack || preqBareSubfolderPack || franMovYrSpecPack || flatContinuousOnaChainPack ||
       franAnthologyPackSpec || parentOnaS01OverflowPack || parentArcAnthologySpec || sameTitleSeqPrologue ||
-      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636 || cjkBoxBonusCompiled637 || singleVideoNativeBracketOva637 || headKindMidSub639 || parentPrefixSwapUniqueSuffix639 || franchiseHeadUniqueOvaSuffix639 || franchiseSeasonRangeHead640 || franchiseCompleteYearSpan641 || parentOvaPlusOne641) return accept()
+      parentOverflowSingleEpSpec || preqFranCompleteSpec || annualFranMovPack || franPluralMovPack || parentOmakesRangePack || parentOmittedSubExtra || cjkSeriesOrdinalRemake || slashDeclaredAbsChainPack625 || directSequelPreqSeriesTwoPack625 || anthologyPlusBundle626 || parentBdExtraSub628 || parentQuotedSubSpan628 || parentMoviePlusOwn628 || charPrefixOwnShort629 || franParenInstBundle629 || romanInstPair629 || firstSeasonAmpersandS12Pack632 || articleRemasteredEditionSpanPack635 || multiSeasonWithSpecialsParentSubPack635 || cjkMultiSeasonPlusMovieBox636 || cjkBoxBonusCompiled637 || singleVideoNativeBracketOva637 || headKindMidSub639 || parentPrefixSwapUniqueSuffix639 || franchiseHeadUniqueOvaSuffix639 || franchiseSeasonRangeHead640 || franchiseCompleteYearSpan641 || parentOvaPlusOne641 || ownTitleMultiSeasonSpanS01Pack642 || exactAmpDashSubtitleExactYearMovie642 || exactFullNativeTitleExactYearMovie642) return accept()
   // SeaDex / AnimeTosho batch rows often omit a single episode token.
   if (seadexAllowsMissingEpisode(epField, { seadex, host: opts.host, episodeAddressed: opts.episodeAddressed, seasonEp })) return { ok: true, episode: seasonEp }
 
