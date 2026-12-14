@@ -81223,7 +81223,8 @@ export function historicalJapaneseAnimationAnthologyExactOwnTitleMovieFile (path
   const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < 6 || blockedFolds.has(f)) return false
+    // R673-1: Allow 4-5 alnum non-numeric zero-homonym standalone pre-1975 titles (`Stone` #103951, `Jikan` #116712, `Kage` #107929) when zero rival `aliasOwners` or `sharedNameIndex` homonyms exist.
+    if (f.length < 4 || (f.length < 6 && (/^\d+$/.test(f) || !noCoreRelHist)) || blockedFolds.has(f)) return false
     return f.length >= 7 ? true : !hasSharedHomonym(lt)
   }).map(foldAlnum))
   // R663-3: Pre-1950 historical classics whose AniList title carries a trailing disambiguating `(<target.year>)`
@@ -81390,7 +81391,9 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   if (altRels664.length > 0 && !targetAuthorMatch656 && !singleColorPairAlt665) return -1
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < 5 || /^\d+$/.test(f) || relBlockedFolds665.has(f)) return false
+    // R673-2: Allow 4-alnum non-numeric zero-homonym standalone titles (`Mado`, #7026) when zero relations exist.
+    const minSakLen673 = (preqSeqRels665.length === 0 && altRels664.length === 0) ? 4 : 5
+    if (f.length < minSakLen673 || /^\d+$/.test(f) || relBlockedFolds665.has(f)) return false
     if (!blockedFolds.has(f) && !hasSharedHomonym(lt)) return true
     return f.length >= 6 && targetAuthorMatch656
   }).map(foldAlnum))
@@ -81487,7 +81490,8 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
   // ONLY when every `ALTERNATIVE` is a 1-ep `MOVIE` sharing zero `>= 4`-char tokens with own titles, and require `>= 16` alnum chars.
   // R667-2: Also allow pre-1970 1-ep historical `MOVIE` (`1917 <= target.year <= 1970`) inside an auteur retrospective when
   // EVERY `ALTERNATIVE` relation is a `>= 25`-year-later non-`MOVIE` adaptation (`Kumo no Ito` 1946 vs 2000 OVA & 2009 TV).
-  let minFoldLen666 = (altRels666.length === 0 && preqSeq667.length === 0) ? 5 : 6
+  // R673-2: Allow 4-alnum non-numeric zero-homonym standalone titles (`Tori` #102520, `Rule` #103702) in auteur retrospectives when zero relations & zero homonyms exist.
+  let minFoldLen666 = (altRels666.length === 0 && preqSeq667.length === 0) ? 4 : 6
   let distantNonMovieAlt667 = false
   if (altRels666.length > 0) {
     const altToks666 = new Set(altRels666.flatMap((r) => titlesOf(r)).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
