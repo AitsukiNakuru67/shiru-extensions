@@ -3040,6 +3040,37 @@ async function fetchTracker (target, ctx, trackerOpts) {
         }
       }
     }
+    // R651-2/3: Pre-1975 classic Japanese animation short films (`Nihon Art Animation Eiga Senshuu`,
+    // `Japanese Anime Classic Collection`) and standalone 1995-2020 independent animation films
+    // (`L'Animation indépendante japonaise`): when still without a seeded acceptable release, query the matching
+    // anthology box sets once so exact-own-title file proof can pick the film cleanly.
+    if (ctx.answerDriven === true && !halted() &&
+        String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+        !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+      const ty651 = Number(target?.year)
+      const rels651 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const histQ = ty651 >= 1917 && ty651 <= 1975
+        ? '("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection")' : null
+      const indieQ = !histQ && ty651 >= 1995 && ty651 <= 2020 &&
+        !rels651.some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
+        ? '("Animation indépendante"|"Independent Animation")' : null
+      const anthQ = histQ || indieQ
+      if (anthQ) {
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (!halted()) {
+          try {
+            const rows = await ask('searchNyaa', anthQ, rssOpts, 'or_parent_franchise_pack')
+            if (rows?.length) {
+              console.log(`[cascade] nyaa animation-anthology-box ${anthQ.slice(0, 40)} → ${rows.length} row(s)`)
+              queryHits.push({ q: anthQ, role: 'or_parent_franchise_pack', count: rows.length })
+              merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            }
+          } catch (e) {
+            debug('animation-anthology-box fallback failed', anthQ, e)
+          }
+        }
+      }
+    }
     // R163-1: When no seeded acceptable release has been found yet, ask up to 2 Hepburn long-vowel-collapsed
     // (`ou -> o`, `uu -> u`) title / distinctive post-colon subtitle variants so releases that drop Japanese
     // macrons (`Tendo-ke no Oyobidenai Yatsura` for `Tendou-ke no Oyobidenai Yatsura!`) surface for verification.
