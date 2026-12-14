@@ -4399,6 +4399,47 @@ async function fetchTracker (target, ctx, trackerOpts) {
       }
     }
   }
+  // R662-3: 1-ep `ONA`/`SPECIAL` with a `CHARACTER` TV series (`episodes >= 24`): when still `!acceptable`, query
+  // `"<charTvTitle>" Specials Bonus` so franchise `+ Specials and Bonus Content` packs enter the pool (#145059).
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      ['ONA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1) {
+    const charTvs662 = (target?.relatedTitles || []).filter((r) => String(r?.relationType || '').toUpperCase() === 'CHARACTER' &&
+      ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 24)
+    const seen662 = new Set()
+    const queries662 = []
+    for (const r of charTvs662) {
+      for (const pt of (r?.titles || [])) {
+        const clean = String(pt || '').normalize('NFKC').replace(/["]+/g, ' ').replace(/\s+/g, ' ').trim()
+        if (clean.length < 8) continue
+        const q = `"${clean}" Specials Bonus`
+        const key = q.toLowerCase()
+        if (seen662.has(key)) continue
+        seen662.add(key)
+        queries662.push(q)
+        if (queries662.length >= 1) break
+      }
+      if (queries662.length >= 1) break
+    }
+    for (const q662 of queries662) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (halted()) break
+      try {
+        const rows = await ask('searchNyaa', q662, rssOpts, 'or_char_tv_specials_bonus')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa char-tv-specials-bonus ${q662} → ${rows.length} row(s)`)
+          queryHits.push({ q: q662, role: 'or_char_tv_specials_bonus', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+          publishPartial()
+          if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+            acceptable = true
+            break
+          }
+        }
+      } catch (e) {
+        debug('char-tv-specials-bonus fallback failed', q662, e)
+      }
+    }
+  }
 
   // Sukebei escalation. Host routing sends a show to the adult tracker only when AniList
   // flags it `isAdult` or tags it Hentai, which makes that one flag a single point of
