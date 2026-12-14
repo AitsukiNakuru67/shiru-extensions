@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate, jpDaiPrefixBoukenSingleVideoCandidate, parentExactYearMovieExactSubtitleOneWordDiffCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -4678,6 +4678,16 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R537-3: Single-video `<FranchiseHead> Movie <ExactYear>` (`[tribute]_mcdull_movie_2009_...`) for unique-year 1-ep movie.
   if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
       franchiseHeadMovieExactYearUniqueSingleVideoCandidate(release, target)) {
+    titleOk = true
+  }
+  // R657-2: Single-video `<Head> no Bouken <Subtitle>` omitting Japanese `Dai-` prefix (`Kero Kero Keroppi no Daibouken: Pink no Kinoko`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      jpDaiPrefixBoukenSingleVideoCandidate(release, target)) {
+    titleOk = true
+  }
+  // R657-3: Single-video exact-year franchise movie matching own subtitle up to 1 translated word (`Soreike! Anpanman: Let's Defeat the Haunted/Ghost Ship!! (1995)`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      parentExactYearMovieExactSubtitleOneWordDiffCandidate(release, target)) {
     titleOk = true
   }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a

@@ -3929,6 +3929,128 @@ async function fetchTracker (target, ctx, trackerOpts) {
       }
     }
   }
+  // R657-1: Edition-suffixed English/Latin titles (`A Record Of Mortal's Journey To Immortality Remastered Edition`)
+  // fail exact-phrase quoted Nyaa queries whenever an English article (`a`/`an`/`the`) is inserted/omitted or trailing
+  // `Edition`/`Version` is dropped. When still `!acceptable`, run an unquoted content-word AND-query (zero-drop).
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si') {
+    const editionRe657 = /\b(?:remastered|remaster|remake|director'?s\s+cut|extended|special|renewed|re-?edit)\b/i
+    const stop657 = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'onto', 'that', 'this', 'edition', 'version'])
+    const edQueries657 = []
+    const seenEd657 = new Set()
+    for (const rawT of [...(target?.rawSearchTitles || []), ...(target?.titles || [])]) {
+      const s = String(rawT || '').normalize('NFKC').trim()
+      if (!s || /[^\u0000-\u024F\u2018\u2019]/.test(s) || !editionRe657.test(s)) continue
+      const toks = s.replace(/['’]s\b/gi, '').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(/\s+/)
+        .filter((w) => w.length >= 3 && !stop657.has(w.toLowerCase()))
+      if (toks.length < 4 || !toks.some((w) => editionRe657.test(w))) continue
+      const q = toks.slice(0, 7).join(' ')
+      const key = q.toLowerCase()
+      if (seenEd657.has(key)) continue
+      seenEd657.add(key)
+      edQueries657.push(q)
+      if (edQueries657.length >= 2) break
+    }
+    for (const q657a of edQueries657) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (halted()) break
+      try {
+        const rows = await ask('searchNyaa', q657a, rssOpts, 'or_edition_content_words')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa edition-content-words "${q657a}" → ${rows.length} row(s)`)
+          queryHits.push({ q: q657a, role: 'or_edition_content_words', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+          publishPartial()
+          if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+            acceptable = true
+            break
+          }
+        }
+      } catch (e) {
+        debug('edition-content-words fallback failed', q657a, e)
+      }
+    }
+  }
+  // R657-2: Japanese `no Daibouken` titles released without the `Dai-` prefix (`Kero Kero Keroppi no Bouken - Pink no Kinoko`).
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' && Number(target?.episodes) === 1) {
+    const daiQueries657 = []
+    const seenDai657 = new Set()
+    for (const rawT of [...(target?.rawSearchTitles || []), ...(target?.titles || [])]) {
+      const s = String(rawT || '').normalize('NFKC').trim()
+      if (!s || /[^\u0000-\u024F\u2018\u2019]/.test(s)) continue
+      const m = /^(.{4,}?\bno\s+)dai(bouken)\b[\s:：–—-]+(.{6,})$/i.exec(s)
+      if (!m) continue
+      const q = `${m[1]}${m[2]} ${m[3]}`.replace(/[^\w\s-]+/g, ' ').replace(/\s+/g, ' ').trim()
+      const key = q.toLowerCase()
+      if (seenDai657.has(key)) continue
+      seenDai657.add(key)
+      daiQueries657.push(q)
+      if (daiQueries657.length >= 2) break
+    }
+    for (const q657b of daiQueries657) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (halted()) break
+      try {
+        const rows = await ask('searchNyaa', q657b, rssOpts, 'or_daibouken_variant')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa daibouken-variant "${q657b}" → ${rows.length} row(s)`)
+          queryHits.push({ q: q657b, role: 'or_daibouken_variant', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+          publishPartial()
+          if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+            acceptable = true
+            break
+          }
+        }
+      } catch (e) {
+        debug('daibouken-variant fallback failed', q657b, e)
+      }
+    }
+  }
+  // R657-3: 1-ep franchise `MOVIE` with exact `target.year` and `PARENT`/`PREQUEL` serial where translated subtitle differs
+  // by 1 synonym (`Let's Defeat the Haunted/Ghost Ship!! (1995)`): query `<franchiseHead> <year>` when still `!acceptable`.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 && Number(target?.year) >= 1950) {
+    const ty657 = Number(target.year)
+    const parRels657 = (target?.relatedTitles || []).filter((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()) && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))
+    if (parRels657.length) {
+      const headQueries657 = []
+      const seenHead657 = new Set()
+      const pushHead657 = (rawH) => {
+        const h = String(rawH || '').normalize('NFKC').replace(/[!！?？:：]+/g, ' ').replace(/\s+/g, ' ').trim()
+        if (!h || /[^\u0000-\u024F\u2018\u2019]/.test(h) || h.replace(/[^A-Za-z0-9]/g, '').length < 8) return
+        const key = h.toLowerCase()
+        if (seenHead657.has(key)) return
+        seenHead657.add(key)
+        headQueries657.push(`"${h}" ${ty657}`)
+      }
+      for (const lt of [...(target?.rawSearchTitles || []), ...(target?.titles || [])]) {
+        const cm = /^([^:：]+?)\s*[:：]\s*.+$/.exec(String(lt || '').normalize('NFKC').trim())
+        if (cm) pushHead657(cm[1])
+      }
+      for (const r of parRels657) {
+        for (const pt of (r?.titles || [])) pushHead657(pt)
+      }
+      for (const q657c of headQueries657.slice(0, 3)) {
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (halted()) break
+        try {
+          const rows = await ask('searchNyaa', q657c, rssOpts, 'or_movie_franchise_year')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa movie-franchise-year ${q657c} → ${rows.length} row(s)`)
+            queryHits.push({ q: q657c, role: 'or_movie_franchise_year', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+            publishPartial()
+            if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+              acceptable = true
+              break
+            }
+          }
+        } catch (e) {
+          debug('movie-franchise-year fallback failed', q657c, e)
+        }
+      }
+    }
+  }
 
   // Sukebei escalation. Host routing sends a show to the adult tracker only when AniList
   // flags it `isAdult` or tags it Hentai, which makes that one flag a single point of
