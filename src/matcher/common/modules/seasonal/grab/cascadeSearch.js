@@ -2568,8 +2568,10 @@ async function fetchTracker (target, ctx, trackerOpts) {
           (isDeclaredDecimalSpecial && r?.relationType === 'ALTERNATIVE' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase())) ||
           (r?.relationType === 'SEQUEL' && fmtUpper === 'SPECIAL' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))))
       const hasSequelTvParent = !isChainedMovie && !directParents.length && relParents.some((r) => r?.relationType === 'SEQUEL' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))
-      const isSolePrequelTvOva = fmtUpper === 'OVA' && Number(target?.episodes) === 1 &&
-        allRels.length === 1 && allRels[0]?.relationType === 'PREQUEL' && String(allRels[0]?.format || '').toUpperCase() === 'TV' &&
+      // R656-1: Extend sole-prequel TV pack query to 1-ep `SPECIAL` & `TV_SHORT` prequels (`POPEE the Performer Countdown Special` -> `Popee the Performer DVDRIP`).
+      const isSolePrequelTvOva = ['OVA', 'SPECIAL'].includes(fmtUpper) && Number(target?.episodes) === 1 &&
+        allRels.length === 1 && allRels[0]?.relationType === 'PREQUEL' &&
+        ['TV', 'TV_SHORT'].includes(String(allRels[0]?.format || '').toUpperCase()) &&
         Number(allRels[0]?.episodes) >= 6
       const targetHasCodedEx = (Array.isArray(target?.rawSearchTitles) ? target.rawSearchTitles : target?.titles || []).some((t) => /\bEX\s*0*\d{1,2}\b/i.test(String(t || '')))
       const isFeatureSpecial = fmtUpper === 'SPECIAL' && Number(target?.episodes) === 1 && Number(target?.duration) >= 60
@@ -2679,7 +2681,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
         directParents.length === 1 && ['TV', 'TV_SHORT'].includes(String(directParents[0]?.format || '').toUpperCase())
       const packClause = (isChainedMovie || isParentSerialMovie) ? '(Movies|Movie|Trilogy|Complete|Collection|Batch)'
         : isDeclaredDecimalSpecial ? '(BD|BDRip|S1|S01|Season|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
-          : (targetHasCodedEx || isSolePrequelTvOva) ? '(DVD|BD|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
+          : (targetHasCodedEx || isSolePrequelTvOva) ? '(DVD|DVDRip|BD|BDRip|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
             : (hasSequelTvParent || isSequelMultiEpOna || isParentOnaExtra || isShortParentTvExtra) ? '(BD|Season|S01|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
               : isMultiEpOmakeSpecial ? '(Omake|Omakes|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
                 : isFeatureSpecial ? '(Movie|Movies|Extras|Specials|OVA|OVAs|Complete|Collection|Batch)'
@@ -2689,7 +2691,11 @@ async function fetchTracker (target, ctx, trackerOpts) {
         if (halted()) break
         try {
           const q = `("${stem.replace(/"/g, '')}") ${packClause}`
-          const rows = await ask('searchNyaa', q, rssOpts, 'or_parent_franchise_pack')
+          let rows = await ask('searchNyaa', q, rssOpts, 'or_parent_franchise_pack')
+          if (!rows?.length && isSolePrequelTvOva && rssOpts?.category === '1_2' && !halted()) {
+            if (gap) await pacingOf(ctx).sleep(gap)
+            rows = await ask('searchNyaa', q, { ...rssOpts, category: '1_0' }, 'or_parent_franchise_pack')
+          }
           if (!rows?.length) continue
           console.log(`[cascade] nyaa parent-franchise-pack "${stem}" → ${rows.length} row(s)`)
           queryHits.push({ q, role: 'or_parent_franchise_pack', count: rows.length })

@@ -79740,7 +79740,12 @@ export function historicalJapaneseAnimationAnthologyExactOwnTitleMovieFile (path
     ...relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE').flatMap((r) => titlesOf(r)),
     ...(target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])])
   ].map(foldAlnum).filter(Boolean))
-  const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((f) => f.length >= 7 && !blockedFolds.has(f)))
+  const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
+  const ownFolds = new Set(literalTitles(target).filter((lt) => {
+    const f = foldAlnum(lt)
+    if (f.length < 6 || blockedFolds.has(f)) return false
+    return f.length >= 7 ? true : !hasSharedHomonym(lt)
+  }).map(foldAlnum))
   const ownMacFolds = new Set([...ownFolds].filter((f) => f.length >= 10).map((f) => f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   if (!ownFolds.size) return -1
   const matchStem = (f) => ownFolds.has(f) || (f.length >= 10 && ownMacFolds.has(f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
@@ -79784,7 +79789,12 @@ export function indieAnimationVolumeAnthologyExactOwnTitleMovieFile (paths, targ
   if (videoIdxs.length < 6) return -1
   const tid = Number(target.anilistId)
   const blockedFolds = new Set((target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])]).map(foldAlnum).filter(Boolean))
-  const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((f) => f.length >= 8 && !blockedFolds.has(f)))
+  const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
+  const ownFolds = new Set(literalTitles(target).filter((lt) => {
+    const f = foldAlnum(lt)
+    if (f.length < 6 || blockedFolds.has(f)) return false
+    return f.length >= 8 ? true : !hasSharedHomonym(lt)
+  }).map(foldAlnum))
   if (!ownFolds.size) return -1
   const matched = []
   for (const idx of videoIdxs) {
@@ -79821,9 +79831,18 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   if (videoIdxs.length < 6) return -1
   const tid = Number(target.anilistId)
   const blockedFolds = new Set((target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])]).map(foldAlnum).filter(Boolean))
-  const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((f) =>
-    f.length >= 7 && !blockedFolds.has(f) &&
-    !(sharedNameIndex().get(`${f}|1|1`) || []).some((o) => Number(o?.id) !== tid)))
+  const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
+  const candToks656 = new Set(candStr.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !/^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/.test(w)))
+  const targetAuthorMatch656 = literalTitles(target).some((lt) => {
+    const toks = [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && candToks656.has(w)))]
+    return toks.length >= 2
+  })
+  const ownFolds = new Set(literalTitles(target).filter((lt) => {
+    const f = foldAlnum(lt)
+    if (f.length < 6) return false
+    if (!blockedFolds.has(f) && !hasSharedHomonym(lt)) return true
+    return targetAuthorMatch656
+  }).map(foldAlnum))
   const ownMacFolds = new Set([...ownFolds].filter((f) => f.length >= 10).map((f) => f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   if (!ownFolds.size) return -1
   const matchStem = (f) => ownFolds.has(f) || (f.length >= 10 && ownMacFolds.has(f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
@@ -79866,9 +79885,12 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
   if (videoIdxs.length < 7) return -1
   const tid = Number(target.anilistId)
   const blockedFolds = new Set((target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])]).map(foldAlnum).filter(Boolean))
-  const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((f) =>
-    f.length >= 8 && !blockedFolds.has(f) &&
-    !(sharedNameIndex().get(`${f}|1|1`) || []).some((o) => Number(o?.id) !== tid)))
+  const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
+  const ownFolds = new Set(literalTitles(target).filter((lt) => {
+    const f = foldAlnum(lt)
+    if (f.length < 6 || blockedFolds.has(f)) return false
+    return !hasSharedHomonym(lt)
+  }).map(foldAlnum))
   if (!ownFolds.size) return -1
   const matched = []
   for (const idx of videoIdxs) {
@@ -79893,9 +79915,12 @@ export function plusBundledMultiDiscExactOwnTitleMovieFile (paths, target, wante
   const candFold = foldAlnum(candStr)
   const tid = Number(target.anilistId)
   const blockedFolds = new Set((target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])]).map(foldAlnum).filter(Boolean))
-  const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((f) =>
-    f.length >= 8 && !blockedFolds.has(f) &&
-    !(sharedNameIndex().get(`${f}|1|1`) || []).some((o) => Number(o?.id) !== tid)))
+  const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
+  const ownFolds = new Set(literalTitles(target).filter((lt) => {
+    const f = foldAlnum(lt)
+    if (f.length < 6 || blockedFolds.has(f)) return false
+    return !hasSharedHomonym(lt)
+  }).map(foldAlnum))
   if (![...ownFolds].some((f) => candFold.includes(f))) return -1
   const matched = []
   for (let i = 0; i < paths.length; i++) {
