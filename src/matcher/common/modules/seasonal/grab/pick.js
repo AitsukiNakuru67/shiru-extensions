@@ -1709,6 +1709,44 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R653-1: Non-video BD/DVD pack of a related MOVIE (`Boruto - Naruto the Movie - v2 [BD 1080p-FLAC]`) for a 1-ep
+    // SPECIAL/OVA/ONA whose own title opens with that movie's title (`Boruto: Naruto the Movie - The Day Naruto Became Hokage`):
+    // defer `movie_for_extra_target` to exact manifest verification.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['SPECIAL', 'OVA', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const relStr653a = String(item?.title || '').normalize('NFKC')
+      if (/\b(?:bd|bdrip|blu-?ray|dvd|dvdrip)\b/i.test(relStr653a)) {
+        const relFold653a = foldAlnum(relStr653a)
+        const relMovs653a = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+          .filter((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()) && String(r?.format || '').toUpperCase() === 'MOVIE')
+        const movKeys653a = new Set(relMovs653a.map((r) => `wrong_sibling:${Number(r.id)}`))
+        if (relMovs653a.length && listing.conflicts.every((c) => c === 'movie_for_extra_target' || movKeys653a.has(c))) {
+          const movFolds653a = [...new Set(relMovs653a.flatMap((r) => [r?.title, ...(r?.titles || [])]).filter(Boolean).map(foldAlnum).filter((f) => f.length >= 10))]
+          const ownFull653a = [target?.title, target?.english, ...(target?.titles || [])].filter(Boolean).map(foldAlnum)
+          if (movFolds653a.some((mf) => relFold653a.includes(mf) && ownFull653a.some((of) => of.length >= 20 && of.startsWith(mf) && of.length >= mf.length + 8))) {
+            return null
+          }
+        }
+      }
+    }
+    // R653-2: Non-video `<ParentTitle> ... + Special(s)` pack for a 1-ep SPECIAL/OVA with a PARENT serial:
+    // defer `wrong_sibling:<parentId>` to exact manifest verification.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['SPECIAL', 'OVA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const relStr653b = String(item?.title || '').normalize('NFKC')
+      if (/\+\s*specials?\b/i.test(relStr653b)) {
+        const relFold653b = foldAlnum(relStr653b)
+        const pars653b = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+          .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(String(r?.format || '').toUpperCase()))
+        const parKeys653b = new Set(pars653b.map((r) => `wrong_sibling:${Number(r.id)}`))
+        if (pars653b.length && listing.conflicts.every((c) => parKeys653b.has(c) || c === 'work_kind_for_series') &&
+            pars653b.some((r) => [r?.title, ...(r?.titles || [])].filter(Boolean).some((pt) => { const pf = foldAlnum(pt); return pf.length >= 10 && relFold653b.includes(pf) }))) {
+          return null
+        }
+      }
+    }
     // R647-3 (completing R636-1): CJK multi-season `+劇場版` franchise box (`全51話(1期+2期+劇場版)`) for a 1-ep MOVIE
     // with a PARENT/PREQUEL serial (`episodes >= 6`): defer `wrong_season` on the non-video box listing to exact `劇場版`
     // Latin+native subtitle file proof (`cjkFranchiseMultiSeasonPlusMovieBoxExactGekijoubanOwnSubtitleFile`).
