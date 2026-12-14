@@ -81056,8 +81056,13 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
   if (formatOf(target) !== 'MOVIE' || Number(target.episodes || 0) !== 1) return -1
   const keys = (wantedEpisodes || []).map(Number)
   if (keys.length !== 1 || keys[0] !== 1) return -1
-  if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))) return -1
+  if (relatedOf(target).some((r) => String(r?.relationType || '').toUpperCase() === 'PARENT')) return -1
+  // R667-1: Allow 1-ep `MOVIE` `PREQUEL`/`SEQUEL` chain relations (`Scrap Diary` -> `WALKING MAN` -> `FETISH DOLL`)
+  // inside auteur retrospectives when every `PREQUEL`/`SEQUEL` is a 1-ep `MOVIE` and none shares the matched film stem.
+  const preqSeq667 = relatedOf(target).filter((r) => ['PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+  if (preqSeq667.length > 0 && !preqSeq667.every((r) => formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1)) return -1
   const altRels666 = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE')
+  if (preqSeq667.length > 0 && altRels666.length > 0) return -1
   const candStr = String(candidateTitle || '').normalize('NFKC')
   if (!/(?:フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(candStr)) return -1
   const mainVideoIdxs = []
@@ -81072,20 +81077,28 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
   const tid = Number(target.anilistId)
   const blockedFolds = new Set([
     ...altRels666.flatMap((r) => titlesOf(r)),
+    ...preqSeq667.flatMap((r) => titlesOf(r)),
     ...(target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])])
   ].map(foldAlnum).filter(Boolean))
   // R666-2: Allow disjoint-titled 1-ep `MOVIE` `ALTERNATIVE` relations (`Mezamero` vs `Kiekaketa Monogatari-tachi no Tame ni`)
   // ONLY when every `ALTERNATIVE` is a 1-ep `MOVIE` sharing zero `>= 4`-char tokens with own titles, and require `>= 16` alnum chars.
+  // R667-2: Also allow pre-1970 1-ep historical `MOVIE` (`1917 <= target.year <= 1970`) inside an auteur retrospective when
+  // EVERY `ALTERNATIVE` relation is a `>= 25`-year-later non-`MOVIE` adaptation (`Kumo no Ito` 1946 vs 2000 OVA & 2009 TV).
   let minFoldLen666 = 6
+  let distantNonMovieAlt667 = false
   if (altRels666.length > 0) {
     const altToks666 = new Set(altRels666.flatMap((r) => titlesOf(r)).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
     const ownToks666 = new Set(literalTitles(target).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
     const disjointAlt666 = altRels666.every((r) => formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1) &&
       ![...ownToks666].some((w) => altToks666.has(w))
-    if (!disjointAlt666) return -1
-    minFoldLen666 = 16
+    const tYear667 = Number(target.year)
+    distantNonMovieAlt667 = tYear667 >= 1917 && tYear667 <= 1970 &&
+      altRels666.every((r) => formatOf(r) !== 'MOVIE' && Number(r?.year) >= tYear667 + 25)
+    if (!disjointAlt666 && !distantNonMovieAlt667) return -1
+    minFoldLen666 = disjointAlt666 ? 16 : 9
   }
-  const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
+  const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) =>
+    Number(o?.id) !== tid && (!distantNonMovieAlt667 || (formatOf(o) === 'MOVIE' && Number(o?.year) >= 1900 && Number(o?.year) <= 1975))))
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
     if (f.length < minFoldLen666 || blockedFolds.has(f)) return false

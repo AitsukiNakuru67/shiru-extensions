@@ -3706,10 +3706,14 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         const ownToks = new Set(ownTitleList(target).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
         return ![...ownToks].some((w) => altToks.has(w))
       })()
-    const isAuteur652 = ((noCoreRel651 || authorMatch664) &&
+    const distantNonMovieAlt667 = formatOf(target) === 'MOVIE' && noParentPreqSeq664 && altRels665.length > 0 &&
+      ty651 >= 1917 && ty651 <= 1970 &&
+      altRels665.every((r) => formatOf(r) !== 'MOVIE' && Number(r?.year) >= ty651 + 25) &&
+      ownTitleList(target).some((lt) => foldAlnum(lt).length >= 9)
+    const isAuteur652 = ((noCoreRel651 || authorMatch664 || onlyOneEpMovieChain665) &&
       /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651)) ||
-      ((onlyOneEpMovieChain665 || colorPairAlt665) && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651)) ||
-      (disjointMovieAlt666 && /(?:フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651))
+      (colorPairAlt665 && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651)) ||
+      ((disjointMovieAlt666 || distantNonMovieAlt667) && /(?:フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651))
     if (isHist651 || isIndie651 || isAuteur652) {
       titleOk = extrasMatched = true
       multiFilmAnimationAnthology651 = true

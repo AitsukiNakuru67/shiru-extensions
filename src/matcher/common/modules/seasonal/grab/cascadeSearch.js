@@ -3054,13 +3054,25 @@ async function fetchTracker (target, ctx, trackerOpts) {
         }
       }
     }
-    // R159-2a: For a long-running TV sequel (`absoluteEpisode >= 100`, `mappedSeason >= 2`) still without any
-    // seeded acceptable release, also ask the top-seeded franchise complete/batch pack for its parent stems so
-    // high-seeder multi-season archives (pushed off date-sorted page 1 by newer weekly uploads) surface.
+    // R159-2a / R667-3: For a long-running TV sequel (`absoluteEpisode >= 100`, `mappedSeason || seasonHint >= 2`) still without any
+    // seeded acceptable release, also ask the top-seeded franchise complete/batch pack for its parent stems (plus shared
+    // multi-word franchise head between target and prequel when `>= 10` chars, e.g. `Pocket Monsters`) so high-seeder
+    // multi-season archives (pushed off date-sorted page 1 by newer weekly uploads) surface.
     if (ctx.answerDriven === true && !halted() && String(target?.format || '').toUpperCase() === 'TV' &&
-        Number(target?.absoluteEpisode) >= 100 && Number(target?.mappedSeason) >= 2 &&
+        Number(target?.absoluteEpisode) >= 100 && Number(target?.mappedSeason || target?.seasonHint) >= 2 &&
         !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
-      for (const stem of stems.slice(0, 2)) {
+      const packStems667 = [...stems.slice(0, 2)]
+      const ownWords667 = String(target?.title || '').normalize('NFKC').replace(/[:!?☆♪★()\[\]'"~–—]+/g, ' ').trim().split(/\s+/).filter(Boolean)
+      if (ownWords667.length >= 3) {
+        const twoWordHead = ownWords667.slice(0, 2).join(' ')
+        const headLow = twoWordHead.toLowerCase()
+        if (twoWordHead.length >= 10 && !packStems667.some((s) => s.toLowerCase() === headLow) &&
+            (target?.relatedTitles || []).some((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' &&
+              (r?.titles || []).some((pt) => String(pt || '').normalize('NFKC').toLowerCase().startsWith(headLow + ' ')))) {
+          packStems667.push(twoWordHead)
+        }
+      }
+      for (const stem of packStems667) {
         if (gap) await pacingOf(ctx).sleep(gap)
         if (halted()) break
         try {
@@ -3107,10 +3119,14 @@ async function fetchTracker (target, ctx, trackerOpts) {
           const ownToks = new Set((target?.titles || []).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
           return ![...ownToks].some((w) => altToks.has(w))
         })()
+      const distantNonMovieAlt667 = fmt651 === 'MOVIE' && noParentPreqSeq664 && altRels665.length > 0 &&
+        ty651 >= 1917 && ty651 <= 1970 &&
+        altRels665.every((r) => String(r?.format || '').toUpperCase() !== 'MOVIE' && Number(r?.year) >= ty651 + 25) &&
+        (target?.titles || []).some((t) => String(t || '').replace(/[^a-z0-9]/gi, '').length >= 9)
       const anthQueries651 = []
       if ((fmt651 === 'MOVIE' || (fmt651 === 'SPECIAL' && noCoreRel651)) && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
       if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation")')
-      if (noCoreRel651 || hasPossessiveAuthor664 || onlyOneEpMovieChain665 || colorPairAlt665 || disjointMovieAlt666) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
+      if (noCoreRel651 || hasPossessiveAuthor664 || onlyOneEpMovieChain665 || colorPairAlt665 || disjointMovieAlt666 || distantNonMovieAlt667) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
       for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
         if (halted()) break
