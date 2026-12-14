@@ -3100,10 +3100,17 @@ async function fetchTracker (target, ctx, trackerOpts) {
           (altRels665[0]?.titles || []).some((t) => colorRe665.test(String(t || '')))
         )
       const hasPossessiveAuthor664 = noParentPreqSeq664 && (target?.titles || []).some((t) => /[A-Za-z]{4,}\s+[A-Za-z]{4,}'s\s+/i.test(String(t || '')))
+      const disjointMovieAlt666 = fmt651 === 'MOVIE' && noParentPreqSeq664 && altRels665.length > 0 &&
+        altRels665.every((r) => String(r?.format || '').toUpperCase() === 'MOVIE' && Number(r?.episodes) === 1) &&
+        (target?.titles || []).some((t) => String(t || '').replace(/[^a-z0-9]/gi, '').length >= 16) && (() => {
+          const altToks = new Set(altRels665.flatMap((r) => r?.titles || []).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
+          const ownToks = new Set((target?.titles || []).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
+          return ![...ownToks].some((w) => altToks.has(w))
+        })()
       const anthQueries651 = []
       if ((fmt651 === 'MOVIE' || (fmt651 === 'SPECIAL' && noCoreRel651)) && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
       if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation")')
-      if (noCoreRel651 || hasPossessiveAuthor664 || onlyOneEpMovieChain665 || colorPairAlt665) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
+      if (noCoreRel651 || hasPossessiveAuthor664 || onlyOneEpMovieChain665 || colorPairAlt665 || disjointMovieAlt666) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
       for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
         if (halted()) break

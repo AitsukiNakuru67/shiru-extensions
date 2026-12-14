@@ -81056,36 +81056,87 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
   if (formatOf(target) !== 'MOVIE' || Number(target.episodes || 0) !== 1) return -1
   const keys = (wantedEpisodes || []).map(Number)
   if (keys.length !== 1 || keys[0] !== 1) return -1
-  if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))) return -1
+  if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))) return -1
+  const altRels666 = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE')
   const candStr = String(candidateTitle || '').normalize('NFKC')
   if (!/(?:フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(candStr)) return -1
-  const videoIdxs = []
+  const mainVideoIdxs = []
+  const extraVideoIdxs = []
   for (let i = 0; i < paths.length; i++) {
     const p = String(paths[i] || '')
-    if (/(?:^|[/\\])extras?[/\\]/i.test(p)) continue
-    if (isDeliveryVideoPath(p) && !PACK_EXTRA_JUNK.test(leafName(p))) videoIdxs.push(i)
+    if (!isDeliveryVideoPath(p) || PACK_EXTRA_JUNK.test(leafName(p))) continue
+    if (/(?:^|[/\\])extras?[/\\]/i.test(p)) extraVideoIdxs.push(i)
+    else mainVideoIdxs.push(i)
   }
-  if (videoIdxs.length < 7) return -1
+  if (mainVideoIdxs.length < 7) return -1
   const tid = Number(target.anilistId)
-  const blockedFolds = new Set((target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])]).map(foldAlnum).filter(Boolean))
+  const blockedFolds = new Set([
+    ...altRels666.flatMap((r) => titlesOf(r)),
+    ...(target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])])
+  ].map(foldAlnum).filter(Boolean))
+  // R666-2: Allow disjoint-titled 1-ep `MOVIE` `ALTERNATIVE` relations (`Mezamero` vs `Kiekaketa Monogatari-tachi no Tame ni`)
+  // ONLY when every `ALTERNATIVE` is a 1-ep `MOVIE` sharing zero `>= 4`-char tokens with own titles, and require `>= 16` alnum chars.
+  let minFoldLen666 = 6
+  if (altRels666.length > 0) {
+    const altToks666 = new Set(altRels666.flatMap((r) => titlesOf(r)).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
+    const ownToks666 = new Set(literalTitles(target).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
+    const disjointAlt666 = altRels666.every((r) => formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1) &&
+      ![...ownToks666].some((w) => altToks666.has(w))
+    if (!disjointAlt666) return -1
+    minFoldLen666 = 16
+  }
   const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < 6 || blockedFolds.has(f)) return false
+    if (f.length < minFoldLen666 || blockedFolds.has(f)) return false
     return !hasSharedHomonym(lt)
   }).map(foldAlnum))
   if (!ownFolds.size) return -1
+  const stripLeaf666 = (p) => leafName(p).normalize('NFKC')
+    .replace(/\.[^./\\]+$/, '')
+    .replace(/^(?:\[[^\]]+\][\s._-]*|\([^)]+\)[\s._-]*)+/, '')
+    .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ')
+    .replace(/\s+v\d+$/i, '')
+    .trim()
   const matched = []
-  for (const idx of videoIdxs) {
-    const leaf = leafName(paths[idx]).normalize('NFKC')
-      .replace(/\.[^./\\]+$/, '')
-      .replace(/^(?:\[[^\]]+\][\s._-]*|\([^)]+\)[\s._-]*)+/, '')
-      .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ')
-      .replace(/\s+v\d+$/i, '')
-      .trim()
-    if (ownFolds.has(foldAlnum(leaf))) matched.push(idx)
+  for (const idx of mainVideoIdxs) {
+    if (ownFolds.has(foldAlnum(stripLeaf666(paths[idx])))) matched.push(idx)
   }
-  return matched.length === 1 ? matched[0] : -1
+  if (matched.length === 1) return matched[0]
+  if (matched.length > 1) return -1
+  // R666-1: If no main-folder video matched, allow a unique `Extra/` short film whose stripped leaf matches an exact `>= 10`-alnum
+  // zero-homonym own title (excluding interviews, reports, making-of, trailers) (`Bara Bara Film`, #103700).
+  const extraMatched = []
+  for (const idx of extraVideoIdxs) {
+    const lf = stripLeaf666(paths[idx])
+    if (/\b(?:interview|report|making|trailer|teaser|commentary|behind\s+the\s+scenes|pv|cm)\b/i.test(lf)) continue
+    const f = foldAlnum(lf)
+    if (f.length >= 10 && ownFolds.has(f)) extraMatched.push(idx)
+  }
+  if (extraMatched.length === 1) return extraMatched[0]
+  // R666-3: Inside an `Omnibus/` subfolder of an auteur retrospective pack, match `<OmnibusTitle> - <SegmentTitle>`
+  // against a colon-split own title `<SegmentTitle>: <OmnibusTitle>` where `SegmentTitle >= 7` alnum and `OmnibusTitle >= 12` alnum
+  // (`Ana -The Ten Hole Animations- - Kitsutsuki` for `Kitsutsuki: The Ten Hole Animations`, #103456).
+  if (altRels666.length === 0) {
+    const colonPairs666 = literalTitles(target).map((lt) => /^([^:：]+)[:：]\s*(.+)$/.exec(String(lt || '').normalize('NFKC').trim()))
+      .filter(Boolean)
+      .map((m) => ({ head: foldAlnum(m[1]), sub: foldAlnum(m[2]) }))
+      .filter((p) => p.head.length >= 7 && p.sub.length >= 12 && !blockedFolds.has(p.head) && !blockedFolds.has(p.sub))
+    if (colonPairs666.length) {
+      const omniMatched = []
+      for (const idx of mainVideoIdxs) {
+        if (!/(?:^|[/\\])omnibus[/\\]/i.test(String(paths[idx] || ''))) continue
+        const lf = stripLeaf666(paths[idx])
+        const dm = /^(.+?)\s+[-–—]\s+([^-–—]+)$/.exec(lf)
+        if (!dm) continue
+        const leftFold = foldAlnum(dm[1])
+        const rightFold = foldAlnum(dm[2])
+        if (colonPairs666.some((p) => rightFold === p.head && leftFold.includes(p.sub))) omniMatched.push(idx)
+      }
+      if (omniMatched.length === 1) return omniMatched[0]
+    }
+  }
+  return -1
 }
 
 export function plusBundledMultiDiscExactOwnTitleMovieFile (paths, target, wantedEpisodes, candidateTitle = '') {

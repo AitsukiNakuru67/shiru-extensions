@@ -3699,9 +3699,17 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     const candToks664 = new Set(relStr651.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !/^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/.test(w)).map(macTok665))
     const authorMatch664 = !noCoreRel651 && noParentPreqSeq664 && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651) &&
       ownTitleList(target).some((lt) => [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4).map(macTok665).filter((w) => candToks664.has(w)))].length >= 2)
+    const disjointMovieAlt666 = formatOf(target) === 'MOVIE' && noParentPreqSeq664 && altRels665.length > 0 &&
+      altRels665.every((r) => formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1) &&
+      ownTitleList(target).some((lt) => foldAlnum(lt).length >= 16) && (() => {
+        const altToks = new Set(altRels665.flatMap((r) => titlesOf(r)).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
+        const ownToks = new Set(ownTitleList(target).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
+        return ![...ownToks].some((w) => altToks.has(w))
+      })()
     const isAuteur652 = ((noCoreRel651 || authorMatch664) &&
       /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651)) ||
-      ((onlyOneEpMovieChain665 || colorPairAlt665) && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651))
+      ((onlyOneEpMovieChain665 || colorPairAlt665) && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651)) ||
+      (disjointMovieAlt666 && /(?:フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651))
     if (isHist651 || isIndie651 || isAuteur652) {
       titleOk = extrasMatched = true
       multiFilmAnimationAnthology651 = true
