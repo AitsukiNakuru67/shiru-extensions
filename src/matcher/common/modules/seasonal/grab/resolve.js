@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate, jpDaiPrefixBoukenSingleVideoCandidate, parentExactYearMovieExactSubtitleOneWordDiffCandidate, crossoverFranchisePackOtherAnimeSpecialZeroCandidate, pairedRomanPrequelSequelExactYearSpanCompiledSingleVideoCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate, jpDaiPrefixBoukenSingleVideoCandidate, parentExactYearMovieExactSubtitleOneWordDiffCandidate, crossoverFranchisePackOtherAnimeSpecialZeroCandidate, pairedRomanPrequelSequelExactYearSpanCompiledSingleVideoCandidate, parentMoviePackTwoVideoDistinctiveWordsShortCandidate, sequelTvSeriesNumberSpanPackOwnArcSubtitleCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -4698,6 +4698,16 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R658-3: Single-video compiled `<Head> <rLo> & <rHi> <Tail> (yLo-yHi)` paired Roman prequel+sequel (`Daicon III & IV Opening Animation (1981-1983)`).
   if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
       pairedRomanPrequelSequelExactYearSpanCompiledSingleVideoCandidate(release, target)) {
+    titleOk = true
+  }
+  // R659-1: 2-video `<ParentMovieHead> Movie` pack holding parent movie + sole distinctive-word 1-ep short (`[anon] Mahoutsukai Precure! Movie [1080p]`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      parentMoviePackTwoVideoDistinctiveWordsShortCandidate(release, target)) {
+    titleOk = true
+  }
+  // R659-3: Sequel TV `<SharedCore> Series N Episodes lo-hi` span pack (`Kaiketsu Zorori Series 3 Episodes 1-10`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      sequelTvSeriesNumberSpanPackOwnArcSubtitleCandidate(release, target)) {
     titleOk = true
   }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a

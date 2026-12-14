@@ -4146,6 +4146,130 @@ async function fetchTracker (target, ctx, trackerOpts) {
       }
     }
   }
+  // R659-1: 1-ep `SPECIAL`/`OVA`/`ONA` with a sole `PARENT` `MOVIE`: when still `!acceptable`, query `"<parentMovieHead> Movie"`
+  // so 2-video movie+short releases (`[anon] Mahoutsukai Precure! Movie [1080p]`) enter the pool.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      ['SPECIAL', 'OVA', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1) {
+    const parMovs659 = (target?.relatedTitles || []).filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && String(r?.format || '').toUpperCase() === 'MOVIE' && Number(r?.episodes) === 1)
+    if (parMovs659.length === 1) {
+      const seenPm659 = new Set()
+      const pmQueries659 = []
+      for (const pt of (parMovs659[0]?.titles || [])) {
+        const s = String(pt || '').normalize('NFKC').trim()
+        if (!s || /[^\u0000-\u024F\u2018\u2019]/.test(s)) continue
+        const head = s.split(/[:：\-–—!！?？]/)[0].trim()
+        if (head.replace(/[^A-Za-z0-9]/g, '').length < 10) continue
+        const key = head.toLowerCase()
+        if (seenPm659.has(key)) continue
+        seenPm659.add(key)
+        pmQueries659.push(`"${head}" Movie`)
+        if (pmQueries659.length >= 2) break
+      }
+      for (const q659a of pmQueries659) {
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (halted()) break
+        try {
+          const rows = await ask('searchNyaa', q659a, rssOpts, 'or_parent_movie_short')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa parent-movie-short ${q659a} → ${rows.length} row(s)`)
+            queryHits.push({ q: q659a, role: 'or_parent_movie_short', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            publishPartial()
+            if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+              acceptable = true
+              break
+            }
+          }
+        } catch (e) {
+          debug('parent-movie-short fallback failed', q659a, e)
+        }
+      }
+    }
+  }
+  // R659-2: 1-ep `MOVIE` with a `PARENT`/`PREQUEL` serial (`TV`/`TV_SHORT`): when still `!acceptable`, query `"<relTitle>" Movies`
+  // so `<Franchise> Movies` compilations (`[ARR-Ctenosaur] Dangard Ace Movies`, #8707) enter the pool.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1) {
+    const serRels659 = (target?.relatedTitles || []).filter((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()) && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))
+    if (serRels659.length) {
+      const seenFm659 = new Set()
+      const fmQueries659 = []
+      for (const r of serRels659) {
+        for (const pt of (r?.titles || [])) {
+          const s = String(pt || '').normalize('NFKC').trim()
+          if (!s || /[^\u0000-\u024F\u2018\u2019]/.test(s) || s.replace(/[^A-Za-z0-9]/g, '').length < 8) continue
+          const key = s.toLowerCase()
+          if (seenFm659.has(key)) continue
+          seenFm659.add(key)
+          fmQueries659.push(`"${s}" Movies`)
+          if (fmQueries659.length >= 2) break
+        }
+        if (fmQueries659.length >= 2) break
+      }
+      for (const q659b of fmQueries659) {
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (halted()) break
+        try {
+          const rows = await ask('searchNyaa', q659b, rssOpts, 'or_franchise_movies_pack')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa franchise-movies-pack ${q659b} → ${rows.length} row(s)`)
+            queryHits.push({ q: q659b, role: 'or_franchise_movies_pack', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            publishPartial()
+            if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+              acceptable = true
+              break
+            }
+          }
+        } catch (e) {
+          debug('franchise-movies-pack fallback failed', q659b, e)
+        }
+      }
+    }
+  }
+  // R659-3: Multi-ep sequel `TV`/`TV_SHORT` with a direct `PREQUEL` `TV` (`>= 4` words) and post-colon arc subtitle:
+  // when still `!acceptable`, query the last 2 shared words + `Series` (`"Kaiketsu Zorori" Series`) to surface `<SharedCore> Series N Episodes lo-hi`.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      ['TV', 'TV_SHORT'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 6) {
+    const preqs659 = (target?.relatedTitles || []).filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 6)
+    if (preqs659.length === 1) {
+      const preqFolds659 = (preqs659[0]?.titles || []).map((x) => String(x || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ''))
+      const seenCore659 = new Set()
+      const coreQueries659 = []
+      for (const lt of [...(target?.rawSearchTitles || []), ...(target?.titles || [])]) {
+        const cm = /^([^:：]+?)\s*[:：]\s*.+$/.exec(String(lt || '').normalize('NFKC').trim())
+        if (!cm || /[^\u0000-\u024F\u2018\u2019]/.test(cm[1])) continue
+        const ws = cm[1].trim().split(/\s+/).filter(Boolean)
+        if (ws.length < 4) continue
+        const suf = ws.slice(-2).join(' ')
+        const sf = suf.toLowerCase().replace(/[^a-z0-9]+/g, '')
+        if (sf.length < 10 || !preqFolds659.some((pf) => pf.endsWith(sf))) continue
+        if (seenCore659.has(sf)) continue
+        seenCore659.add(sf)
+        coreQueries659.push(`"${suf}" Series`)
+        if (coreQueries659.length >= 1) break
+      }
+      for (const q659c of coreQueries659) {
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (halted()) break
+        try {
+          const rows = await ask('searchNyaa', q659c, rssOpts, 'or_sequel_arc_core')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa sequel-arc-core ${q659c} → ${rows.length} row(s)`)
+            queryHits.push({ q: q659c, role: 'or_sequel_arc_core', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            publishPartial()
+            if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+              acceptable = true
+              break
+            }
+          }
+        } catch (e) {
+          debug('sequel-arc-core fallback failed', q659c, e)
+        }
+      }
+    }
+  }
 
   // Sukebei escalation. Host routing sends a show to the adult tracker only when AniList
   // flags it `isAdult` or tags it Hentai, which makes that one flag a single point of
