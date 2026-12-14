@@ -845,6 +845,24 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parsed = { ...parsed, episodeNumber: ['1', String(epN)], animeTitle: m[1].trim() }
     }
   }
+  // R663-1: Spaced tilde episode range (`[English]Hiyokoi Special 1 ~ 3 (2012) Updated`): anitomy splits `1 ~ 3`
+  // across `animeTitle` (`"Hiyokoi Special 1 ~"`) and `episodeNumber` (`"3"`), rejecting interior episodes as
+  // `wrong_episode`. When `animeTitle` ends with `<lo> ~` (`1 <= lo < hi <= target.episodes`) and the raw listing
+  // literally states `<lo> ~ <hi>`, restore the true span `['<lo>', '<hi>']` and cleaned `animeTitle`.
+  if (inspectionEra().extraFileProof && !isVideoFilePath(line) &&
+      parsed?.episodeNumber != null && !Array.isArray(parsed.episodeNumber) &&
+      Number(target?.episodes) >= 2 && typeof parsed?.animeTitle === 'string') {
+    const m663 = /^(.+?)\s+0*(\d{1,3})\s*[~～]\s*$/.exec(parsed.animeTitle.trim())
+    const hiStr = String(parsed.episodeNumber).trim()
+    if (m663 && /^\d{1,3}$/.test(hiStr)) {
+      const lo = Number(m663[2])
+      const hi = Number(hiStr)
+      if (lo >= 1 && lo < hi && hi <= Number(target.episodes) && foldAlnum(m663[1]).length >= 4 &&
+          new RegExp(`(?<!\\d)0*${lo}\\s*[~～]\\s*0*${hi}(?!\\d)`).test(line)) {
+        parsed = { ...parsed, animeTitle: m663[1].trim(), episodeNumber: [String(lo), String(hi)] }
+      }
+    }
+  }
   // R248-1: Subtitled TV-ordinal batch (`<Head> TV<K> - <ExtendedSubtitle> 1-<N>`, e.g.
   // `Huyao Xiao Hongniang TV3 - Wangquan Fugui 1-13`): anitomy reads `TV<K>` as `episodeNumber: "<K>"` and
   // swallows `- <ExtendedSubtitle> 1-<N>` into `episode_title`. When `<Head>` matches a colon-subtitled own title
