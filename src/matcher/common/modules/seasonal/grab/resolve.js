@@ -3678,12 +3678,16 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       ['MOVIE', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
     const ty651 = Number(target?.year)
     const relStr651 = String(release || '').normalize('NFKC')
-    const isHist651 = formatOf(target) === 'MOVIE' && ty651 >= 1917 && ty651 <= 1975 &&
-      /(?:eiga\s+senshuu|映画選集|art\s+animation|classic\s+collection|animation\s+anthology|masterpieces|roots\s+of\s+japanese\s+anime)/i.test(relStr651)
     const noCoreRel651 = !relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
+    const noParentPreqSeq664 = !relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+    const isHist651 = (formatOf(target) === 'MOVIE' || (formatOf(target) === 'SPECIAL' && noCoreRel651)) && ty651 >= 1917 && ty651 <= 1975 &&
+      /(?:eiga\s+senshuu|映画選集|art\s+animation|classic\s+collection|animation\s+anthology|masterpieces|roots\s+of\s+japanese\s+anime)/i.test(relStr651)
     const isIndie651 = formatOf(target) === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651 &&
       /(?:animation\s+ind[ée]pendante\s+japonaise|インディペンデントアニメーション|independent\s+animation|art\s+animation)/i.test(relStr651)
-    const isAuteur652 = noCoreRel651 &&
+    const candToks664 = new Set(relStr651.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !/^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/.test(w)))
+    const authorMatch664 = !noCoreRel651 && noParentPreqSeq664 && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651) &&
+      ownTitleList(target).some((lt) => [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && candToks664.has(w)))].length >= 2)
+    const isAuteur652 = (noCoreRel651 || authorMatch664) &&
       /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651)
     if (isHist651 || isIndie651 || isAuteur652) {
       titleOk = extrasMatched = true

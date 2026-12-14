@@ -80834,7 +80834,10 @@ export function singleVideoLetteredVolumeExactOwnTitleYearOvaFile (paths, target
  */
 export function historicalJapaneseAnimationAnthologyExactOwnTitleMovieFile (paths, target, wantedEpisodes, candidateTitle = '') {
   if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 8 || !target) return -1
-  if (formatOf(target) !== 'MOVIE' || Number(target.episodes || 0) !== 1) return -1
+  const fmtHist = formatOf(target)
+  const noCoreRelHist = !relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
+  // R664-2: Also allow standalone 1-ep pre-1975 `SPECIAL` short films (zero core relations) in historical animation anthologies (`Beer Mukashi Mukashi`, #121667).
+  if (!((fmtHist === 'MOVIE' || (fmtHist === 'SPECIAL' && noCoreRelHist)) && Number(target.episodes || 0) === 1)) return -1
   const keys = (wantedEpisodes || []).map(Number)
   const tYear = Number(target.year)
   if (keys.length !== 1 || keys[0] !== 1 || !(tYear >= 1917 && tYear <= 1975)) return -1
@@ -80887,7 +80890,8 @@ export function historicalJapaneseAnimationAnthologyExactOwnTitleMovieFile (path
     if (/\s+[-–—]\s*\d{1,3}\s+[-–—]\s+/.test(leaf)) continue
     if (matchStem(foldAlnum(leaf)) || matchStem(foldAlnum(leafKeepSub))) {
       matched.push(idx)
-      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
+      // R664-1: Prefer standard edition over alternate narration/benshi/silent tracks (`(Benshi version)` in `Shoujouji no Tanuki-bayashi Ban Danemon`, #6832).
+      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate|benshi(?:\s+ver(?:sion)?)?|narration(?:\s+ver(?:sion)?)?)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
     }
   }
   return matched.length === 1 ? matched[0] : (plainMatched.length === 1 ? plainMatched[0] : -1)
@@ -80947,7 +80951,8 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   if (!['MOVIE', 'SPECIAL'].includes(formatOf(target)) || Number(target.episodes || 0) !== 1) return -1
   const keys = (wantedEpisodes || []).map(Number)
   if (keys.length !== 1 || keys[0] !== 1) return -1
-  if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))) return -1
+  if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))) return -1
+  const altRels664 = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE')
   const candStr = String(candidateTitle || '').normalize('NFKC')
   if (!/(?:sakuhin\s*shuu|作品集)/i.test(candStr)) return -1
   const videoIdxs = []
@@ -80957,6 +80962,7 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   }
   if (videoIdxs.length < 6) return -1
   const tid = Number(target.anilistId)
+  const altBlockedFolds664 = new Set(altRels664.flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean))
   const blockedFolds = new Set((target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])]).map(foldAlnum).filter(Boolean))
   const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
   const candToks656 = new Set(candStr.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !/^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/.test(w)))
@@ -80964,9 +80970,13 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
     const toks = [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && candToks656.has(w)))]
     return toks.length >= 2
   })
+  // R664-3: Allow `ALTERNATIVE` relations (e.g. different-author same-theme shorts like `Osamu Tezuka's Self-Portrait`
+  // vs `Renzou Kinoshita's Self-Portrait`) ONLY when the `Sakuhinshuu` pack explicitly matches `>= 2` author tokens
+  // from an own title (`targetAuthorMatch656`) AND the matched file stem does not appear in any `ALTERNATIVE` title.
+  if (altRels664.length > 0 && !targetAuthorMatch656) return -1
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < 6) return false
+    if (f.length < 6 || altBlockedFolds664.has(f)) return false
     if (!blockedFolds.has(f) && !hasSharedHomonym(lt)) return true
     return targetAuthorMatch656
   }).map(foldAlnum))
@@ -80983,7 +80993,8 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
     const leafKeepSub = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\(\s*(?:dvd|bd|10bit|480p|720p|1080p|silent|kaigai\s*ban|color\s*ban)[^)]*\))\s*/gi, ' ').replace(/\s+v\d+$/i, '').trim()
     if (matchStem(foldAlnum(leaf)) || matchStem(foldAlnum(leafKeepSub))) {
       matched.push(idx)
-      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
+      // R664-1: Prefer standard edition over alternate narration/benshi/silent tracks (`(Benshi version)` in `Shoujouji no Tanuki-bayashi Ban Danemon`, #6832).
+      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate|benshi(?:\s+ver(?:sion)?)?|narration(?:\s+ver(?:sion)?)?)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
     }
   }
   return matched.length === 1 ? matched[0] : (plainMatched.length === 1 ? plainMatched[0] : -1)

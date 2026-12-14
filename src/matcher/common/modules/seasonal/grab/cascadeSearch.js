@@ -3087,10 +3087,12 @@ async function fetchTracker (target, ctx, trackerOpts) {
       const ty651 = Number(target?.year)
       const rels651 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
       const noCoreRel651 = !rels651.some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
+      const noParentPreqSeq664 = !rels651.some((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+      const hasPossessiveAuthor664 = noParentPreqSeq664 && (target?.titles || []).some((t) => /[A-Za-z]{4,}\s+[A-Za-z]{4,}'s\s+/i.test(String(t || '')))
       const anthQueries651 = []
-      if (fmt651 === 'MOVIE' && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
+      if ((fmt651 === 'MOVIE' || (fmt651 === 'SPECIAL' && noCoreRel651)) && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
       if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation")')
-      if (noCoreRel651) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
+      if (noCoreRel651 || hasPossessiveAuthor664) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
       for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
         if (halted()) break
