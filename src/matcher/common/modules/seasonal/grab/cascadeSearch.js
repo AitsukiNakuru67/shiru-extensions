@@ -2948,6 +2948,38 @@ async function fetchTracker (target, ctx, trackerOpts) {
           break
         }
       }
+      // R650-3: 1-ep MOVIE in a PREQUEL/SEQUEL MOVIE chain whose titles share a `>=6`-char proper-noun/hyphenated token
+      // (`Tora-chan` across `Suteneko Tora-chan`, `Tora-chan to Hanayome`, `Tora-chan no Kankan Mushi`): when still without
+      // a seeded acceptable release, query `"<sharedToken>"` once so numbered trilogy packs (`Tora-chan 1-3 (1947-1950)`) surface.
+      if (!halted() && fmtUpper === 'MOVIE' && Number(target?.episodes) === 1 &&
+          !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+        const chainMovies = allRels.filter((r) => ['PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()) && String(r?.format || '').toUpperCase() === 'MOVIE')
+        if (chainMovies.length) {
+          const tokRe = /[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*/g
+          const ownToks = [...new Set([target?.title, target?.english, ...(target?.titles || [])].filter(Boolean).flatMap((t) => String(t).normalize('NFKC').match(tokRe) || []))]
+            .filter((w) => fkOf(w).length >= 6 && !/^(?:gekijouban|movie|special|series|anime|story|legend|adventures|monogatari|densetsu)$/i.test(w))
+          const sharedTok = ownToks.find((w) => {
+            const wf = fkOf(w)
+            return chainMovies.some((r) => (r?.titles || []).some((rt) => (String(rt).normalize('NFKC').match(tokRe) || []).some((rw) => fkOf(rw) === wf)))
+          })
+          if (sharedTok) {
+            if (gap) await pacingOf(ctx).sleep(gap)
+            if (!halted()) {
+              try {
+                const q = `"${sharedTok.replace(/"/g, '')}"`
+                const rows = await ask('searchNyaa', q, rssOpts, 'or_parent_franchise_pack')
+                if (rows?.length) {
+                  console.log(`[cascade] nyaa movie-chain-shared-head "${sharedTok}" → ${rows.length} row(s)`)
+                  queryHits.push({ q, role: 'or_parent_franchise_pack', count: rows.length })
+                  merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+                }
+              } catch (e) {
+                debug('movie-chain-shared-head fallback failed', sharedTok, e)
+              }
+            }
+          }
+        }
+      }
       // R284-1a: 1-ep SPECIAL crossover whose ONLY relations are CHARACTER serials (>= 2, e.g. Rumic World 50th
       // Anniversary Weekly Shonen Sunday 2008) is often bundled on one featured franchise's OVA/Special BD pack
       // spanning the target year (`Urusei Yatsura OVAs 01-12 (1985-2008)`). When still without any seeded acceptable
