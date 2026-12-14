@@ -3223,6 +3223,46 @@ async function fetchTracker (target, ctx, trackerOpts) {
         }
       }
     }
+    // R678-2: Space-split closed-compound word join fallback (`Yuuwaku COUNT DOWN` -> `"Yuuwaku Countdown"`):
+    // catalog titles often split English compounds with a space while torrent listings spell the closed compound;
+    // ask up to 2 joined-compound queries when no seeded row in `merged` carries the joined compound yet.
+    if (ctx.answerDriven === true && !halted()) {
+      const compoundRe = /\b(count)\s+(down)\b|\b(night)\s+(mare)\b|\b(over)\s+(flow)\b|\b(time)\s+(out)\b|\b(break)\s+(down)\b|\b(show)\s+(down)\b|\b(stand)\s+(by)\b|\b(black)\s+(out)\b|\b(lock)\s+(down)\b|\b(play)\s+(back)\b|\b(cross)\s+(over)\b|\b(side)\s+(story)\b|\b(high)\s+(school)\b|\b(girl)\s+(friend)\b|\b(boy)\s+(friend)\b|\b(star)\s+(light)\b|\b(moon)\s+(light)\b|\b(fire)\s+(works)\b|\b(day)\s+(dream)\b|\b(power)\s+(up)\b|\b(kick)\s+(off)\b|\b(under)\s+(ground)\b|\b(back)\s+(ground)\b|\b(sound)\s+(track)\b|\b(work)\s+(out)\b|\b(after)\s+(school)\b|\b(master)\s+(piece)\b/gi
+      const rawList678 = Array.isArray(target?.rawSearchTitles) && target.rawSearchTitles.length ? target.rawSearchTitles : (target?.titles || [])
+      const compQueries = []
+      const seenComp = new Set()
+      for (const t of rawList678) {
+        const cleaned = String(t || '').replace(/[!?]+/g, '').replace(/\s+/g, ' ').trim()
+        if (!cleaned || /[^\u0000-\u024F\u2018\u2019]/.test(cleaned)) continue
+        let joinedWord = ''
+        const joined = cleaned.replace(compoundRe, (...args) => {
+          const pairs = args.slice(1, -2).filter(Boolean)
+          joinedWord = (pairs[0] + pairs[1]).toLowerCase()
+          return pairs[0] + pairs[1].toLowerCase()
+        })
+        if (!joinedWord || joined === cleaned) continue
+        const key = joined.toLowerCase()
+        if (seenComp.has(key)) continue
+        const alreadyHasSeeded = merged.some((it) => Number(it?.seeders) > 0 && String(it?.title || '').toLowerCase().includes(joinedWord))
+        if (alreadyHasSeeded) continue
+        seenComp.add(key)
+        compQueries.push(joined)
+      }
+      for (const cq of compQueries.slice(0, 2)) {
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (halted()) break
+        try {
+          const q = `"${cq.replace(/"/g, '')}"`
+          const rows = await ask('searchNyaa', q, rssOpts, 'or_compound_join')
+          if (!rows?.length) continue
+          console.log(`[cascade] nyaa compound-join "${cq}" → ${rows.length} row(s)`)
+          queryHits.push({ q, role: 'or_compound_join', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+        } catch (e) {
+          debug('compound-join fallback failed', cq, e)
+        }
+      }
+    }
     // R163-1: When no seeded acceptable release has been found yet, ask up to 2 Hepburn long-vowel-collapsed
     // (`ou -> o`, `uu -> u`) title / distinctive post-colon subtitle variants so releases that drop Japanese
     // macrons (`Tendo-ke no Oyobidenai Yatsura` for `Tendou-ke no Oyobidenai Yatsura!`) surface for verification.
