@@ -3125,7 +3125,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
         (target?.titles || []).some((t) => String(t || '').replace(/[^a-z0-9]/gi, '').length >= 9)
       const anthQueries651 = []
       if ((fmt651 === 'MOVIE' || (fmt651 === 'SPECIAL' && noCoreRel651)) && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
-      if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation")')
+      if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation"|"Animactions")')
       if (noCoreRel651 || hasPossessiveAuthor664 || onlyOneEpMovieChain665 || colorPairAlt665 || disjointMovieAlt666 || distantNonMovieAlt667) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
       for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
@@ -3139,6 +3139,65 @@ async function fetchTracker (target, ctx, trackerOpts) {
           }
         } catch (e) {
           debug('animation-anthology-box fallback failed', anthQ, e)
+        }
+      }
+    }
+    // R669-2: Standalone multi-ep `TV_SHORT`/`OVA`/`SPECIAL` (`2..12` eps, zero core relations) carrying ordered own
+    // episode synonyms: query auteur `Sakuhinshuu` anthologies when still without a seeded acceptable release (`Karo to Piyobpt`, #7445).
+    if (ctx.answerDriven === true && !halted() &&
+        ['TV_SHORT', 'OVA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) >= 2 && Number(target?.episodes) <= 12 &&
+        !(target?.relatedTitles || []).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase())) &&
+        (target?.rawSearchTitles || []).length > Number(target?.episodes) &&
+        !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (!halted()) {
+        try {
+          const q = '("Sakuhinshuu"|"Sakuhin Shuu"|"作品集")'
+          const rows = await ask('searchNyaa', q, rssOpts, 'or_parent_franchise_pack')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa sakuhinshuu-ep-synonyms → ${rows.length} row(s)`)
+            queryHits.push({ q, role: 'or_parent_franchise_pack', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+          }
+        } catch (e) {
+          debug('sakuhinshuu-ep-synonyms fallback failed', e)
+        }
+      }
+    }
+    // R669-3: Standalone 1-ep `OVA`/`SPECIAL` (`>=18`-alnum unique own title, zero anime relations) linking a `PARENT`
+    // source `MANGA`/`NOVEL`: query parent source BD-BOX/Complete packs when still without a seeded acceptable release (`PuriGorota`, #5656).
+    if (ctx.answerDriven === true && !halted() &&
+        ['OVA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1 &&
+        !(target?.relatedTitles || []).length && (target?.parentSourceTitles || []).length > 0 &&
+        (target?.rawSearchTitles || target?.titles || []).some((t) => String(t || '').replace(/[^a-z0-9]/gi, '').length >= 18) &&
+        !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+      for (const pst of (target.parentSourceTitles || []).slice(0, 2)) {
+        const cleanPst = String(pst || '').replace(/"/g, '').trim()
+        if (cleanPst.length < 6) continue
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (halted()) break
+        try {
+          const q = `("${cleanPst}") (BD-BOX|Complete|OVA|Specials)`
+          const rows = await ask('searchNyaa', q, { ...rssOpts, sort: 'seeders' }, 'or_parent_franchise_pack')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa parent-source-bdbox "${cleanPst}" → ${rows.length} row(s)`)
+            queryHits.push({ q, role: 'or_parent_franchise_pack', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            if (await hasAcceptableRelease(rows.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) break
+          }
+          if (!halted()) {
+            const rawRows = await ask('searchNyaa', q, { ...rssOpts, category: RAW_CATEGORY, sort: 'seeders' }, 'raw_parent_stem')
+            if (rawRows?.length) {
+              console.log(`[cascade] nyaa raw parent-source-bdbox "${cleanPst}" → ${rawRows.length} row(s)`)
+              queryHits.push({ q, role: 'raw_parent_stem', count: rawRows.length })
+              merged = mergeByHash(merged, merged.length > 0 ? rawRows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rawRows)
+              if (await hasAcceptableRelease(rawRows.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) break
+            }
+          }
+        } catch (e) {
+          debug('parent-source-bdbox fallback failed', cleanPst, e)
         }
       }
     }

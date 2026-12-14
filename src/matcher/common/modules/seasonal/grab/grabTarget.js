@@ -328,6 +328,15 @@ export function buildGrabTarget (media, ctx) {
     ...epRules
   }
   if (ctx.aliasOwnership) target.aliasOwners = aliasOwnersFor(target.anilistId, target.rawSearchTitles.length ? target.rawSearchTitles : target.titles, ctx.aliasOwnership)
+  // R669-3: When an extra has no anime relations (`relatedTitles.length === 0`) but links a `PARENT` source
+  // `MANGA`/`NOVEL` (e.g. `PuriGorota` -> `PARENT:MANGA:Nodame Cantabile`), retain its parent source titles
+  // so BD-BOX packs of the parent source's anime adaptation can be searched and verified by exact own-title file proof.
+  if (!(target.relatedTitles || []).length) {
+    const parentSourceTitles = [...new Set((media.relations?.edges || [])
+      .filter((e) => String(e?.relationType || '').toUpperCase() === 'PARENT' && ['MANGA', 'NOVEL'].includes(String(e?.node?.type || e?.node?.format || '').toUpperCase()))
+      .flatMap((e) => [e?.node?.title?.romaji, e?.node?.title?.english].filter((t) => typeof t === 'string' && t.trim().length >= 6)))]
+    if (parentSourceTitles.length) target.parentSourceTitles = parentSourceTitles
+  }
   // A later part of one season ani.zip maps to no TVDB number takes its earlier part's season and numbers on from it (`priorPartTvdbSlot`):
   // only where the two are that season's parts by name (`seasonPartPriorEpisodes`: the prequel's count, read before the slot is set).
   const slot = target.mappedEpisode == null ? priorPartTvdbSlot(media, mappings, ctx.priorPartMappings, nextEpisode) : null
