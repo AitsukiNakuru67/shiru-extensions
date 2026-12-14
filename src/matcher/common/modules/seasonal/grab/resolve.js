@@ -4531,6 +4531,29 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       if (matchedTv518) titleOk = true
     }
   }
+  // R672-1: 1-ep `SPECIAL` titled `<FullBase> Pilot Film` / `<FullBase> Pilot` with a direct `ALTERNATIVE` `OVA`/`MOVIE`
+  // (`episodes === 1`, `year < target.year`, zero rival Pilot extras) whose long title matches `<FullBase>` and whose
+  // `>=10`-alnum short title `<ShortTitle>` prefixes `<FullBase>`, inside a non-video pack starting with `<ShortTitle>`
+  // (`Legend of Lemnear (R2j)[OnDeed]` for `Legend of Lemnear: Kyokuguro no Tsubasa Valkisas Pilot Film`, #114746).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      formatOf(target) === 'SPECIAL' && Number(target?.episodes) === 1 && !isVideoFilePath(release)) {
+    const tYear672 = Number(target?.year) || 0
+    const pilotBases672 = [...new Set(ownTitleList(target)
+      .map((t) => /^(.+?)(?:\s*[:：\-–—]\s*|\s+)pilot(?:\s+film)?$/i.exec(String(t || '').trim())?.[1] || '')
+      .map(foldAlnum).filter((f) => f.length >= 10))]
+    if (pilotBases672.length && tYear672 >= 1950) {
+      const relFold672 = foldAlnum(String(release || '').replace(/^(?:\[[^\]]+\]\s*|\([^)]+\)\s*)+/, ''))
+      const matchedAltOva672 = relatedOf(target).some((r) => {
+        const ry = Number(r?.year) || 0
+        if (r?.relationType !== 'ALTERNATIVE' || !['OVA', 'MOVIE'].includes(formatOf(r)) || Number(r?.episodes) !== 1) return false
+        if (!(ry >= 1950 && ry < tYear672)) return false
+        const rFolds = titlesOf(r).map(foldAlnum).filter((f) => f.length >= 10)
+        if (!rFolds.some((rf) => pilotBases672.includes(rf))) return false
+        return rFolds.some((rf) => pilotBases672.some((pb) => pb.startsWith(rf)) && relFold672.startsWith(rf))
+      })
+      if (matchedAltOva672) titleOk = true
+    }
+  }
   // R518-3: 1-ep `ONA`/`OVA`/`SPECIAL` with a `PARENT`/`PREQUEL` multi-ep serial (`episodes >= 12`) whose own literal
   // colon title `<Head>: <Subtitle>` (`foldAlnum(Head) >= 8`, `foldAlnum(Subtitle) >= 12`) shares `<Head>` as a prefix
   // of a `PARENT`/`PREQUEL` title (`Qin's Moon` -> `Qin's Moon 4: The Great Wall`), inside a non-video multi-season

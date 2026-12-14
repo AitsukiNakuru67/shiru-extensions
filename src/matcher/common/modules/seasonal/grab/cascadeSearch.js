@@ -2301,6 +2301,25 @@ async function fetchTracker (target, ctx, trackerOpts) {
   }
 
   if (!specs.length) {
+    // R672-3: Standalone 1-ep >=6-digit numeric MOVIE (`663114`, #13971) produces no standard OR query specs;
+    // still probe independent animation anthologies when answerDriven + mergeAll before returning empty.
+    if (ctx.answerDriven === true && mergeAll && !halted() &&
+        String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+        Number(target?.year) >= 1976 && Number(target?.year) <= 2020 &&
+        !(target?.relatedTitles || []).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase())) &&
+        [...(target?.titles || []), ...(target?.rawSearchTitles || [])].some((t) => /^\d{6,}$/.test(String(t || '').trim()))) {
+      try {
+        const anthQ = '("Animation indépendante"|"Independent Animation"|"Art Animation"|"Animactions")'
+        const rows = await ask('searchNyaa', anthQ, rssOpts, 'or_parent_franchise_pack')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa animation-anthology-box ${anthQ.slice(0, 44)} → ${rows.length} row(s)`)
+          queryHits.push({ q: anthQ, role: 'or_parent_franchise_pack', count: rows.length })
+          merged = mergeByHash(merged, rows)
+        }
+      } catch (e) {
+        debug('animation-anthology-box numeric fallback failed', e)
+      }
+    }
     if (ctx.queryHitLog && Array.isArray(ctx.queryHitLog)) ctx.queryHitLog.push(...queryHits)
     return merged
   }
@@ -2548,6 +2567,8 @@ async function fetchTracker (target, ctx, trackerOpts) {
           (isParentOnaExtra && String(r?.format || '').toUpperCase() === 'ONA' && Number(r?.episodes) >= 6)))
       const isDeclaredDecimalSpecial = fmtUpper === 'SPECIAL' && Number(target?.episodes) === 1 &&
         rawTargetTitles.some((t) => /\b(?:episode|ep\.?)\s*0*\d{1,2}\.[1-9]\b/i.test(String(t || '')))
+      const isAltOvaPilotSpecial = fmtUpper === 'SPECIAL' && Number(target?.episodes) === 1 &&
+        rawTargetTitles.some((t) => /\bpilot(?:\s+film)?\s*$/i.test(String(t || '').trim()))
       const isChainedOneEpOva = fmtUpper === 'OVA' && Number(target?.episodes) === 1 &&
         !directParents.length &&
         allRels.some((r) => ['PREQUEL', 'SEQUEL'].includes(r?.relationType) && String(r?.format || '').toUpperCase() === 'OVA' && Number(r?.episodes) === 1)
@@ -2566,6 +2587,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
           (r?.relationType === 'PREQUEL' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase())) ||
           ((isPlusOnePrequelOva || isSolePrequelOvaSpecial) && r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === 'OVA') ||
           (isDeclaredDecimalSpecial && r?.relationType === 'ALTERNATIVE' && ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase())) ||
+          (isAltOvaPilotSpecial && r?.relationType === 'ALTERNATIVE' && ['OVA', 'MOVIE'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) === 1) ||
           (r?.relationType === 'SEQUEL' && fmtUpper === 'SPECIAL' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))))
       const hasSequelTvParent = !isChainedMovie && !directParents.length && relParents.some((r) => r?.relationType === 'SEQUEL' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))
       // R656-1: Extend sole-prequel TV pack query to 1-ep `SPECIAL` & `TV_SHORT` prequels (`POPEE the Performer Countdown Special` -> `Popee the Performer DVDRIP`).
