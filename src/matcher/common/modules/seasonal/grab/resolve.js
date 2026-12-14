@@ -3680,15 +3680,28 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     const relStr651 = String(release || '').normalize('NFKC')
     const noCoreRel651 = !relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
     const noParentPreqSeq664 = !relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+    const preqSeq665 = relatedOf(target).filter((r) => ['PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+    const altRels665 = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE')
+    const onlyOneEpMovieChain665 = formatOf(target) === 'MOVIE' && preqSeq665.length > 0 && altRels665.length === 0 &&
+      !relatedOf(target).some((r) => String(r?.relationType || '').toUpperCase() === 'PARENT') &&
+      preqSeq665.every((r) => formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1)
+    const colorRe665 = /\(\s*(?:colou?r\s*(?:version|ban|ver\.?)|カラー版)\s*\)\s*$/i
+    const colorPairAlt665 = formatOf(target) === 'MOVIE' && noParentPreqSeq664 && altRels665.length === 1 &&
+      formatOf(altRels665[0]) === 'MOVIE' && Number(altRels665[0]?.episodes) === 1 && (
+        ownTitleList(target).some((lt) => colorRe665.test(String(lt || '').normalize('NFKC').trim())) !==
+        titlesOf(altRels665[0]).some((t) => colorRe665.test(String(t || '').normalize('NFKC').trim()))
+      )
     const isHist651 = (formatOf(target) === 'MOVIE' || (formatOf(target) === 'SPECIAL' && noCoreRel651)) && ty651 >= 1917 && ty651 <= 1975 &&
       /(?:eiga\s+senshuu|映画選集|art\s+animation|classic\s+collection|animation\s+anthology|masterpieces|roots\s+of\s+japanese\s+anime)/i.test(relStr651)
     const isIndie651 = formatOf(target) === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651 &&
       /(?:animation\s+ind[ée]pendante\s+japonaise|インディペンデントアニメーション|independent\s+animation|art\s+animation)/i.test(relStr651)
-    const candToks664 = new Set(relStr651.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !/^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/.test(w)))
+    const macTok665 = (w) => w.replace(/ou/g, 'o').replace(/uu/g, 'u')
+    const candToks664 = new Set(relStr651.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !/^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/.test(w)).map(macTok665))
     const authorMatch664 = !noCoreRel651 && noParentPreqSeq664 && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651) &&
-      ownTitleList(target).some((lt) => [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && candToks664.has(w)))].length >= 2)
-    const isAuteur652 = (noCoreRel651 || authorMatch664) &&
-      /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651)
+      ownTitleList(target).some((lt) => [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4).map(macTok665).filter((w) => candToks664.has(w)))].length >= 2)
+    const isAuteur652 = ((noCoreRel651 || authorMatch664) &&
+      /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651)) ||
+      ((onlyOneEpMovieChain665 || colorPairAlt665) && /(?:sakuhin\s*shuu|作品集)/i.test(relStr651))
     if (isHist651 || isIndie651 || isAuteur652) {
       titleOk = extrasMatched = true
       multiFilmAnimationAnthology651 = true

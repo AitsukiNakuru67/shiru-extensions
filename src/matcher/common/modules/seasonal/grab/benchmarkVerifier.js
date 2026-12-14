@@ -80951,7 +80951,13 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   if (!['MOVIE', 'SPECIAL'].includes(formatOf(target)) || Number(target.episodes || 0) !== 1) return -1
   const keys = (wantedEpisodes || []).map(Number)
   if (keys.length !== 1 || keys[0] !== 1) return -1
-  if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))) return -1
+  if (relatedOf(target).some((r) => String(r?.relationType || '').toUpperCase() === 'PARENT')) return -1
+  const preqSeqRels665 = relatedOf(target).filter((r) => ['PREQUEL', 'SEQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+  // R665-1: Allow 1-ep `MOVIE` `PREQUEL`/`SEQUEL` chain relations (`Tora-chan to Hanayome` -> `Tora-chan no Kankan Mushi`)
+  // when every `PREQUEL`/`SEQUEL` relation is also a 1-ep `MOVIE` and none shares the matched film stem.
+  const onlyOneEpMovieChain665 = formatOf(target) === 'MOVIE' && preqSeqRels665.length > 0 &&
+    preqSeqRels665.every((r) => formatOf(r) === 'MOVIE' && Number(r?.episodes) === 1)
+  if (preqSeqRels665.length > 0 && !onlyOneEpMovieChain665) return -1
   const altRels664 = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE')
   const candStr = String(candidateTitle || '').normalize('NFKC')
   if (!/(?:sakuhin\s*shuu|作品集)/i.test(candStr)) return -1
@@ -80962,40 +80968,79 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   }
   if (videoIdxs.length < 6) return -1
   const tid = Number(target.anilistId)
-  const altBlockedFolds664 = new Set(altRels664.flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean))
+  const relBlockedFolds665 = new Set([...altRels664, ...preqSeqRels665].flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean))
   const blockedFolds = new Set((target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])]).map(foldAlnum).filter(Boolean))
   const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
-  const candToks656 = new Set(candStr.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !/^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/.test(w)))
+  // R665-3: Macron-fold author tokens (`Kihachiro` <-> `Kihachirou`) so `<Author>'s <WorkTitle>` matches `<Author> Sakuhinshuu`.
+  const macTok = (w) => w.replace(/ou/g, 'o').replace(/uu/g, 'u')
+  const stopAuthorTok = /^(?:sakuhin|sakuhinshuu|shuu|animation|anime|film|films|movie|movies|short|shorts|works|collection|complete|edition|version|dvd|bluray|10bit|480p|720p|1080p|flac|x264|x265|hevc|self|portrait|special)$/
+  const candToks656 = new Set(candStr.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !stopAuthorTok.test(w)).map(macTok))
   const targetAuthorMatch656 = literalTitles(target).some((lt) => {
-    const toks = [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && candToks656.has(w)))]
+    const toks = [...new Set(String(lt || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !stopAuthorTok.test(w)).map(macTok).filter((w) => candToks656.has(w)))]
     return toks.length >= 2
   })
-  // R664-3: Allow `ALTERNATIVE` relations (e.g. different-author same-theme shorts like `Osamu Tezuka's Self-Portrait`
-  // vs `Renzou Kinoshita's Self-Portrait`) ONLY when the `Sakuhinshuu` pack explicitly matches `>= 2` author tokens
-  // from an own title (`targetAuthorMatch656`) AND the matched file stem does not appear in any `ALTERNATIVE` title.
-  if (altRels664.length > 0 && !targetAuthorMatch656) return -1
+  // R665-2: Paired B&W original vs explicit `(Color Version)`/`(Colour Version)` 1-ep `MOVIE` `ALTERNATIVE` pair
+  // (`Nihiki no Sanma` 1960 vs `Nihiki no Sanma (Color Version)` 1968 inside `Kuri Youji Sakuhinshuu`).
+  const colorTitleRe665 = /\(\s*(?:colou?r\s*(?:version|ban|ver\.?)|カラー版)\s*\)\s*$/i
+  const isColorTarget665 = literalTitles(target).some((lt) => colorTitleRe665.test(String(lt || '').normalize('NFKC').trim()))
+  const singleColorPairAlt665 = formatOf(target) === 'MOVIE' && preqSeqRels665.length === 0 && altRels664.length === 1 &&
+    formatOf(altRels664[0]) === 'MOVIE' && Number(altRels664[0]?.episodes) === 1 &&
+    Number(target.year) > 0 && Number(altRels664[0]?.year) > 0 && (
+      (!isColorTarget665 && Number(target.year) < Number(altRels664[0].year) && titlesOf(altRels664[0]).some((t) => colorTitleRe665.test(String(t || '').normalize('NFKC').trim()))) ||
+      (isColorTarget665 && Number(target.year) > Number(altRels664[0].year) && !titlesOf(altRels664[0]).some((t) => colorTitleRe665.test(String(t || '').normalize('NFKC').trim())))
+    )
+  // R664-3: Allow `ALTERNATIVE` relations when author-matched (`targetAuthorMatch656`) OR paired B&W/Color remake (`singleColorPairAlt665`).
+  if (altRels664.length > 0 && !targetAuthorMatch656 && !singleColorPairAlt665) return -1
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < 6 || altBlockedFolds664.has(f)) return false
+    if (f.length < 6 || relBlockedFolds665.has(f)) return false
     if (!blockedFolds.has(f) && !hasSharedHomonym(lt)) return true
     return targetAuthorMatch656
   }).map(foldAlnum))
+  // R665-2: For `(Color Version)` target, also add the base stem stripped of `(Color Version)` so it matches `(Color Ban)` leaves.
+  if (singleColorPairAlt665 && isColorTarget665) {
+    for (const lt of literalTitles(target)) {
+      const s = String(lt || '').normalize('NFKC').trim()
+      if (!colorTitleRe665.test(s)) continue
+      const bf = foldAlnum(s.replace(colorTitleRe665, '').trim())
+      if (bf.length >= 8) ownFolds.add(bf)
+    }
+  }
+  // R665-3: When primary `target.title` is possessive `<Author>'s <WorkTitle>` with `<Author>` matching `>= 2` macron-folded
+  // tokens in `Sakuhinshuu` and NO `ALTERNATIVE` relation's author matches `candToks656`, allow `<WorkTitle>` (`>= 8` alnum chars).
+  const primPoss665 = /^([A-Za-z][A-Za-z\s.-]{5,})'s\s+(.+)$/.exec(String(target?.title || '').normalize('NFKC').trim())
+  if (primPoss665 && targetAuthorMatch656) {
+    const authorToks = [...new Set(primPoss665[1].toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !stopAuthorTok.test(w)).map(macTok).filter((w) => candToks656.has(w)))]
+    const altMatchesCandAuthor = altRels664.some((r) => titlesOf(r).some((t) =>
+      [...new Set(String(t || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !stopAuthorTok.test(w)).map(macTok).filter((w) => candToks656.has(w)))].length >= 2))
+    const workFold = foldAlnum(primPoss665[2])
+    if (authorToks.length >= 2 && !altMatchesCandAuthor && workFold.length >= 8) ownFolds.add(workFold)
+  }
   const ownMacFolds = new Set([...ownFolds].filter((f) => f.length >= 10).map((f) => f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   if (!ownFolds.size) return -1
   const matchStem = (f) => ownFolds.has(f) || (f.length >= 10 && ownMacFolds.has(f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   const matched = []
   const plainMatched = []
+  const colorMatched = []
+  const bwMatched = []
   for (const idx of videoIdxs) {
     const rawLeaf = leafName(paths[idx]).normalize('NFKC')
       .replace(/\.[^./\\]+$/, '')
       .replace(/^(?:\[[^\]]+\][\s._-]*|\([^)]+\)[\s._-]*)+/, '')
     const leaf = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').replace(/\s+v\d+$/i, '').trim()
-    const leafKeepSub = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\(\s*(?:dvd|bd|10bit|480p|720p|1080p|silent|kaigai\s*ban|color\s*ban)[^)]*\))\s*/gi, ' ').replace(/\s+v\d+$/i, '').trim()
+    const leafKeepSub = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\(\s*(?:dvd|bd|10bit|480p|720p|1080p|silent|kaigai\s*ban|color\s*ban|shirokuro\s*ban)[^)]*\))\s*/gi, ' ').replace(/\s+v\d+$/i, '').trim()
     if (matchStem(foldAlnum(leaf)) || matchStem(foldAlnum(leafKeepSub))) {
       matched.push(idx)
+      if (/\(\s*(?:colou?r\s*(?:ban|ver(?:sion)?)|カラー版)\s*\)/i.test(rawLeaf)) colorMatched.push(idx)
+      if (/\(\s*(?:shirokuro\s*ban|b\s*&\s*w|monochrome|black\s*and\s*white)\s*\)/i.test(rawLeaf)) bwMatched.push(idx)
       // R664-1: Prefer standard edition over alternate narration/benshi/silent tracks (`(Benshi version)` in `Shoujouji no Tanuki-bayashi Ban Danemon`, #6832).
       if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate|benshi(?:\s+ver(?:sion)?)?|narration(?:\s+ver(?:sion)?)?)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
     }
+  }
+  if (singleColorPairAlt665) {
+    if (isColorTarget665) return colorMatched.length === 1 ? colorMatched[0] : -1
+    if (bwMatched.length === 1 && colorMatched.length >= 1) return bwMatched[0]
+    return -1
   }
   return matched.length === 1 ? matched[0] : (plainMatched.length === 1 ? plainMatched[0] : -1)
 }
