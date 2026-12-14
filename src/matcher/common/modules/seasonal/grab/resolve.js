@@ -3665,7 +3665,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     const isIndie651 = formatOf(target) === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651 &&
       /(?:animation\s+ind[ée]pendante\s+japonaise|インディペンデントアニメーション|independent\s+animation|art\s+animation)/i.test(relStr651)
     const isAuteur652 = noCoreRel651 &&
-      /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b)/i.test(relStr651)
+      /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション)/i.test(relStr651)
     if (isHist651 || isIndie651 || isAuteur652) {
       titleOk = extrasMatched = true
       multiFilmAnimationAnthology651 = true

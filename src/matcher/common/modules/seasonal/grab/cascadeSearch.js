@@ -3084,7 +3084,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
       const anthQueries651 = []
       if (fmt651 === 'MOVIE' && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
       if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation")')
-      if (noCoreRel651) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of")')
+      if (noCoreRel651) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation")')
       for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
         if (halted()) break
@@ -3890,6 +3890,34 @@ async function fetchTracker (target, ctx, trackerOpts) {
             }
           } catch (e) {
             debug('sequel-run all-anime fallback failed', e)
+          }
+        }
+      }
+    }
+    // R655-1: For a sequel (`seasonHint >= 2`) still without an acceptable release, `or_episode` drops unmarked heads
+    // while `or_episode_head` only asks `S01E##`. Ask the unmarked heads once with the target's `S0<N>E<ep>` token
+    // so `<UnmarkedHead> (Year) - S02E01` releases surface (`Mini Link Click (2026) - S02E01`, #210932).
+    const sh655 = Number(target?.seasonHint) || 0
+    const ep655 = Number(target?.nextEpisode) || 0
+    if (!acceptable && !halted() && sh655 >= 2 && sh655 <= 20 && ep655 >= 1) {
+      const headSpec655 = queryHits.find((s) => s?.role === 'or_episode_head')
+      const headGroupM655 = headSpec655?.q ? /^(\([^)]+\))\s+\(/.exec(headSpec655.q) : null
+      if (headGroupM655) {
+        const sPad = String(sh655).padStart(2, '0')
+        const ePad = String(ep655).padStart(2, '0')
+        const q655 = `${headGroupM655[1]} (S${sPad}E${ePad}|S${sh655}E${ePad})`
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (!halted()) {
+          try {
+            const rows = await ask('searchNyaa', q655, rssOpts, 'or_episode_head_sxe')
+            if (rows?.length) {
+              console.log(`[cascade] nyaa sequel-head-sxe S${sPad}E${ePad} → ${rows.length} row(s)`)
+              queryHits.push({ q: q655, role: 'or_episode_head_sxe', count: rows.length })
+              merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+              publishPartial()
+            }
+          } catch (e) {
+            debug('sequel-head-sxe fallback failed', q655, e)
           }
         }
       }

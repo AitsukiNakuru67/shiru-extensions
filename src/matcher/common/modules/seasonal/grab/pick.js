@@ -1499,6 +1499,33 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R655-1: Sequel `ONA`/`SPECIAL`/`OVA` (`Season N`, `N >= 2`) with a direct `PREQUEL` (`prequelYear < target.year`)
+    // listed under TVDB's `<Franchise> (<prequelYear>) - S00E## - <OwnAlias> <ep>` format (uploaded on/after target air date):
+    // leave `release_year_mismatch` to manifest/file verification (`tvdbPrequelYearSpecialCodeSequelSeasonInner`), which requires
+    // the inner video file to explicitly prove `<OwnAlias> - S0<N>E<ep>` with zero year conflict.
+    if ((listing.conflicts || []).length === 1 && listing.conflicts[0] === 'release_year_mismatch' &&
+        ['ONA', 'SPECIAL', 'OVA'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.year) >= 2000) {
+      const s00yM655 = /\(\s*(19\d{2}|20\d{2})\s*\)\s*[-–—]\s*S00E\d{1,3}\b/i.exec(String(item?.title || ''))
+      if (s00yM655) {
+        const listedY655 = Number(s00yM655[1])
+        const preqs655 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+          .filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && Number(r?.year) > 1950 && Number(r?.year) < Number(target.year))
+        const itemMs655 = item?.date ? new Date(item.date).getTime() : NaN
+        const airMs655 = target?.startAirDate ? new Date(target.startAirDate).getTime() : NaN
+        const notBeforeAir655 = !(Number.isFinite(itemMs655) && Number.isFinite(airMs655) && itemMs655 < airMs655 - 86400000)
+        if (notBeforeAir655 && preqs655.some((r) => Number(r.year) === listedY655)) {
+          const candFold655 = foldAlnum(String(item?.title || ''))
+          const baseOwn655 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+            .filter(Boolean)
+            .map((t) => String(t).replace(/\s*(?:Season\s*\d+|S\d+|\d+(?:st|nd|rd|th)\s*Season|Vol\.?\s*\d+|Volume\s*\d+|II|III|IV|\d+)\s*$/i, '').trim())
+            .map(foldAlnum).filter((f) => f.length >= 8)
+          if (baseOwn655.some((f) => candFold655.includes(f))) {
+            return null
+          }
+        }
+      }
+    }
     // R510-1: Non-video `<Base> Pilot Films (y1-y2)` pack (`y1 <= target.year <= y2`) for a 1-ep `Pilot` `SPECIAL`/`OVA`
     // whose sole listing conflict is `release_year_mismatch`: leave proof to manifest file check (`yearRangePilotPackOwnYearSingleVideo`).
     if ((listing.conflicts || []).length === 1 && listing.conflicts[0] === 'release_year_mismatch' &&
