@@ -81732,7 +81732,7 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
   const altRels666 = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE')
   if (preqSeq667.length > 0 && altRels666.length > 0) return -1
   const candStr = String(candidateTitle || '').normalize('NFKC')
-  if (!/(?:フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(candStr)) return -1
+  if (!/(?:フィルムズ|(?:no\s+shouzou|の肖像)[\s\S]*a\s+portrait\s+of\b|a\s+portrait\s+of\b[\s\S]*(?:no\s+shouzou|の肖像)|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(candStr)) return -1
   const mainVideoIdxs = []
   const extraVideoIdxs = []
   for (let i = 0; i < paths.length; i++) {
