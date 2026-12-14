@@ -3806,6 +3806,26 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R676-1: Sequel `ONA`/`TV`/`TV_SHORT` (`episodes = N >= 2`) with a `PREQUEL` serial (`episodes = P >= 2`) delivered in
+  // a prequel-titled `01-(P+N)` compiled Web-range pack (`The Legend of Luoxiaohei 01-40` = 28+12, #131239).
+  if (!multiFilmAnimationAnthology651 && !seadex && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(target)) && Number(target?.episodes) >= 2) {
+    const n676 = Number(target.episodes)
+    const relStr676 = String(release || '').normalize('NFKC')
+    const sp676 = /(?:^|[\s._\-[])0*1\s*[-–~]\s*0*(\d{2,3})(?=$|[\s._\-\]])/.exec(relStr676)
+    if (sp676) {
+      const end676 = Number(sp676[1])
+      const relFold676 = foldAlnum(relStr676)
+      if (relatedOf(target).some((r) =>
+          String(r?.relationType || '').toUpperCase() === 'PREQUEL' &&
+          ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(r)) && Number(r?.episodes) >= 2 &&
+          Number(r.episodes) + n676 === end676 &&
+          (r?.titles || []).some((rt) => { const rf = foldAlnum(rt); return rf.length >= 8 && relFold676.includes(rf) }))) {
+        titleOk = extrasMatched = true
+        multiFilmAnimationAnthology651 = true
+      }
+    }
+  }
   // R653-1: 1-ep SPECIAL/OVA/ONA with a related MOVIE whose own title opens with `<RelatedMovieTitle>`, matched by a
   // non-video BD/DVD pack of that related movie (`[Harunatsu] Boruto - Naruto the Movie - v2 [BD 1080p-FLAC]`).
   let relatedMovieBdPack653 = false
