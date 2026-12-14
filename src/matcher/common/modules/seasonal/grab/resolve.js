@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate, jpDaiPrefixBoukenSingleVideoCandidate, parentExactYearMovieExactSubtitleOneWordDiffCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate, jpDaiPrefixBoukenSingleVideoCandidate, parentExactYearMovieExactSubtitleOneWordDiffCandidate, crossoverFranchisePackOtherAnimeSpecialZeroCandidate, pairedRomanPrequelSequelExactYearSpanCompiledSingleVideoCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -3665,7 +3665,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     const isIndie651 = formatOf(target) === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651 &&
       /(?:animation\s+ind[ée]pendante\s+japonaise|インディペンデントアニメーション|independent\s+animation|art\s+animation)/i.test(relStr651)
     const isAuteur652 = noCoreRel651 &&
-      /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション)/i.test(relStr651)
+      /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b|dark\s+side\s+animation|ダークサイド・アニメーション|kokou\s+no\s+tensai|孤高の天才)/i.test(relStr651)
     if (isHist651 || isIndie651 || isAuteur652) {
       titleOk = extrasMatched = true
       multiFilmAnimationAnthology651 = true
@@ -4688,6 +4688,16 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R657-3: Single-video exact-year franchise movie matching own subtitle up to 1 translated word (`Soreike! Anpanman: Let's Defeat the Haunted/Ghost Ship!! (1995)`).
   if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
       parentExactYearMovieExactSubtitleOneWordDiffCandidate(release, target)) {
+    titleOk = true
+  }
+  // R658-2: Crossover `A VS B` 1-ep special inside partner A's Complete pack (`Queen's Blade Complete Series v2`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      crossoverFranchisePackOtherAnimeSpecialZeroCandidate(release, target)) {
+    titleOk = true
+  }
+  // R658-3: Single-video compiled `<Head> <rLo> & <rHi> <Tail> (yLo-yHi)` paired Roman prequel+sequel (`Daicon III & IV Opening Animation (1981-1983)`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      pairedRomanPrequelSequelExactYearSpanCompiledSingleVideoCandidate(release, target)) {
     titleOk = true
   }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a

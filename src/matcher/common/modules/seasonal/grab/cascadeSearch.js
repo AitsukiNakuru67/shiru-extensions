@@ -3090,7 +3090,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
       const anthQueries651 = []
       if (fmt651 === 'MOVIE' && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
       if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation")')
-      if (noCoreRel651) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation")')
+      if (noCoreRel651) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of"|"Dark Side Animation"|"Kokou no Tensai")')
       for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
         if (halted()) break
@@ -4048,6 +4048,101 @@ async function fetchTracker (target, ctx, trackerOpts) {
         } catch (e) {
           debug('movie-franchise-year fallback failed', q657c, e)
         }
+      }
+    }
+  }
+  // R658-2: Crossover `A VS B` / `A × B` 1-ep special with >=2 related serials (`Queen's Blade Rebellion VS Hagure Yuusha no Estetica`):
+  // when still `!acceptable`, query `"<franchiseHead>" Complete` for each partner serial to surface Complete Series packs holding the guest special.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      ['SPECIAL', 'OVA', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1) {
+    const hasVs658 = [...(target?.rawSearchTitles || []), ...(target?.titles || [])].some((t) => /\s+(?:vs\.?|×)\s+/i.test(String(t || '')))
+    const partnerRels658 = hasVs658 ? (target?.relatedTitles || []).filter((r) =>
+      ['CHARACTER', 'PARENT', 'PREQUEL', 'OTHER', 'SIDE_STORY'].includes(String(r?.relationType || '').toUpperCase()) &&
+      ['TV', 'TV_SHORT', 'OVA', 'ONA'].includes(String(r?.format || '').toUpperCase())) : []
+    if (partnerRels658.length >= 2) {
+      const seenCross658 = new Set()
+      const crossQueries658 = []
+      for (const r of partnerRels658) {
+        for (const rt of (r?.titles || [])) {
+          const head = String(rt || '').normalize('NFKC').split(/[:：\-–—]/)[0].trim()
+          if (!head || /[^\u0000-\u024F\u2018\u2019]/.test(head) || head.replace(/[^A-Za-z0-9]/g, '').length < 8) continue
+          const key = head.toLowerCase()
+          if (seenCross658.has(key)) continue
+          seenCross658.add(key)
+          crossQueries658.push(`"${head}" Complete`)
+          break
+        }
+        if (crossQueries658.length >= 2) break
+      }
+      for (const q658b of crossQueries658) {
+        if (gap) await pacingOf(ctx).sleep(gap)
+        if (halted()) break
+        try {
+          const rows = await ask('searchNyaa', q658b, rssOpts, 'or_crossover_franchise_pack')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa crossover-franchise-pack ${q658b} → ${rows.length} row(s)`)
+            queryHits.push({ q: q658b, role: 'or_crossover_franchise_pack', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            publishPartial()
+            if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+              acceptable = true
+              break
+            }
+          }
+        } catch (e) {
+          debug('crossover-franchise-pack fallback failed', q658b, e)
+        }
+      }
+    }
+  }
+  // R658-3: 1-ep `MOVIE`/`OVA`/`SPECIAL` titled `<Head> <Roman> <Tail>` with adjacent-Roman `PREQUEL`/`SEQUEL` sharing `<Head>` and `<Tail>`:
+  // when still `!acceptable`, query `<Head> <rLo> <rHi> <Tail>` so compiled `III & IV` releases (`Daicon III & IV Opening Animation (1981-1983)`) surface.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      ['MOVIE', 'OVA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1) {
+    const ROM658 = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6 }
+    const VROM658 = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI' }
+    const parseR658 = (s) => {
+      const m = /^([A-Za-z0-9][A-Za-z0-9\s'-]{2,}?)\s+(I|II|III|IV|V|VI)\s+([A-Za-z][A-Za-z0-9\s'-]{4,})$/i.exec(String(s || '').normalize('NFKC').trim())
+      if (!m) return null
+      const v = ROM658[m[2].toLowerCase()]
+      return v ? { head: m[1].trim(), tail: m[3].trim(), val: v } : null
+    }
+    const ownR658 = [...(target?.rawSearchTitles || []), ...(target?.titles || [])].map(parseR658).filter(Boolean)
+    const pairQueries658 = []
+    const seenPair658 = new Set()
+    for (const r of (target?.relatedTitles || [])) {
+      const rt = String(r?.relationType || '').toUpperCase()
+      if ((rt !== 'PREQUEL' && rt !== 'SEQUEL') || Number(r?.episodes) !== 1) continue
+      const relR = (r?.titles || []).map(parseR658).filter(Boolean)
+      for (const op of ownR658) {
+        const want = rt === 'PREQUEL' ? op.val - 1 : op.val + 1
+        if (relR.some((rp) => rp.head.toLowerCase() === op.head.toLowerCase() && rp.tail.toLowerCase() === op.tail.toLowerCase() && rp.val === want)) {
+          const q = `${op.head} ${VROM658[Math.min(op.val, want)]} ${VROM658[Math.max(op.val, want)]} ${op.tail}`
+          const key = q.toLowerCase()
+          if (!seenPair658.has(key)) {
+            seenPair658.add(key)
+            pairQueries658.push(q)
+          }
+        }
+      }
+    }
+    for (const q658c of pairQueries658.slice(0, 2)) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (halted()) break
+      try {
+        const rows = await ask('searchNyaa', q658c, rssOpts, 'or_paired_roman_compiled')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa paired-roman-compiled "${q658c}" → ${rows.length} row(s)`)
+          queryHits.push({ q: q658c, role: 'or_paired_roman_compiled', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+          publishPartial()
+          if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+            acceptable = true
+            break
+          }
+        }
+      } catch (e) {
+        debug('paired-roman-compiled fallback failed', q658c, e)
       }
     }
   }
