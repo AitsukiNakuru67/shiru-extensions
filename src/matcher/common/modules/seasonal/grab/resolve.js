@@ -3764,6 +3764,48 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R675-1: Multi-ep pack whose title contains a decimal installment number (`Memories Off 3.5 (DVD 10-bit) [ReDone]`, #363)
+  // that Anitomy misparsed as `episodeNumber = "3.5"`: admit under `extraFileProof` when no related work carries that decimal.
+  if (!multiFilmAnimationAnthology651 && !seadex && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      Number(target?.episodes) >= 2 && /^\d+\.\d+$/.test(String(parsed?.episodeNumber || ''))) {
+    const dec675 = String(parsed.episodeNumber)
+    const escDec675 = dec675.replace('.', '\\.')
+    const decRe675 = new RegExp(`^(.+?)\\s+${escDec675}(?:\\s*[:：\\-–—]|\\s|$)`, 'i')
+    const relNoGrp675 = String(release || '').normalize('NFKC').replace(/^(?:\[[^\]]+\]\s*|\([^)]+\)\s*)+/, '').trim()
+    const relDecMatch675 = new RegExp(`^(.+?)\\s+${escDec675}(?:\\s*(?:\\(|\\[|$))`, 'i').exec(relNoGrp675)
+    if (relDecMatch675) {
+      const relHead675 = foldAlnum(relDecMatch675[1])
+      const relHasDec675 = relatedOf(target).some((r) => (r?.titles || []).some((rt) => new RegExp(`\\b${escDec675}\\b`).test(String(rt || ''))))
+      if (relHead675.length >= 6 && !relHasDec675 && ownTitleList(target).some((lt) => {
+        const m = decRe675.exec(String(lt || '').normalize('NFKC').trim())
+        return m && foldAlnum(m[1]) === relHead675
+      })) {
+        titleOk = extrasMatched = true
+        multiFilmAnimationAnthology651 = true
+      }
+    }
+  }
+  // R675-2: Multi-ep `Mini Anime` ONA/SPECIAL/TV_SHORT (`Adachi to Shimamura Mini Anime`, 30ep, #127465) delivered in a
+  // `<RelatedTvTitle> - S00E01-E<N> - Mini Specials` pack matching exact episode count `N` (`[uba] Adachi and Shimamura - S00E01-E30 - Mini Specials`).
+  if (!multiFilmAnimationAnthology651 && !seadex && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      ['ONA', 'SPECIAL', 'TV_SHORT'].includes(formatOf(target)) && Number(target?.episodes) >= 2) {
+    const n675 = Number(target.episodes)
+    const relStr675b = String(release || '').normalize('NFKC')
+    const span675b = /\bs00\s*e0?1\s*[-–~]\s*e?0*(\d{1,3})\b/i.exec(relStr675b)
+    if (span675b && Number(span675b[1]) === n675 && /\bmini\b/i.test(relStr675b) &&
+        ownTitleList(target).some((lt) => /\bmini(?:\s+(?:anime|specials?|shorts?|episodes?))?\b/i.test(String(lt || '')))) {
+      const relFold675b = foldAlnum(relStr675b)
+      const ty675b = Number(target?.year) || 0
+      const hasRivalMini675 = relatedOf(target).some((r) => Number(r?.episodes) >= 2 && (r?.titles || []).some((rt) => /\bmini\b/i.test(String(rt || ''))))
+      if (!hasRivalMini675 && relatedOf(target).some((r) =>
+          ['CHARACTER', 'PARENT', 'SIDE_STORY'].includes(String(r?.relationType || '').toUpperCase()) &&
+          formatOf(r) === 'TV' && (!(Number(r?.year) > 0) || !(ty675b > 0) || Number(r.year) <= ty675b) &&
+          (r?.titles || []).some((rt) => { const rf = foldAlnum(rt); return rf.length >= 10 && relFold675b.includes(rf) }))) {
+        titleOk = extrasMatched = true
+        multiFilmAnimationAnthology651 = true
+      }
+    }
+  }
   // R653-1: 1-ep SPECIAL/OVA/ONA with a related MOVIE whose own title opens with `<RelatedMovieTitle>`, matched by a
   // non-video BD/DVD pack of that related movie (`[Harunatsu] Boruto - Naruto the Movie - v2 [BD 1080p-FLAC]`).
   let relatedMovieBdPack653 = false
