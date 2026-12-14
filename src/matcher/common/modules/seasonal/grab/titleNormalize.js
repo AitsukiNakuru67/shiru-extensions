@@ -4608,6 +4608,8 @@ export function parentSearchStems (titles) {
       // `Pilot` (`TIGER & BUNNY Pilot`, inside `[Commie] Tiger & Bunny (1-25 Complete) + Pilot`) and `(The) Animation`
       // (`Saki Biyori Animation`) too: open-work 8.30.
       s.replace(/\s+(?:OVAs?|ONAs?|Specials?|Movie|Film|Picture\s+Drama|Recap|Mini\s*Anime|Pilot|(?:The\s+)?Animation)\b.*$/iu, ''),
+      // R654-2: Trailing Mk/Mark installment marker (`Mobile Suit SD Gundam Mk. IV` → `Mobile Suit SD Gundam`).
+      s.replace(/\s+M(?:k\.?|ark)\s*[-–—.\s]?(?:[IVX]{1,4}|\d{1,2})\b.*$/iu, ''),
       // Numbered franchise film (`Pokemon Movie 6`, `Naruto Movie 3`): `<Franchise> Movies` finds the franchise film collection.
       // Preserve an accented spelling of `<Franchise>` from the show's own titles (`Pokémon Movies` alongside `Pokemon Movie 6`).
       ...((() => {

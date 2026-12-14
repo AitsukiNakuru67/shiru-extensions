@@ -79741,25 +79741,30 @@ export function historicalJapaneseAnimationAnthologyExactOwnTitleMovieFile (path
     ...(target.aliasOwners || []).filter((o) => Number(o?.id) !== tid).flatMap((o) => [o?.title, ...(o?.titles || [])])
   ].map(foldAlnum).filter(Boolean))
   const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((f) => f.length >= 7 && !blockedFolds.has(f)))
+  const ownMacFolds = new Set([...ownFolds].filter((f) => f.length >= 10).map((f) => f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   if (!ownFolds.size) return -1
+  const matchStem = (f) => ownFolds.has(f) || (f.length >= 10 && ownMacFolds.has(f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   const matched = []
+  const plainMatched = []
   for (const idx of videoIdxs) {
-    const leaf = leafName(paths[idx]).normalize('NFKC')
+    const rawLeaf = leafName(paths[idx]).normalize('NFKC')
       .replace(/\.[^./\\]+$/, '')
       .replace(/^(?:\[[^\]]+\][\s._-]*|\([^)]+\)[\s._-]*)+/, '')
-      .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ')
-      .replace(/\s+v\d+$/i, '')
-      .trim()
+    const leaf = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').replace(/\s+v\d+$/i, '').trim()
+    const leafKeepSub = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\(\s*(?:dvd|bd|10bit|480p|720p|1080p|silent|kaigai\s*ban|color\s*ban)[^)]*\))\s*/gi, ' ').replace(/\s+v\d+$/i, '').trim()
     if (/\s+[-–—]\s*\d{1,3}\s+[-–—]\s+/.test(leaf)) continue
-    if (ownFolds.has(foldAlnum(leaf))) matched.push(idx)
+    if (matchStem(foldAlnum(leaf)) || matchStem(foldAlnum(leafKeepSub))) {
+      matched.push(idx)
+      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
+    }
   }
-  return matched.length === 1 ? matched[0] : -1
+  return matched.length === 1 ? matched[0] : (plainMatched.length === 1 ? plainMatched[0] : -1)
 }
 
 /**
  * R651-3: Standalone 1-ep independent animation `MOVIE` (`1995 <= target.year <= 2020`, zero `PARENT`/`PREQUEL`/
- * `SEQUEL`/`ALTERNATIVE` relations and zero competing `aliasOwners`) inside a multi-film independent animation
- * anthology pack (`L'Animation indépendante japonaise - Volume 1/2`, `Independent Animation`, `>= 6` non-junk videos)
+ * `SEQUEL`/`ALTERNATIVE` relations and zero competing `aliasOwners`) inside a multi-film independent/art animation
+ * anthology pack (`L'Animation indépendante japonaise - Volume 1/2`, `Independent Animation`, `Art Animation`, `>= 6` non-junk videos)
  * where EXACTLY ONE non-junk video's full stripped title stem equals an exact `>=8`-alnum strong own literal title.
  */
 export function indieAnimationVolumeAnthologyExactOwnTitleMovieFile (paths, target, wantedEpisodes, candidateTitle = '') {
@@ -79767,10 +79772,10 @@ export function indieAnimationVolumeAnthologyExactOwnTitleMovieFile (paths, targ
   if (formatOf(target) !== 'MOVIE' || Number(target.episodes || 0) !== 1) return -1
   const keys = (wantedEpisodes || []).map(Number)
   const tYear = Number(target.year)
-  if (keys.length !== 1 || keys[0] !== 1 || !(tYear >= 1995 && tYear <= 2020)) return -1
+  if (keys.length !== 1 || keys[0] !== 1 || !(tYear >= 1976 && tYear <= 2020)) return -1
   if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))) return -1
   const candStr = String(candidateTitle || '').normalize('NFKC')
-  if (!/(?:animation\s+ind[ée]pendante\s+japonaise|インディペンデントアニメーション|independent\s+animation)/i.test(candStr)) return -1
+  if (!/(?:animation\s+ind[ée]pendante\s+japonaise|インディペンデントアニメーション|independent\s+animation|art\s+animation)/i.test(candStr)) return -1
   const videoIdxs = []
   for (let i = 0; i < paths.length; i++) {
     const p = String(paths[i] || '')
@@ -79802,7 +79807,7 @@ export function indieAnimationVolumeAnthologyExactOwnTitleMovieFile (paths, targ
  */
 export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target, wantedEpisodes, candidateTitle = '') {
   if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths) || paths.length < 6 || !target) return -1
-  if (formatOf(target) !== 'MOVIE' || Number(target.episodes || 0) !== 1) return -1
+  if (!['MOVIE', 'SPECIAL'].includes(formatOf(target)) || Number(target.episodes || 0) !== 1) return -1
   const keys = (wantedEpisodes || []).map(Number)
   if (keys.length !== 1 || keys[0] !== 1) return -1
   if (relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))) return -1
@@ -79819,18 +79824,23 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   const ownFolds = new Set(literalTitles(target).map(foldAlnum).filter((f) =>
     f.length >= 7 && !blockedFolds.has(f) &&
     !(sharedNameIndex().get(`${f}|1|1`) || []).some((o) => Number(o?.id) !== tid)))
+  const ownMacFolds = new Set([...ownFolds].filter((f) => f.length >= 10).map((f) => f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   if (!ownFolds.size) return -1
+  const matchStem = (f) => ownFolds.has(f) || (f.length >= 10 && ownMacFolds.has(f.replace(/ou/g, 'o').replace(/uu/g, 'u')))
   const matched = []
+  const plainMatched = []
   for (const idx of videoIdxs) {
-    const leaf = leafName(paths[idx]).normalize('NFKC')
+    const rawLeaf = leafName(paths[idx]).normalize('NFKC')
       .replace(/\.[^./\\]+$/, '')
       .replace(/^(?:\[[^\]]+\][\s._-]*|\([^)]+\)[\s._-]*)+/, '')
-      .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ')
-      .replace(/\s+v\d+$/i, '')
-      .trim()
-    if (ownFolds.has(foldAlnum(leaf))) matched.push(idx)
+    const leaf = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').replace(/\s+v\d+$/i, '').trim()
+    const leafKeepSub = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\(\s*(?:dvd|bd|10bit|480p|720p|1080p|silent|kaigai\s*ban|color\s*ban)[^)]*\))\s*/gi, ' ').replace(/\s+v\d+$/i, '').trim()
+    if (matchStem(foldAlnum(leaf)) || matchStem(foldAlnum(leafKeepSub))) {
+      matched.push(idx)
+      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
+    }
   }
-  return matched.length === 1 ? matched[0] : -1
+  return matched.length === 1 ? matched[0] : (plainMatched.length === 1 ? plainMatched[0] : -1)
 }
 
 /**

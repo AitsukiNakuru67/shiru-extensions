@@ -2891,6 +2891,36 @@ async function fetchTracker (target, ctx, trackerOpts) {
           break
         }
       }
+      // R654-2: When an OVA/SPECIAL/ONA with a trailing `Mk`/`Mark` installment suffix (`Mobile Suit SD Gundam Mk. IV`)
+      // still has no seeded acceptable release, query its bare Mk-stripped raw franchise stems so multi-installment
+      // franchise collections (`MOBILE SUIT SD GUNDAM (1988-2010)`) surface even when synonym stems used the 2-query cap.
+      if (!halted() && ['OVA', 'SPECIAL', 'ONA'].includes(fmtUpper) &&
+          rawTargetTitles.some((t) => /\s+M(?:k\.?|ark)\s*[-–—.\s]?(?:[IVX]{1,4}|\d{1,2})\s*$/i.test(String(t || '').trim())) &&
+          !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+        const seenMk = new Set(askedStems)
+        for (const raw of rawTargetTitles) {
+          const clean = asciiOf(raw).replace(/[☆★♪♫♥♡∽]/g, ' ').replace(/\s+/g, ' ').trim()
+          const mkM = /^(.+?)\s+M(?:k\.?|ark)\s*[-–—.\s]?(?:[IVX]{1,4}|\d{1,2})\s*$/i.exec(clean)
+          if (!mkM) continue
+          const base = mkM[1].replace(/"/g, '').trim()
+          const bk = fkOf(base)
+          if (bk.length < 8 || seenMk.has(bk)) continue
+          seenMk.add(bk)
+          if (gap) await pacingOf(ctx).sleep(gap)
+          if (halted()) break
+          try {
+            const q = `"${base}"`
+            const rows = await ask('searchNyaa', q, rssOpts, 'or_parent_stem')
+            if (!rows?.length) continue
+            console.log(`[cascade] nyaa mk-franchise-stem "${base}" → ${rows.length} row(s)`)
+            queryHits.push({ q, role: 'or_parent_stem', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            if (await hasAcceptableRelease(rows.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) break
+          } catch (e) {
+            debug('mk-franchise-stem fallback failed', base, e)
+          }
+        }
+      }
       // R641-2: When a 1-ep OVA has a sole multi-ep OVA PARENT whose title splits on `!` / `:` (`Mahou Sensei Negima! Mou Hitotsu no Sekai`)
       // and no seeded acceptable release was found, query `"<Head>" "<Sub>" OVA` so packs inserting `OVA-N` between head and subtitle surface.
       if (!halted() && fmtUpper === 'OVA' && Number(target?.episodes) === 1 && directParents.length === 1 &&
@@ -3045,14 +3075,15 @@ async function fetchTracker (target, ctx, trackerOpts) {
     // (`L'Animation indépendante japonaise`): when still without a seeded acceptable release, query the matching
     // anthology box sets once so exact-own-title file proof can pick the film cleanly.
     if (ctx.answerDriven === true && !halted() &&
-        String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+        ['MOVIE', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1 &&
         !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
+      const fmt651 = String(target?.format || '').toUpperCase()
       const ty651 = Number(target?.year)
       const rels651 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
       const noCoreRel651 = !rels651.some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
       const anthQueries651 = []
-      if (ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
-      if (ty651 >= 1995 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation")')
+      if (fmt651 === 'MOVIE' && ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
+      if (fmt651 === 'MOVIE' && ty651 >= 1976 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation"|"Art Animation")')
       if (noCoreRel651) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of")')
       for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
