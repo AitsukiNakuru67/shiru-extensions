@@ -3049,25 +3049,23 @@ async function fetchTracker (target, ctx, trackerOpts) {
         !(await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts))) {
       const ty651 = Number(target?.year)
       const rels651 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
-      const histQ = ty651 >= 1917 && ty651 <= 1975
-        ? '("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection")' : null
-      const indieQ = !histQ && ty651 >= 1995 && ty651 <= 2020 &&
-        !rels651.some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
-        ? '("Animation indépendante"|"Independent Animation")' : null
-      const anthQ = histQ || indieQ
-      if (anthQ) {
+      const noCoreRel651 = !rels651.some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
+      const anthQueries651 = []
+      if (ty651 >= 1917 && ty651 <= 1975) anthQueries651.push('("Art Animation"|"Eiga Senshuu"|"Anime Classic Collection"|"Roots of Japanese Anime")')
+      if (ty651 >= 1995 && ty651 <= 2020 && noCoreRel651) anthQueries651.push('("Animation indépendante"|"Independent Animation")')
+      if (noCoreRel651) anthQueries651.push('("Sakuhinshuu"|"Sakuhin Shuu"|"作品集"|"フィルムズ"|"A Portrait of")')
+      for (const anthQ of anthQueries651) {
         if (gap) await pacingOf(ctx).sleep(gap)
-        if (!halted()) {
-          try {
-            const rows = await ask('searchNyaa', anthQ, rssOpts, 'or_parent_franchise_pack')
-            if (rows?.length) {
-              console.log(`[cascade] nyaa animation-anthology-box ${anthQ.slice(0, 40)} → ${rows.length} row(s)`)
-              queryHits.push({ q: anthQ, role: 'or_parent_franchise_pack', count: rows.length })
-              merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
-            }
-          } catch (e) {
-            debug('animation-anthology-box fallback failed', anthQ, e)
+        if (halted()) break
+        try {
+          const rows = await ask('searchNyaa', anthQ, rssOpts, 'or_parent_franchise_pack')
+          if (rows?.length) {
+            console.log(`[cascade] nyaa animation-anthology-box ${anthQ.slice(0, 44)} → ${rows.length} row(s)`)
+            queryHits.push({ q: anthQ, role: 'or_parent_franchise_pack', count: rows.length })
+            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
           }
+        } catch (e) {
+          debug('animation-anthology-box fallback failed', anthQ, e)
         }
       }
     }

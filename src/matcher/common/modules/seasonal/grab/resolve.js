@@ -3660,11 +3660,13 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     const ty651 = Number(target?.year)
     const relStr651 = String(release || '').normalize('NFKC')
     const isHist651 = ty651 >= 1917 && ty651 <= 1975 &&
-      /(?:eiga\s+senshuu|映画選集|art\s+animation|classic\s+collection|animation\s+anthology|masterpieces)/i.test(relStr651)
-    const isIndie651 = ty651 >= 1995 && ty651 <= 2020 &&
-      !relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase())) &&
+      /(?:eiga\s+senshuu|映画選集|art\s+animation|classic\s+collection|animation\s+anthology|masterpieces|roots\s+of\s+japanese\s+anime)/i.test(relStr651)
+    const noCoreRel651 = !relatedOf(target).some((r) => ['PARENT', 'PREQUEL', 'SEQUEL', 'ALTERNATIVE'].includes(String(r?.relationType || '').toUpperCase()))
+    const isIndie651 = ty651 >= 1995 && ty651 <= 2020 && noCoreRel651 &&
       /(?:animation\s+ind[ée]pendante\s+japonaise|インディペンデントアニメーション|independent\s+animation)/i.test(relStr651)
-    if (isHist651 || isIndie651) {
+    const isAuteur652 = noCoreRel651 &&
+      /(?:sakuhin\s*shuu|作品集|フィルムズ|の肖像|a\s+portrait\s+of\b)/i.test(relStr651)
+    if (isHist651 || isIndie651 || isAuteur652) {
       titleOk = extrasMatched = true
       multiFilmAnimationAnthology651 = true
     }
