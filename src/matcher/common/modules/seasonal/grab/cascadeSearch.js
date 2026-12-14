@@ -4270,6 +4270,85 @@ async function fetchTracker (target, ctx, trackerOpts) {
       }
     }
   }
+  // R660-1 / R660-2: 1-ep `3D` `MOVIE` with a `PARENT` TV series: when still `!acceptable`, query `"<firstWord> Shorts" Festival`
+  // so CG/3D festival shorts bundles (`[RyRo] CG Toei Animation Festival - Digimon Shorts`, #8490/#8491) enter the pool.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+      [...(target?.rawSearchTitles || []), ...(target?.titles || [])].some((t) => /\b3d\b/i.test(String(t || '')))) {
+    const parTvs660 = (target?.relatedTitles || []).filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()))
+    const seen3d660 = new Set()
+    const queries3d660 = []
+    for (const r of parTvs660) {
+      for (const pt of (r?.titles || [])) {
+        const w0 = String(pt || '').normalize('NFKC').trim().split(/[\s:：\-–—]+/)[0]
+        if (!w0 || /[^A-Za-z0-9]/.test(w0) || w0.length < 6) continue
+        const key = w0.toLowerCase()
+        if (seen3d660.has(key)) continue
+        seen3d660.add(key)
+        queries3d660.push(`"${w0} Shorts" Festival`)
+        if (queries3d660.length >= 1) break
+      }
+      if (queries3d660.length >= 1) break
+    }
+    for (const q660a of queries3d660) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (halted()) break
+      try {
+        const rows = await ask('searchNyaa', q660a, rssOpts, 'or_3d_festival_shorts')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa 3d-festival-shorts ${q660a} → ${rows.length} row(s)`)
+          queryHits.push({ q: q660a, role: 'or_3d_festival_shorts', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+          publishPartial()
+          if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+            acceptable = true
+            break
+          }
+        }
+      } catch (e) {
+        debug('3d-festival-shorts fallback failed', q660a, e)
+      }
+    }
+  }
+  // R660-3: 1-ep brand commercial `SPECIAL`/`ONA` carrying `CM` in titles/synonyms: when still `!acceptable`, query
+  // `<brandWord> Commercial <lastSubtitleWord>` (`Taisei Commercial Tunnel`, #13675) to surface English-titled commercials.
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      ['SPECIAL', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) === 1 &&
+      [...(target?.rawSearchTitles || []), ...(target?.titles || [])].some((t) => /\bcm\b/i.test(String(t || '')))) {
+    const seenCm660 = new Set()
+    const cmQueries660 = []
+    for (const lt of [...(target?.rawSearchTitles || []), ...(target?.titles || [])]) {
+      const m = /^([A-Za-z]{6,})\b[^:：]*[:：]\s*(.+)$/.exec(String(lt || '').normalize('NFKC').trim())
+      if (!m) continue
+      const subWs = (m[2].match(/[A-Za-z]{5,}/g) || [])
+      if (!subWs.length) continue
+      const q = `${m[1]} Commercial ${subWs[subWs.length - 1]}`
+      const key = q.toLowerCase()
+      if (seenCm660.has(key)) continue
+      seenCm660.add(key)
+      cmQueries660.push(q)
+      if (cmQueries660.length >= 1) break
+    }
+    for (const q660c of cmQueries660) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (halted()) break
+      try {
+        const rows = await ask('searchNyaa', q660c, rssOpts, 'or_brand_commercial_cm')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa brand-commercial-cm "${q660c}" → ${rows.length} row(s)`)
+          queryHits.push({ q: q660c, role: 'or_brand_commercial_cm', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+          publishPartial()
+          if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+            acceptable = true
+            break
+          }
+        }
+      } catch (e) {
+        debug('brand-commercial-cm fallback failed', q660c, e)
+      }
+    }
+  }
 
   // Sukebei escalation. Host routing sends a show to the adult tracker only when AniList
   // flags it `isAdult` or tags it Hentai, which makes that one flag a single point of
