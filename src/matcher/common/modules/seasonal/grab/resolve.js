@@ -3744,6 +3744,26 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       multiFilmAnimationAnthology651 = true
     }
   }
+  // R674-1: 1-ep prequel `OVA` (zero `PARENT`/`PREQUEL`, direct `SEQUEL` serial `year >= target.year`) delivered inside
+  // a multi-season + numbered-OVA franchise pack naming the sequel serial + `OVA1` & `OVA2` (`Puchimas!: Petit iDOLM@STER (1080p) S1, S2, OVA1 & OVA2`, #15781).
+  if (!multiFilmAnimationAnthology651 && !seadex && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
+      formatOf(target) === 'OVA' && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
+    const relStr674 = String(release || '').normalize('NFKC')
+    if (/(?:\bova\s*0?1\b.*\bova\s*0?2\b|\bova\s*0?1\s*[-&+,/]\s*0?2\b)/i.test(relStr674)) {
+      const rels674 = relatedOf(target)
+      const hasParOrPreq674 = rels674.some((r) => ['PARENT', 'PREQUEL'].includes(String(r?.relationType || '').toUpperCase()))
+      const ty674 = Number(target?.year) || 0
+      const foldAt674 = (s) => foldAlnum(String(s || '').replace(/@/g, 'a'))
+      const relFold674 = foldAt674(relStr674)
+      if (!hasParOrPreq674 && ty674 >= 1970 && rels674.some((r) =>
+          String(r?.relationType || '').toUpperCase() === 'SEQUEL' &&
+          ['TV', 'ONA', 'TV_SHORT'].includes(formatOf(r)) && Number(r?.year) >= ty674 &&
+          (r?.titles || []).some((st) => { const sf = foldAt674(st); return sf.length >= 10 && relFold674.includes(sf) }))) {
+        titleOk = extrasMatched = true
+        multiFilmAnimationAnthology651 = true
+      }
+    }
+  }
   // R653-1: 1-ep SPECIAL/OVA/ONA with a related MOVIE whose own title opens with `<RelatedMovieTitle>`, matched by a
   // non-video BD/DVD pack of that related movie (`[Harunatsu] Boruto - Naruto the Movie - v2 [BD 1080p-FLAC]`).
   let relatedMovieBdPack653 = false
