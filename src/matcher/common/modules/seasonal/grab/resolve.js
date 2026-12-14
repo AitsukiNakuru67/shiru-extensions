@@ -10,7 +10,7 @@ import { extrasParentTitles, extrasKindFromTitles, releaseMatchesExtrasKind, rel
 import { mapEpisode, findSourceMappingTo } from './relations.js'
 import { allowedSearchEpisodes, countsOn, isMultiEpisode, prologueFirstKey, serialFormat, formatOf, relatedOf, serialPrequel, titlesOf, serialSequel, namesOnlyAKind } from './episodeMapping.js'
 import { parseEpisodeField, episodeFieldCoversTarget, seadexAllowsMissingEpisode } from './episodeField.js'
-import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate, jpDaiPrefixBoukenSingleVideoCandidate, parentExactYearMovieExactSubtitleOneWordDiffCandidate, crossoverFranchisePackOtherAnimeSpecialZeroCandidate, pairedRomanPrequelSequelExactYearSpanCompiledSingleVideoCandidate, parentMoviePackTwoVideoDistinctiveWordsShortCandidate, sequelTvSeriesNumberSpanPackOwnArcSubtitleCandidate, festivalShortsPackExactSubtitleMovieCandidate, cgFestivalShortsPackParentTitle3dMovieCandidate, brandCmCommercialSingleVideoFuzzyLocationCandidate } from './benchmarkVerifier.js'
+import { catalogOwnSeason, chainRunHolds, filmTypography, targetInstallment, ownDeclaredSeason, ownSpelling, releaseTypeset, statedEpisode, verifyBenchmarkCandidate, keyCatalogSeason, bracketedRunningNumber, ownNamesAside, seasonLabelCountsOn, seasonRepeatedRun, countedOnInKeyWeek, pairedRelatedTitleBundle, commaListedMoviePackOwnSubtitleCandidate, standaloneSingleVideoGluedKindVersionCandidate, singleVideoSlashBilingualKindAnnotatedOwnTitleTranslatedLeafCandidate, franchiseNumberedInstallmentListPackCandidate, crossoverDashNormalizedSingleVideoCandidate, parentBundledSpecialsExactColonSubtitleCandidate, parentTvPackSoleSpecialMatchingParentHeadCandidate, prequelPackExactOwnTitleExtraCandidate, relatedSeriesPackSpecialsSubfolderSolePreviewCandidate, standaloneMovieSingleVideoExactTitleOvaTaggedCandidate, parentPackExactMainRunPlusZeroPilotSpecialCandidate, franchiseHeadMovieExactYearUniqueSingleVideoCandidate, jpDaiPrefixBoukenSingleVideoCandidate, parentExactYearMovieExactSubtitleOneWordDiffCandidate, crossoverFranchisePackOtherAnimeSpecialZeroCandidate, pairedRomanPrequelSequelExactYearSpanCompiledSingleVideoCandidate, parentMoviePackTwoVideoDistinctiveWordsShortCandidate, sequelTvSeriesNumberSpanPackOwnArcSubtitleCandidate, festivalShortsPackExactSubtitleMovieCandidate, cgFestivalShortsPackParentTitle3dMovieCandidate, brandCmCommercialSingleVideoFuzzyLocationCandidate, seasonTwoSoleOneEpOvaNumberedOva2SingleVideoCandidate } from './benchmarkVerifier.js'
 import { countedKeyNumber, discSourced, explicitTitleYears, ownTitleList, nameSeasonOneCountsOn, nativeKey, releaseTitlePrefix, sharedNameIndex, sharedOpening, titleOpenings, titleOpeningCuts, ownTitleSeasonOne, ownerNumberingRunsOn, ownerOffAirAt, premieredAfter, prequelNumberingContinues, publishedWhileAiring, weeklyAiringDoubt, spacedLeaf, seasonPartPriorEpisodes, ownTitleWithOwnSubtitle, canonicalTitle } from './aliasOwnership.js'
 import { inspectionEra } from './inspectionEra.js'
 
@@ -766,7 +766,8 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   const extraSeries = extraSeriesEpisode(line)
   const installment = extraSeries?.installment ?? extraInstallmentNumber(line)
   if (installment > 1 && Number(parsed?.episodeNumber) === installment && (extraSeries ||
-      namedInstallments([...titlesOf(target), ...(target?.rawSearchTitles || [])]).has(installment))) {
+      namedInstallments([...titlesOf(target), ...(target?.rawSearchTitles || [])]).has(installment) ||
+      seasonTwoSoleOneEpOvaNumberedOva2SingleVideoCandidate(line, target, opts?.publishedAt))) {
     parsed = { ...parsed, episodeNumber: extraSeries ? String(extraSeries.episode) : undefined }
   }
   // R122-2: Calendar/era abbreviations like `C.E. 73` are not episode numbers (`Gundam SEED C.E. 73 Stargazer + MSV Astray OVAs`).
@@ -4718,6 +4719,11 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R660-3: Single-video brand CM/Commercial release with fuzzy location words (`Taisei Construction Commercial #1 (Bosperus Tunnel)`).
   if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
       brandCmCommercialSingleVideoFuzzyLocationCandidate(release, target)) {
+    titleOk = true
+  }
+  // R661-1: Season 2 sole 1-ep OVA matched by single-video `<DedupParentTitle> OVA2` (`Puchimas! Petit Idolmaster OVA2`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      seasonTwoSoleOneEpOvaNumberedOva2SingleVideoCandidate(release, target, opts?.publishedAt)) {
     titleOk = true
   }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a

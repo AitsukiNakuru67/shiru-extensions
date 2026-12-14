@@ -4349,6 +4349,56 @@ async function fetchTracker (target, ctx, trackerOpts) {
       }
     }
   }
+  // R661-1: 1-ep `OVA` whose `PARENT` serial is Season 2 with a repeated adjacent word or `@` in its title
+  // (`Puchimas!!: Petit Petit iDOLM@STER` → `Puchimas Petit Idolmaster OVA2`): when still `!acceptable`, query the
+  // `@`→`a` adjacent-dedup parent title + `OVA2` so Season-1-head OVA2 releases enter the pool (#102582).
+  if (!acceptable && !halted() && trackerOpts.domain === 'nyaa.si' &&
+      String(target?.format || '').toUpperCase() === 'OVA' && Number(target?.episodes) === 1) {
+    const par661 = (target?.relatedTitles || []).filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' &&
+      ['TV', 'ONA', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()) && Number(r?.episodes) >= 6)
+    const seen661 = new Set()
+    const queries661 = []
+    for (const r of par661) {
+      for (const pt of (r?.titles || [])) {
+        const raw = String(pt || '').normalize('NFKC')
+        const rawWords = raw.replace(/@/g, 'a').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean)
+        const dedup = []
+        let hadDup = false
+        for (const w of rawWords) {
+          if (dedup.length && dedup[dedup.length - 1].toLowerCase() === w.toLowerCase()) { hadDup = true; continue }
+          dedup.push(w)
+        }
+        if (!hadDup && !raw.includes('@')) continue
+        if (dedup.length < 2) continue
+        const q = `${dedup.join(' ')} OVA2`
+        const key = q.toLowerCase()
+        if (seen661.has(key)) continue
+        seen661.add(key)
+        queries661.push(q)
+        if (queries661.length >= 1) break
+      }
+      if (queries661.length >= 1) break
+    }
+    for (const q661 of queries661) {
+      if (gap) await pacingOf(ctx).sleep(gap)
+      if (halted()) break
+      try {
+        const rows = await ask('searchNyaa', q661, rssOpts, 'or_s2_dedup_ova2')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa s2-dedup-ova2 "${q661}" → ${rows.length} row(s)`)
+          queryHits.push({ q: q661, role: 'or_s2_dedup_ova2', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true })) : rows)
+          publishPartial()
+          if (await hasAcceptableRelease(merged.filter((it) => Number(it?.seeders) > 0), target, ladderProbeSettings, ledgerOpts)) {
+            acceptable = true
+            break
+          }
+        }
+      } catch (e) {
+        debug('s2-dedup-ova2 fallback failed', q661, e)
+      }
+    }
+  }
 
   // Sukebei escalation. Host routing sends a show to the adult tracker only when AniList
   // flags it `isAdult` or tags it Hentai, which makes that one flag a single point of
