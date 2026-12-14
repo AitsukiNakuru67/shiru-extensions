@@ -81127,7 +81127,8 @@ export function indieAnimationVolumeAnthologyExactOwnTitleMovieFile (paths, targ
   const hasSharedHomonym = (lt) => ownershipReadings(lt).some((r) => (sharedNameIndex().get(ownershipKey(r)) || []).some((o) => Number(o?.id) !== tid))
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < 6 || blockedFolds.has(f)) return false
+    // R670-3: Allow 5-alnum non-numeric unique standalone short titles (`Kappo`, `Futon`) when zero rival `aliasOwners` or `sharedNameIndex` homonyms exist.
+    if (f.length < 5 || /^\d+$/.test(f) || blockedFolds.has(f)) return false
     return f.length >= 8 ? true : !hasSharedHomonym(lt)
   }).map(foldAlnum))
   if (!ownFolds.size) return -1
@@ -81198,9 +81199,9 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   if (altRels664.length > 0 && !targetAuthorMatch656 && !singleColorPairAlt665) return -1
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < 6 || relBlockedFolds665.has(f)) return false
+    if (f.length < 5 || /^\d+$/.test(f) || relBlockedFolds665.has(f)) return false
     if (!blockedFolds.has(f) && !hasSharedHomonym(lt)) return true
-    return targetAuthorMatch656
+    return f.length >= 6 && targetAuthorMatch656
   }).map(foldAlnum))
   // R665-2: For `(Color Version)` target, also add the base stem stripped of `(Color Version)` so it matches `(Color Ban)` leaves.
   if (singleColorPairAlt665 && isColorTarget665) {
@@ -81228,18 +81229,23 @@ export function sakuhinshuuAuthorCollectionExactOwnTitleMovieFile (paths, target
   const plainMatched = []
   const colorMatched = []
   const bwMatched = []
+  const talkieSilentRe670 = /\s+[-–—]\s+(?:talkie|silent|sound|benshi)\s+ver(?:sion)?$/i
+  const silentBenshiDashRe670 = /\s+[-–—]\s+(?:silent|benshi|narration)\s+ver(?:sion)?$/i
   for (const idx of videoIdxs) {
     const rawLeaf = leafName(paths[idx]).normalize('NFKC')
       .replace(/\.[^./\\]+$/, '')
       .replace(/^(?:\[[^\]]+\][\s._-]*|\([^)]+\)[\s._-]*)+/, '')
-    const leaf = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').replace(/\s+v\d+$/i, '').trim()
-    const leafKeepSub = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\(\s*(?:dvd|bd|10bit|480p|720p|1080p|silent|kaigai\s*ban|color\s*ban|shirokuro\s*ban)[^)]*\))\s*/gi, ' ').replace(/\s+v\d+$/i, '').trim()
+    // R670-1: `.trim()` before stripping trailing fansub revision `v2`/`v3` (`Suteneko Tora-chan v2`, #5662).
+    const leafBase = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ').trim().replace(/\s+v\d+$/i, '').trim()
+    // R670-2: For pre-1960 classics, strip trailing `- Talkie Version` / `- Silent Version` and prefer Talkie/Sound over Silent (`Chagama Ondo`, #17076).
+    const leaf = Number(target.year) > 0 && Number(target.year) <= 1960 ? leafBase.replace(talkieSilentRe670, '').trim() : leafBase
+    const leafKeepSub = rawLeaf.replace(/\s*(?:\[[^\]]*\]|\(\s*(?:dvd|bd|10bit|480p|720p|1080p|silent|kaigai\s*ban|color\s*ban|shirokuro\s*ban)[^)]*\))\s*/gi, ' ').trim().replace(/\s+v\d+$/i, '').trim()
     if (matchStem(foldAlnum(leaf)) || matchStem(foldAlnum(leafKeepSub))) {
       matched.push(idx)
       if (/\(\s*(?:colou?r\s*(?:ban|ver(?:sion)?)|カラー版)\s*\)/i.test(rawLeaf)) colorMatched.push(idx)
       if (/\(\s*(?:shirokuro\s*ban|b\s*&\s*w|monochrome|black\s*and\s*white)\s*\)/i.test(rawLeaf)) bwMatched.push(idx)
-      // R664-1: Prefer standard edition over alternate narration/benshi/silent tracks (`(Benshi version)` in `Shoujouji no Tanuki-bayashi Ban Danemon`, #6832).
-      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate|benshi(?:\s+ver(?:sion)?)?|narration(?:\s+ver(?:sion)?)?)\s*\)/i.test(rawLeaf)) plainMatched.push(idx)
+      // R664-1/R670-2: Prefer standard/talkie edition over alternate narration/benshi/silent tracks.
+      if (!/(?:^|\/)extra\//i.test(String(paths[idx] || '')) && !/\(\s*(?:kaigai\s*ban|silent|alt|alternate|benshi(?:\s+ver(?:sion)?)?|narration(?:\s+ver(?:sion)?)?)\s*\)/i.test(rawLeaf) && !silentBenshiDashRe670.test(leafBase)) plainMatched.push(idx)
     }
   }
   if (singleColorPairAlt665) {
@@ -81289,7 +81295,7 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
   // ONLY when every `ALTERNATIVE` is a 1-ep `MOVIE` sharing zero `>= 4`-char tokens with own titles, and require `>= 16` alnum chars.
   // R667-2: Also allow pre-1970 1-ep historical `MOVIE` (`1917 <= target.year <= 1970`) inside an auteur retrospective when
   // EVERY `ALTERNATIVE` relation is a `>= 25`-year-later non-`MOVIE` adaptation (`Kumo no Ito` 1946 vs 2000 OVA & 2009 TV).
-  let minFoldLen666 = 6
+  let minFoldLen666 = (altRels666.length === 0 && preqSeq667.length === 0) ? 5 : 6
   let distantNonMovieAlt667 = false
   if (altRels666.length > 0) {
     const altToks666 = new Set(altRels666.flatMap((r) => titlesOf(r)).flatMap((t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 4)))
@@ -81306,7 +81312,7 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
     Number(o?.id) !== tid && (!distantNonMovieAlt667 || (formatOf(o) === 'MOVIE' && Number(o?.year) >= 1900 && Number(o?.year) <= 1975))))
   const ownFolds = new Set(literalTitles(target).filter((lt) => {
     const f = foldAlnum(lt)
-    if (f.length < minFoldLen666 || blockedFolds.has(f)) return false
+    if (f.length < minFoldLen666 || /^\d+$/.test(f) || blockedFolds.has(f)) return false
     return !hasSharedHomonym(lt)
   }).map(foldAlnum))
   if (!ownFolds.size) return -1
@@ -81314,6 +81320,7 @@ export function auteurFilmsRetrospectiveAnthologyExactOwnTitleMovieFile (paths, 
     .replace(/\.[^./\\]+$/, '')
     .replace(/^(?:\[[^\]]+\][\s._-]*|\([^)]+\)[\s._-]*)+/, '')
     .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ')
+    .trim()
     .replace(/\s+v\d+$/i, '')
     .trim()
   const matched = []
