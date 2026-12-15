@@ -666,7 +666,7 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
   if (result.ok && !opts.seadex && opts.host !== 'seadex' &&
       releaseHasUnanchoredSingleWordAlias(rawLine629, target) &&
       !namesAnthologyProjectMainTitle(rawLine629, target) &&
-      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || isCreatorWorksDashCommaAnthology(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target) || isLeadingStoryPrefixDroppedExactOwnTitleEp(rawLine629, target)))) {
+      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || isCreatorWorksDashCommaAnthology(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target) || isLeadingStoryPrefixDroppedExactOwnTitleEp(rawLine629, target) || isRlIyFirstWordOwnTitle(rawLine629, target)))) {
     result = { ok: false, reason: 'no_match' }
   }
   if (cacheKey) {
@@ -675,6 +675,25 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
     perTarget.set(cacheKey, result)
   }
   return result
+}
+
+function isRlIyFirstWordOwnTitle (release, target) {
+  if (!inspectionEra().extraFileProof || !release || !target) return false
+  if (Number(target?.episodes) !== 1 || Number(target?.nextEpisode) !== 1) return false
+  if (relatedOf(target).length || (target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))) return false
+  const rlIy = (w) => foldAlnum(w).replace(/r/g, 'l').replace(/y/g, 'i')
+  const ownAll = [target?.title, target?.english, ...(target?.titles || []), ...(target?.rawSearchTitles || [])].filter(Boolean)
+  const firstWords = [...new Set(ownAll.map((t) => String(t || '').trim().split(/[\s,.:;!?()[\]]+/)[0]).filter((w) => /^[A-Za-z]{3,}$/.test(w)))]
+  const relFold = foldAlnum(String(release || '').replace(/^(?:\s*\[[^\]]*\])+\s*/, ''))
+  return ownAll.some((t) => {
+    const m = /^([A-Za-z]{3,})\s+(.+)$/.exec(String(t || '').trim())
+    if (!m) return false
+    const restWords = m[2].replace(/[()[\]]/g, ' ').trim().split(/\s+/).filter(Boolean)
+    const restFold = foldAlnum(m[2])
+    if (restWords.length < 3 || restFold.length < 12) return false
+    const fwKey = rlIy(m[1])
+    return firstWords.some((alt) => foldAlnum(alt) !== foldAlnum(m[1]) && rlIy(alt) === fwKey && relFold.includes(foldAlnum(alt) + restFold))
+  })
 }
 
 function isLeadingStoryPrefixDroppedExactOwnTitleEp (release, target) {
@@ -4302,6 +4321,14 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
+  // R695-3: Standalone 1-ep work (zero relations, zero competing aliasOwners) whose romaji title `<FirstWord> <Rest>`
+  // (`Rest` >= 3 words, >= 12 alnum) has an own synonym/title opening with `<AltFirst>` matching `<FirstWord>` under
+  // Japanese `r/l` + `i/y` transliteration (`Riri` <-> `Lily`), matched when the release carries `<AltFirst> <Rest>`.
+  let rlIyFirstWord695 = false
+  if (!seadex && isRlIyFirstWordOwnTitle(release, target)) {
+    titleOk = extrasMatched = true
+    rlIyFirstWord695 = true
+  }
   // R653-3: SPECIAL/OVA whose own literal title opens with `<ParentTvTitle> ` (`Air in Summer` / `Air`), matched by a
   // non-video BD/DVD parent pack `<ParentTvTitle> TV [BDRip ...]` for manifest-level exact own-title file proof.
   let parentShortTvBdPack653 = false
@@ -5428,7 +5455,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || prequelContinuousE001SpanPack || ovaChainCollectionYearSpanPack || omittedMiddleWordsOwnTitleTvSpanPack || nativeTitleExactYearFormatPack || standaloneColonHeadMultiEpPack || singleVideoSeasonOneAllEpisodesShort || parentBareTitleZeroRivalPack || standaloneColonHeadBilingualSlashEp || franchiseColonHeadMovieExactYear || prequelContinuousBracketFinMultiSeasonPack || ovaYearRangeHeadPack || parentFranchise3dMovie || anthologyCommaListOwnColonHeadShort || ownTitleCollectionPack || parentFilmPlaceNumberedMovie || featureLengthSoleParentExtraMovie || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || prequelContinuousE001SpanPack || ovaChainCollectionYearSpanPack || omittedMiddleWordsOwnTitleTvSpanPack || nativeTitleExactYearFormatPack || standaloneColonHeadMultiEpPack || singleVideoSeasonOneAllEpisodesShort || parentBareTitleZeroRivalPack || standaloneColonHeadBilingualSlashEp || franchiseColonHeadMovieExactYear || prequelContinuousBracketFinMultiSeasonPack || ovaYearRangeHeadPack || parentFranchise3dMovie || anthologyCommaListOwnColonHeadShort || ownTitleCollectionPack || parentFilmPlaceNumberedMovie || featureLengthSoleParentExtraMovie || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle || rlIyFirstWord695) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry

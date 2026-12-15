@@ -62145,6 +62145,81 @@ export function verifiedCandidateInsertedKindZeroIndexedOwnSubtitleRunFile (path
 }
 
 /**
+ * R695-1: Verified-candidate multi-ep serial pack whose candidate title declares >= 2 parenthesized episode spans
+ * `(lo1-hi1)(lo2-hi2)...` (union within `1..episodes`, covering `wanted`), where non-junk videos directly under the
+ * verified root folder form an exact bijection with that declared episode set via `Episode <N>` / `Ep <N>` leaves.
+ */
+export function verifiedCandidateMultiSpanBareEpisodeLeafRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes) || 0
+  const keys = (wantedEpisodes || []).map(Number)
+  if (count < 2 || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const spans = [...String(candidateTitle || '').normalize('NFKC').matchAll(/\(\s*0*(\d{1,3})\s*[-–—~]\s*0*(\d{1,3})\s*\)/g)]
+  if (spans.length < 2) return -1
+  const expected = new Set()
+  for (const sm of spans) {
+    const lo = Number(sm[1])
+    const hi = Number(sm[2])
+    if (!(lo >= 1 && lo <= hi && hi <= count)) return -1
+    for (let n = lo; n <= hi; n++) expected.add(n)
+  }
+  if (!expected.has(wanted) || expected.size < 2) return -1
+  const allVids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, p: String(p) }] : [])
+  const vids = allVids.filter(({ p }) => !PACK_EXTRA_JUNK.test(leafName(p).replace(/[_.[\]()]/g, ' ')))
+  if (vids.length !== expected.size || vids.length !== allVids.length) return -1
+  const dirs = new Set(vids.map(({ p }) => {
+    const slash = p.lastIndexOf('/')
+    return slash >= 0 ? p.slice(0, slash) : ''
+  }))
+  if (dirs.size !== 1 || !dirs.values().next().value) return -1
+  const epToIndex = new Map()
+  for (const { i, p } of vids) {
+    const lf = leafName(p).normalize('NFKC').replace(/\.(?:mkv|mp4|avi|m4v|webm|ts|m2ts|ogm|mov|wmv)$/i, '').trim()
+    const m = /^(?:episode|ep\.?)\s*0*(\d{1,3})(?=\s*[-–—:.\s[(]|$)/i.exec(lf)
+    if (!m) return -1
+    const ep = Number(m[1])
+    if (!expected.has(ep) || epToIndex.has(ep)) return -1
+    epToIndex.set(ep, i)
+  }
+  return epToIndex.size === expected.size && epToIndex.has(wanted) ? epToIndex.get(wanted) : -1
+}
+
+/**
+ * R695-3: Standalone 1-ep work (zero relations, zero competing aliasOwners) whose romaji title `<FirstWord> <Rest>`
+ * (`Rest` >= 3 words, >= 12 alnum) has an own synonym/title opening with `<AltFirst>` matching `<FirstWord>` under
+ * Japanese `r/l` + `i/y` transliteration (`Riri` <-> `Lily`), matched by a single video whose listing and filename
+ * both carry `<AltFirst> <Rest>`.
+ */
+export function singleVideoRlIyFirstWordOwnTitleFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !Array.isArray(paths) || !paths.length) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (Number(target?.episodes) !== 1 || keys.length !== 1 || keys[0] !== 1) return -1
+  if (relatedOf(target).length || (target?.aliasOwners || []).some((o) => Number(o?.id) !== Number(target?.anilistId))) return -1
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, p: String(p) }] : [])
+  if (vids.length !== 1) return -1
+  const rlIy = (w) => foldAlnum(w).replace(/r/g, 'l').replace(/y/g, 'i')
+  const ownAll = [target?.title, target?.english, ...(target?.titles || []), ...(target?.rawSearchTitles || [])].filter(Boolean)
+  const firstWords = [...new Set(ownAll.map((t) => String(t || '').trim().split(/[\s,.:;!?()[\]]+/)[0]).filter((w) => /^[A-Za-z]{3,}$/.test(w)))]
+  const leafFold = foldAlnum(leafName(vids[0].p).replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\.[a-z0-9]{2,4}$/i, ''))
+  const candFold = candidateTitle ? foldAlnum(String(candidateTitle).replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\.[a-z0-9]{2,4}$/i, '')) : leafFold
+  const ok = ownAll.some((t) => {
+    const m = /^([A-Za-z]{3,})\s+(.+)$/.exec(String(t || '').trim())
+    if (!m) return false
+    const restWords = m[2].replace(/[()[\]]/g, ' ').trim().split(/\s+/).filter(Boolean)
+    const restFold = foldAlnum(m[2])
+    if (restWords.length < 3 || restFold.length < 12) return false
+    const fwKey = rlIy(m[1])
+    return firstWords.some((alt) => {
+      const comb = foldAlnum(alt) + restFold
+      return foldAlnum(alt) !== foldAlnum(m[1]) && rlIy(alt) === fwKey && leafFold.includes(comb) && candFold.includes(comb)
+    })
+  })
+  return ok ? vids[0].i : -1
+}
+
+/**
  * R518-3: 1-ep `ONA`/`OVA`/`SPECIAL` with a `PARENT`/`PREQUEL` multi-ep serial (`episodes >= 12`) whose own literal
  * colon title `<Head>: <Subtitle>` (`foldAlnum(Head) >= 8`, `foldAlnum(Subtitle) >= 12`, full `>= 22`, `<Subtitle>`
  * absent from `relatedTitles` & competing `aliasOwners`) shares `<Head>` as a prefix of a `PARENT`/`PREQUEL` title,
@@ -88867,6 +88942,24 @@ function synonymHeadClaim (target, claim, alias, published = null, line = '', st
       !(sharedNameIndex().get(key) || []).some((row) => Number(row.id) !== Number(target?.anilistId) && formatOf(row) === 'OVA')
     if (soleExplicitOva) return false
     if (solePremiereExtraAtPublish(target, key, line, published)) return false
+    // R695-2: 1-ep anthology SPECIAL/OVA/MOVIE with zero PARENT/TV/TV_SHORT relations whose kin relations all have
+    // completely disjoint primary titles (zero shared >=4-char title words with `target.title`): a multi-word
+    // translated synonym (`Two Walnuts` for `Futatsu no Kurumi`) sharing zero words with any relation, zero competing
+    // owners, and spelled whole on the line uniquely names this work.
+    const ownPrimWords695 = new Set(titleWords(target?.title || '').filter((w) => w.length >= 4 && !FORMAT_WORD.test(w)))
+    const disjointAnthologyTranslatedSynonym695 = inspectionEra().extraFileProof && kin && translated &&
+      Number(target?.episodes) === 1 && words.length >= 2 && foldAlnum(alias).length >= 8 &&
+      ownPrimWords695.size >= 1 &&
+      !related.some((r) => r?.relationType === 'PARENT' || ['TV', 'TV_SHORT'].includes(formatOf(r))) &&
+      !words.some((w) => relatedWords.has(w)) &&
+      related.every((r) => {
+        const rp = String((r?.titles || [])[0] || '')
+        return !titleWords(rp).some((w) => w.length >= 4 && ownPrimWords695.has(w))
+      }) &&
+      !competingOwners(target, key, { publishedAt: published }).length &&
+      !(sharedNameIndex().get(key) || []).some((row) => Number(row?.id) !== Number(target?.anilistId)) &&
+      spellsWholeExtraName(line, alias)
+    if (disjointAnthologyTranslatedSynonym695) return false
     return kin ? franchiseOnly || translated : franchiseOnly && ownWords.length > 0 && !words.some((word) => ownWords.includes(word)) &&
       !(spellsWholeExtraName(line, alias) && (((inOwnEra(target, published) || (onlyExtraOfItsKind(target) && !/\s\|\s/.test(String(line)) && !sameKindOwner(target, key))) && ownedOnlyByParent(target, key)) ||
         filmNamedBySeries(target, key, line, alias) || filmOwnSubtitle(target, claim, line)))
@@ -104245,6 +104338,22 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
         verifiedCandidateInsertedKindZeroIndexedOwnSubtitleRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateInsertedKindZeroIndexedOwnSubtitleRun: true }
+    }
+    // R695-1: Verified-candidate pack declaring >=2 parenthesized spans `(lo1-hi1)(lo2-hi2)` with exact `Episode <N>` bijection (#8900).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedCandidateMultiSpanBareEpisodeLeafRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateMultiSpanBareEpisodeLeafRun: true }
+    }
+    // R695-3: Standalone 1-ep single video matching `<AltFirst> <Rest>` via r/l+i/y transliteration of opening romaji word (#10207).
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        singleVideoRlIyFirstWordOwnTitleFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoRlIyFirstWordOwnTitle: true }
     }
     // R691-2: `All <M> [TV] Special Episodes` pack carrying `parent.year`, selecting exact `#N` matching own `Special N` synonym (#21847).
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
