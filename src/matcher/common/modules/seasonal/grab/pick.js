@@ -1792,6 +1792,29 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R698-3: Multi-ep SPECIAL/OVA/ONA (`episodes >= 2`) whose PARENT is a MOVIE (`eX-Driver the Movie`) and whose
+    // own title extends that movie's title (`eX-Driver the Movie Specials`), matched by a non-video BD/DVD pack
+    // naming that parent movie whose only listing conflict is `movie_for_extra_target`: defer to exact manifest proof.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['SPECIAL', 'OVA', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 2 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const relStr698 = String(item?.title || '').normalize('NFKC')
+      if (/\b(?:bd|bdrip|blu-?ray|dvd|dvdrip)\b/i.test(relStr698)) {
+        const relFold698 = foldAlnum(relStr698)
+        const ownFolds698 = [...new Set([target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+          .map(foldAlnum).filter((f) => f.length >= 14))]
+        const movPars698 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+          .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && String(r?.format || '').toUpperCase() === 'MOVIE')
+        const allow698 = new Set(['movie_for_extra_target', ...movPars698.map((r) => `wrong_sibling:${Number(r.id)}`)])
+        if (movPars698.length && listing.conflicts.every((c) => allow698.has(c)) &&
+            movPars698.some((r) => (r?.titles || []).some((pt) => {
+              const pf = foldAlnum(pt)
+              return pf.length >= 10 && relFold698.includes(pf) && ownFolds698.some((of) => of.length > pf.length && of.startsWith(pf))
+            }))) {
+          return null
+        }
+      }
+    }
     // R653-1: Non-video BD/DVD pack of a related MOVIE (`Boruto - Naruto the Movie - v2 [BD 1080p-FLAC]`) for a 1-ep
     // SPECIAL/OVA/ONA whose own title opens with that movie's title (`Boruto: Naruto the Movie - The Day Naruto Became Hokage`):
     // defer `movie_for_extra_target` to exact manifest verification.
