@@ -1849,6 +1849,52 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R691-2: `All <M> [TV] Special Episodes` pack carrying `parent.year` for a 1-ep SPECIAL with own `Special <N>` synonym:
+    // defer `release_year_mismatch` and `wrong_sibling:<parentId>` to exact manifest proof (`parentAllNumberedSpecialsPackOwnOrdinalFile`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        String(target?.format || '').toUpperCase() === 'SPECIAL' && Number(target?.episodes) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const candStr691 = String(item?.title || '').normalize('NFKC')
+      const allM691 = /\ball\s+0*(\d{1,3})\s+(?:tv\s+)?specials?(?:\s+episodes?)?\b/i.exec(candStr691)
+      if (allM691) {
+        const parents691 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+          .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && ['TV', 'TV_SHORT'].includes(String(r?.format || '').toUpperCase()) && Number(r?.year) > 1950)
+        if (parents691.length === 1 && Array.isArray(parents691[0].extras) && parents691[0].extras.length >= 2) {
+          const allow691 = new Set(['release_year_mismatch', `wrong_sibling:${Number(parents691[0].id)}`])
+          if (listing.conflicts.every((c) => allow691.has(c))) {
+            const ownAll691 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+            const ordNums691 = [...new Set(ownAll691.map((t) => /\bspecial\s*0*(\d{1,3})\s*$/i.exec(String(t || '').trim())).filter(Boolean).map((m) => Number(m[1])).filter((n) => n >= 2))]
+            const pYrs691 = [...candStr691.matchAll(/(?<!\d)(19[5-9]\d|20[0-3]\d)(?!\d)/g)].map((m) => Number(m[1]))
+            if (ordNums691.length === 1 && Number(allM691[1]) >= ordNums691[0] &&
+                (!pYrs691.length || pYrs691.every((y) => y === Number(parents691[0].year) || y === Number(target?.year)))) {
+              return null
+            }
+          }
+        }
+      }
+    }
+    // R691-3: Non-video `<ParentMovie> ... Movie Specials` pack for a `SPECIAL` whose own title equals `<ParentMovie> Specials`:
+    // defer `movie_for_extra_target` and `wrong_sibling:<parentMovieId>` to exact manifest proof (`parentMoviePackIncludesOwnMovieSpecialsFile`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        String(target?.format || '').toUpperCase() === 'SPECIAL' && Number(target?.episodes) >= 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const candStr691m = String(item?.title || '').normalize('NFKC')
+      if (/\bmovie\s+specials?\b/i.test(candStr691m)) {
+        const parents691m = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+          .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && String(r?.format || '').toUpperCase() === 'MOVIE')
+        if (parents691m.length === 1) {
+          const allow691m = new Set(['movie_for_extra_target', `wrong_sibling:${Number(parents691m[0].id)}`])
+          if (listing.conflicts.every((c) => allow691m.has(c))) {
+            const pFolds691m = [...new Set([parents691m[0]?.title, ...(parents691m[0]?.titles || [])].filter(Boolean).map(foldAlnum).filter((f) => f.length >= 8))]
+            const ownAll691m = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean).map(foldAlnum)
+            const candFold691m = foldAlnum(candStr691m)
+            if (pFolds691m.some((pf) => candFold691m.includes(pf) && ownAll691m.some((of) => of === `${pf}specials` || of === `${pf}special`))) {
+              return null
+            }
+          }
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null
