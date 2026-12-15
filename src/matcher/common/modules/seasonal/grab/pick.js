@@ -1807,6 +1807,26 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R688-2: Multi-season continuous-run sequel `ONA`/`TV`/`TV_SHORT` inside a prequel-titled bracketed `[01-<hi> Fin]`
+    // box where `hi >= prior + episodes + seqEps`: defer `wrong_sibling:<preqId>` on the non-video box listing to exact
+    // `1..hi` contiguous bracketed-file proof (`prequelContinuousBracketFinMultiSeasonPackFile`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length === 1 &&
+        ['ONA', 'TV', 'TV_SHORT'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 6 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const fmt688 = String(target.format).toUpperCase()
+      const rels688 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const preqs688 = rels688.filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && String(r?.format || '').toUpperCase() === fmt688 && Number(r?.episodes) >= 12)
+      const seqs688 = rels688.filter((r) => String(r?.relationType || '').toUpperCase() === 'SEQUEL' && String(r?.format || '').toUpperCase() === fmt688 && Number(r?.episodes) >= 6)
+      if (preqs688.length === 1 && seqs688.length === 1 && listing.conflicts[0] === `wrong_sibling:${Number(preqs688[0].id)}`) {
+        const prior688 = Number(target?.chainEpisodes) > 0 ? Number(target.chainEpisodes) : Number(preqs688[0].episodes)
+        const candStr688 = String(item?.title || '').normalize('NFKC')
+        const spanM688 = !/\b(?:S0*[2-9]|Season\s*[2-9]|2nd\s+Season|3rd\s+Season)\b|第\s*[2-9二三四五六七八九]\s*季/i.test(candStr688) &&
+          /\[\s*0*1\s*[-–~]\s*0*(\d{2,4})(?:\s*(?:fin|end|全|完))?\s*\]/i.exec(candStr688)
+        if (spanM688 && prior688 >= 12 && Number(spanM688[1]) >= prior688 + Number(target.episodes) + Number(seqs688[0].episodes)) {
+          return null
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null
