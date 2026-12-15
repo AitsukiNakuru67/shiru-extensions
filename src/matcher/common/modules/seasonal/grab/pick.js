@@ -1827,6 +1827,28 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R689-3: Comma-listed same-year anthology pack naming our own `>= 10`-alnum colon-head alongside same-year
+    // `OTHER` 1-ep co-shorts: defer `wrong_sibling:<coShortId>` to exact sole-file proof (`anthologyCommaListOwnColonHeadShortFile`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['ONA', 'MOVIE', 'OVA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) === 1 && Number(target?.year) >= 1990 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const tYear689 = Number(target.year)
+      const candStr689 = String(item?.title || '').normalize('NFKC')
+      if (candStr689.includes(',') && new RegExp(`(?<!\\d)${tYear689}(?!\\d)`).test(candStr689)) {
+        const rels689 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+        const coIds689 = new Set(rels689.filter((r) => String(r?.relationType || '').toUpperCase() === 'OTHER' && Number(r?.episodes) === 1 && Number(r?.year) === tYear689).map((r) => `wrong_sibling:${Number(r.id)}`))
+        if (coIds689.size && listing.conflicts.every((c) => coIds689.has(c))) {
+          const candFold689 = foldAlnum(candStr689)
+          const ownAll689 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+          const hasOwnHead689 = ownAll689.some((t) => {
+            const m = /^([^:：]+)\s*[:：]\s*\S/.exec(String(t || '').trim())
+            return m && foldAlnum(m[1]).length >= 10 && (m[1].toLowerCase().match(/[a-z]{2,}/g) || []).length >= 2 && candFold689.includes(foldAlnum(m[1]))
+          })
+          if (hasOwnHead689) return null
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null
