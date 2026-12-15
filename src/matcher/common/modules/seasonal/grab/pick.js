@@ -1076,6 +1076,22 @@ export function listingContradiction (item, target) {
             return null
           }
         }
+        // R681-3: Continuous-numbered long-running sequel (`chainEpisodes >= 50`, direct same-format `PREQUEL` >= 50 eps)
+        // in a prequel-titled `E001-E<hi>` pack whose upper bound strictly exceeds `preq.episodes` and reaches `chainEpisodes + wanted`:
+        // defer `wrong_sibling:<preqId>` to manifest verification (`prequelContinuousE001SpanDotS01AbsPackFile`).
+        const chain681 = Number(target?.chainEpisodes) || 0
+        const want681 = Number(target?.nextEpisode) || 1
+        const span681 = /(?:^|[\s._\-[(\]])E0*1\s*[-–~]\s*E?0*(\d{2,4})(?=$|[\s._\-\])])/i.exec(candStr477)
+        if (chain681 >= 50 && Number(preq477?.episodes) >= 50 && span681 &&
+            Number(span681[1]) > Number(preq477.episodes) && Number(span681[1]) >= chain681 + want681) {
+          const candFold681 = foldAlnum(candStr477)
+          const ownFolds681 = ownLits477.map(foldAlnum).filter((k) => k.length >= 8)
+          const preqFolds681 = (preq477?.titles || []).map(foldAlnum).filter((k) => k.length >= 8)
+          if (preqFolds681.some((pk) => candFold681.includes(pk)) &&
+              ownFolds681.some((ok) => preqFolds681.some((pk) => ok.startsWith(pk)))) {
+            return null
+          }
+        }
       }
     }
     // R454-1: Combined `<SharedHead> <SiblingA> + <SiblingB>` bundle (`[QTS] Future GPX Cyber Formula SAGA + SIN ...`):
