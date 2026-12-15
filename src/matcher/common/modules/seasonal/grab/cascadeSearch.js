@@ -2537,6 +2537,25 @@ async function fetchTracker (target, ctx, trackerOpts) {
         debug('parent-stem fallback failed', stem, e)
       }
     }
+    // R690-3: For a feature-length (`>= 60m`) 1-ep OVA/SPECIAL with zero acceptable releases after English parent-stem,
+    // ask the first parent stem once in all-anime (`1_0`) so non-English feature-length movie rips (`[tribute]`) surface.
+    if (ctx.answerDriven === true && !halted() && trackerOpts.category === '1_2' && stems.length &&
+        ['OVA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) === 1 && Number(target?.duration) >= 60 &&
+        !(await hasAcceptableRelease(merged, target, ladderProbeSettings, ledgerOpts))) {
+      try {
+        const stem = stems[0]
+        const q = `"${stem.replace(/"/g, '')}"`
+        const rows = await ask('searchNyaa', q, { ...rssOpts, category: '1_0' }, 'or_parent_stem_all')
+        if (rows?.length) {
+          console.log(`[cascade] nyaa parent-stem-all "${stem}" → ${rows.length} row(s)`)
+          queryHits.push({ q, role: 'or_parent_stem_all', count: rows.length })
+          merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+        }
+      } catch (e) {
+        debug('parent-stem-all fallback failed', e)
+      }
+    }
     // R152-1 / R153-1: For an OVA/ONA/SPECIAL still without any seeded acceptable release, also ask its PARENT
     // (or sole OTHER/SEQUEL MOVIE) series' English/Romaji franchise base stem (e.g. `Kuroko's Basketball`,
     // `Amagami SS`, `Pocket Monsters`) with pack/extras words so franchise-wide complete packs holding the

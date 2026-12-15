@@ -61623,6 +61623,126 @@ export function anthologyCommaListOwnColonHeadShortFile (paths, target, wantedEp
 }
 
 /**
+ * R690-1: Multi-ep `OVA`/`ONA`/`SPECIAL` (`episodes >= 2`) with `>= 2` distinct own subtitled synonyms
+ * (`<OwnHead>[: -]+<Sub>`, e.g. `Yuki Terai: Secret Films` & `Yuki Terai: Secret Live`) whose `<OwnHead>`
+ * (`>= 8` alnum, `>= 2` words) is unshared with any relation or rival aliasOwner, inside `[Group] <OwnHead> Collection`,
+ * selecting the exact episode across matched own-synonym subfolders whose contiguous `1..k_i` video counts sum
+ * identically to `target.episodes` (excluding nested `Extra/`/`Bonus/` folders and `Bonus Track` files).
+ */
+export function ownTitleCollectionSynonymSubfoldersFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths) || paths.length < 2) return -1
+  if (!['OVA', 'ONA', 'SPECIAL'].includes(formatOf(target))) return -1
+  const totalEps = Number(target?.episodes) || 0
+  if (totalEps < 2) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= totalEps)) return -1
+  const wanted = keys[0]
+  const tid = Number(target?.anilistId)
+  const relFolds = relatedOf(target).flatMap((r) => titlesOf(r)).map(foldAlnum).filter(Boolean)
+  const rivalKeys = new Set((target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid).map((o) => String(o?.key || '').split('|')[0]).filter(Boolean))
+  const ownAll = [...new Set([target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean))]
+  const cleanCand = String(candidateTitle || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/, '').trim()
+  const colM = /^(.+?)\s+collection$/i.exec(cleanCand)
+  if (!colM) return -1
+  const candHeadFold = foldAlnum(colM[1])
+  if (candHeadFold.length < 8 || (colM[1].toLowerCase().match(/[a-z]{2,}/g) || []).length < 2) return -1
+  if (rivalKeys.has(candHeadFold) || relFolds.some((rf) => rf === candHeadFold || rf.startsWith(candHeadFold))) return -1
+  if (!ownAll.some((t) => foldAlnum(t) === candHeadFold)) return -1
+  const ownSubOrder = []
+  const seenSub = new Set()
+  for (const t of ownAll) {
+    const sm = /^(.+?)\s*(?:[:：]|[-–—])\s*(\S.+)$/.exec(String(t || '').trim())
+    if (!sm) continue
+    if (foldAlnum(sm[1]) !== candHeadFold) continue
+    const sf = foldAlnum(sm[2])
+    if (sf.length < 6) continue
+    const fullFold = foldAlnum(`${sm[1]} ${sm[2]}`)
+    if (!seenSub.has(fullFold)) {
+      seenSub.add(fullFold)
+      ownSubOrder.push(fullFold)
+    }
+  }
+  if (ownSubOrder.length < 2) return -1
+  const rootSeg = (() => {
+    const first = String(paths[0] || '').split(/[/\\]/).filter(Boolean)[0]
+    return first && paths.every((p) => String(p || '').split(/[/\\]/).filter(Boolean)[0] === first) ? first : null
+  })()
+  const byFolder = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    if (!isDeliveryVideoPath(paths[i])) continue
+    const segs = String(paths[i] || '').split(/[/\\]/).filter(Boolean)
+    const relSegs = rootSeg && segs[0] === rootSeg ? segs.slice(1) : segs
+    if (relSegs.length !== 2) continue
+    const folderClean = relSegs[0].normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+    const folderFold = foldAlnum(folderClean)
+    if (!seenSub.has(folderFold)) continue
+    const lf = relSegs[1].replace(/\.[^./\\]+$/, '').normalize('NFKC')
+    if (/\b(?:bonus\s*track|extra|making|credits|pv\d*|cm\d*|trailer|ncop|nced|opening|ending)\b/i.test(lf)) continue
+    const stripped = lf.replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+    const epM = /^(.+?)\s*[-–—]\s*0*(\d{1,3})(?!\d)/.exec(stripped)
+    if (!epM || foldAlnum(epM[1]) !== folderFold) continue
+    const n = Number(epM[2])
+    if (!(n >= 1 && n <= totalEps)) continue
+    if (!byFolder.has(folderFold)) byFolder.set(folderFold, new Map())
+    const fMap = byFolder.get(folderFold)
+    if (fMap.has(n)) return -1
+    fMap.set(n, i)
+  }
+  if (byFolder.size < 2) return -1
+  const ordered = []
+  for (const folderFold of ownSubOrder) {
+    const fMap = byFolder.get(folderFold)
+    if (!fMap || !fMap.size) continue
+    for (let k = 1; k <= fMap.size; k++) {
+      if (!fMap.has(k)) return -1
+      ordered.push(fMap.get(k))
+    }
+  }
+  return ordered.length === totalEps ? ordered[wanted - 1] : -1
+}
+
+/**
+ * R690-3: Feature-length (`duration >= 60`) 1-ep `OVA`/`SPECIAL` with a sole `PARENT` TV/TV_SHORT serial having
+ * zero rival extras (`Array.isArray(parent.extras) && parent.extras.length === 0`) and zero other non-TV relations,
+ * in a single-video release whose listing and leaf match `<ParentHead> Movie` / `<ParentHead> Film`.
+ */
+export function singleVideoFeatureLengthSoleParentExtraMovieFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths)) return -1
+  if (!['OVA', 'SPECIAL'].includes(formatOf(target)) || Number(target?.episodes) !== 1 || !(Number(target?.duration) >= 60)) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1 || keys[0] !== 1) return -1
+  const rels = relatedOf(target)
+  const parents = rels.filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT'].includes(formatOf(r)))
+  if (parents.length !== 1 || !Array.isArray(parents[0].extras) || parents[0].extras.length !== 0) return -1
+  if (rels.some((r) => r !== parents[0] && !['TV', 'TV_SHORT'].includes(formatOf(r)))) return -1
+  const ownPrimaryFold = foldAlnum(target?.title || target?.displayTitle || '')
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    if (isDeliveryVideoPath(paths[i])) vids.push(i)
+  }
+  if (vids.length !== 1) return -1
+  const okLine = (raw) => {
+    const s = String(raw || '').normalize('NFKC').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ')
+    const yrs = [...s.matchAll(/(?<!\d)(19[5-9]\d|20[0-3]\d)(?!\d)/g)].map((m) => Number(m[1]))
+    if (yrs.length && Number(target?.year) > 0 && !yrs.includes(Number(target.year))) return false
+    const headLine = s.replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[[(]/)[0].trim()
+    const movM = /^(.+?)\s+(?:movie|film|gekijou?ban)$/i.exec(headLine)
+    if (!movM) return false
+    const candHeadFold = foldAlnum(movM[1])
+    if (candHeadFold.length < 10 || (movM[1].toLowerCase().match(/[a-z]{2,}/g) || []).length < 2) return false
+    if (!ownPrimaryFold.startsWith(candHeadFold)) return false
+    return titlesOf(parents[0]).some((pt) => {
+      const pf = foldAlnum(pt)
+      if (pf === candHeadFold) return true
+      const cm = /^([^:：]+)\s*[:：]\s*\S/.exec(String(pt || '').trim())
+      return cm && foldAlnum(cm[1]) === candHeadFold
+    })
+  }
+  const lf = leafName(paths[vids[0]])
+  return okLine(candidateTitle) && okLine(lf) ? vids[0] : -1
+}
+
+/**
  * R518-2: 1-ep `MOVIE` with a `PARENT` `TV` series (`>=10`-alnum title) and a unique standalone own literal synonym
  * (`>=18` alnum, `>=3` words, absent from all `relatedTitles` & competing `aliasOwners`, not prefixed by the parent
  * title, e.g. `Hiya Hiya Hiyariko to Bafu Bafu Baikinman`), inside a non-video pack naming `<ParentTitle>`, selecting
@@ -84164,14 +84284,17 @@ function filmTypographyUncached (title, target) {
       if (related.some((r) => r === `${headFold}movie${place}` || r === `${headFold}film${place}`)) continue
       const headRe = headWords.map(foldWordRe).join(String.raw`[^\p{L}\p{N}]+`)
       const re = new RegExp(
-        String.raw`^((?:\s*\[[^\]]*\])*\s*)${headRe}(?:[^\p{L}\p{N}]+the)?[^\p{L}\p{N}]+(?:movie|film)[^\p{L}\p{N}]+0*${place}(?!\d)(?!\s*[-~&+,]\s*\d)(?!\s*[+&])` +
+        String.raw`^((?:\s*\[[^\]]*\])*\s*)${headRe}(?:\s*\(([^()]{2,40})\))?(?:[^\p{L}\p{N}]+the)?[^\p{L}\p{N}]+(?:movie|film)[^\p{L}\p{N}]+0*${place}(?!\d)(?!\s*[-~&+,]\s*\d)(?!\s*[+&])` +
         String.raw`(\s*[-–—:]\s*[^[\]()]+?)?(?=\s*(?:[[(]|\.[a-z0-9]{2,4}$|$))`,
         'iu'
       )
       const match = re.exec(title)
       if (!match) continue
-      const sub = (match[2] || '').trim()
-      if (sub) {
+      const alt = (match[2] || '').trim()
+      if (alt && (/\d/.test(alt) || relSubtitles.some((rel) => rel.length >= 6 && rel !== headFold && foldAlnum(alt).includes(rel)))) continue
+      const sub = (match[3] || '').trim()
+      const langNoteRe = /^[-–—:\s]*(?:(?:english|eng|japanese|jpn|chinese|spanish|french|german|multi|dual)\s+)?(?:subtitles?|subs?|dub(?:bed)?|raw|audio|uncensored|remastered|v\d+)\s*$/i
+      if (sub && !langNoteRe.test(sub)) {
         if (/[+&]|\b(?:movie|film)\s+\d/i.test(sub) || unownedWorkKind(sub, target)) continue
         const subFold = foldAlnum(sub)
         if (subFold && relSubtitles.some((rel) => rel !== headFold && !headFold.includes(rel) && subFold.includes(rel))) continue
@@ -103672,6 +103795,22 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
           verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], anthologyCommaListOwnColonHeadShort: true, anthologyCoShortIds: anth689.coShortIds }
         }
       }
+    }
+    // R690-1: `<OwnHead> Collection` pack with exact multi-synonym subfolder bijection summing to `target.episodes` (#6412).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        ownTitleCollectionSynonymSubfoldersFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], ownTitleCollectionSynonymSubfolders: true }
+    }
+    // R690-3: Feature-length (`>= 60m`) 1-ep `OVA`/`SPECIAL` with sole zero-rival-extras `PARENT` serial released as `<ParentHead> Movie` (#9365).
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        singleVideoFeatureLengthSoleParentExtraMovieFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoFeatureLengthSoleParentExtraMovie: true }
     }
     // R518-2: 1-ep `MOVIE` in bare `<ParentTitle>` pack matching `<ParentTitle>` + exact `>=18`-alnum standalone own synonym (`Hiya Hiya Hiyariko...`).
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
