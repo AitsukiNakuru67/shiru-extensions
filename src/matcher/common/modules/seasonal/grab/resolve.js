@@ -964,29 +964,46 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       parsed = { ...parsed, episodeNumber: undefined }
     }
   }
-  // R415-3: Non-video bilingual `/` pack carrying an exact unique `>= 6`-char CJK `nativeTitles` entry with no
-  // episode number on the native side (`Balala The Fairies 5 Enchanted Sea Firefly Castle / 巴啦啦小魔仙之魔法海萤堡 (web) (CHN)`):
-  // anitomy lifts the bare mid-title series ordinal (`5`) before the translated subtitle as `episodeNumber`; clear it
+  // R415-3 / R699-1: Non-video bilingual `/` OR parenthesized `(<Native>)` pack carrying an exact unique `>= 6`-char CJK
+  // `nativeTitles` entry (or base CJK title before `第2季`) with no episode number on the native side
+  // (`Balala The Fairies 5 Enchanted Sea Firefly Castle / 巴啦啦小魔仙之魔法海萤堡 (web) (CHN)` or
+  // `Balala The Fairies 4 Over the Rainbow (巴啦啦小魔仙之飞越彩灵堡) (CHN)`):
+  // anitomy lifts the bare mid-title series ordinal (`4`/`5`) before the translated subtitle as `episodeNumber`; clear it
   // so manifest inspection verifies the exact native episode file.
   if (inspectionEra().extraFileProof && !isVideoFilePath(line) && Number(target?.episodes) >= 2 &&
-      parsed?.episodeNumber != null && !Array.isArray(parsed.episodeNumber) &&
-      String(line || '').includes('/')) {
+      parsed?.episodeNumber != null && !Array.isArray(parsed.episodeNumber)) {
     const epN415 = Number(parsed.episodeNumber)
     if (Number.isInteger(epN415) && epN415 >= 1 && epN415 <= 12) {
-      const slashParts = String(line || '').split(/\s*\/\s*/)
+      const stripSeasonCjk699 = (s) => String(s || '').normalize('NFKC').trim().replace(/\s*第\s*[0-9一二三四五六七八九十]+\s*[季部期]$/, '').trim()
       const relNativeSet = new Set(relatedOf(target).flatMap((r) => [...(r?.nativeTitles || []), ...(r?.titles || [])]).map((s) => String(s || '').trim()).filter(Boolean))
-      const ownNatives = (target?.nativeTitles || []).map((s) => String(s || '').trim())
-        .filter((s) => s.length >= 6 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s) && !relNativeSet.has(s))
-      const nativeSegIdx = slashParts.findIndex((seg) => ownNatives.some((nt) => {
-        const idx = seg.indexOf(nt)
-        if (idx < 0) return false
-        const after = seg.slice(idx + nt.length)
-        return !/^\s*(?:[-–—]\s*\d|第?\s*\d+\s*[話话集]|ep\.?\s*\d)/i.test(after)
-      }))
-      if (nativeSegIdx > 0) {
-        const preSlash = slashParts.slice(0, nativeSegIdx).join(' / ')
+      const ownNatives = [...new Set((target?.nativeTitles || []).flatMap((s) => {
+        const raw = String(s || '').trim()
+        const base = stripSeasonCjk699(raw)
+        return base && base !== raw ? [raw, base] : [raw]
+      }).filter((s) => s.length >= 6 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s) && !relNativeSet.has(s)))]
+      let preNative415 = null
+      if (String(line || '').includes('/')) {
+        const slashParts = String(line || '').split(/\s*\/\s*/)
+        const nativeSegIdx = slashParts.findIndex((seg) => ownNatives.some((nt) => {
+          const idx = seg.indexOf(nt)
+          if (idx < 0) return false
+          const after = seg.slice(idx + nt.length)
+          return !/^\s*(?:[-–—]\s*\d|第?\s*\d+\s*[話话集]|ep\.?\s*\d)/i.test(after)
+        }))
+        if (nativeSegIdx > 0) preNative415 = slashParts.slice(0, nativeSegIdx).join(' / ')
+      }
+      if (!preNative415 && ownNatives.length) {
+        for (const pm of String(line || '').matchAll(/\(([^()]+)\)/g)) {
+          const inner = pm[1].trim()
+          if (ownNatives.some((nt) => inner === nt)) {
+            preNative415 = String(line || '').slice(0, pm.index)
+            break
+          }
+        }
+      }
+      if (preNative415) {
         const ordRe = new RegExp(`(?<![\\-–—\\d])\\s0*${epN415}\\s+[A-Za-z]{3,}\\s+[A-Za-z]{3,}`, 'i')
-        if (ordRe.test(preSlash) && !new RegExp(`(?:[-–—]|\\b(?:ep|episode|e)\\.?)\\s*0*${epN415}\\b`, 'i').test(preSlash)) {
+        if (ordRe.test(preNative415) && !new RegExp(`(?:[-–—]|\\b(?:ep|episode|e)\\.?)\\s*0*${epN415}\\b`, 'i').test(preNative415)) {
           parsed = { ...parsed, episodeNumber: undefined }
         }
       }
