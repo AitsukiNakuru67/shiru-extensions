@@ -61757,12 +61757,15 @@ export function parentPackExactMainAndAllExtrasSumSpecialsFile (paths, target, w
   const keys = (wantedEpisodes || []).map(Number)
   if (keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= ownEps)) return -1
   const wanted = keys[0]
-  const parents = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 10)
+  const parents = relatedOf(target).filter((r) => ['PARENT', 'PREQUEL'].includes(r?.relationType) && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 10)
   if (parents.length !== 1 || !Array.isArray(parents[0].extras) || !parents[0].extras.length) return -1
   const parent = parents[0]
   const parentEps = Number(parent.episodes)
-  if (parent.extras.some((e) => !(Number(e?.episodes) >= 1) || !(Number(e?.year) > ownYear))) return -1
-  const totalExtras = ownEps + parent.extras.reduce((s, e) => s + Number(e.episodes), 0)
+  const otherExtras = parent.extras.filter((e) => Number(e?.id) !== Number(target?.anilistId))
+  if (!otherExtras.length || otherExtras.some((e) => !(Number(e?.episodes) >= 1) || !(Number(e?.year) > 1950) || Number(e?.year) === ownYear)) return -1
+  const earlierEps = otherExtras.filter((e) => Number(e.year) < ownYear).reduce((s, e) => s + Number(e.episodes), 0)
+  const targetSpNum = earlierEps + wanted
+  const totalExtras = ownEps + otherExtras.reduce((s, e) => s + Number(e.episodes), 0)
   const candStr = String(candidateTitle || '').normalize('NFKC')
   if (!/(?:\+|&)\s*specials?\b/i.test(candStr)) return -1
   const parentFolds = [...new Set(titlesOf(parent).map(foldAlnum).filter((f) => f.length >= 6))]
@@ -61781,7 +61784,7 @@ export function parentPackExactMainAndAllExtrasSumSpecialsFile (paths, target, w
     const spM = /\bspecial\s*[-–—]?\s*0*(\d{1,3})([a-z])?(?=\s|$|[[(]|v\d)/i.exec(lfSpaced)
     if (spM) {
       spCount++
-      if (Number(spM[1]) === wanted && !spM[2]) wantedHits.push(i)
+      if (Number(spM[1]) === targetSpNum && !spM[2]) wantedHits.push(i)
     } else {
       mainCount++
     }
@@ -61945,6 +61948,83 @@ export function verifiedCandidateOwnNativeHashEpisodeQuotedTitlePartialRunFile (
   const eps = [...epToIndex.keys()].sort((a, b) => a - b)
   if (eps[eps.length - 1] - eps[0] + 1 !== eps.length) return -1
   return epToIndex.has(wanted) ? epToIndex.get(wanted) : -1
+}
+
+/**
+ * R693-2: A `TV_SHORT`/`ONA` companion mini-anime (`<ParentTitle> Mini Anime...`) with a sole same-year `PARENT`
+ * serial (`parent.extras` has zero rival extras, and zero other `SPECIAL`/`OVA`/`ONA`/`TV_SHORT` relations)
+ * released as a single video `<ParentTitle> - Omake <ep>` (`1 <= ep <= target.episodes`, matching `wanted`).
+ */
+export function parentMiniAnimeSingleVideoOmakeEpisodeFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !Array.isArray(paths) || !paths.length) return -1
+  if (!['TV_SHORT', 'ONA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes) || 0
+  const keys = (wantedEpisodes || []).map(Number)
+  if (count < 2 || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const rels = relatedOf(target)
+  const parents = rels.filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) &&
+    (!Number(target?.year) || !Number(r?.year) || Number(r.year) === Number(target.year)) &&
+    (!Array.isArray(r.extras) || r.extras.every((e) => Number(e?.id) === Number(target?.anilistId))))
+  if (parents.length !== 1) return -1
+  if (rels.some((r) => r !== parents[0] && ['SPECIAL', 'OVA', 'ONA', 'TV_SHORT'].includes(formatOf(r)))) return -1
+  const pFolds = [...new Set(titlesOf(parents[0]).map(foldAlnum).filter((f) => f.length >= 10))]
+  if (!pFolds.length) return -1
+  const ownSaysMini = literalTitles(target).some((lt) => /\bmini\s*anime\b/i.test(String(lt || '')) && pFolds.some((pf) => foldAlnum(lt).startsWith(pf)))
+  if (!ownSaysMini) return -1
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, p: String(p) }] : [])
+  if (vids.length !== 1) return -1
+  const lf = leafName(vids[0].p).normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\.[a-z0-9]{2,4}$/i, '')
+  const om = /^(.+?)\s*[-–—]\s*omake\s*0*(\d{1,3})(?=\s|$|[[(])/i.exec(lf)
+  if (!om || Number(om[2]) !== wanted || !pFolds.some((pf) => foldAlnum(om[1]) === pf)) return -1
+  if (candidateTitle) {
+    const clf = leafName(String(candidateTitle)).normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\.[a-z0-9]{2,4}$/i, '')
+    const com = /^(.+?)\s*[-–—]\s*omake\s*0*(\d{1,3})(?=\s|$|[[(])/i.exec(clf)
+    if (!com || Number(com[2]) !== wanted || !pFolds.some((pf) => foldAlnum(com[1]) === pf)) return -1
+  }
+  return vids[0].i
+}
+
+/**
+ * R693-3: Verified-candidate pack for a multi-ep work (`episodes >= 2`, `episodes <= 26`) whose non-junk videos
+ * (excluding `特典映像` / bonus junk) form an exact `1..episodes` bijection named `... <ExactOwnNative> 第<KanjiOrDigit>[夜幕章]`.
+ */
+export function verifiedCandidateOwnNativeKanjiCounterExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  const count = Number(target?.episodes) || 0
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2 && count <= 26) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const normSp = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim()
+  const ownNatives = [...new Set((target?.nativeTitles || []).map(normSp).filter((t) => (t.match(CJK_CHAR) || []).length >= 5))]
+  if (!ownNatives.length) return -1
+  const kanjiToNum = (raw) => {
+    if (/^\d+$/.test(raw)) return Number(raw)
+    const d = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+    if (raw === '十') return 10
+    if (raw.length === 1) return d[raw] || 0
+    if (raw.startsWith('十') && raw.length === 2) return 10 + (d[raw[1]] || 0)
+    if (raw.endsWith('十') && raw.length === 2) return (d[raw[0]] || 0) * 10
+    if (raw.length === 3 && raw[1] === '十') return (d[raw[0]] || 0) * 10 + (d[raw[2]] || 0)
+    return 0
+  }
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, p: String(p) }] : [])
+    .filter(({ p }) => {
+      const lf = normSp(leafName(p))
+      return !PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' ')) && !/特典映像|映像特典/.test(lf)
+    })
+  if (vids.length !== count) return -1
+  const epToIndex = new Map()
+  for (const { i, p } of vids) {
+    const lf = normSp(leafName(p)).replace(/\.(?:mkv|mp4|avi|m4v|webm|ts|m2ts|ogm|mov|wmv)$/i, '').trim()
+    const m = /^(.*?)第\s*([0-9]{1,2}|[一二三四五六七八九十]{1,3})\s*[夜幕章]$/u.exec(lf)
+    if (!m) return -1
+    const head = normSp(m[1])
+    const ep = kanjiToNum(m[2])
+    if (!ownNatives.some((nt) => head.endsWith(nt)) || !(ep >= 1 && ep <= count) || epToIndex.has(ep)) return -1
+    epToIndex.set(ep, i)
+  }
+  return epToIndex.size === count && epToIndex.has(wanted) ? epToIndex.get(wanted) : -1
 }
 
 /**
@@ -93071,8 +93151,26 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
     })
   })()
   const moviePlusExtras = moviePlusExtrasPack(title, target)
-  if (workKind === 'named' && !seriesPack && !movieShortOwnTitle && !dayNumberedAltMovieVerified && !moviePlusExtras) conflicts.push('work_kind_for_series')
-  else if ((workKind && workKind !== 'named') || (workKind === 'named' && moviePlusExtras)) uncertainties.push('unproven_work_kind')
+  // R693-2: `<ParentTitle> - Omake <ep>` for a `TV_SHORT`/`ONA` companion mini-anime (`<ParentTitle> Mini Anime...`)
+  // with a sole same-year `PARENT` serial and zero rival extras: `Omake` names this mini-anime, not an extra of another work.
+  const parentMiniAnimeOmake = inspectionEra().extraFileProof &&
+    ['TV_SHORT', 'ONA'].includes(format) && Number(target?.episodes) >= 2 && Number(wanted) >= 1 && Number(wanted) <= Number(target.episodes) &&
+    (() => {
+      const parents = relations.filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) &&
+        (!Number(target?.year) || !Number(r?.year) || Number(r.year) === Number(target.year)) &&
+        (!Array.isArray(r.extras) || r.extras.every((e) => Number(e?.id) === Number(target?.anilistId))))
+      if (parents.length !== 1) return false
+      if (relations.some((r) => r !== parents[0] && ['SPECIAL', 'OVA', 'ONA', 'TV_SHORT'].includes(formatOf(r)))) return false
+      const pFolds = titlesOf(parents[0]).map(foldAlnum).filter((f) => f.length >= 10)
+      if (!pFolds.length) return false
+      const ownSaysMini = literalTitles(target).some((lt) => /\bmini\s*anime\b/i.test(String(lt || '')) && pFolds.some((pf) => foldAlnum(lt).startsWith(pf)))
+      if (!ownSaysMini) return false
+      const lf = leafName(spaced).replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\.[a-z0-9]{2,4}$/i, '')
+      const om = /^(.+?)\s*[-–—]\s*omake\s*0*(\d{1,3})(?=\s|$|[[(])/i.exec(lf)
+      return !!om && Number(om[2]) === Number(wanted) && pFolds.some((pf) => foldAlnum(om[1]) === pf)
+    })()
+  if (workKind === 'named' && !seriesPack && !movieShortOwnTitle && !dayNumberedAltMovieVerified && !moviePlusExtras && !parentMiniAnimeOmake) conflicts.push('work_kind_for_series')
+  else if (!parentMiniAnimeOmake && ((workKind && workKind !== 'named') || (workKind === 'named' && moviePlusExtras))) uncertainties.push('unproven_work_kind')
   // `Show (Web) - 31`: the web edition, which AniDB files apart from the broadcast series (as its specials or a work of its own).
   if (ordinaryTv && /\(\s*web\s*\)\s*(?:[-–—]\s*)?\d/i.test(title.split(/[\\/]/).at(-1)) && !ownTitles.some((alias) => /\bweb\b/i.test(alias))) {
     uncertainties.push('unproven_extra_identity')
@@ -103980,13 +104078,32 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         singleVideoFeatureLengthSoleParentExtraMovieFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoFeatureLengthSoleParentExtraMovie: true }
     }
-    // R691-1: `<Parent> (+|&) Specials` pack with exact `parentEps` mains + exact `sum(allExtras)` specials (#119345).
+    // R691-1 / R693-1: `<Parent|Prequel> (+|&) Specials` pack with exact `parentEps` mains + exact `sum(allExtras)` specials (#119345, #119346).
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint && candidateVerification &&
+        parentPackExactMainAndAllExtrasSumSpecialsFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      const spPar693 = relatedOf(originalTarget).find((r) => ['PARENT', 'PREQUEL'].includes(r?.relationType) && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 10)
+      const allow693a = new Set(spPar693 && Number(spPar693.id) > 0 ? [`wrong_sibling:${Number(spPar693.id)}`] : [])
+      if ((candidateVerification.conflicts || []).every((c) => allow693a.has(c)) &&
+          (!manifestVerification || (manifestVerification.conflicts || []).every((c) => allow693a.has(c)))) {
+        verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackExactMainAndAllExtrasSumSpecials: true, parentPackExactMainAllExtrasParentId: Number(spPar693?.id) || 0 }
+      }
+    }
+    // R693-2: Single-video `<ParentTitle> - Omake <ep>` for a `TV_SHORT`/`ONA` companion mini-anime (#218217).
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
         !wholePackFallback && !usedFileIndexHint &&
         candidateVerification && !(candidateVerification.conflicts || []).length &&
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
-        parentPackExactMainAndAllExtrasSumSpecialsFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
-      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentPackExactMainAndAllExtrasSumSpecials: true }
+        parentMiniAnimeSingleVideoOmakeEpisodeFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], parentMiniAnimeSingleVideoOmakeEpisode: true }
+    }
+    // R693-3: Verified-candidate pack whose non-junk videos form an exact `1..episodes` `<ExactOwnNative> 第<KanjiOrDigit>[夜幕章]` run (#2959).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedCandidateOwnNativeKanjiCounterExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateOwnNativeKanjiCounterExactRun: true }
     }
     // R691-2: `All <M> [TV] Special Episodes` pack carrying `parent.year`, selecting exact `#N` matching own `Special N` synonym (#21847).
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
@@ -108333,6 +108450,10 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
   if (inspectionEra().extraFileProof && selectedVideo.length === 1 && selectedVideo[0].verification?.prequelCompletePackDualAbsAndSeasonEpExactRun &&
       Number(selectedVideo[0].verification?.prequelCompleteDualAbsId) > 0) {
     resolvedSiblingConflicts.push(`wrong_sibling:${Number(selectedVideo[0].verification.prequelCompleteDualAbsId)}`)
+  }
+  if (inspectionEra().extraFileProof && selectedVideo.length === 1 && selectedVideo[0].verification?.parentPackExactMainAndAllExtrasSumSpecials &&
+      Number(selectedVideo[0].verification?.parentPackExactMainAllExtrasParentId) > 0) {
+    resolvedSiblingConflicts.push(`wrong_sibling:${Number(selectedVideo[0].verification.parentPackExactMainAllExtrasParentId)}`)
   }
   if (inspectionEra().extraFileProof && selectedVideo.length === 1 && selectedVideo[0].verification?.pairedPrequelOwnContinuousRun &&
       Number(selectedVideo[0].verification?.pairedPrequelOwnContinuousId) > 0) {
