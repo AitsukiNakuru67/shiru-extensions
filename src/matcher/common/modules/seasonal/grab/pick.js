@@ -1933,9 +1933,14 @@ export function listingContradiction (item, target) {
         if (coIds689.size && listing.conflicts.every((c) => coIds689.has(c))) {
           const candFold689 = foldAlnum(candStr689)
           const ownAll689 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+          const relFolds689 = rels689.flatMap((r) => [r?.title, ...(r?.titles || [])]).filter(Boolean).map(foldAlnum).filter(Boolean)
           const hasOwnHead689 = ownAll689.some((t) => {
-            const m = /^([^:：]+)\s*[:：]\s*\S/.exec(String(t || '').trim())
-            return m && foldAlnum(m[1]).length >= 10 && (m[1].toLowerCase().match(/[a-z]{2,}/g) || []).length >= 2 && candFold689.includes(foldAlnum(m[1]))
+            const raw = String(t || '').trim()
+            const m = /^([^:：]+)\s*[:：]\s*\S/.exec(raw)
+            const candKey = m ? m[1] : raw
+            const fk = foldAlnum(candKey)
+            return fk.length >= 10 && (candKey.toLowerCase().match(/[a-z]{2,}/g) || []).length >= 2 &&
+              candFold689.includes(fk) && !relFolds689.some((rf) => rf.includes(fk))
           })
           if (hasOwnHead689) return null
         }
@@ -1984,6 +1989,29 @@ export function listingContradiction (item, target) {
               return null
             }
           }
+        }
+      }
+    }
+    // R708-3: TV/ONA sequel carrying a distinctive symbol-suffixed native title (`妖怪ウォッチ♪`) verbatim on a
+    // TVDB-season-numbered pack listing (`Show.S05... (… / 妖怪ウォッチ♪)`), absent from all related serial TV/ONA
+    // siblings: defer `wrong_sibling:<id>` to exact-count manifest proof (`symbolSuffixedNativeTitleTvdbSeasonPackFile`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) >= 12 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        listing.conflicts.every((c) => /^wrong_sibling:\d+$/.test(c))) {
+      const relSerials708 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+        .filter((r) => ['TV', 'TV_SHORT', 'ONA'].includes(String(r?.format || '').toUpperCase()))
+      if (relSerials708.some((r) => ['PREQUEL', 'PARENT'].includes(String(r?.relationType || '').toUpperCase())) &&
+          !relSerials708.some((r) => Number(r?.episodes) === Number(target.episodes))) {
+        const relSerialTitles708 = relSerials708.flatMap((r) => r?.titles || []).map((t) => String(t || '').trim())
+        const candRaw708 = String(item?.title || '')
+        if (/(?:^|[^A-Za-z0-9])S0*[2-9](?![0-9E])/i.test(candRaw708) &&
+            (target?.nativeTitles || []).some((nt) => {
+              const s = String(nt || '').trim()
+              return s.length >= 4 && /[♪☆★♡♥♫♩!！?？]$/.test(s) && candRaw708.includes(s) && !relSerialTitles708.some((rt) => rt.includes(s))
+            })) {
+          return null
         }
       }
     }

@@ -266,10 +266,22 @@ function correctTitleNumberFalseEpisode (obj, sourceTitle) {
     /\b(?:S\d{1,2}\s*[-~&+]\s*S?\d{1,2}|seasons?\s*\d+\s*(?:[-~&+]|to|and)\s*\d+|complete|batch)\b/i.test(leadGroupMatch[2]) &&
     !numberElsewhere.test(leadGroupMatch[2])
 
+  // R708-1: Unambiguous rip/source word followed by a bare vertical resolution without `p`
+  // (`... web 720`, `... bd 1080`, `... dvd 480`) when no resolution was parsed and no episode
+  // marker precedes the number: the trailing number is the vertical resolution, not an episode.
+  const sourceResMatch =
+    !obj.video_resolution &&
+    /^(?:480|540|576|720|1080|2160)$/.test(epRaw) &&
+    !new RegExp(`(?:\\b(?:ep(?:isode)?|e)\\.?\\s*|[#＃-]\\s*)0*${escaped}(?!\\d)`, 'i').test(file)
+      ? new RegExp(`(?:^|[\\s\\])_.-])(web(?:-?dl|rip)?|bd(?:rip)?|blu-?ray|dvd(?:rip)?|tvrip|hdtv|hdrip|ldrip|vhsrip)\\s+${escaped}(?=$|[\\s\\])_.-])`, 'i').exec(file)
+      : null
+  const sourceResOwnsNumber = !!sourceResMatch
+
   const titleOwnsNumber =
     spanOwnsNumber ||
     abbrevOwnsNumber ||
     leadGroupOwnsNumber ||
+    sourceResOwnsNumber ||
     (/^\d+\.\d+$/.test(epRaw) && (
       new RegExp(`^${escaped}(?:\\s|$)`, 'i').test(title) ||
       new RegExp(`(?:^|[\\]\\s/(])${escaped}\\s+[A-Za-z]`, 'i').test(file)
@@ -287,6 +299,11 @@ function correctTitleNumberFalseEpisode (obj, sourceTitle) {
 
   // Season pack / no real episode token — drop the title-number false positive.
   obj.episode_number = ''
+  if (sourceResOwnsNumber) {
+    obj.video_resolution = `${epRaw}p`
+    const srcWord = sourceResMatch[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    obj.anime_title = title.replace(new RegExp(`\\s+${srcWord}$`, 'i'), '').trim()
+  }
   if (leadGroupOwnsNumber && (!obj.release_group || /[: ,]/.test(String(obj.release_group)))) {
     obj.release_group = leadGroupMatch[1]
   }

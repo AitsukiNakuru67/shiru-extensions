@@ -5835,7 +5835,26 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       !parentPlusSequelPack698 &&
       !parentShortTvBdPack653 &&
       !prequelColonHeadBdPack654 &&
-      !franchiseYearSpanOvaPack654) {
+      !franchiseYearSpanOvaPack654 &&
+      // R708-3: TV/ONA sequel carrying a distinctive symbol-suffixed native title (`妖怪ウォッチ♪`) verbatim in
+      // a TVDB-season-numbered pack listing (`Show.S05... (… / 妖怪ウォッチ♪)`) whose native title does not appear
+      // in any related serial TV/ONA sibling: let the pack reach manifest verification (`symbolSuffixedNativeTitleTvdbSeasonPackFile`).
+      !(packsAreAcceptable(target) && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(target)) &&
+        Number(target?.episodes) >= 12 && Number(releaseSeason) >= 2 && field.single == null &&
+        (target?.relatedTitles || []).some((r) => ['PREQUEL', 'PARENT'].includes(r?.relationType) && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r))) &&
+        (() => {
+          const relSerialTitles = (target?.relatedTitles || [])
+            .filter((r) => ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)))
+            .flatMap((r) => r?.titles || [])
+            .map((t) => String(t || '').trim())
+          const candRaw = String(release || '')
+          return (target?.nativeTitles || []).some((nt) => {
+            const s = String(nt || '').trim()
+            if (s.length < 4 || !/[♪☆★♡♥♫♩!！?？]$/.test(s)) return false
+            if (!candRaw.includes(s)) return false
+            return !relSerialTitles.some((rt) => rt.includes(s))
+          })
+        })())) {
     // The season gate finally says so. Until now `SkipReason` had no season word at all, so a season mismatch was reported as
     // `wrong_episode` and the defect was invisible from inside the resolver — the reason every measurement of it had to come from a
     // checker re-deriving season independently.
