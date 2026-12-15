@@ -4286,12 +4286,12 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
     }
   }
-  // R653-2: 1-ep SPECIAL/OVA with a PARENT serial whose >=10-alnum title appears in a non-video `<ParentTitle> ... + Special(s)` pack.
+  // R653-2 / R692-2: 1-ep SPECIAL/OVA with a PARENT serial whose >=10-alnum title appears in a non-video `<ParentTitle> ... + Special(s)` or `+特典(映像)` pack.
   let parentPlusSpecialPack653 = false
   if (!seadex && inspectionEra().extraFileProof && !isVideoFilePath(release) &&
       ['SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1) {
     const relStr653b = String(release || '').normalize('NFKC')
-    if (/\+\s*specials?\b/i.test(relStr653b)) {
+    if (/\+\s*specials?\b|(?:\+|＋|&)\s*特典(?:映像)?/i.test(relStr653b)) {
       const relFold653b = foldAlnum(relStr653b)
       const parMatch653b = relatedOf(target).some((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' &&
         ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(r)) &&

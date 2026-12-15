@@ -2431,7 +2431,7 @@ export function sequelPrologueZeroExtraFile (paths, target, wanted, headlines = 
   if (!seqKeys.length) return -1
   const ownLits = literalTitles(target)
   if (!ownLits.some((lt) => seqKeys.some((sk) => foldAlnum(lt).startsWith(sk) && foldAlnum(lt).length > sk.length))) return -1
-  if (relatedOf(target).some((r) => ['SPECIAL', 'OVA', 'ONA'].includes(formatOf(r)) && ownYear > 0 && Number(r?.year) === ownYear)) return -1
+  if (relatedOf(target).some((r) => r !== seq && ['SPECIAL', 'OVA', 'ONA'].includes(formatOf(r)) && ownYear > 0 && Number(r?.year) === ownYear)) return -1
   if (Array.isArray(seq.extras) && seq.extras.some((e) => Number(e?.id) !== Number(target?.anilistId) && (!ownYear || !Number(e?.year) || Number(e.year) === ownYear))) return -1
   const ownSaysZero = ownLits.some((lt) => /\b(?:episodes?|ep\.?)\s*0{1,2}\b|\bprologue\b/i.test(String(lt)))
   const headlineSaysKind = (headlines || []).some((h) => {
@@ -61914,6 +61914,40 @@ export function parentBarePackExactOwnSubtitleSynonymMovieFile (paths, target, w
 }
 
 /**
+ * R692-3: Multi-episode serial (`TV`/`TV_SHORT`/`ONA`/`OVA`, `episodes >= 2`) inside a verified-candidate pack whose
+ * non-junk videos (>= 2, `<= episodes`) all share the exact form `<OwnNativeTitle> #<ep> 「<EpTitle>」.<ext>` (NFKC,
+ * unifying trailing Japanese `。` with ASCII `.`), with distinct contiguous `#lo..#hi` covering `wanted`.
+ */
+export function verifiedCandidateOwnNativeHashEpisodeQuotedTitlePartialRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes)
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 2) || keys.length !== 1 || !(keys[0] >= 1) || keys[0] > count) return -1
+  const wanted = keys[0]
+  const normNat = (s) => String(s || '').normalize('NFKC').trim().replace(/。/g, '.')
+  const ownNatives = [...new Set((target?.nativeTitles || []).map(normNat).filter((t) => (t.match(CJK_CHAR) || []).length >= 4))]
+  if (!ownNatives.length) return -1
+  const root = torrentRootFolder(paths)
+  const below = (at) => root && String(paths[at] || '').startsWith(`${root}/`) ? String(paths[at]).slice(root.length + 1) : String(paths[at] || '')
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) && !PACK_EXTRA_JUNK.test(below(i).replace(/[_.[\]()]/g, ' ')) ? [{ i, p: String(p) }] : [])
+  if (vids.length < 2 || vids.length > count) return -1
+  const epToIndex = new Map()
+  for (const { i, p } of vids) {
+    const lf = normNat(leafName(p)).replace(/\.(?:mkv|mp4|avi|m4v|webm|ts|m2ts|ogm|mov|wmv)$/i, '').trim()
+    const m = /^(.+?)\s*#\s*0*(\d{1,3})(?:\s*(?:「[^」]+」|『[^』]+』))?$/u.exec(lf)
+    if (!m) return -1
+    const head = m[1].trim()
+    const ep = Number(m[2])
+    if (!ownNatives.includes(head) || !(ep >= 1 && ep <= count) || epToIndex.has(ep)) return -1
+    epToIndex.set(ep, i)
+  }
+  const eps = [...epToIndex.keys()].sort((a, b) => a - b)
+  if (eps[eps.length - 1] - eps[0] + 1 !== eps.length) return -1
+  return epToIndex.has(wanted) ? epToIndex.get(wanted) : -1
+}
+
+/**
  * R518-3: 1-ep `ONA`/`OVA`/`SPECIAL` with a `PARENT`/`PREQUEL` multi-ep serial (`episodes >= 12`) whose own literal
  * colon title `<Head>: <Subtitle>` (`foldAlnum(Head) >= 8`, `foldAlnum(Subtitle) >= 12`, full `>= 22`, `<Subtitle>`
  * absent from `relatedTitles` & competing `aliasOwners`) shares `<Head>` as a prefix of a `PARENT`/`PREQUEL` title,
@@ -89648,8 +89682,9 @@ function unexplainedNameQualifier (line, target, packaged = false) {
         }))) return false
     const words = titleWords(text).filter((word) => /\p{L}/u.test(word) && !PACKAGING_WORD.test(word))
     // A native-script bracket whose only whitespace difference is before trailing punctuation (`(妹ぱらだいす !)` vs `妹ぱらだいす!`),
+    // or fullwidth Japanese full stop `。` written as ASCII `.` (`[くつだる.]` vs `くつだる。`),
     // never an interior word split (`(りんかん倶楽 部)` stays guarded per loneNamedFile.selftest.mjs).
-    const noPunctSpace = (s) => String(s || '').normalize('NFKC').trim().replace(/\s+([^\p{L}\p{N}\s])/gu, '$1')
+    const noPunctSpace = (s) => String(s || '').normalize('NFKC').trim().replace(/\s+([^\p{L}\p{N}\s])/gu, '$1').replace(/。/g, '.')
     const exactOwnNative = HAS_CJK.test(text) && !/\p{Script=Latin}/u.test(text) &&
       [...allTargetTitles(target), ...(target?.nativeTitles || [])].some((title) => noPunctSpace(title) === noPunctSpace(text))
     if (exactOwnNative) return false
@@ -106136,6 +106171,14 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
         verifiedCandidateBracketedNativeAnimeKanjiEpPartialRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateBracketedNativeAnimeKanjiEpPartialRun: true }
+    }
+    // R692-3: Verified candidate whose video files all carry `<exactOwnNative> #<ep> 「<EpTitle>」` within a contiguous run `<= count`.
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedCandidateOwnNativeHashEpisodeQuotedTitlePartialRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateOwnNativeHashEpisodeQuotedTitlePartialRun: true }
     }
     // R600-3: Parent/alternative TV series pack holding a unique `パイロット`/`Pilot` video file for a 1-ep Pilot target.
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
