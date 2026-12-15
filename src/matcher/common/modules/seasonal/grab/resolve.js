@@ -5457,6 +5457,50 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       characterTvSpecialsBonusPackExactOwnTitleShortCandidate(release, target)) {
     titleOk = true
   }
+  // R710-1: 1-ep ONA/SPECIAL CM/PV whose native title carries `CM`/`PV` and has an `OTHER`/`PARENT` related work,
+  // matched by `<OwnLiteralTitle> - <RelatedWorkStem> cm/pv` (`[TardSubs] Kyoto Animation: Meiji-hen - Nijuuseiki Denki Mokuroku cm`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1 &&
+      (target?.nativeTitles || []).some((nt) => /(?:CM|PV|ＣＭ|ＰＶ)/i.test(String(nt || '')))) {
+    const rels710 = relatedOf(target).filter((r) => ['OTHER', 'PARENT'].includes(r?.relationType))
+    if (rels710.length) {
+      const stripLead710 = String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*$/g, '').trim()
+      const cleanBody710 = stripLead710.replace(/\s*(?:\[[^\]]*\]|\([^)]*\))+\s*$/g, '').trim()
+      const dashM710 = /^(.+?)\s+[-–—]\s+(.+?)\s+(?:cm|pv|commercial)\s*$/i.exec(cleanBody710)
+      if (dashM710) {
+        const leftFold = foldAlnum(dashM710[1])
+        const rightWords = (dashM710[2].toLowerCase().match(/[a-z]{5,}/g) || [])
+        const relAllFolds = relatedOf(target).flatMap(titlesOf).map(foldAlnum).filter(Boolean)
+        const ownMatch = ownTitleList(target).some((t) => {
+          const k = foldAlnum(t)
+          return k.length >= 10 && leftFold === k && !relAllFolds.some((rf) => rf === k || rf.includes(k))
+        })
+        const hepFold = (w) => w.replace(/([a-z])\1+/g, '$1').replace(/ou/g, 'o').replace(/uu/g, 'u')
+        const relWordMatch = rightWords.length >= 2 && rels710.some((r) => titlesOf(r).some((rt) => {
+          const rws = (String(rt || '').toLowerCase().match(/[a-z]{5,}/g) || []).map(hepFold)
+          return rightWords.filter((w) => rws.includes(hepFold(w))).length >= 2
+        }))
+        if (ownMatch && relWordMatch) titleOk = true
+      }
+    }
+  }
+  // R710-3: Standalone 1-ep ONA/OVA/SPECIAL/MOVIE (`episodes === 1`, zero related works) matched by
+  // `<OwnLiteralTitle> (Original|Full|Complete|Web|TV)-ban` (`[TardS] Nenga no Kizuna Original-ban (WEB 360p)`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL', 'MOVIE'].includes(formatOf(target)) &&
+      Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1 &&
+      !relatedOf(target).length) {
+    const clean710b = String(release || '').normalize('NFKC')
+      .replace(/\.[^./\\]{2,4}$/, '')
+      .replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
+      .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '')
+      .trim()
+    const banM710 = /^(.+?)\s+(?:original|full|complete|web|tv)[\s-]?ban\s*$/i.exec(clean710b)
+    if (banM710) {
+      const bf = foldAlnum(banM710[1])
+      if (bf.length >= 8 && ownTitleList(target).some((t) => foldAlnum(t) === bf)) titleOk = true
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

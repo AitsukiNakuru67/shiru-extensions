@@ -2015,6 +2015,31 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R710-2: Bilingual `<OwnLiteralMiniTheaterTitle> | <ParentTitle> Mini Theater` pack for a multi-ep mini-theater
+    // ONA/SPECIAL/TV_SHORT with a `PARENT` serial (`Shanhe Jian Xin Xiao Juchang | Thousand Autumns Mini Theater`):
+    // defer `wrong_sibling:<parentId>` to exact-count native-title manifest proof (`bilingualOwnMiniTheaterExactNativeRunFile`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['ONA', 'SPECIAL', 'TV_SHORT'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) >= 2 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const parents710 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+        .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT' && Number(r?.id) > 0)
+      if (parents710.length && listing.conflicts.every((c) => parents710.some((p) => c === `wrong_sibling:${Number(p.id)}`))) {
+        const ownTitles710 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+        const ownHasMini710 = [...ownTitles710, ...(target?.nativeTitles || [])].some((t) => /\b(?:xiao\s*juchang|mini\s*theater|mini\s*anime|short\s*anime|gekijou)\b|小剧场|小劇場|ミニアニメ/i.test(String(t || '')))
+        const relAllFolds710 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : []).flatMap((r) => r?.titles || []).map(foldAlnum).filter(Boolean)
+        const segs710 = String(item?.title || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/\s*[|｜/]\s*/).map((s) => s.replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '').trim()).filter(Boolean)
+        if (ownHasMini710 && segs710.length >= 2) {
+          const ownSegHit = segs710.some((seg) => {
+            const sf = foldAlnum(seg)
+            return sf.length >= 12 && ownTitles710.some((ot) => foldAlnum(ot) === sf) && !relAllFolds710.some((rf) => rf === sf || rf.includes(sf))
+          })
+          const glossSegHit = segs710.some((seg) => /\b(?:mini\s*theater|mini\s*anime|short\s*theater|theater|shorts?)\b/i.test(seg) &&
+            parents710.some((p) => (p.titles || []).some((pt) => { const pk = foldAlnum(pt); return pk.length >= 6 && foldAlnum(seg).includes(pk) })))
+          if (ownSegHit && glossSegHit) return null
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null
