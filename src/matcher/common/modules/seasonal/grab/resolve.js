@@ -5931,6 +5931,39 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     new RegExp(String.raw`(?<!\d)0+${titleRun.lo}\s*[-–—~]\s*0*${titleRun.hi}(?!\d)`).test(release)) {
     epField = { single: null, lo: titleRun.lo, hi: titleRun.hi }
   }
+  // R711-1: Romance-language episode span (`01 a 06 Sub Español`, `01 à 12 VOSTFR`, `01 al 13 Completo`):
+  // anitomy reads `01 a` into the title and `06` as `epField.single`; restore the full `{ lo, hi }` range on non-video packs.
+  if (inspectionEra().extraFileProof && epField.single != null && !titleSpan && !isVideoFilePath(release) && Number(target?.episodes) >= 2) {
+    const romSpan = new RegExp(String.raw`(?<!\d)0*(\d{1,3})\s+(?:a|à|al)\s+0*${epField.single}(?!\d)`, 'i').exec(String(release || ''))
+    if (romSpan) {
+      const lo = Number(romSpan[1])
+      const hi = Number(epField.single)
+      if (lo >= 1 && hi > lo && hi <= 2000 &&
+          (/\b(?:sub\s*español|sub\s*espanol|español|espanol|castellano|latino|vostfr|portugu[eê]s|pt[- ]?br|sub\s*ita|italiano|completo|completa)\b/i.test(String(release || '')) ||
+            (lo === 1 && hi === Number(target.episodes)))) {
+        epField = { single: null, lo, hi }
+      }
+    }
+  }
+  // R711-2: 1-ep numbered `MOVIE` carrying `<Head> Movie <N>` (`N >= 2`) as an own literal title/synonym
+  // (`Meitantei Holmes Movie 02`), released with a dash before the movie ordinal (`[R-Raws] Meitantei Holmes Movie - 02`):
+  // anitomy lifts `- 02` as `epField.single === 2`; recognize `<Head> Movie - <N>` as the movie's own ordinal (episode 1).
+  if (inspectionEra().extraFileProof && formatOf(target) === 'MOVIE' &&
+      Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1 &&
+      epField.single != null && epField.single >= 2 && epField.single <= 30) {
+    const num711 = Number(epField.single)
+    const relNorm711 = String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
+    const movDashM = new RegExp(String.raw`^(.+?)\s+(?:movie|film)\s*[-–—]\s*0*${num711}(?!\d)(?!\s*[-~&+,]\s*\d)`, 'i').exec(relNorm711)
+    if (movDashM) {
+      const headFold = foldAlnum(movDashM[1])
+      if (headFold.length >= 6 && ownTitleList(target).some((t) => {
+        const tm = new RegExp(String.raw`^(.+?)\s+(?:movie|film)\s+0*${num711}\s*$`, 'i').exec(String(t || '').normalize('NFKC').trim())
+        return tm && foldAlnum(tm[1]) === headFold
+      })) {
+        return { ok: true, episode: 1 }
+      }
+    }
+  }
   // A pack's plural episode count (`Doraemon (1979) - 280 episodes - English subtitles [v2][BATCH]`): anitomy lifts the count as a single
   // episode number (`ep: 280`). On a non-video pack line with no span, clear it so the torrent's files decide the episode.
   if (epField.single != null && epField.single >= 2 && !titleSpan &&
