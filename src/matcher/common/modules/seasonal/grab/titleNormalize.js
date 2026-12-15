@@ -522,9 +522,12 @@ export function isCompoundSuffixStem (q, pool = []) {
       if (ot.filter((w) => foldAlnum(w) === key).length >= 2) return false
       // "enen no shouboutai" / "ao no …" — noun after JP particle is a crumb
       if (ot.length >= 3 && /^(?:no|wa|wo|ga|ni)$/i.test(ot[ot.length - 2])) return true
-      // Brand + distinctive nick ("bang dream yumemita") — keep the nick
+      // Brand + distinctive nick ("bang dream yumemita") — keep the nick,
+      // but never keep generic narrative/genre suffix nouns ("monogatari", "densetsu", "chronicles").
+      const GENERIC_SUFFIX_NOUNS = /^(?:monogatari|densetsu|chronicles?|adventures?|boukenki|tankenki|gakuen|gekijou|collection|anthology|animation|memories|fantasia|paradise)$/i
       const prefix = ot.slice(0, -1)
       if (
+        !GENERIC_SUFFIX_NOUNS.test(key) &&
         prefix.length >= 1 &&
         prefix.length <= 2 &&
         prefix.every((w) => foldAlnum(w).length <= 6) &&
@@ -6900,7 +6903,7 @@ export function missingTitleIdentityNumber (releaseTitle, targetTitles) {
  * @param {string[] | undefined} nativeTitles
  * @returns {boolean}
  */
-const NATIVE_STRIP_RE = /[\s　_.,~・:：\-–—/|[\]()【】「」『』]/
+const NATIVE_STRIP_RE = /[\s　_.,~・★☆♪♡♥◆◇○●:：\-–—/|[\]()【】「」『』]/
 const CJK_AFTER_TITLE_RE = /^(?:第[\d一二三四五六七八九十百千]|全\d|全[集話话期季部]|完[结結全]|合集|总集|總集|総集|番外|特[别別典]|动[画畫]|動[画畫]|[简簡繁中日双雙][体體繁文字语語]|内[封嵌]|內[封嵌]|外[挂掛]|无修|無修|前[篇編编]|后[篇編编]|後[篇編编]|剧[场場]|劇[场場]|映画|劇場)/
 
 export function releaseCarriesNativeTitle (releaseTitle, nativeTitles) {
@@ -6918,7 +6921,7 @@ export function releaseCarriesNativeTitle (releaseTitle, nativeTitles) {
     origIdx.push(i)
   }
   if (!hay) return false
-  const strip = (s) => String(s || '').toLowerCase().replace(/！/g, '!').replace(/？/g, '?').replace(/[\s　_.,~・:：\-–—/|[\]()【】「」『』]/g, '')
+  const strip = (s) => String(s || '').toLowerCase().replace(/！/g, '!').replace(/？/g, '?').replace(/[\s　_.,~・★☆♪♡♥◆◇○●:：\-–—/|[\]()【】「」『』]/g, '')
   return nativeTitles.some((t) => {
     const needle = strip(t)
     if (!needle || !CJK_RE.test(needle)) return false

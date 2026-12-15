@@ -642,6 +642,27 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R697-3: Pipe-bundled multi-season pack naming BOTH a direct same-format PREQUEL (`preqEps >= 2`)
+    // and target's own title in separate `|` segments (`Prequel - Overture | Target (4K)`), whose sole
+    // listing conflict is `wrong_sibling:<preqId>`: leave proof to manifest S01/S02 subfolder bijection.
+    if ((listing.conflicts || []).length > 0 &&
+        ['TV', 'ONA', 'TV_SHORT'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) >= 6 && String(item?.title || '').includes('|') &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|m2ts|ts|wmv|ogm)$/i.test(String(item?.title || ''))) {
+      const preqs697 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+        .filter((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === String(target?.format || '').toUpperCase() && Number(r?.episodes) >= 2)
+      if (preqs697.length === 1 && listing.conflicts.every((c) => c === `wrong_sibling:${Number(preqs697[0].id)}`)) {
+        const ownFolds = [...new Set([target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+          .map(foldAlnum).filter((f) => f.length >= 10))]
+        const preqExtFolds = [...new Set((preqs697[0].titles || []).map(foldAlnum)
+          .filter((pf) => pf.length >= 12 && ownFolds.some((of) => pf.length > of.length + 2 && pf.startsWith(of))))]
+        const segs = String(item?.title || '').split('|').map((s) => foldAlnum(s.replace(/\s*(?:\([^)]*\)|\[[^\]]*\])\s*/g, ' '))).filter(Boolean)
+        if (preqExtFolds.length && segs.some((sg) => preqExtFolds.some((pf) => sg === pf)) &&
+            segs.some((sg) => ownFolds.some((of) => sg === of) && !preqExtFolds.some((pf) => sg.includes(pf)))) {
+          return null
+        }
+      }
+    }
     // R227-2: 1-ep ultra-short promo/crossover ONA/SPECIAL (`1 <= duration <= 2`, zero rival extras/aliasOwners)
     // with a >=12-char own literal title absent from all related titles, released as `<OwnLiteralTitle> - Trailer|Teaser|PV|Promo`:
     // leave `work_kind_for_series` to single-video file verification.
