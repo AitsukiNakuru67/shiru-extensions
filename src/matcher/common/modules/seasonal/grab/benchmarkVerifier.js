@@ -62028,6 +62028,123 @@ export function verifiedCandidateOwnNativeKanjiCounterExactRunFile (paths, targe
 }
 
 /**
+ * R694-1: Verified-candidate pack for a multi-ep serial (`TV`/`TV_SHORT`/`ONA`/`OVA`, `episodes >= 2`) whose non-junk
+ * videos (2..`episodes`) all carry `<ExactOwnNative> 第<KanjiOrDigit>[話话]` forming a contiguous run `lo..hi`
+ * covering `wanted` and matching the candidate's declared `episodeSpan`.
+ */
+export function verifiedCandidateOwnNativeKanjiEpPartialRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes) || 0
+  const keys = (wantedEpisodes || []).map(Number)
+  if (count < 2 || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const candSpan = releaseEpisodeSpan(candidateTitle)
+  if (!candSpan || candSpan.lo < 1 || candSpan.hi > count || wanted < candSpan.lo || wanted > candSpan.hi) return -1
+  const expectedLen = candSpan.hi - candSpan.lo + 1
+  if (expectedLen < 2) return -1
+  const normSp = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim()
+  const ownNatives = [...new Set((target?.nativeTitles || []).map(normSp).filter((t) => (t.match(CJK_CHAR) || []).length >= 4))]
+  if (!ownNatives.length) return -1
+  const kanjiToNum = (raw) => {
+    if (/^\d+$/.test(raw)) return Number(raw)
+    const d = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+    if (raw === '十') return 10
+    if (raw.length === 1) return d[raw] || 0
+    if (raw.startsWith('十') && raw.length === 2) return 10 + (d[raw[1]] || 0)
+    if (raw.endsWith('十') && raw.length === 2) return (d[raw[0]] || 0) * 10
+    if (raw.length === 3 && raw[1] === '十') return (d[raw[0]] || 0) * 10 + (d[raw[2]] || 0)
+    return 0
+  }
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, p: String(p) }] : [])
+    .filter(({ p }) => !PACK_EXTRA_JUNK.test(normSp(leafName(p)).replace(/[_.[\]()]/g, ' ')))
+  if (vids.length !== expectedLen) return -1
+  const epToIndex = new Map()
+  for (const { i, p } of vids) {
+    const lf = normSp(leafName(p)).replace(/\.(?:mkv|mp4|avi|m4v|webm|ts|m2ts|ogm|mov|wmv)$/i, '').trim()
+    const m = /^(.+?)\s*第\s*([0-9]{1,3}|[一二三四五六七八九十]{1,3})\s*[話话]$/u.exec(lf)
+    if (!m) return -1
+    const head = normSp(m[1])
+    const ep = kanjiToNum(m[2])
+    if (!ownNatives.includes(head) || ep < candSpan.lo || ep > candSpan.hi || epToIndex.has(ep)) return -1
+    epToIndex.set(ep, i)
+  }
+  return epToIndex.size === expectedLen && epToIndex.has(wanted) ? epToIndex.get(wanted) : -1
+}
+
+/**
+ * R694-2: Verified single-video candidate for a multi-ep work (`episodes >= 2`, `year > 1950`) whose sole video
+ * basename states `^<ExactOwnNative> (<OwnYear>) <commaSeparatedEpRanges>` (e.g. `1-3,6-7,13-15`) where every listed
+ * episode/range lies within `1..episodes` and covers `wanted`.
+ */
+export function verifiedSingleVideoOwnNativeYearCommaRangesCompiledFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !Array.isArray(paths) || !paths.length) return -1
+  const count = Number(target?.episodes) || 0
+  const ownYear = Number(target?.year) || 0
+  const keys = (wantedEpisodes || []).map(Number)
+  if (count < 2 || ownYear < 1950 || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const normSp = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim()
+  const ownNatives = [...new Set((target?.nativeTitles || []).map(normSp).filter((t) => (t.match(CJK_CHAR) || []).length >= 4))]
+  if (!ownNatives.length) return -1
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, p: String(p) }] : [])
+  if (vids.length !== 1) return -1
+  const lf = normSp(leafName(vids[0].p)).replace(/\.(?:mkv|mp4|avi|m4v|webm|ts|m2ts|ogm|mov|wmv)$/i, '').trim()
+  const m = /^(.+?)\s*\(\s*(\d{4})\s*\)\s+((?:\d{1,3}(?:\s*[-–—~]\s*\d{1,3})?)(?:\s*,\s*\d{1,3}(?:\s*[-–—~]\s*\d{1,3})?)+)(?=\s|\(|\[|$)/u.exec(lf)
+  if (!m || Number(m[2]) !== ownYear || !ownNatives.includes(normSp(m[1]))) return -1
+  let coversWanted = false
+  for (const part of m[3].split(',')) {
+    const seg = part.trim()
+    const rm = /^(\d{1,3})(?:\s*[-–—~]\s*(\d{1,3}))?$/.exec(seg)
+    if (!rm) return -1
+    const lo = Number(rm[1])
+    const hi = rm[2] != null ? Number(rm[2]) : lo
+    if (!(lo >= 1 && lo <= hi && hi <= count)) return -1
+    if (wanted >= lo && wanted <= hi) coversWanted = true
+  }
+  return coversWanted ? vids[0].i : -1
+}
+
+/**
+ * R694-3: Verified-candidate pack for a multi-ep colon-titled `SPECIAL`/`OVA`/`ONA` (`<Head>: <Subtitle>`,
+ * `episodes >= 2`) holding exact `episodes` non-junk videos zero-indexed `0..episodes-1` where every video carries
+ * `<Head> ... (Specials?|OVAs?|ONAs?) ... <Subtitle> - 0*<N>`, selecting `N = wanted - 1`.
+ */
+export function verifiedCandidateInsertedKindZeroIndexedOwnSubtitleRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths)) return -1
+  if (!['SPECIAL', 'OVA', 'ONA'].includes(formatOf(target))) return -1
+  const count = Number(target?.episodes) || 0
+  const keys = (wantedEpisodes || []).map(Number)
+  if (count < 2 || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wantedZero = keys[0] - 1
+  const pairs = literalTitles(target).flatMap((lt) => {
+    const cm = /^([^:：]+)[:：]\s*(.+)$/.exec(String(lt || '').trim())
+    if (!cm) return []
+    const hf = foldAlnum(cm[1])
+    const sf = foldAlnum(cm[2])
+    return hf.length >= 6 && sf.length >= 10 ? [{ hf, sf }] : []
+  })
+  if (!pairs.length) return -1
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, p: String(p) }] : [])
+    .filter(({ p }) => !PACK_EXTRA_JUNK.test(leafName(p).replace(/[_.[\]()]/g, ' ')))
+  if (vids.length !== count) return -1
+  const epToIndex = new Map()
+  for (const { i, p } of vids) {
+    const lf = leafName(p).normalize('NFKC').replace(/\.(?:mkv|mp4|avi|m4v|webm|ts|m2ts|ogm|mov|wmv)$/i, '').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').trim()
+    const m = /^(.+?)\s*[-–—]\s*0*(\d{1,3})(?:\s*(?:END|FINAL|v\d+))?(?=\s*(?:[\[(]|$))/i.exec(lf)
+    if (!m) return -1
+    const pre = m[1]
+    const n = Number(m[2])
+    if (!(n >= 0 && n < count) || epToIndex.has(n)) return -1
+    if (!/\b(?:specials?|ovas?|oads?|onas?)\b/i.test(pre)) return -1
+    const preFold = foldAlnum(pre)
+    if (!pairs.some(({ hf, sf }) => preFold.startsWith(hf) && preFold.endsWith(sf))) return -1
+    epToIndex.set(n, i)
+  }
+  return epToIndex.size === count && epToIndex.has(wantedZero) ? epToIndex.get(wantedZero) : -1
+}
+
+/**
  * R518-3: 1-ep `ONA`/`OVA`/`SPECIAL` with a `PARENT`/`PREQUEL` multi-ep serial (`episodes >= 12`) whose own literal
  * colon title `<Head>: <Subtitle>` (`foldAlnum(Head) >= 8`, `foldAlnum(Subtitle) >= 12`, full `>= 22`, `<Subtitle>`
  * absent from `relatedTitles` & competing `aliasOwners`) shares `<Head>` as a prefix of a `PARENT`/`PREQUEL` title,
@@ -104104,6 +104221,30 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
         verifiedCandidateOwnNativeKanjiCounterExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateOwnNativeKanjiCounterExactRun: true }
+    }
+    // R694-1: Verified-candidate pack whose non-junk videos form a contiguous `<ExactOwnNative> 第<KanjiOrDigit>[話话]` run matching candidate span (#20703).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedCandidateOwnNativeKanjiEpPartialRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateOwnNativeKanjiEpPartialRun: true }
+    }
+    // R694-2: Verified single-video `<ExactOwnNative> (<OwnYear>) <commaRanges>` compiled video covering wanted (#20702).
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedSingleVideoOwnNativeYearCommaRangesCompiledFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedSingleVideoOwnNativeYearCommaRangesCompiled: true }
+    }
+    // R694-3: Verified-candidate pack of exact `0..episodes-1` `<Head> ... (Specials|OVAs|ONAs) ... <Subtitle> - 0*<N>` videos (#10306).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length && !(candidateVerification.uncertainties || []).length &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length && !(manifestVerification.uncertainties || []).length)) &&
+        verifiedCandidateInsertedKindZeroIndexedOwnSubtitleRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], verifiedCandidateInsertedKindZeroIndexedOwnSubtitleRun: true }
     }
     // R691-2: `All <M> [TV] Special Episodes` pack carrying `parent.year`, selecting exact `#N` matching own `Special N` synonym (#21847).
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
