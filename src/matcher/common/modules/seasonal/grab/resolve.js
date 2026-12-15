@@ -1802,6 +1802,35 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       return !!(sp && sp.lo === 1 && sp.hi >= 2 && titleSpan && titleSpan.lo === sp.lo && titleSpan.hi === sp.hi &&
         franchiseSeasonSpanPack(release, target))
     })()
+  // R680-3: Comma-listed Roman-numeral multi-season franchise pack (`Legend of the Condor Hero (Shen Diao Xia Lu) I,II,III eng+raw`)
+  // covering a sequel season (`>=2`) whose franchise base title (`>=8` alnum) matches both own title (minus Roman season) and a `PREQUEL`.
+  const romanListMultiSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    packLine && ['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(formatOf(target)) && (() => {
+      const romans = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+      const ownAll = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+      let wantS = Number(target?.seasonHint) || 0
+      if (!(wantS >= 2 && wantS <= 10)) {
+        for (const t of ownAll) {
+          const rm = /\b(II|III|IV|V|VI|VII|VIII|IX|X)\b\s*$/i.exec(String(t || '').trim())
+          if (rm) { const idx = romans.indexOf(rm[1].toUpperCase()); if (idx >= 2) { wantS = idx; break } }
+        }
+      }
+      if (!(wantS >= 2 && wantS <= 10)) return false
+      const preqs = relatedOf(target).filter((r) => r?.relationType === 'PREQUEL')
+      if (!preqs.length) return false
+      const candStr = String(release || '').normalize('NFKC')
+      const listM = /\bI\s*,\s*II(?:\s*,\s*(?:III|IV|V|VI|VII|VIII|IX|X))*\b/.exec(candStr)
+      if (!listM) return false
+      const listed = listM[0].split(',').map((s) => romans.indexOf(s.trim().toUpperCase()))
+      if (!listed.length || !listed.every((n, idx) => n === idx + 1) || !listed.includes(wantS)) return false
+      const headFold = foldAlnum(candStr.slice(0, listM.index))
+      const ownBases = [...new Set(ownAll
+        .map((t) => String(t || '').replace(/\s+(?:II|III|IV|V|VI|VII|VIII|IX|X|Season\s*\d+|S\d+|\d+(?:nd|rd|th)\s+Season)\s*$/i, '').trim())
+        .map(foldAlnum)
+        .filter((f) => f.length >= 8 && headFold.includes(f)))]
+      const preqFolds = preqs.flatMap((p) => titlesOf(p)).map((t) => foldAlnum(String(t || '').replace(/\s+(?:II|III|IV|V|VI|VII|VIII|IX|X|Season\s*\d+|S\d+|\d+(?:nd|rd|th)\s+Season)\s*$/i, '')))
+      return ownBases.some((b) => preqFolds.some((pf) => pf === b || pf.includes(b) || b.includes(pf)))
+    })()
   // R483-1: Multi-episode (`>=3` ep) work whose colon-head (`>=8` alnum, e.g. `Utsunomiko` in `Utsunomiko: Tenjou-hen`)
   // is the ONLY multi-episode entry in its franchise (every related entry has `episodes === 1` and no foreign aliasOwner
   // has `episodes >= 2`), admitting a non-video pack whose colon-head equals it with a translated subtitle (`Utsunomiko: Heaven Chapter`).
@@ -2090,7 +2119,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
       return false
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack || movieGekijouSoushuuhenPack || sideStoryCompletePlusSpPack)) titleOk = true
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack || movieGekijouSoushuuhenPack || sideStoryCompletePlusSpPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -4985,7 +5014,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
