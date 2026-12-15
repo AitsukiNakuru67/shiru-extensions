@@ -61312,6 +61312,55 @@ export function singleVideoBilingualSlashListingExactNativeLeafEpFile (paths, ta
 }
 
 /**
+ * R686-3: Multi-ep `TV`/`TV_SHORT`/`ONA`/`OVA` (`episodes >= 6`, `year >= 1950`, `1 <= wanted <= episodes`) inside
+ * a non-video pack whose listing & root folder carry exact `target.year`, matching format token (`TV`/`OVA`/`ONA`),
+ * and an exact NFKC space/underscore-stripped `>= 6`-char CJK/kana `target.nativeTitles`, where the non-junk videos
+ * inside that root folder open with `[0*<ep>]` and form an exact `1..target.episodes` bijection.
+ */
+export function yearAnchoredNativeTitleBracketedEpRunPackFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || isDeliveryVideoPath(candidateTitle) || !Array.isArray(paths) || paths.length < 6) return -1
+  const fmt = formatOf(target)
+  if (!['TV', 'TV_SHORT', 'ONA', 'OVA'].includes(fmt)) return -1
+  const count = Number(target?.episodes) || 0
+  const year = Number(target?.year) || 0
+  const keys = (wantedEpisodes || []).map(Number)
+  if (!(count >= 6) || !(year >= 1950) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
+  const wanted = keys[0]
+  const candStr = String(candidateTitle || '').normalize('NFKC')
+  const yearRe = new RegExp(`(?<!\\d)${year}(?!\\d)`)
+  if (!yearRe.test(candStr)) return -1
+  const fmtRe = fmt === 'OVA' ? /(?:^|[^a-z0-9])ova(?:[^a-z0-9]|$)/i : fmt === 'ONA' ? /(?:^|[^a-z0-9])ona(?:[^a-z0-9]|$)/i : /(?:^|[^a-z0-9])tv(?:[^a-z0-9]|$)/i
+  if (!fmtRe.test(candStr.replace(/_/g, ' '))) return -1
+  const flat = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s_\-–—~～・：:「」『』()（）[\]【】]+/g, '')
+  const candFlat = flat(candStr)
+  const matchedNatives = [...new Set((target?.nativeTitles || [])
+    .map(flat)
+    .filter((nf) => nf.length >= 6 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(nf) && candFlat.includes(nf)))]
+  if (!matchedNatives.length) return -1
+  const byEp = new Map()
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (!isDeliveryVideoPath(p)) continue
+    const segs = p.split(/[\\/]+/).filter(Boolean)
+    if (segs.length < 2) return -1
+    const root = segs[0].normalize('NFKC')
+    if (!yearRe.test(root) || !matchedNatives.some((nf) => flat(root).includes(nf))) return -1
+    const lf = segs[segs.length - 1].replace(/\.[^./\\]+$/, '').normalize('NFKC')
+    if (PACK_EXTRA_JUNK.test(lf.replace(/[_.[\]()]/g, ' '))) continue
+    const epM = /^\[\s*0*(\d{1,3})\s*\]/.exec(lf)
+    if (!epM) return -1
+    const ep = Number(epM[1])
+    if (ep < 1 || ep > count || byEp.has(ep)) return -1
+    byEp.set(ep, i)
+  }
+  if (byEp.size !== count) return -1
+  for (let e = 1; e <= count; e++) {
+    if (!byEp.has(e)) return -1
+  }
+  return byEp.get(wanted) ?? -1
+}
+
+/**
  * R518-2: 1-ep `MOVIE` with a `PARENT` `TV` series (`>=10`-alnum title) and a unique standalone own literal synonym
  * (`>=18` alnum, `>=3` words, absent from all `relatedTitles` & competing `aliasOwners`, not prefixed by the parent
  * title, e.g. `Hiya Hiya Hiyariko to Bafu Bafu Baikinman`), inside a non-video pack naming `<ParentTitle>`, selecting
@@ -103289,6 +103338,14 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
         singleVideoBilingualSlashListingExactNativeLeafEpFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoBilingualSlashListingExactNativeLeafEp: true }
+    }
+    // R686-3: Year-anchored native-title `[NN]` exact `1..N` bijection pack (#3194).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        yearAnchoredNativeTitleBracketedEpRunPackFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], yearAnchoredNativeTitleBracketedEpRunPack: true }
     }
     // R518-2: 1-ep `MOVIE` in bare `<ParentTitle>` pack matching `<ParentTitle>` + exact `>=18`-alnum standalone own synonym (`Hiya Hiya Hiyariko...`).
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
