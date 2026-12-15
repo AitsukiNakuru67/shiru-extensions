@@ -1953,6 +1953,34 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         return h.split(/\s+/).filter(Boolean).length >= 3 && foldAlnum(h) === headFold
       })
     })()
+  // R685-1: Multi-ep `TV_SHORT`/`ONA`/`OVA`/`SPECIAL` (`2 <= episodes <= 26`, no `PREQUEL`) in a single-video
+  // compiled release naming exact `>= 10`-alnum own title + `Season 1(st) all episodes` (`Inazma Delivery Season 1st all episodes`).
+  const singleVideoSeasonOneAllEpisodesShort = !titleOk && !seadex && isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    ['TV_SHORT', 'ONA', 'OVA', 'SPECIAL'].includes(formatOf(target)) && Number(target?.episodes) >= 2 && Number(target?.episodes) <= 26 &&
+    !relatedOf(target).some((r) => r?.relationType === 'PREQUEL') && (() => {
+      const candStr = String(release || '').normalize('NFKC').replace(/[._]+/g, ' ')
+      if (!/\b(?:season\s*1(?:st)?|1st\s+season)\s+all\s+episodes\b/i.test(candStr)) return false
+      const candFold = foldAlnum(candStr)
+      const ownFolds = [...new Set([target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+        .filter(Boolean).map(foldAlnum).filter((f) => f.length >= 10))]
+      return ownFolds.some((f) => candFold.includes(f))
+    })()
+  // R685-2: Multi-ep `SPECIAL`/`OVA` (`episodes >= 2`, `target.year >= parent.year`) with a single direct `PARENT`
+  // `TV`/`ONA` (`parentEps >= 12`, zero competing extras on `parent.extras`), inside a bare non-video pack whose
+  // cleaned headline equals a `>= 10`-alnum exact title of `PARENT` (`Glass Fleet`).
+  const parentBareTitleZeroRivalPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof &&
+    ['SPECIAL', 'OVA'].includes(formatOf(target)) && Number(target?.episodes) >= 2 && (() => {
+      const parents = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'ONA'].includes(formatOf(r)) && Number(r?.episodes) >= 12)
+      if (parents.length !== 1) return false
+      const parent = parents[0]
+      if (Number(target?.year) > 0 && Number(parent?.year) > 0 && Number(target.year) < Number(parent.year)) return false
+      const rivalExtras = (Array.isArray(parent.extras) ? parent.extras : []).filter((ex) => Number(ex?.id) !== Number(target?.anilistId))
+      if (rivalExtras.length > 0) return false
+      const rawHead = String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').split(/[\(\[]/)[0].replace(/[_]+/g, ' ').trim()
+      const headFold = foldAlnum(rawHead)
+      if (headFold.length < 10) return false
+      return titlesOf(parent).some((pt) => foldAlnum(pt) === headFold)
+    })()
   // R483-1: Multi-episode (`>=3` ep) work whose colon-head (`>=8` alnum, e.g. `Utsunomiko` in `Utsunomiko: Tenjou-hen`)
   // is the ONLY multi-episode entry in its franchise (every related entry has `episodes === 1` and no foreign aliasOwner
   // has `episodes >= 2`), admitting a non-video pack whose colon-head equals it with a translated subtitle (`Utsunomiko: Heaven Chapter`).
@@ -2241,7 +2269,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       }
       return false
     })()
-  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || prequelContinuousE001SpanPack || ovaChainCollectionYearSpanPack || omittedMiddleWordsOwnTitleTvSpanPack || nativeTitleExactYearFormatPack || standaloneColonHeadMultiEpPack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack || movieGekijouSoushuuhenPack || sideStoryCompletePlusSpPack)) titleOk = true
+  if (!titleOk && !seadex && ((packLine && franchiseSeasonSpanPack(release, target)) || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || prequelContinuousE001SpanPack || ovaChainCollectionYearSpanPack || omittedMiddleWordsOwnTitleTvSpanPack || nativeTitleExactYearFormatPack || standaloneColonHeadMultiEpPack || singleVideoSeasonOneAllEpisodesShort || parentBareTitleZeroRivalPack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || ownTitleDashParentSpanPack || bareDigitSeasonPrequelConfirmed || parentBdPackGekijouTheater || sequelBareFranchiseHeadPack || altEarlierSeriesOwnTitleSeasonTwo || prequelSeasonArcContinuationPack || movieGekijouSoushuuhenPack || sideStoryCompletePlusSpPack)) titleOk = true
   // R449-1: Moved pre-colon sequel season digit (`El Hazard 2: The Magnificent World` -> `El-Hazard The Magnificent World 2 (BDRip...)`):
   // non-video pack whose headline prefix moves `<N>` (`2..9`) after the `>=2`-word colon subtitle while a `PREQUEL` owns `<Head>: <Subtitle>` without `<N>`.
   const movedColonSeasonPack = !titleOk && !seadex && !isVideoFilePath(release) && inspectionEra().extraFileProof && (() => {
@@ -5136,7 +5164,7 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (preqSeasonOvaShort || annualFranMovPack || ovaAnimationArcSeasonPack ||
       parentSeasonOrdSubExtra || combinedPrequelAndOwnSubPack || dualOwnTitleHyphenJoin ||
       franchiseMultiSeasonMoviePack || standaloneColonHeadOwnKindExtra || creatorCommaAnthologyYearRange ||
-      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || prequelContinuousE001SpanPack || ovaChainCollectionYearSpanPack || omittedMiddleWordsOwnTitleTvSpanPack || nativeTitleExactYearFormatPack || standaloneColonHeadMultiEpPack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle) return accept()
+      prequelStemSeasonTwoOnaPack || parentPlusOmake420 || seasonListCommaPack || seasonListPlusAndPack || franchiseTightSeasonRangePack || romanListMultiSeasonPack || prequelContinuousE001SpanPack || ovaChainCollectionYearSpanPack || omittedMiddleWordsOwnTitleTvSpanPack || nativeTitleExactYearFormatPack || standaloneColonHeadMultiEpPack || singleVideoSeasonOneAllEpisodesShort || parentBareTitleZeroRivalPack || soleMultiEpColonHeadPack || tvFormatOmittedOwnSeasonExactSpanPack || standaloneCoreTitleAnimeTagExactSpanPack || pairedRelatedBundle || movedColonSeasonPack || insertedFormatInstallmentOrdinal || relatedHeadDistinctiveExclamSubtitle) return accept()
   if (extrasMatched && !(statedExtra != null && statedExtra !== (seasonEp || 1)) && !packNamesAnotherSeason) return accept()
 
   // TVDB season-zero (S00E##) numbers the franchise extras slot. Once the release title already identified this single-entry
