@@ -666,7 +666,7 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
   if (result.ok && !opts.seadex && opts.host !== 'seadex' &&
       releaseHasUnanchoredSingleWordAlias(rawLine629, target) &&
       !namesAnthologyProjectMainTitle(rawLine629, target) &&
-      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || isCreatorWorksDashCommaAnthology(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target) || isLeadingStoryPrefixDroppedExactOwnTitleEp(rawLine629, target) || isRlIyFirstWordOwnTitle(rawLine629, target)))) {
+      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || isCreatorWorksDashCommaAnthology(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target) || isLeadingStoryPrefixDroppedExactOwnTitleEp(rawLine629, target) || isRlIyFirstWordOwnTitle(rawLine629, target) || isKatakanaLetterNameHyphenOwnTitle(rawLine629, target)))) {
     result = { ok: false, reason: 'no_match' }
   }
   if (cacheKey) {
@@ -694,6 +694,41 @@ function isRlIyFirstWordOwnTitle (release, target) {
     const fwKey = rlIy(m[1])
     return firstWords.some((alt) => foldAlnum(alt) !== foldAlnum(m[1]) && rlIy(alt) === fwKey && relFold.includes(foldAlnum(alt) + restFold))
   })
+}
+
+const KATAKANA_LETTER_PREFIX_MAP = {
+  p: { kana: /ぴー|ピー/, roman: 'pi' },
+  b: { kana: /びー|ビー/, roman: 'bi' },
+  d: { kana: /でぃー|ディー/, roman: 'di' },
+  t: { kana: /てぃー|ティー/, roman: 'ti' },
+  g: { kana: /じー|ジー/, roman: 'ji' },
+  c: { kana: /しー|シー/, roman: 'shi' },
+  v: { kana: /ゔぃー|ヴイー|ブイ/, roman: 'vi' },
+  z: { kana: /ずぃー|ズィー/, roman: 'zi' }
+}
+
+function isKatakanaLetterNameHyphenOwnTitle (release, target) {
+  if (!inspectionEra().extraFileProof || !release || !target) return false
+  if (!(Number(target?.episodes) >= 2)) return false
+  const tid = Number(target?.anilistId)
+  if (relatedOf(target).filter((r) => Number(r?.id) !== tid && !['MANGA', 'NOVEL', 'ONE_SHOT'].includes(formatOf(r))).length > 0) return false
+  if ((target?.aliasOwners || []).some((o) => Number(o?.id) !== tid)) return false
+  const natives = (target?.nativeTitles || []).map((s) => String(s || '').normalize('NFKC'))
+  if (!natives.length) return false
+  const relFold = foldAlnum(String(release || '').normalize('NFKC').replace(/^(?:\s*\[[^\]]*\])+\s*/, ''))
+  const ownAll = [target?.title, target?.english, ...(target?.titles || []), ...(target?.rawSearchTitles || [])].filter(Boolean)
+  for (const t of ownAll) {
+    const s = String(t || '').normalize('NFKC').trim()
+    if (s.split(/\s+/).filter(Boolean).length < 3 || foldAlnum(s).length < 14) continue
+    const m = /(^|[\s:])([PBDTGCVZ])-([A-Za-z]{4,})/i.exec(s)
+    if (!m) continue
+    const spec = KATAKANA_LETTER_PREFIX_MAP[m[2].toLowerCase()]
+    if (!spec || !natives.some((nt) => spec.kana.test(nt))) continue
+    const alt = `${s.slice(0, m.index)}${m[1]}${spec.roman}-${m[3]}${s.slice(m.index + m[0].length)}`
+    const altFold = foldAlnum(alt)
+    if (altFold.length >= 15 && relFold.includes(altFold)) return true
+  }
+  return false
 }
 
 function isLeadingStoryPrefixDroppedExactOwnTitleEp (release, target) {
@@ -4367,6 +4402,11 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   if (!seadex && isRlIyFirstWordOwnTitle(release, target)) {
     titleOk = extrasMatched = true
     rlIyFirstWord695 = true
+  }
+  // R700-2: Standalone multi-ep work whose `>= 3`-token own title has `<L>-<stem(>=4)>` whose Japanese kana letter-name
+  // (`ぴー`/`ピー` -> `Pi-`, etc.) literally appears in `target.nativeTitles` (`Gensei Shugoshin P-hyoro Ikka` <-> `Pi-hyoro`).
+  if (!seadex && !titleOk && isKatakanaLetterNameHyphenOwnTitle(release, target)) {
+    titleOk = extrasMatched = true
   }
   // R653-3: SPECIAL/OVA whose own literal title opens with `<ParentTvTitle> ` (`Air in Summer` / `Air`), matched by a
   // non-video BD/DVD parent pack `<ParentTvTitle> TV [BDRip ...]` for manifest-level exact own-title file proof.
