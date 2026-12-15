@@ -1265,8 +1265,8 @@ export function listingContradiction (item, target) {
         if (parenHit) return null
       }
     }
-    // R416-2: Non-video first-season serial Roman-mirrored season pair (`Infinity Nado 1&2 (战斗王之飓风战魂Ⅰ&Ⅱ)`)
-    // whose only listing conflict is `wrong_episode_span` (from `1&2`): leave to manifest subfolder proof.
+    // R416-2 + R707-2: Non-video two-season serial pair (`Infinity Nado 1&2 (战斗王之飓风战魂Ⅰ&Ⅱ)`, `Nippon-ichi no Otoko no Tamashii [日本一の男の魂] 1-2`)
+    // whose only listing conflict is `wrong_episode_span` (from `1&2`/`1+2`/`1-2`): leave to manifest subfolder/part proof.
     if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'wrong_episode_span') &&
         ['TV', 'TV_SHORT', 'ONA'].includes(String(target?.format || '').toUpperCase()) && Number(target?.episodes) >= 12 &&
         !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
@@ -1275,9 +1275,17 @@ export function listingContradiction (item, target) {
       const rels = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
       const isFirst = !rels.some((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === fmt) &&
         rels.some((r) => r?.relationType === 'SEQUEL' && String(r?.format || '').toUpperCase() === fmt)
-      if (isFirst && /(?:^|[\s._-])0*1\s*[&+]\s*0*2(?=\s*(?:[\[(]|$))/.test(rawT) &&
-          (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT) || /\b(?:complete|batch)\b/i.test(rawT) ||
-            (Array.isArray(target?.nativeTitles) && target.nativeTitles.some((nt) => { const k = String(nt || '').replace(/[\s\p{P}\p{S}]+/gu, ''); return k.length >= 3 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(k) && rawT.replace(/[\s\p{P}\p{S}]+/gu, '').includes(k) })))) {
+      const isSecond = rels.some((r) => r?.relationType === 'PREQUEL' && String(r?.format || '').toUpperCase() === fmt)
+      const nativePool707 = [
+        ...(Array.isArray(target?.nativeTitles) ? target.nativeTitles : []),
+        ...rels.filter((r) => ['PREQUEL', 'SEQUEL'].includes(r?.relationType) && String(r?.format || '').toUpperCase() === fmt).flatMap((r) => [...(r?.nativeTitles || []), ...(r?.titles || [])])
+      ]
+      const hasNative707 = nativePool707.some((nt) => {
+        const k = String(nt || '').replace(/\s*(?:2|II|２|第[2二][季期部])\s*$/i, '').replace(/[\s\p{P}\p{S}]+/gu, '')
+        return k.length >= 3 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(k) && rawT.replace(/[\s\p{P}\p{S}]+/gu, '').includes(k)
+      })
+      if ((isFirst || isSecond) && /(?:^|[\s._\-\]])0*1\s*[&+\-–~]\s*0*2(?=\s*(?:[\[(]|$))/.test(rawT) &&
+          (/(?:Ⅰ|I)\s*[&+]\s*(?:Ⅱ|II)/u.test(rawT) || /\b(?:complete|batch)\b/i.test(rawT) || hasNative707)) {
         return null
       }
       // R432-4: Non-video sequel bare ampersand multi-season pack (`Growing Up (天天成长记) 1&2 (CHN)`) carrying a CJK
@@ -1719,6 +1727,27 @@ export function listingContradiction (item, target) {
         const s1 = Number(csM[1]), s2 = Number(csM[3])
         const wantS = Number(target?.seasonHint) || Number(target?.mappedSeason) || 1
         if (s1 >= 1 && s2 > s1 && wantS >= s1 && wantS <= s2) return null
+      }
+    }
+    // R707-1: Single-video standalone multi-ep OVA/ONA/SPECIAL (`episodes` in `2..26`, `nextEpisode` in `1..episodes`)
+    // carrying an explicit complete own-episode span (`OVA 01-04.avi`) whose sole listing conflict is `wrong_episode`
+    // because candidate verification read only `01`: defer to manifest verification (`standaloneSingleVideoExplicitOwnTitleCompiledRangeSpan`).
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length === 1 && listing.conflicts[0] === 'wrong_episode' &&
+        /\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || '')) &&
+        ['OVA', 'ONA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) &&
+        !(Array.isArray(target?.relatedTitles) && target.relatedTitles.length) &&
+        !(Array.isArray(target?.aliasOwners) && target.aliasOwners.some((o) => Number(o?.id) !== Number(target?.anilistId)))) {
+      const eps707 = Number(target?.episodes)
+      const want707 = Number(target?.nextEpisode)
+      if (eps707 >= 2 && eps707 <= 26 && want707 >= 1 && want707 <= eps707) {
+        const stem707 = String(item?.title || '').normalize('NFKC').replace(/\.[a-z0-9]{2,4}$/i, '')
+        const spanRe707 = new RegExp(`(?:^|[\\s._\\-[(\\]])0*1\\s*[-–—~]\\s*0*${eps707}(?=$|[\\s._\\-\\])])`, 'i')
+        const stemFold707 = foldAlnum(stem707)
+        const ownPool707 = [target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])].filter(Boolean)
+        if (spanRe707.test(stem707) && !/\bS0*\d{1,2}E0*\d{1,3}\b/i.test(stem707) &&
+            ownPool707.some((t) => { const f = foldAlnum(t); return f.length >= 8 && stemFold707.includes(f) })) {
+          return null
+        }
       }
     }
     // R628-1 / R628-2 / R628-3: Multi-ep ONA/SPECIAL/OVA (`episodes >= 2`) bundled in a PARENT serial BD/DVD pack,

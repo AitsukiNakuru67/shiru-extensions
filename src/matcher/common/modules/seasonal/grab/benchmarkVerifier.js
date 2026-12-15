@@ -105231,11 +105231,11 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         romanListMultiSeasonPackAbsSeasonFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], romanListMultiSeasonPackAbsSeason: true }
     }
-    // R681-1: Combined `1-2` multi-season pack compiled into `PART I..PART K` equal omnibus volumes (#8890/#8891).
+    // R681-1 + R707-2: Combined `1-2` multi-season pack compiled into `PART I..PART K` equal omnibus volumes (#8890/#8891).
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
         !wholePackFallback && !usedFileIndexHint &&
-        candidateVerification && !(candidateVerification.conflicts || []).length &&
-        (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+        candidateVerification && (candidateVerification.conflicts || []).every((c) => c === 'wrong_episode_span') &&
+        (!manifestVerification || (manifestVerification.conflicts || []).every((c) => c === 'wrong_episode_span')) &&
         multiSeasonOwnTitleRomanPartEqualSplitPackFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], multiSeasonOwnTitleRomanPartEqualSplitPack: true }
     }
@@ -109939,7 +109939,7 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
   if (inspectionEra().extraFileProof && selectedVideo.length === 1 && selectedVideo[0].verification?.standaloneSingleVideoExplicitOwnTitleCompiledRangeSpan) {
     resolvedSiblingConflicts.push('wrong_episode')
   }
-  if (inspectionEra().extraFileProof && selectedVideo.length === 1 && (selectedVideo[0].verification?.subSeriesExactOffsetBatchRun || selectedVideo[0].verification?.parentTvPackMoviesSubfolderOrdinal || selectedVideo[0].verification?.parentTvPackOvasSubfolderOrdinal || selectedVideo[0].verification?.prequelPackExactOwnTitleExtra)) {
+  if (inspectionEra().extraFileProof && selectedVideo.length === 1 && (selectedVideo[0].verification?.subSeriesExactOffsetBatchRun || selectedVideo[0].verification?.parentTvPackMoviesSubfolderOrdinal || selectedVideo[0].verification?.parentTvPackOvasSubfolderOrdinal || selectedVideo[0].verification?.prequelPackExactOwnTitleExtra || selectedVideo[0].verification?.multiSeasonOwnTitleRomanPartEqualSplitPack)) {
     resolvedSiblingConflicts.push('wrong_episode_span')
   }
   if (inspectionEra().extraFileProof && selectedVideo.length === 1 && selectedVideo[0].verification?.onaGlossSpecialS01BatchExactRun) {
