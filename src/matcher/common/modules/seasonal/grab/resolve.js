@@ -5501,6 +5501,51 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       if (bf.length >= 8 && ownTitleList(target).some((t) => foldAlnum(t) === bf)) titleOk = true
     }
   }
+  // R712-1: Multi-ep ONA/TV/TV_SHORT sequel (`seasonHint >= 2`, `episodes >= 2`, `year >= 1980`) whose romaji/own title
+  // carries `<Brand>: <Subtitle> <S>` and native title carries `<NativeBrand>[·・:：]<NativeSubtitle> 第<S>季`, matched by
+  // a bracketed release dropping the franchise prefix while stating `[<NativeSubtitle> 第<S>季]`, `[<Subtitle> <Roman/Digit S>]`,
+  // and exact `[<target.year>]` (`[GM-Team][国漫][侠肝义胆沈剑心 第2季][Xia Gan Yi Dan Shen Jianxin Ⅱ][2019][01-12 Fin]`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.year) >= 1980) {
+    const wantS712 = Number(target?.seasonHint || 0) || Number(/第\s*([2-9]|1\d)\s*[季期部]/.exec(String(target?.nativeTitles?.[0] || ''))?.[1] || 0) ||
+      Number(/\s([2-9]|1\d)\s*$/.exec(String(target?.title || ''))?.[1] || 0)
+    const yr712 = Number(target.year)
+    const relRaw712 = String(release || '')
+    if (wantS712 >= 2 && new RegExp(`\\[\\s*${yr712}\\s*\\]`).test(relRaw712)) {
+      const brackets712 = [...relRaw712.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim())
+      const romMap712 = { 'Ⅰ': 1, 'Ⅱ': 2, 'Ⅲ': 3, 'Ⅳ': 4, 'Ⅴ': 5, 'Ⅵ': 6, 'Ⅶ': 7, 'Ⅷ': 8, 'Ⅸ': 9, 'Ⅹ': 10, i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 }
+      const cjkDig712 = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 }
+      const parseS712 = (tok) => romMap712[String(tok || '').toLowerCase()] || romMap712[tok] || cjkDig712[tok] || Number(tok) || 0
+      const latSubs712 = [...new Set(ownTitleList(target).flatMap((t) => {
+        const cm = /^[^:：]+[:：]\s*(.+)$/.exec(String(t || '').trim())
+        if (!cm) return []
+        const sm = /^(.+?)\s+(?:season\s*)?(0*[2-9]|1\d|[IVX]+)\s*$/i.exec(cm[1].trim())
+        if (!sm || parseS712(sm[2]) !== wantS712) return []
+        const k = foldAlnum(sm[1])
+        return k.length >= 12 ? [k] : []
+      }))]
+      const natSubs712 = [...new Set((target?.nativeTitles || []).flatMap((nt) => {
+        const cm = /^[^·・:：]+[·・:：]\s*(.+)$/.exec(String(nt || '').trim())
+        if (!cm) return []
+        const sm = /^(.+?)\s*第\s*([0-9一二三四五六七八九十]+)\s*[季期部]\s*$/u.exec(cm[1].trim())
+        if (!sm || parseS712(sm[2]) !== wantS712) return []
+        const s = sm[1].trim()
+        return s.length >= 4 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s) ? [s] : []
+      }))]
+      if (latSubs712.length && natSubs712.length) {
+        const latHit = brackets712.some((b) => {
+          const bm = /^(.+?)\s+(0*[2-9]|1\d|Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ|Ⅵ|Ⅶ|Ⅷ|Ⅸ|Ⅹ|VIII|VII|III|IV|IX|VI|II|V|X)\s*$/iu.exec(b)
+          return bm && parseS712(bm[2]) === wantS712 && latSubs712.includes(foldAlnum(bm[1]))
+        })
+        const natHit = brackets712.some((b) => {
+          const bm = /^(.+?)\s*第\s*([0-9一二三四五六七八九十]+)\s*[季期部]\s*$/u.exec(b)
+          return bm && parseS712(bm[2]) === wantS712 && natSubs712.includes(bm[1].trim())
+        })
+        if (latHit && natHit) titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

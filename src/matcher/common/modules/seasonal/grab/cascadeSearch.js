@@ -4756,6 +4756,17 @@ async function fetchTracker (target, ctx, trackerOpts) {
             if (cm) {
               const hd = cm[1].trim()
               if ((hd.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 3) headQs.push(`"${hd}"`)
+              else {
+                const sub = cm[2].trim().replace(/\s*(?:第\s*[0-9一二三四五六七八九十]+\s*[季期部]|[0-9]+|[ⅠⅡⅢⅣⅤ]+)\s*$/, '').trim()
+                if ((sub.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 4) headQs.push(`"${sub}"`)
+              }
+            }
+            // R712-1: Middle-dot (`·` / `・`) franchise-prefix native titles (`剑网3·侠肝义胆沈剑心 第二季`)
+            // are often fansubbed under the post-dot series subtitle alone (`[侠肝义胆沈剑心 第2季]`).
+            const dm = /^[^·・]+[·・]\s*(.+)$/.exec(s)
+            if (dm) {
+              const sub = dm[1].trim().replace(/\s*(?:第\s*[0-9一二三四五六七八九十]+\s*[季期部]|[0-9]+|[ⅠⅡⅢⅣⅤ]+)\s*$/, '').trim()
+              if ((sub.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 4) headQs.push(`"${sub}"`)
             }
             const parts = s.split(/\s+/).filter(Boolean)
             if (parts.length === 3 &&

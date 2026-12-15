@@ -81376,6 +81376,74 @@ export function singleVideoStandaloneOriginalBanEditionFile (paths, target, want
 }
 
 /**
+ * R712-1: Multi-episode ONA/TV/TV_SHORT sequel (`seasonHint >= 2`, `episodes >= 2`, `year >= 1980`) whose own title
+ * carries `<Brand>: <Subtitle> <S>` and native title carries `<NativeBrand>[·・:：]<NativeSubtitle> 第<S>季`,
+ * matched by a bracketed pack dropping the franchise prefix while stating `[<NativeSubtitle> 第<S>季]`,
+ * `[<Subtitle> <Roman/Digit S>]`, exact `[<target.year>]`, and exact `1..episodes` bracketed `[01]..[N]` files.
+ */
+export function bracketedPostDelimiterSubtitleSeasonYearExactRunFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!Array.isArray(paths) || !paths.length || !target) return -1
+  if (wantedEpisodes.length !== 1) return -1
+  const wanted = Number(wantedEpisodes[0])
+  const count = Number(target.episodes || 0)
+  const wantS = Number(benchmarkSeasonHint(target) || 0)
+  const yr = Number(target.year || 0)
+  if (!['ONA', 'TV', 'TV_SHORT'].includes(formatOf(target)) || !(count >= 2) || !(wanted >= 1 && wanted <= count) || !(wantS >= 2) || !(yr >= 1980)) return -1
+  const romMap = { 'Ⅰ': 1, 'Ⅱ': 2, 'Ⅲ': 3, 'Ⅳ': 4, 'Ⅴ': 5, 'Ⅵ': 6, 'Ⅶ': 7, 'Ⅷ': 8, 'Ⅸ': 9, 'Ⅹ': 10, i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 }
+  const cjkDig = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 }
+  const parseS = (tok) => romMap[String(tok || '').toLowerCase()] || romMap[tok] || cjkDig[tok] || Number(tok) || 0
+  const latSubs = [...new Set([target.title, ...(target.titles || [])].flatMap((t) => {
+    const cm = /^[^:：]+[:：]\s*(.+)$/.exec(String(t || '').trim())
+    if (!cm) return []
+    const sm = /^(.+?)\s+(?:season\s*)?(0*[2-9]|1\d|[IVX]+)\s*$/i.exec(cm[1].trim())
+    if (!sm || parseS(sm[2]) !== wantS) return []
+    const k = foldAlnum(sm[1])
+    return k.length >= 12 ? [k] : []
+  }))]
+  const natSubs = [...new Set((target.nativeTitles || []).flatMap((nt) => {
+    const cm = /^[^·・:：]+[·・:：]\s*(.+)$/.exec(String(nt || '').trim())
+    if (!cm) return []
+    const sm = /^(.+?)\s*第\s*([0-9一二三四五六七八九十]+)\s*[季期部]\s*$/u.exec(cm[1].trim())
+    if (!sm || parseS(sm[2]) !== wantS) return []
+    const s = sm[1].trim()
+    return s.length >= 4 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s) ? [s] : []
+  }))]
+  if (!latSubs.length || !natSubs.length) return -1
+  const yrRe = new RegExp(`\\[\\s*${yr}\\s*\\]`)
+  const matchesLine = (str) => {
+    if (!yrRe.test(str)) return false
+    const bs = [...str.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim())
+    const latHit = bs.some((b) => {
+      const bm = /^(.+?)\s+(0*[2-9]|1\d|Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ|Ⅵ|Ⅶ|Ⅷ|Ⅸ|Ⅹ|VIII|VII|III|IV|IX|VI|II|V|X)\s*$/iu.exec(b)
+      return bm && parseS(bm[2]) === wantS && latSubs.includes(foldAlnum(bm[1]))
+    })
+    const natHit = bs.some((b) => {
+      const bm = /^(.+?)\s*第\s*([0-9一二三四五六七八九十]+)\s*[季期部]\s*$/u.exec(b)
+      return bm && parseS(bm[2]) === wantS && natSubs.includes(bm[1].trim())
+    })
+    return latHit && natHit
+  }
+  if (candidateTitle && !matchesLine(String(candidateTitle))) return -1
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, lf: leafName(p) }] : [])
+  if (vids.length !== count) return -1
+  const byEp = new Map()
+  for (const { i, lf } of vids) {
+    if (!matchesLine(lf)) return -1
+    const bs = [...lf.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim())
+    const epTag = bs.find((b) => /^0*(\d{1,3})(?:v\d)?$/i.test(b) && !/^(?:19|20)\d\d$/.test(b))
+    if (!epTag) return -1
+    const ep = Number(/^0*(\d{1,3})/.exec(epTag)[1])
+    if (!(ep >= 1 && ep <= count) || byEp.has(ep)) return -1
+    byEp.set(ep, i)
+  }
+  if (byEp.size !== count) return -1
+  for (let n = 1; n <= count; n++) {
+    if (!byEp.has(n)) return -1
+  }
+  return byEp.get(wanted) ?? -1
+}
+
+/**
  * R626-2: Multi-video `+`-bundled anthology disc (`[Group] <AnthologyStem> + <Other> (DVD, ...)`) for a 1-ep
  * MOVIE/OVA/SPECIAL/ONA that carries a numbered anthology synonym (`<AnthologyStem> Vol.N` / `<AnthologyStem> N`,
  * stem >= 2 words / >= 8 folded chars), where EXACTLY ONE non-junk video file's clean title equals a primary own
@@ -109067,6 +109135,16 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
           (manifestVerification.uncertainties || []).every((d) => ['unproven_title_qualifier', 'unproven_extra_identity', 'unproven_alias_ownership', 'unproven_unqualified_head'].includes(d)))) &&
         singleVideoStandaloneOriginalBanEditionFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoStandaloneOriginalBanEdition: true }
+    }
+    // R712-1: Bracketed post-delimiter subtitle + season + exact year exact `1..episodes` run (`[GM-Team][国漫][Subtitle 第2季][Subtitle Ⅱ][2019][01-12]`).
+    if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint &&
+        candidateVerification && !(candidateVerification.conflicts || []).length &&
+        (candidateVerification.uncertainties || []).every((d) => ['unproven_alias_ownership', 'unproven_work_context_identity', 'unproven_unqualified_head', 'unproven_season_for_unsuffixed_target'].includes(d)) &&
+        (!manifestVerification || (!(manifestVerification.conflicts || []).length &&
+          (manifestVerification.uncertainties || []).every((d) => ['unproven_alias_ownership', 'unproven_work_context_identity', 'unproven_unqualified_head', 'unproven_season_for_unsuffixed_target'].includes(d)))) &&
+        bracketedPostDelimiterSubtitleSeasonYearExactRunFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+      verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], bracketedPostDelimiterSubtitleSeasonYearExactRun: true }
     }
     // R626-2: Multi-video `+`-bundled anthology disc containing exact sole primary-title video file for numbered anthology synonym work.
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
