@@ -316,10 +316,21 @@ export function acceptCandidate (item, parsed, target, settings, ledgerFlags = {
     return { ok: false, reason: 'wrong_episode' }
   }
 
+  // R696-1: 1-ep MOVIE with a related OVA (`ovaEps >= 1`) released inside a bundled
+  // `<OwnTitle> OVA 01-<ovaEps> + Movie` pack is not a bare OVA release; let manifest proof select the Movie file.
+  const movieWithRelatedOvaSpanPlusMovie = String(target?.format || '').toUpperCase() === 'MOVIE' &&
+    Number(target?.episodes) === 1 &&
+    /\bOVA\s*0*1\s*[-–—~]\s*0*(\d{1,3})\s*(?:\+|＋|&)\s*(?:movie|film|劇場版)\b/i.test(extraMarkerTitle) && (() => {
+      const om = /\bOVA\s*0*1\s*[-–—~]\s*0*(\d{1,3})\s*(?:\+|＋|&)\s*(?:movie|film|劇場版)\b/i.exec(extraMarkerTitle)
+      const ovaEps = om ? Number(om[1]) : 0
+      return ovaEps >= 1 && (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+        .some((r) => String(r?.format || '').toUpperCase() === 'OVA' && Number(r?.episodes) === ovaEps)
+    })()
   // TV episode grabs: OVA1 / Bonus Stage must not count as ep 01 — but only when the target
   // is something an OVA line could be lying about. See MARKER_IS_TARGET_IDENTITY_RE.
   if (
     !exactTitleMovieOvaTag &&
+    !movieWithRelatedOvaSpanPlusMovie &&
     !MARKER_IS_TARGET_IDENTITY_RE.test(String(target?.format || '')) &&
     isOvaOrSpecialReleaseTitle(target?.format === 'TV'
       ? maskLiteralTargetTitles(item?.title || item?.name || '', target)

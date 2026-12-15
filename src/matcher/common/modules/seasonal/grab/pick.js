@@ -623,6 +623,25 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R696-1: 1-ep `MOVIE` with a related `OVA` (`ovaEps >= 1`) released inside a bundled
+    // `<OwnTitle> OVA 01-<ovaEps> + Movie` pack whose sole listing conflict is `work_kind_for_series`:
+    // leave proof to manifest file selection (`movieWithRelatedOvaSpanPlusMoviePackFile`).
+    if ((listing.conflicts || []).length > 0 && listing.conflicts.every((c) => c === 'work_kind_for_series') &&
+        String(target?.format || '').toUpperCase() === 'MOVIE' && Number(target?.episodes) === 1 &&
+        Number(target?.nextEpisode) === 1) {
+      const ovaRels = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+        .filter((r) => String(r?.format || '').toUpperCase() === 'OVA' && Number(r?.episodes) >= 1)
+      if (ovaRels.length) {
+        const line = String(item?.title || '').normalize('NFKC').replace(/[._]/g, ' ').replace(/^(?:\s*\[[^\]]*\])+\s*/, '').replace(/\s+/g, ' ').trim()
+        const om = /\bOVA\s*0*1\s*[-–—~]\s*0*(\d{1,3})\s*(?:\+|＋|&)\s*(?:movie|film|劇場版)\b/i.exec(line)
+        if (om && ovaRels.some((r) => Number(r.episodes) === Number(om[1]))) {
+          const lineFold = foldAlnum(line.slice(0, om.index))
+          const ownFolds = [...new Set([target?.title, target?.english, target?.displayTitle, ...(target?.rawSearchTitles || []), ...(target?.titles || [])]
+            .map(foldAlnum).filter((f) => f.length >= 6))]
+          if (ownFolds.some((of) => lineFold.includes(of))) return null
+        }
+      }
+    }
     // R227-2: 1-ep ultra-short promo/crossover ONA/SPECIAL (`1 <= duration <= 2`, zero rival extras/aliasOwners)
     // with a >=12-char own literal title absent from all related titles, released as `<OwnLiteralTitle> - Trailer|Teaser|PV|Promo`:
     // leave `work_kind_for_series` to single-video file verification.
