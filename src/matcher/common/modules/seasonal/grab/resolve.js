@@ -5594,6 +5594,67 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       isParentPrefixedDistinctiveOwnTitle(fileName || release, target)) {
     titleOk = true
   }
+  // R714-1: Multi-ep sequel (`episodes >= 2`, `year >= 1980`) whose `PREQUEL` explicitly ends in season `S-1`
+  // (`S >= 3`, e.g. `Jiaonang Jihua 2` -> `S = 3`) and shares a `>= 8`-alnum base prefix + `>= 3`-CJK native prefix
+  // with target (`Jiaonang Jihua Yingxiong` / `胶囊计划 英雄`), matched by a non-video multi-season batch pack naming
+  // both prefixes and explicitly listing season `S` (`S01 & S03` / `S01-S03`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 && Number(target?.year) >= 1980 &&
+      !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(fileName || release || ''))) {
+    const raw714a = String(fileName || release || '').normalize('NFKC')
+    if (/\b(?:batch|complete|collection)\b/i.test(raw714a)) {
+      const preqs714a = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL')
+      for (const pq of preqs714a) {
+        let inferredS = 0
+        const baseFolds = new Set()
+        for (const pt of (pq?.titles || [])) {
+          const sm = /^(.+?)\s+(?:season\s*)?0*([2-9]|1\d)\s*$/i.exec(String(pt || '').normalize('NFKC').trim())
+          if (!sm) continue
+          const bf = foldAlnum(sm[1])
+          if (bf.length >= 8 && ownTitleList(target).some((ot) => foldAlnum(ot).startsWith(bf))) {
+            inferredS = Number(sm[2]) + 1
+            baseFolds.add(bf)
+          }
+        }
+        if (inferredS >= 3 && baseFolds.size) {
+          const sPad = String(inferredS).padStart(2, '0')
+          const listsSeason = new RegExp(`\\b(?:s0*${inferredS}\\b|s0*1\\s*[-–—~]\\s*s?0*[${inferredS}-9]|s0*1\\s*&\\s*s?0*${inferredS}\\b|season\\s*0*${inferredS}\\b)`, 'i').test(raw714a) ||
+            raw714a.toUpperCase().includes(`S${sPad}`)
+          const rawFold714a = foldAlnum(raw714a)
+          const latHit = [...baseFolds].some((bf) => rawFold714a.includes(bf))
+          const natPrefixes = (target?.nativeTitles || []).map((nt) => String(nt || '').normalize('NFKC').trim().split(/[\s:：·・]+/)[0]).filter((p) => p.length >= 3 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(p))
+          const natHit = !natPrefixes.length || natPrefixes.some((np) => raw714a.includes(np))
+          if (listsSeason && latHit && natHit) { titleOk = true; break }
+        }
+      }
+    }
+  }
+  // R714-2: Multi-ep `ONA`/`OVA`/`SPECIAL` (`episodes >= 2`) bridging a `PREQUEL` (`episodes >= 6`) whose title is
+  // target's `>= 8`-alnum colon-head (`Xue Ying Lingzhu` -> `Xue Ying Lingzhu: Qiyu Pian`), matched by a non-video
+  // `<PrequelTitle> SP` pack (`[Hall_of_C] Xue Ying Ling Zhu SP`): admit for exact double-locked own + `(preq+ep)` proof.
+  if (!titleOk && !seadex && inspectionEra().extraFileProof &&
+      ['ONA', 'OVA', 'SPECIAL'].includes(formatOf(target)) &&
+      Number(target?.episodes) >= 2 &&
+      !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(fileName || release || ''))) {
+    const clean714b = String(fileName || release || '').normalize('NFKC')
+      .replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
+      .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '')
+      .trim()
+    const spM714b = /^(.+?)\s+(?:sp|special|specials)\s*$/i.exec(clean714b)
+    if (spM714b) {
+      const spHead = foldAlnum(spM714b[1])
+      if (spHead.length >= 8) {
+        const ownColonHeads = ownTitleList(target).flatMap((t) => {
+          const cm = /^([^:：]+)[:：]\s*.+$/.exec(String(t || '').normalize('NFKC').trim())
+          return cm ? [foldAlnum(cm[1])] : []
+        })
+        const preqHit = relatedOf(target).some((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' &&
+          Number(r?.episodes) >= 6 && (r?.titles || []).some((pt) => foldAlnum(pt) === spHead))
+        if (preqHit && ownColonHeads.includes(spHead)) titleOk = true
+      }
+    }
+  }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
   // (registry 8.65, owner R265; `namesTargetDerivative`). Before, it was `no_match` and listed nowhere.

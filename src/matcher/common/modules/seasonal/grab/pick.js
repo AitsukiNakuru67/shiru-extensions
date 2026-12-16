@@ -2064,6 +2064,33 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R714-2: Multi-ep `ONA`/`OVA`/`SPECIAL` bridging a `PREQUEL` (`episodes >= 6`) whose title equals target's
+    // `>= 8`-alnum colon-head (`Xue Ying Lingzhu: Qiyu Pian`), matched by a non-video `<PrequelTitle> SP` pack:
+    // defer `work_kind_for_series` (and `wrong_sibling:<preqId>`) to exact own + `(preq+ep)` manifest proof.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        ['ONA', 'OVA', 'SPECIAL'].includes(String(target?.format || '').toUpperCase()) &&
+        Number(target?.episodes) >= 2 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const clean714p = String(item?.title || '').normalize('NFKC')
+        .replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
+        .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '')
+        .trim()
+      const spM714p = /^(.+?)\s+(?:sp|special|specials)\s*$/i.exec(clean714p)
+      if (spM714p) {
+        const spHead = foldAlnum(spM714p[1])
+        const preqs714 = (Array.isArray(target?.relatedTitles) ? target.relatedTitles : [])
+          .filter((r) => String(r?.relationType || '').toUpperCase() === 'PREQUEL' && Number(r?.episodes) >= 6 &&
+            (r?.titles || []).some((pt) => foldAlnum(pt) === spHead))
+        const ownColonHit = [target?.title, target?.english, ...(target?.titles || [])].some((t) => {
+          const cm = /^([^:：]+)[:：]\s*.+$/.exec(String(t || '').normalize('NFKC').trim())
+          return cm && foldAlnum(cm[1]) === spHead
+        })
+        const allow714 = new Set(['work_kind_for_series', ...preqs714.map((r) => `wrong_sibling:${Number(r.id)}`)])
+        if (spHead.length >= 8 && preqs714.length && ownColonHit && listing.conflicts.every((c) => allow714.has(c))) {
+          return null
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null
