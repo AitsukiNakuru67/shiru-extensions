@@ -1,4 +1,5 @@
 const targetMaskCache = new WeakMap()
+const signaturePatternsCache = new Map()
 
 /** A kept copy of a title list equals the list a target holds now, element by element (a field that is no array is kept as null). */
 function sameTitleList (kept, now) {
@@ -18,11 +19,11 @@ function maskPatternsFor (target) {
     sameTitleList(from.rawSearchTitles, target.rawSearchTitles) && sameTitleList(from.nativeTitles, target.nativeTitles)) return prior
   const rawSearchTitles = Array.isArray(target?.rawSearchTitles) ? target.rawSearchTitles : null
   const nativeTitles = Array.isArray(target?.nativeTitles) ? target.nativeTitles : null
-  const names = [
+  const names = [...new Set([
     ...(rawSearchTitles || []),
     target?.displayTitle, target?.title, target?.english,
     ...(nativeTitles || [])
-  ].filter(name => typeof name === 'string' && name.trim())
+  ].filter(name => typeof name === 'string' && name.trim()))]
     .sort((a, b) => b.length - a.length)
   const signature = JSON.stringify(names)
   const kept = target && typeof target === 'object'
@@ -34,12 +35,23 @@ function maskPatternsFor (target) {
     prior.from = kept
     return prior
   }
-  const patterns = []
-  for (const name of names) {
-    const words = name.match(/[\p{L}\p{N}]+/gu)
-    if (!words?.length) continue
-    const literalName = words.join('[^\\p{L}\\p{N}]+')
-    patterns.push(new RegExp(`(^|[^\\p{L}\\p{N}])${literalName}(?=$|[^\\p{L}\\p{N}])`, 'giu'))
+  let patterns = signaturePatternsCache.get(signature)
+  if (!patterns) {
+    patterns = []
+    const seenLit = new Set()
+    for (const name of names) {
+      const words = name.match(/[\p{L}\p{N}]+/gu)
+      if (!words?.length) continue
+      const literalName = words.join('[^\\p{L}\\p{N}]+')
+      const litKey = literalName.toLowerCase()
+      if (seenLit.has(litKey)) continue
+      seenLit.add(litKey)
+      const re = new RegExp(`(^|[^\\p{L}\\p{N}])${literalName}(?=$|[^\\p{L}\\p{N}])`, 'giu')
+      const firstWord = !/[İıßſ]/.test(words[0]) ? words[0].toLowerCase() : null
+      patterns.push({ re, firstWord })
+    }
+    if (signaturePatternsCache.size >= 256) signaturePatternsCache.clear()
+    signaturePatternsCache.set(signature, patterns)
   }
   // `masked`: results by source, valid as long as the names (the signature) are. `from`: the fields the names were read from.
   const entry = { signature, patterns, masked: new Map(), from: kept }
@@ -58,11 +70,20 @@ export function maskLiteralTargetTitles (source, target) {
   const known = masked.get(text)
   if (known !== undefined) return known
   let remaining = text
-  for (const completeName of patterns) {
+  let remainingLow = null
+  for (const { re, firstWord } of patterns) {
+    if (firstWord !== null) {
+      if (remainingLow === null) remainingLow = remaining.toLowerCase()
+      if (!remainingLow.includes(firstWord)) continue
+    }
     // String#replace with a global RegExp normally resets lastIndex, but doing it
     // explicitly keeps the cached pattern safe across runtimes and repeated rows.
-    completeName.lastIndex = 0
-    remaining = remaining.replace(completeName, '$1 ')
+    re.lastIndex = 0
+    const next = remaining.replace(re, '$1 ')
+    if (next !== remaining) {
+      remaining = next
+      remainingLow = null
+    }
   }
   if (masked.size >= 20000) masked.clear()
   masked.set(text, remaining)

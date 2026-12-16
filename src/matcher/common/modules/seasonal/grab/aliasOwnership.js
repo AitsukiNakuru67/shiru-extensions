@@ -530,7 +530,11 @@ export function closingSymbol (title) {
 const CLOSING_SYMBOL = /([^\p{L}\p{N}\p{M}\s!?♪.,:;'"‘’′´`%()[\]\-–—~&+/]+)\s*$/u
 
 /** A path's last segment, either separator read. */
-export const leafName = (path) => String(path || '').replace(/\\/g, '/').split('/').at(-1)
+export function leafName (path) {
+  const s = String(path || '')
+  const i = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'))
+  return i < 0 ? s : s.slice(i + 1)
+}
 /** `leafName`, underscores read as spaces. */
 export const spacedLeaf = (path) => leafName(path).replace(/_/g, ' ')
 const VIDEO_EXTENSION = /\.(?:mkv|mp4|m4v|avi|mov|webm|m2ts|mts|ts|wmv|ogv|ogm)$/i

@@ -2488,6 +2488,13 @@ export function releaseEpisodeSpan (title, ownTitles = []) {
     const tail = t.slice(bothMarkedRun.index + bothMarkedRun[0].length)
     if (lo >= 1 && hi > lo && !/^\.\d(?!\d{2,3}p\b)/i.test(tail)) return { lo, hi }
   }
+  // CJK kanji episode range (`第01話-第52話`, `第1集~第24集`, `第01-52話`): unambiguous episode span.
+  const cjkEpSpan = /第\s*0*(\d{1,4})\s*[話话集回]?\s*[-–—~～]\s*第?\s*0*(\d{1,4})\s*[話话集回]/u.exec(t)
+  if (cjkEpSpan) {
+    const lo = Number(cjkEpSpan[1])
+    const hi = Number(cjkEpSpan[2])
+    if (lo >= 0 && hi > lo) return { lo, hi }
+  }
   // R450-1: Bracketed/parenthesized `[A of B]` / `(A of B)` batch count (`[50 of 50]`, `[12 of 24]`, `A >= 2`, `A <= B`):
   // means episodes `1..A` of a `B`-episode run (not single episode `A`).
   const ofTotalBatch = /[\[(]\s*0*([1-9]\d{0,3})\s+of\s+0*([1-9]\d{0,3})\s*[\])]/i.exec(t)
@@ -6196,7 +6203,9 @@ export function releaseSeasonSpan (title) {
   const commaChain = t.match(
     new RegExp(`\\b${sw}\\s*(\\d{1,2})((?:\\s*,\\s*\\d{1,2})+)\\b(?!\\s*(?:[+&/,]|and\\b|et\\b|\\{))`, 'i')
   )
-  if (commaChain) {
+  // R713-1: a zero-padded item after an unpadded season (`Season 1, 02`) is that season's episode, not a second season.
+  const commaPaddedEpisode = commaChain && !/^0/.test(commaChain[1]) && /,\s*0\d/.test(commaChain[2])
+  if (commaChain && !commaPaddedEpisode) {
     const nums = [+commaChain[1], ...[...commaChain[2].matchAll(/\d{1,2}/g)].map((m) => Number(m[0]))].filter((n) => n > 0)
     if (nums.length >= 2 && nums.every((n, i) => i === 0 || n > nums[i - 1])) {
       return { lo: nums[0], hi: nums[nums.length - 1] }

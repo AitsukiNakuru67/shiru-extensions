@@ -197,6 +197,8 @@ export const MAX_DEAD_HASH_NZB_LOOKUPS = 6
 export const MAX_DELIVERY_ATTEMPTS = 15
 /** Inspections the held parent-name phase gets of its own when the show's own rows spent the whole budget (p8-8-30-recover-three-lost). */
 const PARENT_LEAD_ATTEMPTS = 4
+/** Inspections the last-resort blind anthology fallback phase gets of its own, strictly after own-title and parent-name rows. */
+const BLIND_ANTHOLOGY_ATTEMPTS = 25
 /** Generic words ignored when extracting a target's distinguishing subtitle/format words beyond its parent's titles. */
 const LEAD_GENERIC_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'anime', 'animation', 'series', 'season', 'part', 'cour', 'movie', 'film', 'episode', 'episodes', 'batch', 'complete', 'collection'])
 const LEAD_EXTRA_MARKER_RE = /\b(?:mini(?:\s*anime)?|specials?|sp|ovas?|oads?|onas?|pilot|omake|extras?|bonus|picture\s*drama|shorts?|recap|digest|epilogue|prologue)\b/i
@@ -1056,13 +1058,21 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
   // the size band has a survivor. A release nyaa deleted leaves the pool whole (see the deleted branch below), so both are recomputed
   // there.
   let pool = Array.isArray(items) ? items : []
-  const initialPool = pool
+  let initialPool = pool
   // p8-8-30-recover-three-lost (the owner, 21 Nov 19:42: "land it but also try to recover the missing ones"; 22 Nov: "best of
   // both worlds"): the rows only the show's parent name found (`parentNameLead`, cascadeSearch) are held out of the walk's pool
   // until the show's own rows end it with no delivery: in the pool they changed how the own rows ranked (HELLSING OVA walked
   // Samir755, naiyas and DeadFish first, where it had walked [CBM] first) and their packs used the attempts before [AI-Raws] THE
   // DAWN #1. When they join after own rows fail, rows matching the target's distinguishing subtitle/format keywords are tried
   // before generic main-series packs so the held phase's budget reaches them (Nagatoro 2nd Attack Mini Anime).
+  // Blind title-less anthology fallback rows (`blindAnthologyLead`, cascadeSearch R651/R669/R672) are held strictly behind BOTH
+  // own-title rows and real parent-name leads so unrelated creator anthology packs never steal delivery attempt slots from real
+  // candidates or mask a real `files_not_read` / `no_acceptable_release` ending with `delivery_attempt_limit`.
+  let heldBlindAnthologies = pool.filter((item) => item?.blindAnthologyLead === true)
+  if (heldBlindAnthologies.length) pool = pool.filter((item) => item?.blindAnthologyLead !== true)
+  let inBlindAnthologyPhase = false
+  let preBlindAnthologyReason = null
+  let preBlindAnthologyBudgetHit = false
   let heldLeads = pool.filter((item) => item?.parentNameLead === true)
   if (heldLeads.length && heldLeads.length < pool.length) pool = pool.filter((item) => item?.parentNameLead !== true)
   else heldLeads = []
@@ -1076,14 +1086,26 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
     undeliverable = pool.filter(item => !deliverableHash(item))
     return true
   }
+  const releaseBlindAnthologies = (priorReason = null, budgetHit = false) => {
+    if (!heldBlindAnthologies.length || englishLeadsOnly || hasHeldDelivery()) return false
+    preBlindAnthologyReason = priorReason
+    preBlindAnthologyBudgetHit = budgetHit
+    pool = [...heldBlindAnthologies]
+    heldBlindAnthologies = []
+    inLeadsPhase = false
+    inBlindAnthologyPhase = true
+    undeliverable = []
+    budgetMax = inspected + BLIND_ANTHOLOGY_ATTEMPTS
+    return true
+  }
   let undeliverable = pool.filter(item => !deliverableHash(item))
   let undeliverableProbed = false
   const attempted = new Set()
   const attempts = []
   const attemptedFamilies = Object.create(null)
   let firstResult = initialResult
-  // The discovery's own pick was made over the pool with the parent name's rows in it: with them held out, the walk picks again.
-  let result = heldLeads.length ? null : initialResult
+  // The discovery's own pick was made over the pool with the parent name's / blind anthology rows in it: with them held out, the walk picks again.
+  let result = (heldLeads.length || heldBlindAnthologies.length) ? null : initialResult
   let inspection = null
   let reason = 'no_verified_release'
   /** @type {string | null} the reason shown for an ending whose `reason` is the re-pick's no_seeders (`seededAttemptBlocker`) */
@@ -1579,6 +1601,7 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
         return true
       }
     }
+    if (!inBlindAnthologyPhase && releaseBlindAnthologies('delivery_attempt_limit', true)) return true
     return false
   }
   while (!budgetSpent() || setAsideOpen() || exactOpen() || leadsAtBudget()) {
@@ -1591,7 +1614,9 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
       })
       if (!remaining.length) {
         if (releaseLeads()) continue
-        reason = attempts.length ? 'candidate_pool_exhausted' : 'no_valid_candidates'; break
+        const endReason = attempts.length ? 'candidate_pool_exhausted' : 'no_valid_candidates'
+        if (!inBlindAnthologyPhase && releaseBlindAnthologies(endReason, false)) continue
+        reason = endReason; break
       }
       const learnt = { attemptedFamilies, overBand: [...sizeRefused.keys()],overBandVerified: sizeRefusedVerified, overBandBytes: sizeRefusedBytes }
       // Through v12 an in-band attempt that failed without proving the release unusable held the band here (see attemptHoldsSizeBand);
@@ -1644,6 +1669,11 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
     if ((!result?.ok || !result.item) && heldLeads.length && (!budgetSpent() || setAsideOpen())) {
       // The show's own rows gave nothing more: the parent name's rows join the pool and the walk re-picks with the attempts left.
       releaseLeads()
+      result = null
+      continue
+    }
+    if ((!result?.ok || !result.item) && !heldLeads.length && !inBlindAnthologyPhase && (!budgetSpent() || setAsideOpen()) &&
+        releaseBlindAnthologies(result?.reason || 'no_acceptable_release', false)) {
       result = null
       continue
     }
@@ -1736,8 +1766,10 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
         // A torrent with no listing of its own was deleted under the listing Anime Tosho's record of its hash names.
         const deletedView = nyaaExistenceIdentity(result.item)?.viewUrl || existence?.url
         const refused = result.item
-        pool = pool.filter(item => item !== refused && candidateHash(item) !== hash &&
-          (!deletedView || nyaaExistenceIdentity(item)?.viewUrl !== deletedView))
+        const notDeleted = (item) => item !== refused && candidateHash(item) !== hash &&
+          (!deletedView || nyaaExistenceIdentity(item)?.viewUrl !== deletedView)
+        pool = pool.filter(notDeleted)
+        initialPool = initialPool.filter(notDeleted)
         const pruned = pool.filter(item => !deliverableHash(item))
         if (pruned.length !== undeliverable.length) {
           undeliverable = pruned
@@ -1996,7 +2028,10 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
     result = null
     inspection = null
   }
-  if (budgetSpent() || specificOwnBudgetRescue) reason = 'delivery_attempt_limit'
+  if (inBlindAnthologyPhase) {
+    if (preBlindAnthologyBudgetHit || specificOwnBudgetRescue) reason = 'delivery_attempt_limit'
+    else if (preBlindAnthologyReason) reason = preBlindAnthologyReason
+  } else if (budgetSpent() || specificOwnBudgetRescue) reason = 'delivery_attempt_limit'
   // v17: an unknown-swarm fallback recorded before a stronger release failed transiently is held back too.
   // `ledger.pendingNeverEmpty` (the index; owner 2026-11-12, relayed, on THE iDOLM@STER CINDERELLA GIRLS 2nd Season 12, whose verified
   // copy was dropped for a higher-ranked one with no file list yet: "so like cna you fix this"): it is kept (`heldUnknown`) and
@@ -2088,8 +2123,10 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
   // attempt proven unusable or wrong, the walk not stopped on a hold, an outage or the size band: `files_not_read`, so the episode says
   // why nothing was checked (owner p8-8-23, 21 Nov: "figure something out for the sentence").
   const unread = (/** @type {any} */ attempt) => attempt?.reason === 'delivery_unavailable' && attempt?.inspection?.fetchReason === 'no_file_list'
-  const filesUnread = !heldBack && !existenceOutage && !sizeBandHold && reason !== 'over_size_band' && reason !== 'delivery_attempt_limit' && attempts.some(unread) &&
-    attempts.every((attempt) => unread(attempt) || PRIVATE_ONLY_COMPANION_REASONS.includes(String(attempt?.reason)))
+  const nonBlindAttempts = attempts.filter((attempt) => attempt?.result?.item?.blindAnthologyLead !== true)
+  const unreadScope = nonBlindAttempts.length ? nonBlindAttempts : attempts
+  const filesUnread = !heldBack && !existenceOutage && !sizeBandHold && reason !== 'over_size_band' && reason !== 'delivery_attempt_limit' && unreadScope.some(unread) &&
+    unreadScope.every((attempt) => unread(attempt) || PRIVATE_ONLY_COMPANION_REASONS.includes(String(attempt?.reason)))
   const ended = { version: VERIFIED_SELECTION_VERSION, ok: false, reason: heldBack ? STRONGER_RELEASE_PENDING : existenceOutage ? NYAA_EXISTENCE_UNCONFIRMED_REASON : partOnly ? PART_ONLY_EPISODE_REASON : filesUnread ? FILES_NOT_READ_REASON : reason, result: null, inspection: null, attempts,
     initialResult: firstResult ?? null, terminalResult, finalAttemptIndex: null, continuationReason: heldBack ? reason : null, sizeBandHold, privatelyAvailable,
     ...(shownReason && !heldBack && !existenceOutage ? { shownReason } : {}),
@@ -2109,14 +2146,14 @@ export async function selectVerifiedRelease ({ items, target, settings, initialR
     const extAttempts = attempts.slice()
     const extAttempted = new Set(attempted)
     if (!externalPlayerHeld.some((entry) => entry.availability?.status === 'measured_live')) {
-      const hasUntriedRawDisc = pool.some((item) => {
+      const hasUntriedRawDisc = initialPool.some((item) => {
         const h = candidateHash(item)
         return h && !extAttempted.has(h) && isRawDiscImage(item?.title)
       })
       if (hasUntriedRawDisc) {
         const extLedger = { ...ledger, allowExternalPlayerFallback: true, oversizeFallback: true }
         for (let extTry = 0; extTry < MAX_EXTERNAL_PLAYER_ATTEMPTS; extTry++) {
-          const remaining = pool.filter((item) => {
+          const remaining = initialPool.filter((item) => {
             const h = candidateHash(item)
             return h && !extAttempted.has(h) && isRawDiscImage(item?.title)
           })

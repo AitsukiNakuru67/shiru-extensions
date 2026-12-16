@@ -2496,7 +2496,15 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
   // R492-3a: Multi-season `ONA`/`TV`/`TV_SHORT` sequel (`episodes >= 6`, `chainEpisodes >= 6`, direct serial `PREQUEL`,
   // own title `<Head> N` with `>=10`-alnum `>=2`-word `<Head>`) packed under the bare franchise `<Head>` with no season tag
   // (`Ni Yian Jian Shen (The Fabulous Sword God)`) to inspect for an exact `1..(chainEpisodes + episodes)` bijection.
-  const sequelBareFranchiseHeadPack = !titleOk && !seadex && packLine && inspectionEra().extraFileProof &&
+  // R714-1: only a pack whose stated span starts at 1 is that `1..(chainEpisodes + episodes)` run; one starting later (`Legend of
+  // Xianwu Ep. 27-104`, the sequel's continuous numbering after the prequel) is read by the continuous-span rules (R415-2).
+  const statedSpanLo = Array.isArray(parsed?.episodeNumber) ? Number(parsed.episodeNumber[0]) : null
+  const statedSpanHi = Array.isArray(parsed?.episodeNumber) ? Number(parsed.episodeNumber[1]) : null
+  const relSpan492 = releaseEpisodeSpan(release)
+  const effectiveSpanLo = statedSpanLo ?? relSpan492?.lo ?? null
+  const effectiveSpanHi = statedSpanHi ?? relSpan492?.hi ?? null
+  const sequelBareFranchiseHeadPack = !titleOk && !seadex && packLine && inspectionEra().extraFileProof && !(effectiveSpanLo > 1) &&
+    !(effectiveSpanHi > 0 && effectiveSpanHi <= Number(target?.chainEpisodes)) &&
     ['ONA', 'TV', 'TV_SHORT'].includes(formatOf(target)) && Number(target?.episodes) >= 6 && Number(target?.chainEpisodes) >= 6 &&
     relatedOf(target).some((r) => r?.relationType === 'PREQUEL' && serialFormat(r)) && (() => {
       const candStr = String(release || '').normalize('NFKC')

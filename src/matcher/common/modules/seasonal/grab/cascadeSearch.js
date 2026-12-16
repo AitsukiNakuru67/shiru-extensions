@@ -2314,7 +2314,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
         if (rows?.length) {
           console.log(`[cascade] nyaa animation-anthology-box ${anthQ.slice(0, 44)} → ${rows.length} row(s)`)
           queryHits.push({ q: anthQ, role: 'or_parent_franchise_pack', count: rows.length })
-          merged = mergeByHash(merged, rows)
+          merged = mergeByHash(merged, rows.map((it) => ({ ...it, idLead: true, parentNameLead: true, blindAnthologyLead: true })))
         }
       } catch (e) {
         debug('animation-anthology-box numeric fallback failed', e)
@@ -3176,7 +3176,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
           if (rows?.length) {
             console.log(`[cascade] nyaa animation-anthology-box ${anthQ.slice(0, 44)} → ${rows.length} row(s)`)
             queryHits.push({ q: anthQ, role: 'or_parent_franchise_pack', count: rows.length })
-            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            merged = mergeByHash(merged, rows.map((it) => ({ ...it, idLead: true, parentNameLead: true, blindAnthologyLead: true })))
           }
         } catch (e) {
           debug('animation-anthology-box fallback failed', anthQ, e)
@@ -3199,7 +3199,7 @@ async function fetchTracker (target, ctx, trackerOpts) {
           if (rows?.length) {
             console.log(`[cascade] nyaa sakuhinshuu-ep-synonyms → ${rows.length} row(s)`)
             queryHits.push({ q, role: 'or_parent_franchise_pack', count: rows.length })
-            merged = mergeByHash(merged, merged.length > 0 ? rows.map((it) => ({ ...it, idLead: true, parentNameLead: true })) : rows)
+            merged = mergeByHash(merged, rows.map((it) => ({ ...it, idLead: true, parentNameLead: true, blindAnthologyLead: true })))
           }
         } catch (e) {
           debug('sakuhinshuu-ep-synonyms fallback failed', e)
