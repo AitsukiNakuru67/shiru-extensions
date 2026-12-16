@@ -6742,6 +6742,36 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
       })) {
         return { ok: true, episode: seasonEp > 0 ? seasonEp : 1 }
       }
+      // R716-2: Bilingual Latin+CJK non-video batch headline `<LatinHead> <ep> <NativeTitle>` (`Rise to Immortality 2
+      // 太乙仙魔录之灵飞纪Ⅱ (2017) (web)(CHN)`) where `<NativeTitle>` (`>=4` CJK chars) literally equals an own
+      // `nativeTitles` entry AND `<LatinHead> <ep>` (`>=8` alnum chars, ending in `ep`) equals an own title or its
+      // post-colon subtitle ending in `ep`: pass to strict file-level manifest verification.
+      const biM = /^([A-Za-z0-9][^\u3000-\u9fff\uf900-\ufaff\u3040-\u30ff]+?)\s+([\u3040-\u30ff\u4e00-\u9fff][\s\S]*)$/.exec(head330)
+      if (biM) {
+        const normCjk716 = (x) => String(x || '').replace(/[\s・:：\-–—!！?？「」『』()（）\[\]【】~～,，.。]/g, '')
+        const latinPart = biM[1].trim()
+        const cjkNorm = normCjk716(biM[2])
+        const lm = /\b0*(\d{1,3})\s*$/.exec(latinPart)
+        const latinFold = foldAlnum(latinPart)
+        const nativeSet = [
+          ...(Array.isArray(target?.nativeTitles) ? target.nativeTitles : []),
+          ...ownTitleList(target)
+        ].map(normCjk716).filter((x) => /[\u3040-\u30ff\u4e00-\u9fff]{4,}/.test(x))
+        if (lm && Number(lm[1]) === ep && latinFold.length >= 8 &&
+            /[\u3040-\u30ff\u4e00-\u9fff]{4,}/.test(cjkNorm) && nativeSet.includes(cjkNorm) &&
+            ownTitleList(target).some((t) => {
+              const s = String(t || '').trim()
+              const candidates = [s]
+              const colonIdx = s.search(/[:：]/)
+              if (colonIdx >= 0) candidates.push(s.slice(colonIdx + 1).trim())
+              return candidates.some((c) => {
+                const cm = /\b0*(\d{1,3})\s*$/.exec(c)
+                return !!cm && Number(cm[1]) === ep && foldAlnum(c) === latinFold
+              })
+            })) {
+          return { ok: true, episode: seasonEp > 0 ? seasonEp : 1 }
+        }
+      }
     }
     // R531-3: Multi-installment pack listing `<Base> 1 2 3 ...` where Anitomy parsed the trailing installment numeral as `ep`.
     if (inspectionEra().extraFileProof && franchiseNumberedInstallmentListPackCandidate(release, target)) {

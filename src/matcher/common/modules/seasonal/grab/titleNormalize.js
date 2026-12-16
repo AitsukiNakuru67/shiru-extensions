@@ -4605,7 +4605,10 @@ export function parentSearchStems (titles) {
       s.replace(/\s*[:：].*$/u, ''),
       s.replace(/\s+[-–—]\s+.*$/u, ''),
       // `KING OF PRISM -Your Endless Call-`: the whole subtitle sits inside dashes.
-      s.replace(/\s*[-–—][^-–—]+[-–—].*$/u, ''),
+      // R716-1: require whitespace before the opening dash (and non-word/end after the closing dash) so
+      // word-internal hyphenated compounds (`Giboshi-ke go Ikkou-sama`, `Ryoutsu-ke San-dai`, `Arale-chan - ...`)
+      // are not chopped mid-word before trailing form markers (`Special`, `OVA`, etc.) strip cleanly.
+      s.replace(/\s+[-–—](?!\s)[^-–—]+(?<!\s)[-–—](?=\s|[^\p{L}\p{N}]|$).*$/u, ''),
       // Trailing form markers and installment digits, which the scene folds into the
       // franchise release rather than naming separately.
       // `Pilot` (`TIGER & BUNNY Pilot`, inside `[Commie] Tiger & Bunny (1-25 Complete) + Pilot`), `Episode 0` / `Prologue`
