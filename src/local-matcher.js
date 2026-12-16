@@ -28,6 +28,7 @@ import {
   removeCascadeItemsListener
 } from './cascade-transport.js'
 import { fetchAnizipMappings, fetchFeedCandidates } from './feeds.js'
+import { verifyUnprovenPacksWithViewFiles } from './view-files.js'
 
 const HEX40 = /^[0-9a-f]{40}$/
 const RANGE_RX = /(?<![0-9])(\d{1,4})\s*(?:~|-|–|to)\s*(\d{1,4})(?![0-9])/gi
@@ -232,6 +233,8 @@ async function formatRankRow (r, ctx) {
     lastSeenAt: r.lastSeenAt || null,
     staleReason: r.possibleMatch && r.rejectReason === STALE_REASON ? (r.staleReason || null) : null,
     proof: r.proof || null,
+    ...(r.file ? { file: r.file } : {}),
+    ...(Array.isArray(r.selectedFiles) && r.selectedFiles.length ? { selectedFiles: r.selectedFiles } : {}),
     verifiedUnmeasured: !!r.verifiedUnmeasured,
     usenetUnconfigured: !!r.usenetUnconfigured,
     language: { foreign: !!r.fallbackLanguage, label: r.languageLabel || null },
@@ -494,6 +497,8 @@ export async function searchAndMatchLocally (query, sourcesOrTemplates, {
   trackers = [],
   enableUsenet = true,
   amenzbKey = '',
+  verifyViewFiles = true,
+  viewFilesFetch = undefined,
   onProgress = null,
   onPartial = null
 } = {}) {
@@ -548,6 +553,8 @@ export async function searchAndMatchLocally (query, sourcesOrTemplates, {
     fresh,
     trackers,
     usenetOn: enableUsenet === true,
+    verifyViewFiles,
+    viewFilesFetch,
     prepared
   })
   emitProgress(onProgress, 1, 'Done', finalResult?.sections?.raw?.length || 0)
@@ -562,15 +569,28 @@ export async function searchAndMatchLocally (query, sourcesOrTemplates, {
  * @param {any[]} candidates Parsed candidate items from `cascadeSearch` / `feeds.js`
  * @param {{ useAnizip?: boolean, fresh?: boolean, trackers?: string[], usenetOn?: boolean, prepared?: any }} [opts]
  */
-export async function matchCandidatesLocally (query, candidates, { useAnizip = true, fresh = false, trackers = [], usenetOn = true, prepared = null } = {}) {
+export async function matchCandidatesLocally (query, candidates, {
+  useAnizip = true,
+  fresh = false,
+  trackers = [],
+  usenetOn = true,
+  verifyViewFiles = false,
+  viewFilesFetch = undefined,
+  viewFilesMaxChecks = 4,
+  prepared = null
+} = {}) {
   const prep = prepared || await prepareMatchTarget(query, { useAnizip, fresh })
   const { media, episode, resolution, settings, built } = prep
 
   const annotated = (candidates || []).map((item) => {
-    if (!item || item.fallbackLanguage) return item
-    const code = statedReleaseLanguage(item.title, { category: item.category })
-    if (!code) return item
-    return { ...item, fallbackLanguage: true, languageLabel: LANGUAGE_LABELS[code] || LANGUAGE_LABELS.other }
+    if (!item) return item
+    const withUrl = !item.nyaaUrl && item.pageUrl && /\/view\/\d+/i.test(String(item.pageUrl))
+      ? { ...item, nyaaUrl: item.pageUrl }
+      : item
+    if (withUrl.fallbackLanguage) return withUrl
+    const code = statedReleaseLanguage(withUrl.title, { category: withUrl.category })
+    if (!code) return withUrl
+    return { ...withUrl, fallbackLanguage: true, languageLabel: LANGUAGE_LABELS[code] || LANGUAGE_LABELS.other }
   })
 
   const judged = await judgeModalResults(annotated, built.target, settings, {
@@ -615,9 +635,23 @@ export async function matchCandidatesLocally (query, candidates, { useAnizip = t
     { groups: {}, seederChecks: {}, now: Date.now() }
   )
 
+  let sortedResults = sorted.results || []
+  let sortedPossible = sorted.possibleResults || []
+  if (verifyViewFiles && sortedResults.length) {
+    const vf = await verifyUnprovenPacksWithViewFiles(sortedResults, built.target, media, episode, {
+      maxChecks: viewFilesMaxChecks,
+      ...(viewFilesFetch ? { fetchImpl: viewFilesFetch, skipPace: true } : {}),
+      fresh
+    })
+    sortedResults = vf.results
+    if (vf.demotedPossible.length) {
+      sortedPossible = [...vf.demotedPossible, ...sortedPossible]
+    }
+  }
+
   const workEpisodes = Number(media?.episodes) || null
   const isUnproven = (r) => unprovenPack(r, modalPackSpan(r, media), episode, workEpisodes)
-  const crowns = placeCrowns(sorted.results, isUnproven, (r) => aliveRank(r) > 0)
+  const crowns = placeCrowns(sortedResults, isUnproven, (r) => aliveRank(r) > 0)
 
   const engine = sortEngineFromSettings(settings)
   const ctx = {
@@ -645,10 +679,10 @@ export async function matchCandidatesLocally (query, candidates, { useAnizip = t
     return out
   }
 
-  const recommended = await mapList([...(sorted.results || []), ...(sorted.unmeasuredResults || [])])
+  const recommended = await mapList([...sortedResults, ...(sorted.unmeasuredResults || [])])
   const usenet = await mapList(sorted.usenetResults)
   const foreign = await mapList(sorted.foreignResults)
-  const possible = await mapList(sorted.possibleResults)
+  const possible = await mapList(sortedPossible)
   const unconfirmed = await mapList(sorted.unconfirmedResults)
   const unseeded = await mapList(sorted.deadResults)
 
@@ -656,7 +690,7 @@ export async function matchCandidatesLocally (query, candidates, { useAnizip = t
   const raw = [...recommended, ...usenet, ...foreign, ...possible, ...unconfirmed, ...unseeded]
     .filter((r) => r.key && !seenKeys.has(r.key) && seenKeys.add(r.key))
 
-  const autoplayCandidates = (sorted.results || []).filter((r) => !isUnproven(r) && r.kind !== 'nzb' && aliveRank(r) > 0)
+  const autoplayCandidates = sortedResults.filter((r) => !isUnproven(r) && r.kind !== 'nzb' && aliveRank(r) > 0)
   const autoplayHit = autoplayCandidates.find((r) => r.type === 'best' || r.type === 'alt') || autoplayCandidates[0] || null
   const autoplay = autoplayHit ? viewRowKey(autoplayHit) : (recommended.find((r) => r.kind !== 'nzb' && (r.seeders == null || r.seeders > 0))?.key || recommended[0]?.key || null)
 

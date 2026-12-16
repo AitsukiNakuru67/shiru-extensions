@@ -6,7 +6,9 @@ import {
   parseFeedTemplates,
   fetchSourcesManifest
 } from './feeds.js'
-import { searchCandidatesWithParity, searchAndMatchLocally, formatSeededRankPayload } from './local-matcher.js'
+import { searchCandidatesWithParity, searchAndMatchLocally, formatSeededRankPayload, matchCandidatesLocally } from './local-matcher.js'
+export { matchCandidatesLocally }
+export { parseViewFileList, extractNyaaViewUrl, fetchViewFileList, verifyUnprovenPacksWithViewFiles, clearViewFilesCache } from './view-files.js'
 
 const HEX40 = /^[0-9a-f]{40}$/i
 
