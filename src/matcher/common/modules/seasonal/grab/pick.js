@@ -2040,6 +2040,30 @@ export function listingContradiction (item, target) {
         }
       }
     }
+    // R713-1: 1-ep `SPECIAL` (`episodes === 1`, `nextEpisode === 1`) that is the sole `SPECIAL` linked to an
+    // `ALTERNATIVE` `TV` sibling sharing its exact base title (`Pro Golfer Saru` vs `Pro Golfer Saru (1985)`):
+    // when a non-video TV complete pack explicitly advertises `+ Specials`/`+ Special`/`+ SP` and its only listing
+    // conflicts are `wrong_sibling:<altTvId>` / `release_year_mismatch`, defer to exact `TV Special` file proof.
+    if (inspectionEra().extraFileProof && (listing.conflicts || []).length > 0 &&
+        String(target?.format || '').toUpperCase() === 'SPECIAL' &&
+        Number(target?.episodes) === 1 && Number(target?.nextEpisode) === 1 &&
+        !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(item?.title || ''))) {
+      const rels713 = Array.isArray(target?.relatedTitles) ? target.relatedTitles : []
+      const altTvs713 = rels713.filter((r) => String(r?.relationType || '').toUpperCase() === 'ALTERNATIVE' && String(r?.format || '').toUpperCase() === 'TV' && Number(r?.id) > 0)
+      const hasRivalSp713 = rels713.some((r) => String(r?.format || '').toUpperCase() === 'SPECIAL' && Number(r?.id) !== Number(target?.anilistId))
+      const raw713a = String(item?.title || '').normalize('NFKC')
+      if (altTvs713.length === 1 && !hasRivalSp713 && /\+\s*(?:specials?|sp)\b/i.test(raw713a)) {
+        const allow713 = new Set([`wrong_sibling:${Number(altTvs713[0].id)}`, 'release_year_mismatch'])
+        if (listing.conflicts.every((c) => allow713.has(c))) {
+          const ownFolds713 = new Set([target?.title, target?.english, ...(target?.titles || [])].map(foldAlnum).filter((k) => k.length >= 8))
+          const altBaseMatch713 = (altTvs713[0].titles || []).some((t) => {
+            const stripped = String(t || '').normalize('NFKC').replace(/\s*\(\s*(?:19|20)\d\d\s*\)\s*$/, '').trim()
+            return ownFolds713.has(foldAlnum(stripped))
+          })
+          if (altBaseMatch713) return null
+        }
+      }
+    }
     return listing.conflicts.find((conflict) => !/^wrong_sibling\b/.test(conflict)) ?? listing.conflicts[0] ?? null
   } catch {
     return null

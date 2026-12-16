@@ -666,7 +666,7 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
   if (result.ok && !opts.seadex && opts.host !== 'seadex' &&
       releaseHasUnanchoredSingleWordAlias(rawLine629, target) &&
       !namesAnthologyProjectMainTitle(rawLine629, target) &&
-      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || isCreatorWorksDashCommaAnthology(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target) || isLeadingStoryPrefixDroppedExactOwnTitleEp(rawLine629, target) || isRlIyFirstWordOwnTitle(rawLine629, target) || isKatakanaLetterNameHyphenOwnTitle(rawLine629, target)))) {
+      !(inspectionEra().extraFileProof && (namesMovieShortOwnTitle(rawLine629, target) || isCreatorCommaAnthologyYearRange(rawLine629, target) || isCreatorWorksDashCommaAnthology(rawLine629, target) || namesUltraShortPromoOwnTitle(rawLine629, target) || isNativeAnchoredBilingualYearPack(rawLine629, target) || isBrandColonExactSpanStandalonePack(rawLine629, target) || isLeadingStoryPrefixDroppedExactOwnTitleEp(rawLine629, target) || isRlIyFirstWordOwnTitle(rawLine629, target) || isKatakanaLetterNameHyphenOwnTitle(rawLine629, target) || isParentPrefixedDistinctiveOwnTitle(rawLine629, target)))) {
     result = { ok: false, reason: 'no_match' }
   }
   if (cacheKey) {
@@ -675,6 +675,26 @@ export async function resolveReleaseToTarget (parsed, target, opts = {}) {
     perTarget.set(cacheKey, result)
   }
   return result
+}
+
+function isParentPrefixedDistinctiveOwnTitle (release, target) {
+  if (!inspectionEra().extraFileProof || !release || !target) return false
+  if (!['ONA', 'SPECIAL', 'OVA'].includes(formatOf(target))) return false
+  const parents = relatedOf(target).filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT')
+  if (!parents.length) return false
+  const clean = String(release).normalize('NFKC')
+    .replace(/\.[^./\\]{2,4}$/, '')
+    .replace(/^(?:\s*\[[^\]]*\])+\s*/, '')
+    .replace(/(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*$/g, '')
+    .trim()
+  const sep = /^(.+?)\s*(?:-|–|—|:|：)\s+(.+?)$/.exec(clean)
+  if (!sep) return false
+  const lf = foldAlnum(sep[1])
+  const rf = foldAlnum(sep[2])
+  const relAllFolds = new Set(relatedOf(target).flatMap((r) => r?.titles || []).map(foldAlnum).filter(Boolean))
+  const parHit = lf.length >= 6 && parents.some((p) => (p.titles || []).some((pt) => foldAlnum(pt) === lf))
+  const ownHit = rf.length >= 8 && !relAllFolds.has(rf) && ownTitleList(target).some((ot) => foldAlnum(ot) === rf)
+  return parHit && ownHit
 }
 
 function isRlIyFirstWordOwnTitle (release, target) {
@@ -5545,6 +5565,34 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
         if (latHit && natHit) titleOk = true
       }
     }
+  }
+  // R713-2: Multi-season franchise batch (`S01-S03` / `Season 1-3` + `Batch`/`Complete`) named after the
+  // season/ZERO-stripped base title of an ONA/SPECIAL/OVA's `PARENT` (`[VoidSapphire] A Day Before Us (Yeonae Haru Jeon)
+  // (S01-S03 KR Batch)` for `Yeonae Haru Jeon ZERO: Merry Christmas!`): admit for strict manifest proof (`extraFileProof`).
+  if (!titleOk && !seadex && !titleVetoed && inspectionEra().extraFileProof &&
+      ['ONA', 'SPECIAL', 'OVA'].includes(formatOf(target)) &&
+      !/\.(?:mkv|mp4|m4v|avi|webm|ogm|ts)$/i.test(String(fileName || release || ''))) {
+    const raw713b = String(fileName || release || '').normalize('NFKC')
+    const hasMultiSeasonBatch713 = /\b(?:s0*1\s*[-–—~]\s*s?0*[2-9]|seasons?\s*0*1\s*[-–—~]\s*0*[2-9])\b/i.test(raw713b) &&
+      /\b(?:batch|complete|collection)\b/i.test(raw713b)
+    if (hasMultiSeasonBatch713) {
+      const parentBases713 = [...new Set(relatedOf(target)
+        .filter((r) => String(r?.relationType || '').toUpperCase() === 'PARENT')
+        .flatMap((r) => r?.titles || [])
+        .map((t) => String(t || '').normalize('NFKC').trim()
+          .replace(/\s+(?:zero|0|s0*[2-9]|season\s*[2-9]|[2-9](?:nd|rd|th)\s+season|ii|iii|iv|[2-9])\s*$/i, '').trim())
+        .filter((b) => b.split(/\s+/).filter(Boolean).length >= 2 && foldAlnum(b).length >= 8)
+        .map(foldAlnum))]
+      const rawFold713b = foldAlnum(raw713b.replace(/^(?:\s*\[[^\]]*\])+\s*/, ''))
+      if (parentBases713.some((b) => rawFold713b.includes(b))) titleOk = true
+    }
+  }
+  // R713-3: Parent-prefixed `<ParentTitle> - <OwnLiteralTitle>` release for a parent-linked ONA/SPECIAL/OVA
+  // whose own distinctive literal title (`>= 8` folded chars, distinct from all related titles) does not start
+  // with the parent title (`[Bird] Tougen Anki - Onimomomomo (1080p) [Batch]`).
+  if (!titleOk && !seadex && inspectionEra().extraFileProof &&
+      isParentPrefixedDistinctiveOwnTitle(fileName || release, target)) {
+    titleOk = true
   }
   // A fan re-dub of this show (`TFS Dragon Ball Z Abridged Collection`) fails the title test on the re-dubber's own words, yet it is a
   // real release of a real thing: refused as the re-dub it is, so the list keeps it as "Fan re-dub" and it is never taken by itself
