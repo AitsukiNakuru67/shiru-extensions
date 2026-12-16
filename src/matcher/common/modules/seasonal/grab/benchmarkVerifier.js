@@ -81643,6 +81643,72 @@ export function singleVideoSwappedColonHalvesOwnTitleEpisodeFile (paths, target,
 }
 
 /**
+ * R717-1: Parent-linked `TV_SHORT`/`ONA` companion mini-series (`episodes >= 2`) released under
+ * `<ParentTitle> S00E<ep> ... (<OwnDistinctiveTitle>, ...)` (`[ToonsHub] KAMUI Hes Behind You S00E01 ...
+ * (Snack Hazama, English-Sub)` for `Snack HAZAMA` whose `PARENT` is `KAMUI ---He's behind you`).
+ * Requires exact `S00E<wanted>` (not a range), folded parent title before `S00E`, and an exact folded
+ * `>=8`-alnum own target title (absent from all `relatedTitles` and competing `aliasOwners`) in a
+ * parenthesized/piped alias segment after `S00E`.
+ */
+export function parentTitledSeasonZeroOwnAliasMiniSeries (title, target, wantedEp) {
+  if (!title || !target) return null
+  if (!['TV_SHORT', 'ONA'].includes(formatOf(target))) return null
+  const count = Number(target.episodes || 0)
+  const wanted = Number(wantedEp)
+  if (!(count >= 2) || !(wanted >= 1 && wanted <= count)) return null
+  const spaced = spacedLine(String(title).normalize('NFKC'))
+  const sm = /\bS0*0\s*E0*(\d{1,3})\b(?!\s*[-~–]\s*E?\d)/i.exec(spaced)
+  if (!sm || Number(sm[1]) !== wanted) return null
+  const beforeFold = foldAlnum(dropGroupTags(spaced.slice(0, sm.index), target))
+  if (beforeFold.length < 6) return null
+  const parents = relatedOf(target).filter((r) => r?.relationType === 'PARENT' && ['TV', 'TV_SHORT', 'ONA'].includes(formatOf(r)) && Number(r?.id) > 0)
+  let matchedParent = null
+  let matchedParentFolds = null
+  for (const p of parents) {
+    const pFolds = [...new Set((p.titles || []).map((pt) => foldAlnum(String(pt || '').normalize('NFKC'))).filter((f) => f.length >= 6))]
+    if (pFolds.some((pf) => beforeFold === pf)) {
+      matchedParent = p
+      matchedParentFolds = pFolds
+      break
+    }
+  }
+  if (!matchedParent) return null
+  const after = spaced.slice(sm.index + sm[0].length)
+  const aliasSegs = []
+  for (const m of after.matchAll(/\(([^)]+)\)|\|([^|[\]()]+)/g)) {
+    const chunk = m[1] || m[2] || ''
+    for (const part of chunk.split(/[,;/|]+/)) {
+      const f = foldAlnum(part)
+      if (f.length >= 8) aliasSegs.push(f)
+    }
+  }
+  if (!aliasSegs.length) return null
+  const relFolds = relatedTitleList(target).map((rt) => foldAlnum(String(rt || '').normalize('NFKC'))).filter(Boolean)
+  const targetId = Number(target.anilistId)
+  const rivalKeys = new Set((target.aliasOwners || []).filter((w) => Number(w?.id) !== targetId).map((w) => String(w?.key || '').split('|')[0]).filter(Boolean))
+  const ownFolds = [...new Set([target.title, target.english, ...(target.titles || []), ...(target.rawSearchTitles || [])]
+    .map((t) => foldAlnum(String(t || '').normalize('NFKC')))
+    .filter((f) => f.length >= 8 && !relFolds.some((rf) => rf.includes(f)) && !rivalKeys.has(f)))]
+  if (!ownFolds.some((of) => aliasSegs.includes(of))) return null
+  return { parentId: Number(matchedParent.id), parentFolds: matchedParentFolds }
+}
+
+export function singleVideoParentTitledSeasonZeroOwnAliasMiniSeriesFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!Array.isArray(paths) || !paths.length || !target || wantedEpisodes.length !== 1) return -1
+  const wanted = Number(wantedEpisodes[0])
+  const m = parentTitledSeasonZeroOwnAliasMiniSeries(candidateTitle, target, wanted)
+  if (!m) return -1
+  const vids = paths.flatMap((p, i) => isDeliveryVideoPath(p) ? [{ i, lf: leafName(p).normalize('NFKC') }] : [])
+  if (vids.length !== 1) return -1
+  const spacedLeaf = spacedLine(vids[0].lf.replace(/\.[^./\\]{2,4}$/, ''))
+  const sm = /\bS0*0\s*E0*(\d{1,3})\b(?!\s*[-~–]\s*E?\d)/i.exec(spacedLeaf)
+  if (!sm || Number(sm[1]) !== wanted) return -1
+  const leafBeforeFold = foldAlnum(dropGroupTags(spacedLeaf.slice(0, sm.index), target))
+  if (!m.parentFolds.includes(leafBeforeFold)) return -1
+  return vids[0].i
+}
+
+/**
  * R626-2: Multi-video `+`-bundled anthology disc (`[Group] <AnthologyStem> + <Other> (DVD, ...)`) for a 1-ep
  * MOVIE/OVA/SPECIAL/ONA that carries a numbered anthology synonym (`<AnthologyStem> Vol.N` / `<AnthologyStem> N`,
  * stem >= 2 words / >= 8 folded chars), where EXACTLY ONE non-junk video file's clean title equals a primary own
@@ -94827,6 +94893,9 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
   } else if (sibling && commaListedMoviePackOwnSubtitleCandidate(title, target)) {
     // R530-3: Comma-listed franchise movie anthology naming both target's and sibling's colon-subtitles — defer to manifest file proof.
     uncertainties.push('unproven_work_context_identity')
+  } else if (sibling && inspectionEra().extraFileProof && parentTitledSeasonZeroOwnAliasMiniSeries(title, target, wanted)?.parentId === Number(sibling.id)) {
+    // R717-1: `<ParentTitle> S00E<ep> ... (<OwnDistinctiveTitle>)` for a parent-linked TV_SHORT/ONA mini-series.
+    if (!evidence) evidence = { kind: 'literal_alias', alias: String(target?.title || '') }
   } else if (sibling) conflicts.push(`wrong_sibling${sibling.id ? `:${sibling.id}` : ''}`)
   // R169-1: Multi-ep extra whose sole relation is a serial PARENT (zero other relations, zero rival aliasOwners)
   // and whose literal title extends the parent's >=2-word title by >=2 distinctive non-generic alpha suffix words
@@ -95156,7 +95225,8 @@ export function verifyBenchmarkCandidate (candidate, target, opts = {}) {
     // specials and regular seasons; leave episode selection to the torrent's files.
     const s00PositiveSpan = !isDeliveryVideoPath(title) && !/\bS0*0\s*E\d/i.test(spaced) &&
       /\bS0*0\s*[-~–]\s*S?0*([1-9]\d?)\b/i.test(spaced)
-    if (!spanSpecial && !s00PositiveSpan) conflicts.push('season_zero_for_non_extra')
+    const s00Mini717 = inspectionEra().extraFileProof && !!parentTitledSeasonZeroOwnAliasMiniSeries(title, target, wanted)
+    if (!spanSpecial && !s00PositiveSpan && !s00Mini717) conflicts.push('season_zero_for_non_extra')
   }
   // `Show OVA - 03` names the extra, not the episode; `Show S02E01 OVA` may name the extra sharing
   // the episode's number. A mixed batch is left to the file it selects, and so is a package stating the series before its kind
@@ -109394,6 +109464,21 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         singleVideoSwappedColonHalvesOwnTitleEpisodeFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
       verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoSwappedColonHalvesOwnTitleEpisode: true }
     }
+    // R717-1: Single-video `<ParentTitle> S00E<ep> ... (<OwnDistinctiveTitle>)` for a parent-linked TV_SHORT/ONA mini-series.
+    if (inspectionEra().extraFileProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+        !wholePackFallback && !usedFileIndexHint) {
+      const s00MiniM = parentTitledSeasonZeroOwnAliasMiniSeries(candidate?.title, originalTarget, Number(originalTarget?.nextEpisode))
+      if (s00MiniM && singleVideoParentTitledSeasonZeroOwnAliasMiniSeriesFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+        const allowConf717 = new Set(['season_zero_for_non_extra', `wrong_sibling:${s00MiniM.parentId}`])
+        const allowUnc717 = ['unproven_alias_ownership', 'unproven_work_context_identity', 'unproven_extra_identity', 'unproven_unqualified_head']
+        if (candidateVerification && (candidateVerification.conflicts || []).every((c) => allowConf717.has(c)) &&
+            (candidateVerification.uncertainties || []).every((d) => allowUnc717.includes(d)) &&
+            (!manifestVerification || ((manifestVerification.conflicts || []).every((c) => allowConf717.has(c)) &&
+              (manifestVerification.uncertainties || []).every((d) => allowUnc717.includes(d))))) {
+          verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoParentTitledSeasonZeroOwnAliasMiniSeries: true, s00MiniParentId: s00MiniM.parentId }
+        }
+      }
+    }
     // R626-2: Multi-video `+`-bundled anthology disc containing exact sole primary-title video file for numbered anthology synonym work.
     if (inspectionEra().extraFileProof && multiVideo && video && selectedFileIndexes.length === 1 &&
         !wholePackFallback && !usedFileIndexHint &&
@@ -111060,6 +111145,9 @@ export function verifyBenchmarkTorrentManifest (candidate, target, manifest, opt
         if (Number(r?.id) > 0) resolvedSiblingConflicts.push(`wrong_sibling:${Number(r.id)}`)
       }
     }
+  }
+  if (inspectionEra().extraFileProof && selectedVideo.length === 1 && selectedVideo[0].verification?.singleVideoParentTitledSeasonZeroOwnAliasMiniSeries) {
+    resolvedSiblingConflicts.push('season_zero_for_non_extra', `wrong_sibling:${Number(selectedVideo[0].verification.s00MiniParentId)}`)
   }
   if (candidateVerification.verdict === 'contradicted') {
     const unresolved = candidateVerification.conflicts.filter((conflict) => !resolvedSiblingConflicts.includes(conflict) &&
