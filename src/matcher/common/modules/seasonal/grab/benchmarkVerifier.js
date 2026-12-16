@@ -37492,7 +37492,7 @@ export function ongoingTvExactContiguousPrefixRunExceedingShortSiblingsFile (pat
   const n = byEp.size
   if (dirs.size > 1 || n < 12 || totalMain !== n || keys[0] > n) return -1
   if (declaredEps > 0 && n > declaredEps) return -1
-  if (declaredEps > 0 && n < declaredEps && (fmt === 'TV_SHORT' || (Number(target?.duration) > 0 && Number(target.duration) <= 15 && declaredEps % n === 0))) return -1
+  if (declaredEps > 0 && n < declaredEps && declaredEps % n === 0 && (fmt === 'TV_SHORT' || (Number(target?.duration) > 0 && Number(target.duration) <= 15))) return -1
   for (let e = 1; e <= n; e++) {
     if (!byEp.has(e)) return -1
   }
@@ -70564,7 +70564,9 @@ export function franchisePackExactNativeTitleSubfolderMirroredSubEditionKanjiRun
   if (!(count >= 2) || keys.length !== 1 || !(keys[0] >= 1 && keys[0] <= count)) return -1
   const cleanCjk = (s) => String(s || '').normalize('NFKC').replace(/[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}0-9]/gu, '')
   const tid = Number(target?.anilistId)
-  const rivalNativeKeys = new Set((target?.aliasOwners || []).filter((o) => Number(o?.id) !== tid && o?.native).map((o) => String(o.native)))
+  const rivalNativeKeys = new Set((target?.aliasOwners || [])
+    .filter((o) => Number(o?.id) !== tid && o?.native && (!Number(o?.episodes) || Number(o.episodes) === count))
+    .map((o) => String(o.native)))
   const relNatives = relatedOf(target).flatMap((r) => titlesOf(r)).map(cleanCjk).filter((s) => s.length >= 4)
   const ownNatives = [...new Set((Array.isArray(target?.nativeTitles) ? target.nativeTitles : [])
     .filter((t) => !rivalNativeKeys.has(nativeKey(t)))
@@ -70578,7 +70580,7 @@ export function franchisePackExactNativeTitleSubfolderMirroredSubEditionKanjiRun
     const segs = p.split('/').filter(Boolean)
     if (segs.length < 2) continue
     const dir = segs.slice(0, -1).join('/')
-    const dirCjk = cleanCjk(segs[segs.length - 2])
+    const dirCjk = cleanCjk(segs[segs.length - 2].replace(/\b(?:TV|BD|DVD|OVA|ONA|WEB)\s*\d[\d\s.~-]*\d\b/gi, ''))
     if (!ownNatives.some((nt) => dirCjk === nt)) continue
     if (!byDir.has(dir)) byDir.set(dir, [])
     byDir.get(dir).push({ i, leaf: segs[segs.length - 1] })
@@ -70596,7 +70598,7 @@ export function franchisePackExactNativeTitleSubfolderMirroredSubEditionKanjiRun
       const lf = v.leaf.normalize('NFKC').replace(/\.[^.]+$/, '')
       const m = /第\s*0*(\d{1,3})\s*[話话]/.exec(lf)
       if (!m) { bad = true; break }
-      const preCjk = cleanCjk(lf.slice(0, m.index))
+      const preCjk = cleanCjk(lf.slice(0, m.index).replace(/^(?:\[[^\]]*\]\s*)+/, ''))
       if ((preCjk.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length >= 2 &&
           !ownNatives.some((nt) => preCjk === nt)) { bad = true; break }
       if (targetYr >= 1950) {
@@ -99745,10 +99747,11 @@ function applyVbExtraFileProofs ({
   })()
   const vbRivalOwnsOwnNative = (() => {
     const tid = Number(originalTarget?.anilistId)
-    const ownN = (originalTarget?.nativeTitles || []).map((t) => nativeKey(t)).filter(Boolean)
-    if (ownN.length > 0 && ((originalTarget?.aliasOwners || []).some((o) => Number(o?.id) !== tid && o?.native && ownN.includes(o.native)) ||
-        relatedOf(originalTarget).some((r) => Number(r?.id) !== tid && titleAny(r, (t) => NON_LATIN_NAME.test(String(t)) && ownN.includes(nativeKey(t)))))) return true
     const sh = Number(originalTarget?.seasonHint)
+    const isSuffixedSequelOwner = (o) => !(sh > 1) && Number(String(o?.key || '').split('|')[1]) > 1
+    const ownN = (originalTarget?.nativeTitles || []).map((t) => nativeKey(t)).filter(Boolean)
+    if (ownN.length > 0 && ((originalTarget?.aliasOwners || []).some((o) => Number(o?.id) !== tid && o?.native && ownN.includes(o.native) && !isSuffixedSequelOwner(o)) ||
+        relatedOf(originalTarget).some((r) => Number(r?.id) !== tid && titleAny(r, (t) => NON_LATIN_NAME.test(String(t)) && ownN.includes(nativeKey(t)))))) return true
     if (sh > 1) {
       const text = `${candidate?.title || ''} ${file?.path || ''}`
       const leafNorm = nativeFold(leafName(file?.path || ''))
