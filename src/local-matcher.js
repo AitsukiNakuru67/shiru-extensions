@@ -183,13 +183,17 @@ async function formatRankRow (r, ctx) {
     key,
     copyKey: releaseCopyKey(r) || null,
     hash: validHash,
-    kind: r.kind === 'nzb' ? 'nzb' : 'torrent',
+    kind: r.kind === 'external' ? 'external' : (r.kind === 'nzb' ? 'nzb' : 'torrent'),
     title: String(r.title || ''),
     displayName: displayName || String(r.title || ''),
-    link: r.kind === 'nzb'
-      ? String(r.nzbUrl || r.link || '')
-      : withTrackers(r.link, validHash, String(r.title || ''), ctx.trackers),
+    link: r.kind === 'external'
+      ? String(r.externalUrl || r.pageUrl || r.link || '')
+      : r.kind === 'nzb'
+        ? String(r.nzbUrl || r.link || '')
+        : withTrackers(r.link, validHash, String(r.title || ''), ctx.trackers),
     nzbUrl: String(r.nzbUrl || ''),
+    ...(r.webSeedUrl ? { webSeedUrl: String(r.webSeedUrl) } : {}),
+    ...(r.externalUrl ? { externalUrl: String(r.externalUrl) } : {}),
     pageUrl: String(r.pageUrl || facts.pageUrl || ''),
     toshoUrl: r.toshoUrl || null,
     host: String(r.host || ''),
@@ -756,12 +760,13 @@ export async function formatSeededRankPayload (payload, { media = null, episode 
 
   const recommended = await enrichSection(payload.sections.recommended)
   const usenet = await enrichSection(payload.sections.usenet)
+  const external = await enrichSection(payload.sections.external)
   const unseeded = await enrichSection(payload.sections.unseeded)
   const foreign = await enrichSection(payload.sections.foreign)
   const possible = await enrichSection(payload.sections.possible)
   const unconfirmed = await enrichSection(payload.sections.unconfirmed)
   const seenKeys = new Set()
-  const raw = [...recommended, ...usenet, ...foreign, ...possible, ...unconfirmed, ...unseeded]
+  const raw = [...recommended, ...usenet, ...external, ...foreign, ...possible, ...unconfirmed, ...unseeded]
     .filter((r) => r.key && !seenKeys.has(r.key) && seenKeys.add(r.key))
 
   return {
@@ -770,6 +775,7 @@ export async function formatSeededRankPayload (payload, { media = null, episode 
       recommended,
       unconfirmed,
       usenet,
+      external,
       private: payload.sections.private || [],
       foreign,
       possible,

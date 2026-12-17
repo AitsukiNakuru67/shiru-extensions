@@ -6,7 +6,7 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 import crypto from 'node:crypto'
 import { createLocalIndexServer } from '../server/local-index.mjs'
-import { importSeed } from '../server/seed-store.mjs'
+import { importSeed, openSeedStore, buildAnswersIndex } from '../server/seed-store.mjs'
 
 const HEX = (c) => c.repeat(40)
 
@@ -346,6 +346,92 @@ test('lossless offline catch-up: backfills paginated AiringSchedule episodes aft
   } finally {
     globalThis.fetch = origFetch
     await app.stop()
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})
+
+test('seed-store surfaces Archive.org WebSeed, AnimeTosho Usenet NZB, ACGNX possible, and YouTube external rows', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seed-alt-'))
+  try {
+    const ansDir = path.join(tmp, 'live', 'serve', 'live')
+    fs.mkdirSync(ansDir, { recursive: true })
+    const ansFile = path.join(ansDir, 'episode-answers.jsonl')
+    const idxFile = path.join(tmp, 'answers.idx.json')
+    const lines = [
+      JSON.stringify({
+        at: '2026-12-17T00:00:00.000Z',
+        anilistId: 176,
+        episode: 1,
+        rows: [
+          {
+            btih: 'c49e9bdd6e56997472fb7af65328304a6ac99c2e',
+            name: 'Triangle Heart ~Sweet Songs Forever~ (complete OVA)',
+            host: 'archive_org',
+            kind: 'torrent',
+            seeders: 1,
+            size: 315132305,
+            link: 'magnet:?xt=urn:btih:c49e9bdd6e56997472fb7af65328304a6ac99c2e&ws=https%3A%2F%2Farchive.org%2Fdownload%2Ftriangle-heart%2Ftriangle-heart_archive.torrent',
+            webSeedUrl: 'https://archive.org/download/triangle-heart/triangle-heart_archive.torrent',
+            pageUrl: 'https://archive.org/details/triangle-heart'
+          },
+          {
+            btih: 'b4099387b70be1f0a9494796faf214acc8420c73',
+            name: 'Triangle Heart OVA [Usenet NZB]',
+            host: 'animetosho',
+            kind: 'nzb',
+            nzbUrl: 'https://feed.animetosho.net/nzb/701607',
+            size: 302910,
+            pageUrl: 'https://animetosho.org/view/701607'
+          },
+          {
+            btih: 'f86bc9b50359459a7d85f5da71fb63fcc249f98d',
+            name: '[老番]Triangle Heart ~Sweet Songs Forever~',
+            host: 'acgnx',
+            kind: 'torrent',
+            seeders: null,
+            pageUrl: 'https://share.acgnx.se/show-f86bc9b50359459a7d85f5da71fb63fcc249f98d.html'
+          }
+        ]
+      }),
+      JSON.stringify({
+        at: '2026-12-17T00:00:00.000Z',
+        anilistId: 656,
+        episode: 1,
+        rows: [
+          {
+            btih: '',
+            name: 'Air in Summer 02 BD 1080p',
+            host: 'youtube',
+            kind: 'external',
+            link: 'https://www.youtube.com/watch?v=sQyQVrztMnE',
+            externalUrl: 'https://www.youtube.com/watch?v=sQyQVrztMnE',
+            pageUrl: 'https://www.youtube.com/watch?v=sQyQVrztMnE'
+          }
+        ]
+      })
+    ]
+    fs.writeFileSync(ansFile, lines.join('\n') + '\n')
+    await buildAnswersIndex(ansFile, idxFile)
+
+    const store = openSeedStore(tmp)
+    const p176 = store.getRankPayload(176, 1)
+    assert.equal(p176.sections.recommended.length, 1)
+    assert.equal(p176.sections.recommended[0].host, 'archive_org')
+    assert.ok(p176.sections.recommended[0].webSeedUrl.includes('archive.org'))
+    assert.equal(p176.sections.usenet.length, 1)
+    assert.equal(p176.sections.usenet[0].kind, 'nzb')
+    assert.equal(p176.sections.usenet[0].nzbUrl, 'https://feed.animetosho.net/nzb/701607')
+    assert.equal(p176.sections.possible.length, 1)
+    assert.equal(p176.sections.possible[0].host, 'acgnx')
+
+    const p656 = store.getRankPayload(656, 1)
+    assert.equal(p656.sections.recommended.length, 0)
+    assert.equal(p656.sections.external.length, 1)
+    assert.equal(p656.sections.external[0].kind, 'external')
+    assert.equal(p656.sections.external[0].externalUrl, 'https://www.youtube.com/watch?v=sQyQVrztMnE')
+    assert.equal(p656.autoplay, null, 'never auto-plays external watch links as torrent streams')
+    store.close()
+  } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 })

@@ -275,20 +275,31 @@ function seedRowToRankRow (row, idx, winnerHash, trackers = []) {
   const hash = String(row?.btih || row?.hash || '').toLowerCase()
   const validHash = HEX40.test(hash) ? hash : ''
   const title = String(row?.name || row?.title || '')
-  const kind = row?.kind === 'nzb' || (!validHash && row?.nzbUrl) ? 'nzb' : 'torrent'
-  const isWinner = (winnerHash && validHash && validHash === winnerHash) || (!winnerHash && idx === 0 && kind !== 'nzb')
+  const kind = row?.kind === 'external'
+    ? 'external'
+    : (row?.kind === 'nzb' || (!validHash && row?.nzbUrl) ? 'nzb' : 'torrent')
+  const isWinner = (winnerHash && validHash && validHash === winnerHash && kind === 'torrent') ||
+    (!winnerHash && idx === 0 && kind === 'torrent')
   const isSeadex = row?.seadex === true
   const isSeadexBest = row?.seadexBest === true
   const cardType = isWinner && !isSeadex ? 'best' : 'default'
-  const key = validHash ? `${kind}:${validHash}` : `${kind}:${title.toLowerCase().slice(0, 80)}`
-  const rawLink = row?.link || (validHash ? `magnet:?xt=urn:btih:${validHash}&dn=${encodeURIComponent(title)}` : '')
-  const link = appendTrackers(rawLink, trackers)
+  const key = validHash ? `${kind}:${validHash}` : `${kind}:${String(row?.nzbUrl || row?.externalUrl || row?.pageUrl || title).toLowerCase().slice(0, 96)}`
+  const rawLink = kind === 'external'
+    ? String(row?.externalUrl || row?.pageUrl || row?.link || '')
+    : kind === 'nzb'
+      ? String(row?.nzbUrl || row?.link || '')
+      : (row?.link || (validHash ? `magnet:?xt=urn:btih:${validHash}&dn=${encodeURIComponent(title)}` : ''))
+  const link = kind === 'torrent' ? appendTrackers(rawLink, trackers) : rawLink
   const group = String(row?.group || /^\[([^\]]+)\]/.exec(title)?.[1] || '')
   const seeders = Number.isSafeInteger(row?.seeders) ? row.seeders : null
   const downloads = Number.isSafeInteger(row?.downloads) ? row.downloads : null
   const size = Number(row?.size) > 0 ? Number(row.size) : null
   const uploaded = typeof row?.uploaded === 'string' && row.uploaded ? row.uploaded : null
   const pageUrl = row?.pageUrl || (Number.isSafeInteger(row?.nyaa) && row.nyaa > 0 ? `https://nyaa.si/view/${row.nyaa}` : '')
+  const host = String(row?.host || (row?.nyaa ? 'nyaa' : 'seed'))
+  const labels = Array.isArray(row?.labels) ? [...row.labels] : []
+  if (host === 'archive_org' && !labels.includes('Archive.org')) labels.push('Archive.org')
+  if (host === 'youtube' && !labels.includes('YouTube')) labels.push('YouTube')
 
   return {
     key,
@@ -299,8 +310,10 @@ function seedRowToRankRow (row, idx, winnerHash, trackers = []) {
     displayName: title,
     link,
     nzbUrl: String(row?.nzbUrl || ''),
+    ...(row?.webSeedUrl ? { webSeedUrl: String(row.webSeedUrl) } : {}),
+    ...(row?.externalUrl ? { externalUrl: String(row.externalUrl) } : {}),
     pageUrl,
-    host: String(row?.host || (row?.nyaa ? 'nyaa' : 'seed')),
+    host,
     size,
     episodesCovered: 1,
     seeders,
@@ -313,7 +326,7 @@ function seedRowToRankRow (row, idx, winnerHash, trackers = []) {
     crown: isSeadexBest ? 'curatedBest' : (isWinner && !isSeadex ? 'best' : null),
     ladderSection: null,
     sectionLabel: null,
-    labels: [],
+    labels,
     terms: [],
     packSize: null,
     seedTier: null,
@@ -325,7 +338,7 @@ function seedRowToRankRow (row, idx, winnerHash, trackers = []) {
     trustedBy: null,
     remake: row?.remake === true,
     rawDisc: false,
-    possibleReason: null,
+    possibleReason: row?.possibleReason || null,
     language: null,
     adult: false
   }
@@ -432,13 +445,15 @@ export function openSeedStore (seedDir) {
 
     const winnerHash = String(rec.answer?.pick?.winner?.hash || '').toLowerCase()
     const mapped = merged.map((r, i) => seedRowToRankRow(r, i, winnerHash, trackers))
-    const torrents = mapped.filter((r) => r.kind !== 'nzb')
+    const torrents = mapped.filter((r) => r.kind === 'torrent')
     const usenet = mapped.filter((r) => r.kind === 'nzb')
+    const external = mapped.filter((r) => r.kind === 'external')
     // Ensure winner / Curated Best leads recommended, and crown top non-curated alive torrent as Best (R259)
     const leadScore = (r) => (r.hash === winnerHash ? 3 : r.seadexBest ? 2 : r.cardType === 'best' ? 1 : 0)
     torrents.sort((a, b) => leadScore(b) - leadScore(a))
     const unseeded = torrents.filter((r) => r.seeders === 0)
-    const recommended = torrents.filter((r) => r.seeders !== 0)
+    const possible = torrents.filter((r) => r.seeders == null && r.host === 'acgnx')
+    const recommended = torrents.filter((r) => r.seeders !== 0 && !(r.seeders == null && r.host === 'acgnx'))
     if (!recommended.some((r) => r.type === 'best')) {
       const topNonCurated = recommended.find((r) => !r.seadex)
       if (topNonCurated) {
@@ -458,9 +473,10 @@ export function openSeedStore (seedDir) {
         recommended,
         unconfirmed: [],
         usenet,
+        external,
         private: [],
         foreign: [],
-        possible: [],
+        possible,
         unseeded,
         raw: mapped
       },
