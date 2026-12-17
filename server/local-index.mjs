@@ -762,6 +762,15 @@ export function createLocalIndexServer (opts = {}) {
         return sendJson(req, res, 200, { updatedAt: stats.lastPrebuildAt || stats.startedAt, events: recentEvents })
       }
 
+      // Fast Blu-ray bonus / subtitle / audio / OST companion lookup: GET /anime/anilist/{id}/bonuses.json
+      if (req.method === 'GET' && parts[0] === 'anime' && parts[1] === 'anilist' && parts.length === 4 && parts[3] === 'bonuses.json') {
+        const id = Number(parts[2])
+        if (Number.isSafeInteger(id) && id > 0) {
+          const bonuses = seedStore?.getBonuses?.(id) || null
+          return sendJson(req, res, bonuses ? 200 : 404, bonuses ? { anilistId: id, bonuses } : { error: 'no bonuses indexed', anilistId: id })
+        }
+      }
+
       // Fast pre-built episode read: GET /anime/anilist/{id}/{ep}.rank.json or .json
       if (req.method === 'GET' && parts[0] === 'anime' && parts[1] === 'anilist' && parts.length === 4) {
         const id = Number(parts[2])

@@ -2,7 +2,7 @@
   {
     "id": "release-index",
     "name": "Release Matcher",
-    "version": "1.2.144",
+    "version": "1.2.145",
     "main": "sources/release-index.js",
     "update": "gh:AitsukiNakuru67/shiru-extensions",
     "type": "torrent",
@@ -20,8 +20,8 @@
         "sourcesUrl": "https://pixeldrain.com/api/filesystem/qkW71xWE/sources.json",
         "indexSetting": "indexUrl",
         "defaultPort": 8787,
-        "sizeMb": 26,
-        "episodeCount": 151500,
+        "sizeMb": 27,
+        "episodeCount": 151550,
         "liveSeconds": 10,
         "indexedSeconds": 0.5
       }

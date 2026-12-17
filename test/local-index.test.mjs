@@ -435,3 +435,68 @@ test('seed-store surfaces Archive.org WebSeed, AnimeTosho Usenet NZB, ACGNX poss
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 })
+
+test('seed-store & local-index: loads bonuses.json, attaches bonuses to rank payload, and serves GET /anime/anilist/:id/bonuses.json', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shiru-bonuses-test-'))
+  try {
+    const seedDir = path.join(tmp, 'seed')
+    const ansFile = path.join(seedDir, 'live', 'serve', 'live', 'episode-answers.jsonl')
+    const idxFile = path.join(seedDir, 'answers.idx.json')
+    const bonusesFile = path.join(seedDir, 'bonuses.json')
+    fs.mkdirSync(path.dirname(ansFile), { recursive: true })
+    const hWin = HEX('a')
+    const hBonus = HEX('b')
+    fs.writeFileSync(ansFile, JSON.stringify({
+      at: '2026-12-17T00:00:00.000Z',
+      anilistId: 1,
+      episode: 1,
+      rows: [{ btih: hWin, name: '[SeaDex] Cowboy Bebop - 01 [BD 1080p].mkv', seeders: 42, size: 700000000 }]
+    }) + '\n')
+    await buildAnswersIndex(ansFile, idxFile)
+    fs.writeFileSync(bonusesFile, JSON.stringify({
+      generatedAt: '2026-12-17T00:00:00.000Z',
+      workCount: 1,
+      entries: {
+        1: {
+          bd: [{ tier: 1, site: 'nyaa', btih: hBonus, name: '[DB] Cowboy Bebop+Extras [BD]', cats: ['ncop_nced', 'sp_extra'], bytes: 858000000 }],
+          ost: { btih: HEX('c'), name: 'Cowboy Bebop OST [FLAC]', size: 1200000000, cat: '2_1' }
+        }
+      }
+    }))
+
+    const store = openSeedStore(seedDir)
+    assert.equal(store.bonusesCount, 1)
+    const p = store.getRankPayload(1, 1)
+    assert.ok(p.bonuses, 'rank payload includes bonuses object')
+    assert.equal(p.bonuses.bd[0].btih, hBonus)
+    assert.deepEqual(p.bonuses.bd[0].cats, ['ncop_nced', 'sp_extra'])
+    assert.equal(store.getBonuses(999999), null)
+    store.close()
+
+    const app = createLocalIndexServer({
+      dataDir: path.join(tmp, 'cache'),
+      seedDir,
+      seedUrl: '',
+      sourcesUrl: '',
+      feedUrls: '',
+      refreshMinutes: 0,
+      log: () => {}
+    })
+    const { port } = await app.start()
+    try {
+      const rOk = await fetch(`http://127.0.0.1:${port}/anime/anilist/1/bonuses.json`)
+      assert.equal(rOk.status, 200)
+      const body = await rOk.json()
+      assert.equal(body.anilistId, 1)
+      assert.equal(body.bonuses.bd[0].btih, hBonus)
+      assert.equal(body.bonuses.ost.cat, '2_1')
+
+      const rMiss = await fetch(`http://127.0.0.1:${port}/anime/anilist/999999/bonuses.json`)
+      assert.equal(rMiss.status, 404)
+    } finally {
+      await app.stop()
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})

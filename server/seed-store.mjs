@@ -14,12 +14,13 @@ export const DEFAULT_SEED_META_URL = 'https://pixeldrain.com/api/filesystem/qkW7
 
 const HEX40 = /^[0-9a-f]{40}$/i
 const ANSWERS_REL = 'live/serve/live/episode-answers.jsonl'
+const BONUSES_REL = 'bonuses.json'
 
 /**
  * Minimal pure-JS streaming POSIX/USTAR/GNU/PAX tar extractor.
  * Extracts only paths matching `wanted` (Set of normalized relative paths) into `outDir`.
  */
-export async function extractTarStream (stream, outDir, wanted = new Set([ANSWERS_REL])) {
+export async function extractTarStream (stream, outDir, wanted = new Set([ANSWERS_REL, BONUSES_REL])) {
   let buf = Buffer.alloc(0)
   let currentFile = null
   let remaining = 0
@@ -352,10 +353,12 @@ export function openSeedStore (seedDir) {
   const indexFile = path.join(dir, 'answers.idx.json')
   const answersFile = path.join(dir, ...ANSWERS_REL.split('/'))
   const metaFile = path.join(dir, 'seed-meta.json')
+  const bonusesFile = path.join(dir, BONUSES_REL)
 
   let index = null
   let fd = null
   let meta = null
+  let bonusesMap = null
 
   function load () {
     close()
@@ -365,6 +368,14 @@ export function openSeedStore (seedDir) {
       index = new Map(Object.entries(parsed))
       fd = fs.openSync(answersFile, 'r')
       if (fs.existsSync(metaFile)) meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'))
+      if (fs.existsSync(bonusesFile)) {
+        try {
+          const bp = JSON.parse(fs.readFileSync(bonusesFile, 'utf8'))
+          bonusesMap = bp?.entries && typeof bp.entries === 'object' ? bp.entries : null
+        } catch {
+          bonusesMap = null
+        }
+      }
       return true
     } catch {
       close()
@@ -378,6 +389,12 @@ export function openSeedStore (seedDir) {
       fd = null
     }
     index = null
+    bonusesMap = null
+  }
+
+  function getBonuses (anilistId) {
+    if (!bonusesMap) return null
+    return bonusesMap[String(anilistId)] || null
   }
 
   function readRawRecord (anilistId, episode) {
@@ -482,7 +499,8 @@ export function openSeedStore (seedDir) {
       },
       autoplay: autoplayRow?.key || null,
       hiddenRevisions: 0,
-      resolution: { relaxed: false, matched: recommended.length, wanted: '1080' }
+      resolution: { relaxed: false, matched: recommended.length, wanted: '1080' },
+      bonuses: getBonuses(anilistId)
     }
   }
 
@@ -492,9 +510,11 @@ export function openSeedStore (seedDir) {
     get ready () { return !!(index && fd != null) },
     get count () { return index ? index.size : 0 },
     get meta () { return meta },
+    get bonusesCount () { return bonusesMap ? Object.keys(bonusesMap).length : 0 },
     reload: load,
     close,
     readRawRecord,
+    getBonuses,
     getRankPayload
   }
 }
