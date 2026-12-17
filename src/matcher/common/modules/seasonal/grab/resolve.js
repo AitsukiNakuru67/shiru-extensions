@@ -6524,6 +6524,18 @@ async function resolveReleaseToTargetUncached (parsed, target, opts = {}) {
     if (/\s[-–—]\s*\d{1,4}\.\d(?!\d)/.test(packTitle)) return { ok: false, reason: 'wrong_episode' }
     const releasePart = partSplitNumber(packTitle)
     const range = /\b(\d{1,3})\s*[~\-–]\s*(\d{1,3})\b/.exec(packTitle.replace(/\b(?:season|part|cour)\s*\d{1,2}\b/gi, ' '))
+    // Multi-part theatrical anthology MOVIE (`format: 'MOVIE'`, `2 <= episodes <= 6`, e.g. GROTESQQQUE Part 2):
+    // when no related work claims `Part N` and the release states `Part K` (not `Cour` / episode range), Part K IS episode K.
+    if (inspectionEra().extraFileProof && formatOf(target) === 'MOVIE' &&
+        Number(target?.episodes) >= 2 && Number(target?.episodes) <= 6 &&
+        !(wantPart > 1) && !range && !releaseStatesSeason &&
+        releasePart >= 1 && !/\bcour\b/i.test(packTitle) &&
+        !relatedOf(target).some((r) => titlesOf(r).some((t) => /\bpart\s*\d/i.test(String(t || '')))) &&
+        !titles.some((t) => /\bpart\s*[2-9]/i.test(String(t || '')))) {
+      return releasePart <= Number(target.episodes) && releasePart === seasonEp
+        ? accept()
+        : { ok: false, reason: 'wrong_episode' }
+    }
     if (releasePart > 1 && releasePart !== wantPart && !(range && seasonEp >= Number(range[1]) && seasonEp <= Number(range[2]))) return { ok: false, reason: 'wrong_episode' }
     // A long-running single-entry series (e.g. One Piece) defaults `want` to 1 while TVDB maps late episodes into later seasons
     // (`mappedSeason > 1`): an unnumbered pack explicitly stating Season 1 / S01 (with no season span or episode range) covers the

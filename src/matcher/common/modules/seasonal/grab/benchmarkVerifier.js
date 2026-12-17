@@ -67920,6 +67920,50 @@ export function singleVideoPartNumberedColonSubtitleMovieFile (paths, target, wa
 }
 
 /**
+ * Multi-part anthology `MOVIE` (`2 <= episodes <= 6`, no `Part N` sibling in `relatedTitles`) where a single-video
+ * release names the work's own title and states `Part <wanted>` (e.g. `(Part 2: YOROSHIKU Girl)` or `- Part 2`)
+ * with no conflicting episode number, range, or cour/season tag.
+ */
+export function singleVideoMultiPartMoviePartFile (paths, target, wantedEpisodes, candidateTitle = '') {
+  if (!inspectionEra().extraFileProof || !candidateTitle || !Array.isArray(paths)) return -1
+  const count = Number(target?.episodes)
+  if (formatOf(target) !== 'MOVIE' || !(count >= 2 && count <= 6)) return -1
+  const keys = (wantedEpisodes || []).map(Number)
+  if (keys.length !== 1) return -1
+  const wanted = keys[0]
+  if (!(wanted >= 1 && wanted <= count)) return -1
+  const ownTitles = literalTitles(target)
+  if (ownTitles.some((t) => /\bpart\s*[2-9]/i.test(String(t || '')))) return -1
+  if (relatedOf(target).some((r) => titlesOf(r).some((t) => /\bpart\s*\d/i.test(String(t || ''))))) return -1
+  const ownFolds = [...new Set(ownTitles.map(foldAlnum).filter((f) => f.length >= 4))]
+  if (!ownFolds.length) return -1
+  const vids = []
+  for (let i = 0; i < paths.length; i++) {
+    const p = String(paths[i] || '')
+    if (isDeliveryVideoPath(p)) vids.push({ index: i, lf: leafName(p) })
+  }
+  if (vids.length !== 1) return -1
+  const matchesPart = (raw) => {
+    const s = String(raw || '').normalize('NFKC').replace(/\.[^.\s/\\]{2,4}$/, '').replace(/_/g, ' ')
+    if (/\bcour\b|\bS0*[1-9]\d?E\d+|\bSeason\s*\d/i.test(s)) return false
+    const parts = [...s.matchAll(/\b(?:part|pt\.?)\s*0*(\d{1,2})\b/gi)].map((m) => Number(m[1]))
+    if (!parts.length || !parts.every((n) => n === wanted)) return false
+    const noParts = s.replace(/\b(?:part|pt\.?)\s*0*\d{1,2}\b/gi, ' ')
+    if (/\b\d{1,3}\s*[~\-–]\s*\d{1,3}\b/.test(noParts.replace(/\b(?:19|20)\d\d\b/g, ' '))) return false
+    const cleaned = dropGroupTags(s, target)
+      .replace(/\s*(?:\[[^\]]*\]|\([^)]*\))\s*/g, ' ')
+      .replace(/[-–—:]\s*(?:part|pt\.?)\s*0*\d{1,2}\b.*$/i, ' ')
+      .replace(/\b(?:part|pt\.?)\s*0*\d{1,2}\b.*$/i, ' ')
+      .replace(/\b(?:2160p|1080p|720p|480p|4k|uhd|web-?dl|webrip|bdrip|bluray|dvdrip|nf|amzn|cr|b-global|hevc|avc|h\.?26[45]|x26[45]|av1|aac\d*(?:\.\d)?|flac\d*(?:\.\d)?|ddp?\d*(?:\.\d)?|opus|10bit|8bit|remux)\b.*$/i, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    const cf = foldAlnum(cleaned)
+    return cf.length >= 4 && ownFolds.includes(cf)
+  }
+  return matchesPart(candidateTitle) && matchesPart(vids[0].lf) ? vids[0].index : -1
+}
+
+/**
  * R539-3: 1-ep `MOVIE` ending in `Zenshou`/`Zenpen` (Part 1) or `Koushou`/`Kouhen` (Part 2) with its exact partner
  * movie as direct `SEQUEL`/`PREQUEL` inside a multi-work franchise pack (`Ep00-17 Fin+2Movies+SP`) containing
  * **EXACTLY TWO** movie-tagged videos: `MOVIE01` carrying native `前章`/`前編` and `MOVIE02` carrying `後章`/`後編`,
@@ -105371,6 +105415,14 @@ function applyVbExtraFileProofs ({
       (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
       (vbFmt === 'MOVIE' && vbEps === 1 && vbVidCount === 1) && singleVideoPartNumberedColonSubtitleMovieFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
     verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoPartNumberedColonSubtitleMovie: true }
+  }
+  // Multi-part anthology `MOVIE` (`2 <= episodes <= 6`) single-video release stating `Part <wanted>` (`(Part 2: YOROSHIKU Girl)`).
+  if (vbExtraProof && !multiVideo && video && selectedFileIndexes.length === 1 &&
+      !wholePackFallback && !usedFileIndexHint &&
+      candidateVerification && !(candidateVerification.conflicts || []).length &&
+      (!manifestVerification || !(manifestVerification.conflicts || []).length) &&
+      (vbFmt === 'MOVIE' && vbEps >= 2 && vbEps <= 6 && vbVidCount === 1) && singleVideoMultiPartMoviePartFile(paths, originalTarget, [Number(originalTarget?.nextEpisode)], candidate?.title) === index) {
+    verification = { ...verification, verdict: 'verified', conflicts: [], uncertainties: [], singleVideoMultiPartMoviePart: true }
   }
   // R539-3: Multi-work franchise pack holding exact `MOVIE01 前章` / `MOVIE02 後章` for `Zenshou`/`Koushou` movie pair.
   if (vbExtraProof && multiVideo && video && selectedFileIndexes.length === 1 &&

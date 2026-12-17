@@ -2,7 +2,7 @@
   {
     "id": "release-index",
     "name": "Release Matcher",
-    "version": "1.2.143",
+    "version": "1.2.144",
     "main": "sources/release-index.js",
     "update": "gh:AitsukiNakuru67/shiru-extensions",
     "type": "torrent",
@@ -13,11 +13,11 @@
       "subtitle": "Choose your search defaults and whether Shiru should keep a local index for instant results.",
       "fields": [
         "enableUsenet",
-        "useAnizip",
         "amenzbApiKey"
       ],
       "localIndex": {
         "sourcesSetting": "sourcesUrl",
+        "sourcesUrl": "https://pixeldrain.com/api/filesystem/qkW71xWE/sources.json",
         "indexSetting": "indexUrl",
         "defaultPort": 8787,
         "sizeMb": 26,
@@ -28,30 +28,6 @@
     },
     "settings": [
       {
-        "type": "text",
-        "key": "sourcesUrl",
-        "label": "Sources list URL",
-        "default": "https://pixeldrain.com/api/filesystem/qkW71xWE/sources.json",
-        "placeholder": "https://pixeldrain.com/api/filesystem/qkW71xWE/sources.json",
-        "description": "Web address of the list of sites to search. Leave as default unless you use your own."
-      },
-      {
-        "type": "text",
-        "key": "indexUrl",
-        "label": "Custom server URL (Optional)",
-        "default": "",
-        "placeholder": "http://127.0.0.1:8787",
-        "description": "Address of your own pre-built search server. When set, episodes load from it instead of searching live."
-      },
-      {
-        "type": "text",
-        "key": "amenzbApiKey",
-        "label": "ameNZB API key (Optional)",
-        "default": "",
-        "placeholder": "Paste your ameNZB API key",
-        "description": "Optional personal key to also search ameNZB. Stays on your device and is never shared."
-      },
-      {
         "type": "toggle",
         "key": "enableUsenet",
         "label": "Include Usenet results",
@@ -60,18 +36,20 @@
       },
       {
         "type": "text",
-        "key": "feedUrls",
-        "label": "Extra feed URLs (Optional)",
+        "key": "amenzbApiKey",
+        "label": "ameNZB API key (Optional)",
         "default": "",
-        "placeholder": "https://feed.example/api?t=tvsearch&q={query}",
-        "description": "Optional extra feed addresses to search alongside the main list, separated by commas."
+        "placeholder": "Paste your ameNZB API key",
+        "secret": true,
+        "description": "Optional personal key to also search ameNZB. Stays on your device and is never shared."
       },
       {
-        "type": "toggle",
-        "key": "useAnizip",
-        "label": "Use episode ID mappings",
-        "default": true,
-        "description": "Uses AniZip to match seasons and episode numbers more accurately."
+        "type": "text",
+        "key": "indexUrl",
+        "label": "Custom server URL (Optional)",
+        "default": "",
+        "placeholder": "http://127.0.0.1:8787",
+        "description": "Address of your own pre-built search server. When set, episodes load from it instead of searching live."
       }
     ],
     "description": "Finds matching anime episodes across multiple sources and ranks the best downloads first.",
